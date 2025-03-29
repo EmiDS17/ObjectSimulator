@@ -12,4 +12,9 @@
     <TestingPlatformShowTestsFailure>true</TestingPlatformShowTestsFailure>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ObjectSimulator.BusinessLogic.Abstractions\ObjectSimulator.BusinessLogic.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\ObjectSimulator.BusinessLogic\ObjectSimulator.BusinessLogic.csproj" />
+  </ItemGroup>
+
 </Project>

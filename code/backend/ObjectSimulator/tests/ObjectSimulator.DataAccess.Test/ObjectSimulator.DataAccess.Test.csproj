@@ -12,4 +12,9 @@
     <TestingPlatformShowTestsFailure>true</TestingPlatformShowTestsFailure>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ObjectSimulator.DataAccess.Abstractions\ObjectSimulator.DataAccess.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\ObjectSimulator.DataAccess\ObjectSimulator.DataAccess.csproj" />
+  </ItemGroup>
+
 </Project>
