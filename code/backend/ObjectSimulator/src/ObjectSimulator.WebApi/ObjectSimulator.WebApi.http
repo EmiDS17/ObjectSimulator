@@ -1,6 +1,0 @@
-@ObjectSimulator.WebApi_HostAddress = http://localhost:5280
-
-GET {{ObjectSimulator.WebApi_HostAddress}}/weatherforecast/
-Accept: application/json
-
-###
