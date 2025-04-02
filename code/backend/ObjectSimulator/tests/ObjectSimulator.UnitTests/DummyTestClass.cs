@@ -30,5 +30,6 @@ public sealed class DummyTestClass
     [TestMethod]
     public void DummyTestMethod()
     {
+        Assert.IsTrue(true);
     }
 }
