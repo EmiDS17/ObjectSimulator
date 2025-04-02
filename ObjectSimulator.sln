@@ -15,9 +15,11 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.ViewModels"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.WebApi", "code\backend\ObjectSimulator\src\ObjectSimulator.WebApi\ObjectSimulator.WebApi.csproj", "{C7232CA6-23DA-5330-8033-F72AF6F57262}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.DataAccess.Test", "code\backend\ObjectSimulator\tests\ObjectSimulator.DataAccess.Test\ObjectSimulator.DataAccess.Test.csproj", "{A36890F1-555A-C139-1B52-C87D36EA209C}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.UnitTests", "code\backend\ObjectSimulator\tests\ObjectSimulator.UnitTests\ObjectSimulator.UnitTests.csproj", "{308AA5C5-61D3-47F0-9400-1AFD3E5EDD9E}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.BusinessLogic.Test", "code\backend\ObjectSimulator\tests\ObjectSimulator.BusinessLogic.Test\ObjectSimulator.BusinessLogic.Test.csproj", "{56C578FC-A556-3934-D585-AD7C34161D10}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.Domain", "code\backend\ObjectSimulator\src\ObjectSimulator.Domain\ObjectSimulator.Domain.csproj", "{CC209B05-4047-4845-96A1-4D1BF2A31DC5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.Factory", "code\backend\ObjectSimulator\src\ObjectSimulator.Factory\ObjectSimulator.Factory.csproj", "{7C0FB45E-B799-5F60-74D8-ED799F549308}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -49,14 +51,18 @@ Global
 		{C7232CA6-23DA-5330-8033-F72AF6F57262}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C7232CA6-23DA-5330-8033-F72AF6F57262}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C7232CA6-23DA-5330-8033-F72AF6F57262}.Release|Any CPU.Build.0 = Release|Any CPU
-		{A36890F1-555A-C139-1B52-C87D36EA209C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{A36890F1-555A-C139-1B52-C87D36EA209C}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{A36890F1-555A-C139-1B52-C87D36EA209C}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{A36890F1-555A-C139-1B52-C87D36EA209C}.Release|Any CPU.Build.0 = Release|Any CPU
-		{56C578FC-A556-3934-D585-AD7C34161D10}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{56C578FC-A556-3934-D585-AD7C34161D10}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{56C578FC-A556-3934-D585-AD7C34161D10}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{56C578FC-A556-3934-D585-AD7C34161D10}.Release|Any CPU.Build.0 = Release|Any CPU
+		{308AA5C5-61D3-47F0-9400-1AFD3E5EDD9E}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{308AA5C5-61D3-47F0-9400-1AFD3E5EDD9E}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{308AA5C5-61D3-47F0-9400-1AFD3E5EDD9E}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{308AA5C5-61D3-47F0-9400-1AFD3E5EDD9E}.Release|Any CPU.Build.0 = Release|Any CPU
+		{CC209B05-4047-4845-96A1-4D1BF2A31DC5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{CC209B05-4047-4845-96A1-4D1BF2A31DC5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{CC209B05-4047-4845-96A1-4D1BF2A31DC5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{CC209B05-4047-4845-96A1-4D1BF2A31DC5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7C0FB45E-B799-5F60-74D8-ED799F549308}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7C0FB45E-B799-5F60-74D8-ED799F549308}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7C0FB45E-B799-5F60-74D8-ED799F549308}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7C0FB45E-B799-5F60-74D8-ED799F549308}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

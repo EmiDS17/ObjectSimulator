@@ -13,8 +13,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\ObjectSimulator.DataAccess.Abstractions\ObjectSimulator.DataAccess.Abstractions.csproj" />
-    <ProjectReference Include="..\..\src\ObjectSimulator.DataAccess\ObjectSimulator.DataAccess.csproj" />
+    <Folder Include="BusinessLogic\" />
+    <Folder Include="DataAccess\" />
+    <Folder Include="WebApi\" />
   </ItemGroup>
 
 </Project>
