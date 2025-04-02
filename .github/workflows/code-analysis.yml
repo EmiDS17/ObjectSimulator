@@ -15,4 +15,3 @@ jobs:
     permissions: write-all
     with:
       solution-name: 'ObjectSimulator.sln'
-      solution-path: 'code/backend/ObjectSimulator'
