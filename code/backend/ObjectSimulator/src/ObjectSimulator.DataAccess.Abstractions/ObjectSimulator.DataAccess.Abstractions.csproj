@@ -6,4 +6,8 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\ObjectSimulator.Domain\ObjectSimulator.Domain.csproj" />
+  </ItemGroup>
+
 </Project>

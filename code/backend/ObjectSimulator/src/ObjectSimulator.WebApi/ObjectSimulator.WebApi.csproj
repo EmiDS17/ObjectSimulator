@@ -16,10 +16,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ObjectSimulator.BusinessLogic.Abstractions\ObjectSimulator.BusinessLogic.Abstractions.csproj" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Folder Include="Controllers\" />
+    <ProjectReference Include="..\ObjectSimulator.Domain\ObjectSimulator.Domain.csproj" />
   </ItemGroup>
 
 </Project>

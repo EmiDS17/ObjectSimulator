@@ -13,9 +13,15 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="BusinessLogic\" />
-    <Folder Include="DataAccess\" />
-    <Folder Include="WebApi\" />
+    <Folder Include="BusinessLogic.Tests\" />
+    <Folder Include="DataAccess.Tests\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ObjectSimulator.BusinessLogic.Abstractions\ObjectSimulator.BusinessLogic.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\ObjectSimulator.DataAccess.Abstractions\ObjectSimulator.DataAccess.Abstractions.csproj" />
+    <ProjectReference Include="..\..\src\ObjectSimulator.Domain\ObjectSimulator.Domain.csproj" />
+    <ProjectReference Include="..\..\src\ObjectSimulator.WebApi\ObjectSimulator.WebApi.csproj" />
   </ItemGroup>
 
 </Project>

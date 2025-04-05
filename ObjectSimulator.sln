@@ -11,8 +11,6 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.BusinessLog
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.BusinessLogic", "code\backend\ObjectSimulator\src\ObjectSimulator.BusinessLogic\ObjectSimulator.BusinessLogic.csproj", "{C58B7AE1-2B91-4A18-A270-FB9C66E70C6B}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.ViewModels", "code\backend\ObjectSimulator\src\ObjectSimulator.ViewModels\ObjectSimulator.ViewModels.csproj", "{7C3F5D84-A158-0B00-30BE-795350F3463A}"
-EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.WebApi", "code\backend\ObjectSimulator\src\ObjectSimulator.WebApi\ObjectSimulator.WebApi.csproj", "{C7232CA6-23DA-5330-8033-F72AF6F57262}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.UnitTests", "code\backend\ObjectSimulator\tests\ObjectSimulator.UnitTests\ObjectSimulator.UnitTests.csproj", "{308AA5C5-61D3-47F0-9400-1AFD3E5EDD9E}"
@@ -43,10 +41,6 @@ Global
 		{C58B7AE1-2B91-4A18-A270-FB9C66E70C6B}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C58B7AE1-2B91-4A18-A270-FB9C66E70C6B}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{C58B7AE1-2B91-4A18-A270-FB9C66E70C6B}.Release|Any CPU.Build.0 = Release|Any CPU
-		{7C3F5D84-A158-0B00-30BE-795350F3463A}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{7C3F5D84-A158-0B00-30BE-795350F3463A}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{7C3F5D84-A158-0B00-30BE-795350F3463A}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{7C3F5D84-A158-0B00-30BE-795350F3463A}.Release|Any CPU.Build.0 = Release|Any CPU
 		{C7232CA6-23DA-5330-8033-F72AF6F57262}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{C7232CA6-23DA-5330-8033-F72AF6F57262}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{C7232CA6-23DA-5330-8033-F72AF6F57262}.Release|Any CPU.ActiveCfg = Release|Any CPU
