@@ -47,6 +47,6 @@ public abstract class Method(
                    StringComparison.Ordinal)) { return false; }
         }
 
-        throw new NotImplementedException();
+        return true;
     }
 }
