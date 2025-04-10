@@ -25,6 +25,6 @@ public class CompositeMethod : Method
 
     public override void AddInnerMethod((string Source, Method Method) innerMethod)
     {
-        throw new NotImplementedException();
+        InnerMethods.Add(innerMethod);
     }
 }
