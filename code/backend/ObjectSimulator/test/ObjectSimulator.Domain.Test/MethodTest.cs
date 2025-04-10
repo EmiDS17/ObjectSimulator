@@ -87,4 +87,29 @@ public class MethodTest
         // Assert
         result.Should().BeFalse();
     }
+    
+    [TestMethod]
+    public void Equals_ShouldReturnFalse_When_OtherHasDifferentOrderOfParametersBasedOnType()
+    {
+        // Arrange
+        var param1 = _method.Parameters[0];
+        var param2 = _method.Parameters[1];
+        
+        var otherMethod = new CompositeMethod(
+            name: "TestMethod",
+            isAbstract: false,
+            isSealed: false,
+            returnSimulatedType: new SimulatedType("int"),
+            accessType: new Access("public"),
+            parameters: [param2, param1],
+            localVariables: null,
+            innerMethods: null
+        );
+
+        // Act
+        var result = _method.Equals(otherMethod);
+
+        // Assert
+        result.Should().BeFalse();
+    }
 }
