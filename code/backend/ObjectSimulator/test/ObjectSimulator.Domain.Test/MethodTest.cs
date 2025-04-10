@@ -65,4 +65,26 @@ public class MethodTest
         // Assert
         result.Should().BeFalse();
     }
+    
+    [TestMethod]
+    public void Equals_ShouldReturnFalse_When_OtherHasDifferentAmountOfParameters()
+    {
+        // Arrange
+        var otherMethod = new CompositeMethod(
+            name: "TestMethod",
+            isAbstract: false,
+            isSealed: false,
+            returnSimulatedType: new SimulatedType("int"),
+            accessType: new Access("public"),
+            parameters: [new Parameter("param1", new SimulatedType("int"))],
+            localVariables: null,
+            innerMethods: null
+        );
+
+        // Act
+        var result = _method.Equals(otherMethod);
+
+        // Assert
+        result.Should().BeFalse();
+    }
 }
