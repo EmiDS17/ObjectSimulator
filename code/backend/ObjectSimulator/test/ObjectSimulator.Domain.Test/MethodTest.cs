@@ -30,7 +30,7 @@ public class MethodTest
             innerMethods: null
         );
     }
-    
+
     [TestMethod]
     public void Equals_ShouldReturnFalse_When_OtherIsNull()
     {
@@ -43,7 +43,7 @@ public class MethodTest
         // Assert
         result.Should().BeFalse();
     }
-    
+
     [TestMethod]
     public void Equals_ShouldReturnFalse_When_OtherHasDifferentName()
     {
@@ -65,7 +65,7 @@ public class MethodTest
         // Assert
         result.Should().BeFalse();
     }
-    
+
     [TestMethod]
     public void Equals_ShouldReturnFalse_When_OtherHasDifferentAmountOfParameters()
     {
@@ -87,14 +87,14 @@ public class MethodTest
         // Assert
         result.Should().BeFalse();
     }
-    
+
     [TestMethod]
     public void Equals_ShouldReturnFalse_When_OtherHasDifferentOrderOfParametersBasedOnType()
     {
         // Arrange
         var param1 = _method.Parameters[0];
         var param2 = _method.Parameters[1];
-        
+
         var otherMethod = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
@@ -112,7 +112,7 @@ public class MethodTest
         // Assert
         result.Should().BeFalse();
     }
-    
+
     [TestMethod]
     public void Equals_ShouldReturnTrue_When_ConditionsAreMet()
     {
