@@ -22,4 +22,9 @@ public class CompositeMethod : Method
             accessType, parameters, localVariables, innerMethods)
     {
     }
+
+    public override void AddInnerMethod((string Source, Method Method) innerMethod)
+    {
+        throw new NotImplementedException();
+    }
 }

@@ -30,4 +30,6 @@ public abstract class Method(
     public List<LocalVariable> LocalVariables { get; set; } = localVariables ?? [];
 
     public List<(string Source, Method Method)> InnerMethods { get; set; } = innerMethods ?? [];
+
+    public abstract void AddInnerMethod((string Source, Method Method) innerMethod);
 }
