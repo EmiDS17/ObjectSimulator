@@ -112,4 +112,26 @@ public class MethodTest
         // Assert
         result.Should().BeFalse();
     }
+    
+    [TestMethod]
+    public void Equals_ShouldReturnTrue_When_ConditionsAreMet()
+    {
+        // Arrange
+        var otherMethod = new CompositeMethod(
+            name: "TestMethod",
+            isAbstract: false,
+            isSealed: false,
+            returnSimulatedType: new SimulatedType("int"),
+            accessType: new Access("public"),
+            parameters: _method.Parameters,
+            localVariables: null,
+            innerMethods: null
+        );
+
+        // Act
+        var result = _method.Equals(otherMethod);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 }
