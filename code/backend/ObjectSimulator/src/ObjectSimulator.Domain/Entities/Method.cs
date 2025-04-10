@@ -37,6 +37,8 @@ public abstract class Method(
     {
         if(other is null) { return false; }
 
+        if(!string.Equals(Name, other.Name, StringComparison.Ordinal)) { return false; }
+
         throw new NotImplementedException();
     }
 }
