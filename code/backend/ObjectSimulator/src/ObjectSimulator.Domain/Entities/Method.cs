@@ -35,6 +35,8 @@ public abstract class Method(
 
     public bool Equals(Method? other)
     {
+        if(other is null) { return false; }
+
         throw new NotImplementedException();
     }
 }
