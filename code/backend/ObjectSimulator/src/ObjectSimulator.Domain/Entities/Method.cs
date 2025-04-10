@@ -2,24 +2,32 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ObjectSimulator.Domain.Entities;
 
-public abstract class Method
+public abstract class Method(
+    string name,
+    bool isAbstract,
+    bool isSealed,
+    SimulatedType returnType,
+    Access accessType,
+    List<Parameter>? parameters,
+    List<LocalVariable>? localVariables,
+    List<(string Source, Method Method)>? innerMethods)
 {
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
 
-    public string Name { get; set; } = null!;
+    public string Name { get; set; } = name;
 
-    public bool IsAbstract { get; set; } = false;
+    public bool IsAbstract { get; set; } = isAbstract;
 
-    public bool IsSealed { get; set; } = false;
+    public bool IsSealed { get; set; } = isSealed;
 
-    public Type ReturnType { get; set; } = null!;
+    public SimulatedType ReturnType { get; set; } = returnType;
 
-    public Access AccessType { get; set; } = null!;
+    public Access AccessType { get; set; } = accessType;
 
-    public List<Parameter> Parameters { get; set; } = [];
+    public List<Parameter> Parameters { get; set; } = parameters ?? [];
 
-    public List<LocalVariable> LocalVariables { get; set; } = [];
+    public List<LocalVariable> LocalVariables { get; set; } = localVariables ?? [];
 
-    public List<(string Source, Method Method)> InnerMethods { get; set; } = [];
+    public List<(string Source, Method Method)> InnerMethods { get; set; } = innerMethods ?? [];
 }
