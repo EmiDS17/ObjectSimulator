@@ -39,6 +39,8 @@ public abstract class Method(
 
         if(!string.Equals(Name, other.Name, StringComparison.Ordinal)) { return false; }
 
+        if(Parameters.Count != other.Parameters.Count) { return false; }
+
         throw new NotImplementedException();
     }
 }
