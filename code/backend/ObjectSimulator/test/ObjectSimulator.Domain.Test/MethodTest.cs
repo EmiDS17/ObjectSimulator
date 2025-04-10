@@ -43,4 +43,26 @@ public class MethodTest
         // Assert
         result.Should().BeFalse();
     }
+    
+    [TestMethod]
+    public void Equals_ShouldReturnFalse_When_OtherHasDifferentName()
+    {
+        // Arrange
+        var otherMethod = new CompositeMethod(
+            name: "DifferentName",
+            isAbstract: false,
+            isSealed: false,
+            returnSimulatedType: new SimulatedType("int"),
+            accessType: new Access("public"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        );
+
+        // Act
+        var result = _method.Equals(otherMethod);
+
+        // Assert
+        result.Should().BeFalse();
+    }
 }
