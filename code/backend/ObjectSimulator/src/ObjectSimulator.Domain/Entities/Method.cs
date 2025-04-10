@@ -10,7 +10,7 @@ public abstract class Method(
     Access accessType,
     List<Parameter>? parameters,
     List<LocalVariable>? localVariables,
-    List<(string Source, Method Method)>? innerMethods)
+    List<(string Source, Method Method)>? innerMethods) : IEquatable<Method>
 {
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
@@ -32,4 +32,9 @@ public abstract class Method(
     public List<(string Source, Method Method)> InnerMethods { get; set; } = innerMethods ?? [];
 
     public abstract void AddInnerMethod((string Source, Method Method) innerMethod);
+
+    public bool Equals(Method? other)
+    {
+        throw new NotImplementedException();
+    }
 }
