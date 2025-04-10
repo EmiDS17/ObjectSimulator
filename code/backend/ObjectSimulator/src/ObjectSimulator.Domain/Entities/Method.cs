@@ -41,6 +41,12 @@ public abstract class Method(
 
         if(Parameters.Count != other.Parameters.Count) { return false; }
 
+        for(var i = 0; i < Parameters.Count; i++)
+        {
+            if(!string.Equals(Parameters[i].SimulatedType.Name, other.Parameters[i].SimulatedType.Name,
+                   StringComparison.Ordinal)) { return false; }
+        }
+
         throw new NotImplementedException();
     }
 }
