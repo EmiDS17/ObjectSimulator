@@ -19,6 +19,8 @@ public class LocalVariable() : IEquatable<LocalVariable>
 
     public bool Equals(LocalVariable? other)
     {
+        if(other is null) { return false; }
+
         throw new NotImplementedException();
     }
 }
