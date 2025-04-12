@@ -19,10 +19,6 @@ public class LocalVariable() : IEquatable<LocalVariable>
 
     public bool Equals(LocalVariable? other)
     {
-        if(other is null) { return false; }
-
-        if(!string.Equals(Name, other.Name, StringComparison.Ordinal)) { return false; }
-
-        return true;
+        return other is not null && string.Equals(Name, other.Name, StringComparison.Ordinal);
     }
 }
