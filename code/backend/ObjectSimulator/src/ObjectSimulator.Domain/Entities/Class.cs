@@ -34,4 +34,9 @@ public class Class()
     {
         Attributes.Add(simulatedAttribute);
     }
+    
+    public void AddMethod(Method method)
+    {
+        throw new NotImplementedException();
+    }
 }
