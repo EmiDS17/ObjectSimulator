@@ -42,4 +42,19 @@ public class SimulatedAttributeTest
         // Assert
         result.Should().BeFalse();
     }
+
+    [TestMethod]
+    public void Equals_ShouldReturnTrue_When_OtherHasSameName()
+    {
+        // Arrange
+        var name = _simulatedAttribute.Name;
+        var otherSimulatedAttribute =
+            new SimulatedAttribute(name, new SimulatedType("int"), new Access("private"));
+
+        // Act
+        var result = _simulatedAttribute.Equals(otherSimulatedAttribute);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 }
