@@ -23,6 +23,6 @@ public class LocalVariable() : IEquatable<LocalVariable>
 
         if(!string.Equals(Name, other.Name, StringComparison.Ordinal)) { return false; }
 
-        throw new NotImplementedException();
+        return true;
     }
 }
