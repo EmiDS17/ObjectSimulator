@@ -22,6 +22,8 @@ public class SimulatedAttribute() : IEquatable<SimulatedAttribute>
 
     public bool Equals(SimulatedAttribute? other)
     {
+        if(other is null) { return false; }
+
         throw new NotImplementedException();
     }
 }
