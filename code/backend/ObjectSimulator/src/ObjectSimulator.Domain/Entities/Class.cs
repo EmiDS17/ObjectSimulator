@@ -1,28 +1,26 @@
-using System.ComponentModel.DataAnnotations.Schema;
-
 namespace ObjectSimulator.Domain.Entities;
 
-public class Class()
+public class Class : SimulatedType
 {
-    [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-    public int Id { get; set; }
-
-    public string Name { get; set; } = null!;
-
     public bool IsAbstract { get; set; }
 
     public bool IsSealed { get; set; }
 
     public Class? BaseClass { get; set; }
 
-    public List<SimulatedAttribute> Attributes { get; } = null!;
+    public List<SimulatedAttribute> Attributes { get; }
 
-    public List<Method> Methods { get; } = null!;
+    public List<Method> Methods { get; }
+
+    public Class() : base("ClassName")
+    {
+        Attributes = [];
+        Methods = [];
+    }
 
     public Class(string name, bool isAbstract, bool isSealed, Class? baseClass, List<SimulatedAttribute>? attributes = null,
-        List<Method>? methods = null) : this()
+        List<Method>? methods = null) : base(name)
     {
-        Name = name;
         IsAbstract = isAbstract;
         IsSealed = isSealed;
         BaseClass = baseClass;
