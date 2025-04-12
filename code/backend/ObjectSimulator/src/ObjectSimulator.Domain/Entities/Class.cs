@@ -37,6 +37,6 @@ public class Class()
     
     public void AddMethod(Method method)
     {
-        throw new NotImplementedException();
+        Methods.Add(method);
     }
 }
