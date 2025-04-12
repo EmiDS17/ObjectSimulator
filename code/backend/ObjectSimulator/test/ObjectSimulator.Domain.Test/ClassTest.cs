@@ -22,7 +22,7 @@ public class ClassTest
             methods: null
         );
     }
-    
+
     [TestMethod]
     public void AddAttribute_ShouldAddAttribute()
     {
@@ -40,7 +40,7 @@ public class ClassTest
         _class.Attributes[0].SimulatedType.Should().Be(simulatedAttribute.SimulatedType);
         _class.Attributes[0].AccessType.Should().Be(simulatedAttribute.AccessType);
     }
-    
+
     [TestMethod]
     public void AddMethod_ShouldAddMethod()
     {

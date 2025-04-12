@@ -34,7 +34,7 @@ public class Class()
     {
         Attributes.Add(simulatedAttribute);
     }
-    
+
     public void AddMethod(Method method)
     {
         Methods.Add(method);
