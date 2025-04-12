@@ -1,3 +1,4 @@
+using FluentAssertions;
 using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.Domain.Test;
@@ -20,5 +21,23 @@ public class ClassTest
             attributes: null,
             methods: null
         );
+    }
+    
+    [TestMethod]
+    public void AddAttribute_ShouldAddAttribute()
+    {
+        // Arrange
+        var simulatedType = new SimulatedType("int");
+        var accessType = new Access("public");
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", simulatedType, accessType);
+
+        // Act
+        _class.AddAttribute(simulatedAttribute);
+
+        // Assert
+        _class.Attributes.Should().HaveCount(1);
+        _class.Attributes[0].Name.Should().Be(simulatedAttribute.Name);
+        _class.Attributes[0].SimulatedType.Should().Be(simulatedAttribute.SimulatedType);
+        _class.Attributes[0].AccessType.Should().Be(simulatedAttribute.AccessType);
     }
 }

@@ -29,4 +29,9 @@ public class Class()
         Attributes = attributes ?? [];
         Methods = methods ?? [];
     }
+
+    public void AddAttribute(SimulatedAttribute simulatedAttribute)
+    {
+        throw new NotImplementedException();
+    }
 }
