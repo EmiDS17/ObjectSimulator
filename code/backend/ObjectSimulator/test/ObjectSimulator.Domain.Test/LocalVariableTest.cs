@@ -40,4 +40,18 @@ public class LocalVariableTest
         // Assert
         result.Should().BeFalse();
     }
+    
+    [TestMethod]
+    public void Equals_ShouldReturnTrue_When_OtherHasSameName()
+    {
+        // Arrange
+        var name = _localVariable.Name;
+        var otherVariable = new LocalVariable(name, new SimulatedType("int"));
+
+        // Act
+        var result = _localVariable.Equals(otherVariable);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 }
