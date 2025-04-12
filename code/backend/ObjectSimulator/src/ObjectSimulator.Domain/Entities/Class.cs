@@ -15,9 +15,9 @@ public class Class()
 
     public Class? BaseClass { get; set; }
 
-    public List<SimulatedAttribute> Attributes { get; set; } = null!;
+    public List<SimulatedAttribute> Attributes { get; } = null!;
 
-    public List<Method> Methods { get; set; } = null!;
+    public List<Method> Methods { get; } = null!;
 
     public Class(string name, bool isAbstract, bool isSealed, Class? baseClass, List<SimulatedAttribute>? attributes = null,
         List<Method>? methods = null) : this()

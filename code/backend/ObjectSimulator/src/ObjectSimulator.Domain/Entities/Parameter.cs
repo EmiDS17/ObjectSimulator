@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ObjectSimulator.Domain.Entities;
 
-public class Parameter()
+public class Parameter() : IEquatable<Parameter>
 {
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
@@ -15,5 +15,10 @@ public class Parameter()
     {
         Name = name;
         SimulatedType = simulatedType;
+    }
+
+    public bool Equals(Parameter? other)
+    {
+        throw new NotImplementedException();
     }
 }
