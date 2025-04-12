@@ -26,6 +26,6 @@ public class SimulatedAttribute() : IEquatable<SimulatedAttribute>
 
         if(!string.Equals(Name, other.Name, StringComparison.Ordinal)) { return false; }
 
-        throw new NotImplementedException();
+        return true;
     }
 }
