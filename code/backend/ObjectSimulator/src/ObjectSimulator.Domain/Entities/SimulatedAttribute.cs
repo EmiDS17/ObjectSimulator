@@ -22,10 +22,6 @@ public class SimulatedAttribute() : IEquatable<SimulatedAttribute>
 
     public bool Equals(SimulatedAttribute? other)
     {
-        if(other is null) { return false; }
-
-        if(!string.Equals(Name, other.Name, StringComparison.Ordinal)) { return false; }
-
-        return true;
+        return other is not null && string.Equals(Name, other.Name, StringComparison.Ordinal);
     }
 }
