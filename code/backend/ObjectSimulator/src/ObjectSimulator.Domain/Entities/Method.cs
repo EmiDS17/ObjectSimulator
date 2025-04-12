@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using System.Diagnostics.CodeAnalysis;
 
 namespace ObjectSimulator.Domain.Entities;
 
@@ -12,6 +13,7 @@ public abstract class Method(
     List<LocalVariable>? localVariables,
     List<(string Source, Method Method)>? innerMethods) : IEquatable<Method>
 {
+    [ExcludeFromCodeCoverage]
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
 
