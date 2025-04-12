@@ -117,8 +117,9 @@ public class MethodTest
     public void Equals_ShouldReturnTrue_When_ConditionsAreMet()
     {
         // Arrange
+        var name = _method.Name;
         var otherMethod = new CompositeMethod(
-            name: "TestMethod",
+            name: name,
             isAbstract: false,
             isSealed: false,
             returnSimulatedType: new SimulatedType("int"),
