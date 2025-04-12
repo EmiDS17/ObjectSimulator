@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ObjectSimulator.Domain.Entities;
 
-public class Attribute()
+public class SimulatedAttribute()
 {
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
@@ -13,7 +13,7 @@ public class Attribute()
 
     public Access AccessType { get; set; } = null!;
 
-    public Attribute(string name, SimulatedType simulatedType, Access accessType) : this()
+    public SimulatedAttribute(string name, SimulatedType simulatedType, Access accessType) : this()
     {
         Name = name;
         SimulatedType = simulatedType;
