@@ -15,21 +15,21 @@ public abstract class Method(
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
 
-    public string Name { get; set; } = name;
+    public string Name { get; } = name;
 
-    public bool IsAbstract { get; set; } = isAbstract;
+    public bool IsAbstract { get; } = isAbstract;
 
-    public bool IsSealed { get; set; } = isSealed;
+    public bool IsSealed { get; } = isSealed;
 
     public SimulatedType ReturnType { get; set; } = returnType;
 
-    public Access AccessType { get; set; } = accessType;
+    public Access AccessType { get; } = accessType;
 
-    public List<Parameter> Parameters { get; set; } = parameters ?? [];
+    public List<Parameter> Parameters { get; } = parameters ?? [];
 
-    public List<LocalVariable> LocalVariables { get; set; } = localVariables ?? [];
+    public List<LocalVariable> LocalVariables { get; } = localVariables ?? [];
 
-    public List<(string Source, Method Method)> InnerMethods { get; set; } = innerMethods ?? [];
+    public List<(string Source, Method Method)> InnerMethods { get; } = innerMethods ?? [];
 
     public abstract void AddInnerMethod((string Source, Method Method) innerMethod);
 
