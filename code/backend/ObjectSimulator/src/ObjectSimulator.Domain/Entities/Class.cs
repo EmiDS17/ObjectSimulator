@@ -1,7 +1,14 @@
+using System.ComponentModel.DataAnnotations.Schema;
+
 namespace ObjectSimulator.Domain.Entities;
 
 public class Class()
 {
+    [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public int Id { get; set; }
+
+    public string Name { get; set; } = null!;
+
     public bool IsAbstract { get; set; }
 
     public bool IsSealed { get; set; }
@@ -12,8 +19,10 @@ public class Class()
 
     public List<Method> Methods { get; set; } = null!;
 
-    public Class(bool isAbstract, bool isSealed, Class? baseClass, List<SimulatedAttribute>? attributes, List<Method>? methods) : this()
+    public Class(string name, bool isAbstract, bool isSealed, Class? baseClass, List<SimulatedAttribute>? attributes = null,
+        List<Method>? methods = null) : this()
     {
+        Name = name;
         IsAbstract = isAbstract;
         IsSealed = isSealed;
         BaseClass = baseClass;
