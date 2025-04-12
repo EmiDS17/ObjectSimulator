@@ -23,6 +23,6 @@ public class Parameter() : IEquatable<Parameter>
 
         if(!string.Equals(Name, other.Name, StringComparison.Ordinal)) { return false; }
 
-        throw new NotImplementedException();
+        return true;
     }
 }
