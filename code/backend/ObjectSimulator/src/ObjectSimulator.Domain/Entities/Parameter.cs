@@ -19,6 +19,7 @@ public class Parameter() : IEquatable<Parameter>
 
     public bool Equals(Parameter? other)
     {
+        if(other is null) { return false; }
         throw new NotImplementedException();
     }
 }
