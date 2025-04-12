@@ -1,0 +1,31 @@
+using FluentAssertions;
+using ObjectSimulator.Domain.Entities;
+
+namespace ObjectSimulator.Domain.Test;
+
+[TestClass]
+public class SimulatedAttributeTest
+{
+    private SimulatedAttribute _simulatedAttribute = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        var simulatedType = new SimulatedType("int");
+        var accessType = new Access("public");
+        _simulatedAttribute = new SimulatedAttribute("TestAttribute", simulatedType, accessType);
+    }
+
+    [TestMethod]
+    public void Equals_ShouldReturnFalse_When_OtherIsNull()
+    {
+        // Arrange
+        SimulatedAttribute? other = null;
+
+        // Act
+        var result = _simulatedAttribute.Equals(other);
+
+        // Assert
+        result.Should().BeFalse();
+    }
+}

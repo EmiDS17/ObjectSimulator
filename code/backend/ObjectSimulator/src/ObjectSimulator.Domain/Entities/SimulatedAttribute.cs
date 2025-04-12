@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ObjectSimulator.Domain.Entities;
 
-public class SimulatedAttribute()
+public class SimulatedAttribute() : IEquatable<SimulatedAttribute>
 {
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
@@ -18,5 +18,10 @@ public class SimulatedAttribute()
         Name = name;
         SimulatedType = simulatedType;
         AccessType = accessType;
+    }
+
+    public bool Equals(SimulatedAttribute? other)
+    {
+        throw new NotImplementedException();
     }
 }
