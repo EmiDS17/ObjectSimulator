@@ -7,14 +7,14 @@ namespace ObjectSimulator.Domain.Test;
 public class ParameterTest
 {
     private Parameter _parameter = null!;
-    
+
     [TestInitialize]
     public void Setup()
     {
         var simulatedType = new SimulatedType("int");
         _parameter = new Parameter("param1", simulatedType);
     }
-    
+
     [TestMethod]
     public void Equals_ShouldReturnFalse_When_OtherIsNull()
     {
@@ -27,7 +27,7 @@ public class ParameterTest
         // Assert
         result.Should().BeFalse();
     }
-    
+
     [TestMethod]
     public void Equals_ShouldReturnFalse_When_OtherHasDifferentName()
     {
@@ -40,7 +40,7 @@ public class ParameterTest
         // Assert
         result.Should().BeFalse();
     }
-    
+
     [TestMethod]
     public void Equals_ShouldReturnTrue_When_OtherHasSameName()
     {
