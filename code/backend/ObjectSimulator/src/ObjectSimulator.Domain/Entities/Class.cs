@@ -32,6 +32,6 @@ public class Class()
 
     public void AddAttribute(SimulatedAttribute simulatedAttribute)
     {
-        throw new NotImplementedException();
+        Attributes.Add(simulatedAttribute);
     }
 }
