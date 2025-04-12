@@ -27,4 +27,17 @@ public class ParameterTest
         // Assert
         result.Should().BeFalse();
     }
+    
+    [TestMethod]
+    public void Equals_ShouldReturnFalse_When_OtherHasDifferentName()
+    {
+        // Arrange
+        var otherParameter = new Parameter("param2", new SimulatedType("int"));
+
+        // Act
+        var result = _parameter.Equals(otherParameter);
+
+        // Assert
+        result.Should().BeFalse();
+    }
 }
