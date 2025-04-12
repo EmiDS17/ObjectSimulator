@@ -40,7 +40,7 @@ public class LocalVariableTest
         // Assert
         result.Should().BeFalse();
     }
-    
+
     [TestMethod]
     public void Equals_ShouldReturnTrue_When_OtherHasSameName()
     {
