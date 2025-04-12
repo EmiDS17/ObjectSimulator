@@ -2,7 +2,7 @@ using System.ComponentModel.DataAnnotations.Schema;
 
 namespace ObjectSimulator.Domain.Entities;
 
-public class LocalVariable()
+public class LocalVariable() : IEquatable<LocalVariable>
 {
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
@@ -15,5 +15,10 @@ public class LocalVariable()
     {
         Name = name;
         SimulatedType = simulatedType;
+    }
+
+    public bool Equals(LocalVariable? other)
+    {
+        throw new NotImplementedException();
     }
 }
