@@ -1,0 +1,55 @@
+using System.ComponentModel.DataAnnotations.Schema;
+using System.Diagnostics.CodeAnalysis;
+
+namespace ObjectSimulator.Domain.Entities;
+
+public abstract class Method(
+    string name,
+    bool isAbstract,
+    bool isSealed,
+    SimulatedType returnType,
+    Access accessType,
+    List<Parameter>? parameters,
+    List<LocalVariable>? localVariables,
+    List<(string Source, Method Method)>? innerMethods) : IEquatable<Method>
+{
+    [ExcludeFromCodeCoverage]
+    [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
+    public int Id { get; init; }
+
+    public string Name { get; } = name;
+
+    public bool IsAbstract { get; } = isAbstract;
+
+    public bool IsSealed { get; } = isSealed;
+
+    public SimulatedType ReturnType { get; set; } = returnType;
+
+    public Access AccessType { get; } = accessType;
+
+    public List<Parameter> Parameters { get; } = parameters ?? [];
+
+    public List<LocalVariable> LocalVariables { get; } = localVariables ?? [];
+
+    public List<(string Source, Method Method)> InnerMethods { get; } = innerMethods ?? [];
+
+    public abstract void AddInnerMethod((string Source, Method Method) innerMethod);
+
+    public bool Equals(Method? other)
+    {
+        if(other is null) { return false; }
+
+        if(!string.Equals(Name, other.Name, StringComparison.Ordinal)) { return false; }
+
+        var count = Parameters.Count;
+        if(count != other.Parameters.Count) { return false; }
+
+        for(var i = 0; i < count; i++)
+        {
+            if(!string.Equals(Parameters[i].SimulatedType.Name, other.Parameters[i].SimulatedType.Name,
+                   StringComparison.Ordinal)) { return false; }
+        }
+
+        return true;
+    }
+}
