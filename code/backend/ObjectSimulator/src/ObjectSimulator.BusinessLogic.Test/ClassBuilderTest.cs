@@ -106,6 +106,5 @@ public class ClassBuilderTest
         result.Should().Throw<ArgumentException>();
     }
     
-    
     #endregion
 }

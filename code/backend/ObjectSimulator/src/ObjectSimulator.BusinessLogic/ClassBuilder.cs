@@ -40,6 +40,12 @@ public class ClassBuilder : IClassBuilder
         Access accessType
     )
     {
+        if(string.IsNullOrWhiteSpace(name))
+        {
+            throw new ArgumentException("Attribute name cannot be null or whitespace.");
+        }
+        
+        
         var simulatedAttribute = new SimulatedAttribute(
             name: name,
             simulatedType: simulatedType,
