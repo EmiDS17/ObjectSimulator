@@ -19,6 +19,10 @@ public class ClassBuilder : IClassBuilder
         Class? baseClass
     )
     {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            throw new Exception("Class name cannot be null or whitespace.");
+        }
         
         _class = new Class(
             name: name,
