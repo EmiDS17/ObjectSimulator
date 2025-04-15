@@ -8,6 +8,9 @@ public class ClassBuilderTest
 {
     private ClassBuilder _classBuilder = null!;
     private Class? _baseClass;
+    private string? _name;
+    private bool? _isAbstract;
+    private bool? _isSealed;
     
     [TestInitialize]
     
@@ -15,6 +18,9 @@ public class ClassBuilderTest
     {
         _classBuilder = new ClassBuilder();
          _baseClass = new Class("Object", false, false, null);
+         _name = "TestClass";
+         _isAbstract = false;
+         _isSealed = false;
     }
 
     #region SetInitialValues
@@ -57,5 +63,11 @@ public class ClassBuilderTest
         result.Should().Throw<Exception>();
     }
 
+    #endregion
+    
+    #region AddAttribute
+    
+    
+    
     #endregion
 }
