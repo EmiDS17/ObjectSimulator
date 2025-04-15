@@ -11,7 +11,7 @@ public abstract class Method(
     Access accessType,
     List<Parameter>? parameters,
     List<LocalVariable>? localVariables,
-    List<(string Source, Method Method)>? innerMethods) : IEquatable<Method>
+    List<InnerMethodLink>? innerMethods) : IEquatable<Method>
 {
     [ExcludeFromCodeCoverage]
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -31,9 +31,9 @@ public abstract class Method(
 
     public List<LocalVariable> LocalVariables { get; } = localVariables ?? [];
 
-    public List<(string Source, Method Method)> InnerMethods { get; } = innerMethods ?? [];
+    public List<InnerMethodLink> InnerMethods { get; } = innerMethods ?? [];
 
-    public abstract void AddInnerMethod((string Source, Method Method) innerMethod);
+    public abstract void AddInnerMethod(string source, Method innerMethod);
 
     public bool Equals(Method? other)
     {
