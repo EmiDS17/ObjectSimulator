@@ -106,5 +106,21 @@ public class ClassBuilderTest
         result.Should().Throw<ArgumentException>();
     }
     
+    
+    [TestMethod]
+    public void AddAttribute_ShouldThrowExceptionIfSimulatedTypeIsNull()
+    {
+        // Arrange
+        _classBuilder.setInitialValues(_name, _isAbstract, _isSealed, _baseClass);
+        var name = "TestAttribute";
+        var accessType = new Access("public");
+        
+        // Act
+        var result = () => _classBuilder.addAttribute(name, null, accessType);
+        
+        // Assert
+        result.Should().Throw<ArgumentException>();
+    }
+    
     #endregion
 }
