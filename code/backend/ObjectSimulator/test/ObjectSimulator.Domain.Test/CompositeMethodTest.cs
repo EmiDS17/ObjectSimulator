@@ -40,7 +40,7 @@ public class CompositeMethodTest
             localVariables: null,
             innerMethods: null
         );
-        
+
         var source = "source";
 
         // Act

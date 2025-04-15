@@ -12,9 +12,9 @@ internal sealed class DbContextBuilder
         var options = new DbContextOptionsBuilder<TestDbContext>()
             .UseSqlite(Connection)
             .Options;
-        
+
         Connection.Open();
-        
+
         return new TestDbContext(options);
     }
 }
