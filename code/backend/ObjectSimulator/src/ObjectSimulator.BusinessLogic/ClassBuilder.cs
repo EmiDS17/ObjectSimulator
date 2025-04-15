@@ -45,6 +45,11 @@ public class ClassBuilder : IClassBuilder
             throw new ArgumentException("Attribute name cannot be null or whitespace.");
         }
         
+        if(simulatedType == null)
+        {
+            throw new ArgumentException(nameof(simulatedType), "Simulated type cannot be null.");
+        }
+        
         
         var simulatedAttribute = new SimulatedAttribute(
             name: name,
