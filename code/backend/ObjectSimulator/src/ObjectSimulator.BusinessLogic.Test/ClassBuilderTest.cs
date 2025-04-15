@@ -40,5 +40,22 @@ public class ClassBuilderTest
         simulatedClass.BaseClass.Should().Be(_baseClass);
     }
 
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [DataRow(" ")]
+    public void SetInitialValues_ShouldThrowExceptionIfNameIsNullOrWhiteSpace(string name)
+    {
+        // Arrange
+        var isAbstract = false;
+        var isSealed = false;
+        
+        // Act
+        var result = () => _classBuilder.setInitialValues(name,isAbstract,isSealed,_baseClass);
+        
+        // Assert
+        result.Should().Throw<Exception>();
+    }
+
     #endregion
 }
