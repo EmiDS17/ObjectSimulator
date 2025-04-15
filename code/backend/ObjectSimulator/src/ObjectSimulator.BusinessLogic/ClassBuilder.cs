@@ -6,12 +6,12 @@ namespace ObjectSimulator.BusinessLogic;
 public class ClassBuilder : IClassBuilder
 {
     private Class _class = null!;
-    
+
     public void reset()
     {
         _class = null!;
     }
-    
+
     public void setInitialValues(
         string name,
         bool isAbstract,
@@ -19,11 +19,11 @@ public class ClassBuilder : IClassBuilder
         Class? baseClass
     )
     {
-        if (string.IsNullOrWhiteSpace(name))
+        if(string.IsNullOrWhiteSpace(name))
         {
             throw new Exception("Class name cannot be null or whitespace.");
         }
-        
+
         _class = new Class(
             name: name,
             isAbstract: isAbstract,
@@ -33,7 +33,7 @@ public class ClassBuilder : IClassBuilder
             methods: []
         );
     }
-    
+
     public void addAttribute(
         string name,
         SimulatedType simulatedType,
@@ -44,22 +44,27 @@ public class ClassBuilder : IClassBuilder
         {
             throw new ArgumentException("Attribute name cannot be null or whitespace.");
         }
-        
+
         if(simulatedType == null)
         {
             throw new ArgumentException(nameof(simulatedType), "Simulated type cannot be null.");
         }
-        
-        
+
+        if(accessType == null)
+        {
+            throw new ArgumentException(nameof(accessType), "Access type cannot be null.");
+        }
+
+
         var simulatedAttribute = new SimulatedAttribute(
             name: name,
             simulatedType: simulatedType,
             accessType: accessType
         );
-        
+
         _class.AddAttribute(simulatedAttribute);
     }
-    
+
     public void addMethod(
         string name,
         bool isAbstract,
@@ -73,7 +78,7 @@ public class ClassBuilder : IClassBuilder
     {
         throw new NotImplementedException();
     }
-    
+
     public Class getClass()
     {
         return _class;
