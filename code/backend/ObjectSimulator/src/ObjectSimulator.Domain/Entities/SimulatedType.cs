@@ -9,10 +9,18 @@ public class SimulatedType()
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
 
-    public string Name { get; set; } = null!;
+    public string Name { get; } = null!;
 
-    public SimulatedType(string name) : this()
+    public List<Method> Methods { get; } = [];
+
+    public SimulatedType(string name, List<Method>? methods = null) : this()
     {
         Name = name;
+        Methods = methods ?? [];
+    }
+
+    public void AddMethod(Method method)
+    {
+        Methods.Add(method);
     }
 }
