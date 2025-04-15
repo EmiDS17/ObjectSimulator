@@ -88,6 +88,24 @@ public class ClassBuilderTest
         simulatedClass.Attributes[0].AccessType.Should().Be(accessType);
     }
     
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [DataRow(" ")]
+    public void AddAttribute_ShouldThrowExceptionIfNameIsNullOrWhiteSpace(string name)
+    {
+        // Arrange
+        _classBuilder.setInitialValues(_name, _isAbstract, _isSealed, _baseClass);
+        var simulatedType = new SimulatedType("int");
+        var accessType = new Access("public");
+        
+        // Act
+        var result = () => _classBuilder.addAttribute(name, simulatedType, accessType);
+        
+        // Assert
+        result.Should().Throw<ArgumentException>();
+    }
+    
     
     #endregion
 }
