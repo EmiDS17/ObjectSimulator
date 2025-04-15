@@ -54,7 +54,11 @@ public class ClassBuilder : IClassBuilder
         {
             throw new ArgumentException(nameof(accessType), "Access type cannot be null.");
         }
-
+        
+        if(_class == null)
+        {
+            throw new NullReferenceException("Class not initialized. Please call setInitialValues first.");
+        }
 
         var simulatedAttribute = new SimulatedAttribute(
             name: name,
