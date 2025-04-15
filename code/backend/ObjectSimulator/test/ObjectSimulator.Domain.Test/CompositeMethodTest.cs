@@ -40,14 +40,15 @@ public class CompositeMethodTest
             localVariables: null,
             innerMethods: null
         );
-        var innerMethodTuple = (Source: "parameterName", Method: innerMethod);
+        
+        var source = "source";
 
         // Act
-        _compositeMethod.AddInnerMethod(innerMethodTuple);
+        _compositeMethod.AddInnerMethod(source, innerMethod);
 
         // Assert
         _compositeMethod.InnerMethods.Should().HaveCount(1);
-        _compositeMethod.InnerMethods[0].Source.Should().Be(innerMethodTuple.Source);
-        _compositeMethod.InnerMethods[0].Method.Should().Be(innerMethod);
+        _compositeMethod.InnerMethods[0].Source.Should().Be(source);
+        _compositeMethod.InnerMethods[0].InnerMethod.Should().Be(innerMethod);
     }
 }

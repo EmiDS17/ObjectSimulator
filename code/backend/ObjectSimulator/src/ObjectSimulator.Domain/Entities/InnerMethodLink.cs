@@ -3,7 +3,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace ObjectSimulator.Domain.Entities;
 
-public class InnerMethodTuple()
+public class InnerMethodLink()
 {
     [ExcludeFromCodeCoverage]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -17,7 +17,7 @@ public class InnerMethodTuple()
     public int InnerMethodId { get; set; }
     public Method InnerMethod { get; set; } = null!;
 
-    public InnerMethodTuple(string source, Method parentMethod, Method innerMethod) : this()
+    public InnerMethodLink(string source, Method parentMethod, Method innerMethod) : this()
     {
         Source = source;
         ParentMethod = parentMethod;
