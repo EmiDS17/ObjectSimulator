@@ -8,13 +8,13 @@ public class ClassBuilderTest
 {
     private ClassBuilder _classBuilder = null!;
     private Class? _baseClass;
-    private string? _name;
-    private bool? _isAbstract;
-    private bool? _isSealed;
+    private string _name = "";
+    private bool _isAbstract;
+    private bool _isSealed;
     
     [TestInitialize]
     
-    public void setup()
+    public void Setup()
     {
         _classBuilder = new ClassBuilder();
          _baseClass = new Class("Object", false, false, null);
@@ -72,6 +72,7 @@ public class ClassBuilderTest
     public void AddAttribute_ShouldAddAttribute()
     {
         // Arrange
+        _classBuilder.setInitialValues(_name, _isAbstract, _isSealed, _baseClass);
         var name = "TestAttribute";
         var simulatedType = new SimulatedType("int");
         var accessType = new Access("public");

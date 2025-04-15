@@ -40,7 +40,13 @@ public class ClassBuilder : IClassBuilder
         Access accessType
     )
     {
-        throw new NotImplementedException();
+        var simulatedAttribute = new SimulatedAttribute(
+            name: name,
+            simulatedType: simulatedType,
+            accessType: accessType
+        );
+        
+        _class.AddAttribute(simulatedAttribute);
     }
     
     public void addMethod(
