@@ -138,5 +138,21 @@ public class ClassBuilderTest
         result.Should().Throw<ArgumentException>();
     }
     
+    [TestMethod]
+    
+    public void AddAttribute_ShouldThrowExceptionIfClassNotInitialized()
+    {
+        // Arrange
+        var name = "TestAttribute";
+        var simulatedType = new SimulatedType("int");
+        var accessType = new Access("public");
+        
+        // Act
+        var result = () => _classBuilder.addAttribute(name, simulatedType, accessType);
+        
+        // Assert
+        result.Should().Throw<NullReferenceException>().WithMessage("Class not initialized. Please call setInitialValues first.");
+    }
+    
     #endregion
 }
