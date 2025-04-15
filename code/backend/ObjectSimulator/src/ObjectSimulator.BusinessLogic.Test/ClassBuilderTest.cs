@@ -67,6 +67,25 @@ public class ClassBuilderTest
     
     #region AddAttribute
     
+    [TestMethod]
+    
+    public void AddAttribute_ShouldAddAttribute()
+    {
+        // Arrange
+        var name = "TestAttribute";
+        var simulatedType = new SimulatedType("int");
+        var accessType = new Access("public");
+        
+        // Act
+        _classBuilder.addAttribute(name, simulatedType, accessType);
+        
+        // Assert
+        var simulatedClass = _classBuilder.getClass();
+        simulatedClass.Attributes.Should().HaveCount(1);
+        simulatedClass.Attributes[0].Name.Should().Be(name);
+        simulatedClass.Attributes[0].SimulatedType.Should().Be(simulatedType);
+        simulatedClass.Attributes[0].AccessType.Should().Be(accessType);
+    }
     
     
     #endregion
