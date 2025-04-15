@@ -19,7 +19,15 @@ public class ClassBuilder : IClassBuilder
         Class? baseClass
     )
     {
-        throw new NotImplementedException();
+        
+        _class = new Class(
+            name: name,
+            isAbstract: isAbstract,
+            isSealed: isSealed,
+            baseClass: baseClass,
+            attributes: [],
+            methods: []
+        );
     }
     
     public void addAttribute(
