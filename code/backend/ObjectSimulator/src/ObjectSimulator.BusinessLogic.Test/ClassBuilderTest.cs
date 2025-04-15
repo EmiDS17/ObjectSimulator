@@ -60,7 +60,7 @@ public class ClassBuilderTest
         var result = () => _classBuilder.setInitialValues(name,isAbstract,isSealed,_baseClass);
         
         // Assert
-        result.Should().Throw<Exception>();
+        result.Should().Throw<ArgumentException>();
     }
 
     #endregion

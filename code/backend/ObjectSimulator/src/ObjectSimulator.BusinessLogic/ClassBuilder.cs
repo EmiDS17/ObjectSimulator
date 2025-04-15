@@ -21,7 +21,7 @@ public class ClassBuilder : IClassBuilder
     {
         if(string.IsNullOrWhiteSpace(name))
         {
-            throw new Exception("Class name cannot be null or whitespace.");
+            throw new ArgumentException("Class name cannot be null or whitespace.");
         }
 
         _class = new Class(
