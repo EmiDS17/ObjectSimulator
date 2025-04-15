@@ -1,12 +1,29 @@
+using Microsoft.EntityFrameworkCore;
+using ObjectSimulator.DataAccess;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
+var services = builder.Services;
+var configuration = builder.Configuration;
 
-builder.Services.AddControllers();
+services.AddControllers();
 
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+services.AddEndpointsApiExplorer();
+services.AddSwaggerGen();
+
+var objectSimulatorConnectionString = configuration.GetConnectionString("ObjectSimulator");
+if(string.IsNullOrEmpty(objectSimulatorConnectionString))
+{
+    throw new InvalidOperationException("ObjectSimulator connection string is missing.");
+}
+
+services.AddDbContext<ObjectSimulatorDbContext>(options =>
+{
+    options.UseSqlServer(objectSimulatorConnectionString,
+        sqlOptions => sqlOptions.EnableRetryOnFailure());
+});
 
 var app = builder.Build();
 

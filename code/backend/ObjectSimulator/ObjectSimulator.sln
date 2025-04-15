@@ -29,6 +29,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.Domain.Test
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.BusinessLogic.Test", "src\ObjectSimulator.BusinessLogic.Test\ObjectSimulator.BusinessLogic.Test.csproj", "{8528C161-A7C2-49DA-8FBB-F97348993D98}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.DataAccess.Test", "test\ObjectSimulator.DataAccess.Test\ObjectSimulator.DataAccess.Test.csproj", "{B1E4FBC1-F48E-475C-897A-235096063315}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -75,10 +77,6 @@ Global
 		{5ECBB43B-AC16-4E05-8C31-19A82140E6C4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{5ECBB43B-AC16-4E05-8C31-19A82140E6C4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{5ECBB43B-AC16-4E05-8C31-19A82140E6C4}.Release|Any CPU.Build.0 = Release|Any CPU
-		{8528C161-A7C2-49DA-8FBB-F97348993D98}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
-		{8528C161-A7C2-49DA-8FBB-F97348993D98}.Debug|Any CPU.Build.0 = Debug|Any CPU
-		{8528C161-A7C2-49DA-8FBB-F97348993D98}.Release|Any CPU.ActiveCfg = Release|Any CPU
-		{8528C161-A7C2-49DA-8FBB-F97348993D98}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -94,7 +92,8 @@ Global
 		{E4066068-BCDF-090D-E8AD-B14565797D94} = {D9F4B31C-E53F-473D-81D5-8CE6F229D6BE}
 		{B692944D-7464-1830-C4A5-59411D9AAF9F} = {D9F4B31C-E53F-473D-81D5-8CE6F229D6BE}
 		{5ECBB43B-AC16-4E05-8C31-19A82140E6C4} = {0CE0AB53-4B45-4451-9F19-C0E9B279FF88}
-		{8528C161-A7C2-49DA-8FBB-F97348993D98} = {D9F4B31C-E53F-473D-81D5-8CE6F229D6BE}
+		{B1E4FBC1-F48E-475C-897A-235096063315} = {0CE0AB53-4B45-4451-9F19-C0E9B279FF88}
+		{8528C161-A7C2-49DA-8FBB-F97348993D98} = {0CE0AB53-4B45-4451-9F19-C0E9B279FF88}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {92832A2E-F216-438C-AD94-9A088B41476D}

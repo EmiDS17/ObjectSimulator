@@ -10,31 +10,23 @@ public class Class : SimulatedType
 
     public List<SimulatedAttribute> Attributes { get; }
 
-    public List<Method> Methods { get; }
-
     public Class() : base("ClassName")
     {
         Attributes = [];
-        Methods = [];
     }
 
-    public Class(string name, bool isAbstract, bool isSealed, Class? baseClass, List<SimulatedAttribute>? attributes = null,
-        List<Method>? methods = null) : base(name)
+    public Class(string name, bool isAbstract, bool isSealed, Class? baseClass,
+        List<SimulatedAttribute>? attributes = null,
+        List<Method>? methods = null) : base(name, methods)
     {
         IsAbstract = isAbstract;
         IsSealed = isSealed;
         BaseClass = baseClass;
         Attributes = attributes ?? [];
-        Methods = methods ?? [];
     }
 
     public void AddAttribute(SimulatedAttribute simulatedAttribute)
     {
         Attributes.Add(simulatedAttribute);
-    }
-
-    public void AddMethod(Method method)
-    {
-        Methods.Add(method);
     }
 }

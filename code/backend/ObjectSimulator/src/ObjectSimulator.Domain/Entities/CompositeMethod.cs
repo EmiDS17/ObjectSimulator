@@ -17,14 +17,15 @@ public class CompositeMethod : Method
 
     public CompositeMethod(string name, bool isAbstract, bool isSealed, SimulatedType returnSimulatedType,
         Access accessType, List<Parameter>? parameters, List<LocalVariable>? localVariables,
-        List<(string Source, Method Method)>? innerMethods)
+        List<InnerMethodLink>? innerMethods)
         : base(name, isAbstract, isSealed, returnSimulatedType,
             accessType, parameters, localVariables, innerMethods)
     {
     }
 
-    public override void AddInnerMethod((string Source, Method Method) innerMethod)
+    public override void AddInnerMethod(string source, Method innerMethod)
     {
-        InnerMethods.Add(innerMethod);
+        var innerMethodLink = new InnerMethodLink(source, this, innerMethod);
+        InnerMethods.Add(innerMethodLink);
     }
 }
