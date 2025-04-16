@@ -80,6 +80,14 @@ public class ClassBuilder : IClassBuilder
         List<InnerMethodLink>? innerMethods
     )
     {
+        
+        if(string.IsNullOrWhiteSpace(name))
+        {
+            throw new ArgumentException("Method name cannot be null or whitespace.");
+        }
+        
+        
+        
         var method = new CompositeMethod(
             name: name,
             isAbstract: isAbstract,
