@@ -6,9 +6,9 @@ public class Class : SimulatedType
 
     public bool IsSealed { get; set; }
 
-    public Class? BaseClass { get; set; }
+    public virtual Class? BaseClass { get; set; }
 
-    public List<SimulatedAttribute> Attributes { get; }
+    public virtual List<SimulatedAttribute> Attributes { get; }
 
     public Class() : base("ClassName")
     {

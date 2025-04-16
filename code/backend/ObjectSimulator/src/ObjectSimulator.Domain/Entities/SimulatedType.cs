@@ -11,7 +11,7 @@ public class SimulatedType()
 
     public string Name { get; } = null!;
 
-    public List<Method> Methods { get; } = [];
+    public virtual List<Method> Methods { get; } = [];
 
     public SimulatedType(string name, List<Method>? methods = null) : this()
     {

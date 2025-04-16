@@ -12,7 +12,7 @@ public class InnerMethodLink()
     public string Source { get; set; } = null!;
 
     public int InnerMethodId { get; set; }
-    public Method InnerMethod { get; set; } = null!;
+    public virtual Method InnerMethod { get; set; } = null!;
 
     public InnerMethodLink(string source, Method innerMethod) : this()
     {
