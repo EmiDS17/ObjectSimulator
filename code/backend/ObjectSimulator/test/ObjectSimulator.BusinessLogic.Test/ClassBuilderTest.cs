@@ -262,5 +262,24 @@ public class ClassBuilderTest
         result.Should().Throw<ArgumentException>();
     }
     
+    [TestMethod]
+    public void AddMethod_ShouldThrowExceptionIfClassNotInitialized()
+    {
+        // Arrange
+        var name = "TestMethod";
+        var isAbstract = false;
+        var isSealed = false;
+        var returnType = new SimulatedType("int");
+        var accessType = new Access("public");
+        var parameter = new Parameter("param1", returnType);
+        var localVariable = new LocalVariable("var1", returnType);
+        
+        // Act
+        var result = () => _classBuilder.addMethod(name, isAbstract, isSealed, returnType, accessType,
+            new List<Parameter> { parameter }, new List<LocalVariable> { localVariable }, null);
+        
+        // Assert
+        result.Should().Throw<NullReferenceException>().WithMessage("Class not initialized. Please call setInitialValues first.");
+    }
     #endregion
 }
