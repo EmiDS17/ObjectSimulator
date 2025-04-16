@@ -86,6 +86,10 @@ public class ClassBuilder : IClassBuilder
             throw new ArgumentException("Method name cannot be null or whitespace.");
         }
         
+        if(returnSimulatedType == null)
+        {
+            throw new ArgumentException(nameof(returnSimulatedType), "Return type cannot be null.");
+        }
         
         
         var method = new CompositeMethod(
