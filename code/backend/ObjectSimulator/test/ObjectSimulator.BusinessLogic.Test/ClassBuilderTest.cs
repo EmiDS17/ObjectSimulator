@@ -241,5 +241,26 @@ public class ClassBuilderTest
         result.Should().Throw<ArgumentException>();
     }
 
+    
+    [TestMethod]
+    public void AddMethod_ShouldThrowExceptionIfAccessTypeIsNull()
+    {
+        // Arrange
+        _classBuilder.setInitialValues(_name, _isAbstract, _isSealed, _baseClass);
+        var name = "TestMethod";
+        var isAbstract = false;
+        var isSealed = false;
+        var returnType = new SimulatedType("int");
+        var parameter = new Parameter("param1", returnType);
+        var localVariable = new LocalVariable("var1", returnType);
+        
+        // Act
+        var result = () => _classBuilder.addMethod(name, isAbstract, isSealed, returnType, null,
+            new List<Parameter> { parameter }, new List<LocalVariable> { localVariable }, null);
+        
+        // Assert
+        result.Should().Throw<ArgumentException>();
+    }
+    
     #endregion
 }
