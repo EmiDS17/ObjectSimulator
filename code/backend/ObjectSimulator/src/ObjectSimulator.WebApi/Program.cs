@@ -19,8 +19,9 @@ if(string.IsNullOrEmpty(objectSimulatorConnectionString))
     throw new InvalidOperationException("ObjectSimulator connection string is missing.");
 }
 
-services.AddDbContext<ObjectSimulatorDbContext>(options =>
+services.AddDbContext<DbContext, ObjectSimulatorDbContext>(options =>
 {
+    options.UseLazyLoadingProxies();
     options.UseSqlServer(objectSimulatorConnectionString,
         sqlOptions => sqlOptions.EnableRetryOnFailure());
 });

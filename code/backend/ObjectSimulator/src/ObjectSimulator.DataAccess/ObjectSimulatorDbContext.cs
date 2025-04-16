@@ -5,7 +5,7 @@ using ObjectSimulator.Domain.Entities;
 namespace ObjectSimulator.DataAccess;
 
 [ExcludeFromCodeCoverage]
-public sealed class ObjectSimulatorDbContext : DbContext
+public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbContext> options) : DbContext(options)
 {
     public DbSet<Class> Classes { get; set; }
     public DbSet<Method> Methods { get; set; }
@@ -15,12 +15,6 @@ public sealed class ObjectSimulatorDbContext : DbContext
     public DbSet<Parameter> Parameters { get; set; }
     public DbSet<LocalVariable> LocalVariables { get; set; }
     public DbSet<CompositeMethod> CompositeMethods { get; set; }
-
-    public ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbContext> options)
-        : base(options)
-    {
-        Database.Migrate();
-    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

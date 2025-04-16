@@ -11,9 +11,9 @@ public class SimulatedAttribute() : IEquatable<SimulatedAttribute>
 
     public string Name { get; set; } = null!;
 
-    public SimulatedType SimulatedType { get; set; } = null!;
+    public virtual SimulatedType SimulatedType { get; set; } = null!;
 
-    public Access AccessType { get; set; } = null!;
+    public virtual Access AccessType { get; set; } = null!;
 
     public SimulatedAttribute(string name, SimulatedType simulatedType, Access accessType) : this()
     {
