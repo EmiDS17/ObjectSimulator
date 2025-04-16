@@ -23,7 +23,6 @@
 
     <ItemGroup>
       <ProjectReference Include="..\..\src\ObjectSimulator.BusinessLogic\ObjectSimulator.BusinessLogic.csproj" />
-      <ProjectReference Include="..\ObjectSimulator.BusinessLogic\ObjectSimulator.BusinessLogic.csproj" />
     </ItemGroup>
 
 </Project>
