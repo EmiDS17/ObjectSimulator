@@ -77,10 +77,21 @@ public class ClassBuilder : IClassBuilder
         Access accessType,
         List<Parameter> parameters,
         List<LocalVariable> localVariables,
-        List<CompositeMethod>? innerMethods
+        List<InnerMethodLink>? innerMethods
     )
     {
-        throw new NotImplementedException();
+        var method = new CompositeMethod(
+            name: name,
+            isAbstract: isAbstract,
+            isSealed: isSealed,
+            returnSimulatedType: returnSimulatedType,
+            accessType: accessType,
+            parameters: parameters,
+            localVariables: localVariables,
+            innerMethods: innerMethods
+        );
+
+        _class.AddMethod(method);
     }
 
     public Class getClass()

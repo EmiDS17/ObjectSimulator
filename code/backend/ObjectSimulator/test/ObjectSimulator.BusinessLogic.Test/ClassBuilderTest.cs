@@ -185,7 +185,7 @@ public class ClassBuilderTest
         
         // Act
         _classBuilder.addMethod(name, isAbstract, isSealed, returnType, accessType, new List<Parameter> { parameter },
-            new List<LocalVariable> { localVariable }, [innerMethod]);
+            new List<LocalVariable> { localVariable }, [new InnerMethodLink("test",innerMethod)]);
         
         // Assert
         var simulatedClass = _classBuilder.getClass();
@@ -195,7 +195,7 @@ public class ClassBuilderTest
         simulatedClass.Methods[0].IsSealed.Should().Be(isSealed);
         simulatedClass.Methods[0].ReturnType.Should().Be(returnType);
         simulatedClass.Methods[0].AccessType.Should().Be(accessType);
-        simulatedClass.Methods[0].InnerMethods[0].Should().Be(innerMethod);
+        simulatedClass.Methods[0].InnerMethods[0].InnerMethod.Should().Be(innerMethod);
     }
 
     #endregion

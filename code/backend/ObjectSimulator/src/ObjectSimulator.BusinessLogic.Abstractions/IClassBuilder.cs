@@ -27,6 +27,6 @@ public interface IClassBuilder
         Access accessType,
         List<Parameter> parameters,
         List<LocalVariable> localVariables,
-        List<CompositeMethod>? innerMethods
+        List<InnerMethodLink>? innerMethods
     );
 }
