@@ -25,7 +25,7 @@ public class CompositeMethod : Method
 
     public override void AddInnerMethod(string source, Method innerMethod)
     {
-        var innerMethodLink = new InnerMethodLink(source, this, innerMethod);
+        var innerMethodLink = new InnerMethodLink(source, innerMethod);
         InnerMethods.Add(innerMethodLink);
     }
 }
