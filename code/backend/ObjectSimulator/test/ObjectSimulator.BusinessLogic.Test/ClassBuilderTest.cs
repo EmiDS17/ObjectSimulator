@@ -197,6 +197,29 @@ public class ClassBuilderTest
         simulatedClass.Methods[0].AccessType.Should().Be(accessType);
         simulatedClass.Methods[0].InnerMethods[0].InnerMethod.Should().Be(innerMethod);
     }
+    
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [DataRow(" ")]
+    public void AddMethod_ShouldThrowExceptionIfNameIsNullOrWhiteSpace(string name)
+    {
+        // Arrange
+        _classBuilder.setInitialValues(_name, _isAbstract, _isSealed, _baseClass);
+        var isAbstract = false;
+        var isSealed = false;
+        var returnType = new SimulatedType("int");
+        var accessType = new Access("public");
+        var parameter = new Parameter("param1", returnType);
+        var localVariable = new LocalVariable("var1", returnType);
+        
+        // Act
+        var result = () => _classBuilder.addMethod(name, isAbstract, isSealed, returnType, accessType,
+            new List<Parameter> { parameter }, new List<LocalVariable> { localVariable }, null);
+        
+        // Assert
+        result.Should().Throw<ArgumentException>();
+    }
 
     #endregion
 }
