@@ -80,6 +80,12 @@ public class ClassBuilder : IClassBuilder
         List<InnerMethodLink>? innerMethods
     )
     {
+        if(_class == null)
+        {
+            throw new NullReferenceException("Class not initialized. Please call setInitialValues first."
+            );
+        }
+
         if(string.IsNullOrWhiteSpace(name))
         {
             throw new ArgumentException("Method name cannot be null or whitespace.");
@@ -95,6 +101,7 @@ public class ClassBuilder : IClassBuilder
             throw new ArgumentException(nameof(accessType), "Access type cannot be null.");
         }
 
+        
 
         var method = new CompositeMethod(
             name: name,
