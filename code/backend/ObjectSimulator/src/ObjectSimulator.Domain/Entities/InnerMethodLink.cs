@@ -11,17 +11,12 @@ public class InnerMethodLink()
 
     public string Source { get; set; } = null!;
 
-    public int ParentMethodId { get; set; }
-    public Method ParentMethod { get; set; } = null!;
-
     public int InnerMethodId { get; set; }
     public Method InnerMethod { get; set; } = null!;
 
-    public InnerMethodLink(string source, Method parentMethod, Method innerMethod) : this()
+    public InnerMethodLink(string source, Method innerMethod) : this()
     {
         Source = source;
-        ParentMethod = parentMethod;
-        ParentMethodId = parentMethod.Id;
         InnerMethod = innerMethod;
         InnerMethodId = innerMethod.Id;
     }
