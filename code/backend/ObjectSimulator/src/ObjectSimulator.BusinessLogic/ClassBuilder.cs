@@ -54,7 +54,7 @@ public class ClassBuilder : IClassBuilder
         {
             throw new ArgumentException(nameof(accessType), "Access type cannot be null.");
         }
-        
+
         if(_class == null)
         {
             throw new NullReferenceException("Class not initialized. Please call setInitialValues first.");
@@ -80,18 +80,22 @@ public class ClassBuilder : IClassBuilder
         List<InnerMethodLink>? innerMethods
     )
     {
-        
         if(string.IsNullOrWhiteSpace(name))
         {
             throw new ArgumentException("Method name cannot be null or whitespace.");
         }
-        
+
         if(returnSimulatedType == null)
         {
             throw new ArgumentException(nameof(returnSimulatedType), "Return type cannot be null.");
         }
-        
-        
+
+        if(accessType == null)
+        {
+            throw new ArgumentException(nameof(accessType), "Access type cannot be null.");
+        }
+
+
         var method = new CompositeMethod(
             name: name,
             isAbstract: isAbstract,
