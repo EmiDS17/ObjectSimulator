@@ -7,7 +7,6 @@ namespace ObjectSimulator.DataAccess;
 [ExcludeFromCodeCoverage]
 public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbContext> options) : DbContext(options)
 {
-    public DbSet<Class> Classes { get; set; }
     public DbSet<Method> Methods { get; set; }
     public DbSet<SimulatedAttribute> SimulatedAttributes { get; set; }
     public DbSet<SimulatedType> SimulatedTypes { get; set; }
@@ -25,14 +24,18 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
 
     private static void TableConfigs(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Class>().ToTable("Classes");
         modelBuilder.Entity<Method>().ToTable("Methods");
         modelBuilder.Entity<SimulatedAttribute>().ToTable("SimulatedAttributes");
-        modelBuilder.Entity<SimulatedType>().ToTable("SimulatedTypes");
         modelBuilder.Entity<Access>().ToTable("Accesses");
         modelBuilder.Entity<Parameter>().ToTable("Parameters");
         modelBuilder.Entity<LocalVariable>().ToTable("LocalVariables");
         modelBuilder.Entity<CompositeMethod>().ToTable("CompositeMethods");
+
+        modelBuilder.Entity<SimulatedType>()
+            .ToTable("SimulatedTypes")
+            .HasDiscriminator<string>("Discriminator")
+            .HasValue<SimulatedType>("SimulatedType")
+            .HasValue<Class>("Class");
     }
 
     private static void PrimaryKeyConfigs(ModelBuilder modelBuilder)
