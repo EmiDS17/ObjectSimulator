@@ -64,4 +64,36 @@ public class SimulatedTypeRepositoryTest
         type.Attributes.Should().BeEmpty();
         type.Methods.Should().BeEmpty();
     }
+    
+    [TestMethod]
+    public void GetByName_WhenTypeExists_ShouldReturnSimulatedType()
+    {
+        // Arrange
+        var typeName = "TestClass";
+        var simulatedType = new Class(
+            name: typeName,
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null,
+            attributes: null,
+            methods: null
+        );
+        
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(simulatedType);
+        otherContext.SaveChanges();
+        
+        // Act
+        var result = _simulatedTypeRepository.GetByName(typeName) as Class;
+        
+        // Assert
+        result.Should().NotBeNull();
+        result.Name.Should().Be(typeName);
+        result.Id.Should().Be(simulatedType.Id);
+        result.Methods.Should().BeEmpty();
+        result.Attributes.Should().BeEmpty();
+        result.IsAbstract.Should().BeFalse();
+        result.IsSealed.Should().BeFalse();
+        result.BaseClass.Should().BeNull();
+    }
 }

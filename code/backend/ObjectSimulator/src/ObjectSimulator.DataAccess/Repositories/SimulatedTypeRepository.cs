@@ -18,4 +18,9 @@ public class SimulatedTypeRepository : ISimulatedTypeRepository
         _context.Add(simulatedType);
         _context.SaveChanges();
     }
+
+    public SimulatedType? GetByName(string name)
+    {
+        throw new NotImplementedException();
+    }
 }
