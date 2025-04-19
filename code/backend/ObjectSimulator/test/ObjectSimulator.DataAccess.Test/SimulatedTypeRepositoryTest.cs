@@ -1,9 +1,9 @@
+using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.DataAccess.Repositories;
 using ObjectSimulator.DataAccess.Test.Utility;
 using ObjectSimulator.Domain.Entities;
-using FluentAssertions;
 
 namespace ObjectSimulator.DataAccess.Test;
 
@@ -12,20 +12,20 @@ public class SimulatedTypeRepositoryTest
 {
     private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
     private ISimulatedTypeRepository _simulatedTypeRepository = null!;
-    
+
     [TestInitialize]
     public void Setup()
     {
         _simulatedTypeRepository = new SimulatedTypeRepository(_context);
         _context.Database.EnsureCreated();
     }
-    
+
     [TestCleanup]
     public void Cleanup()
     {
         _context.Database.EnsureDeleted();
     }
-    
+
     [TestMethod]
     public void Add_SimulatedType_ShouldAddToDatabase()
     {
@@ -38,22 +38,22 @@ public class SimulatedTypeRepositoryTest
             attributes: null,
             methods: null
         );
-        
+
         // Act
         _simulatedTypeRepository.Add(simulatedType);
         _context.SaveChanges();
-        
+
         // Assert
         using var otherContext = DbContextBuilder.BuildTestDbContext();
-        
+
         var types = otherContext.SimulatedTypes
             .Include(c => c.Methods)
             .Include(@class => ((Class)@class).BaseClass)
             .Include(@class => ((Class)@class).Attributes)
             .ToList();
-        
+
         types.Should().HaveCount(1);
-        
+
         var type = (Class)types.First();
         type.Should().NotBeNull();
         type.Id.Should().Be(simulatedType.Id);
@@ -64,7 +64,7 @@ public class SimulatedTypeRepositoryTest
         type.Attributes.Should().BeEmpty();
         type.Methods.Should().BeEmpty();
     }
-    
+
     [TestMethod]
     public void GetByName_WhenTypeExists_ShouldReturnSimulatedType()
     {
@@ -78,14 +78,14 @@ public class SimulatedTypeRepositoryTest
             attributes: null,
             methods: null
         );
-        
+
         var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.SimulatedTypes.Add(simulatedType);
         otherContext.SaveChanges();
-        
+
         // Act
         var result = _simulatedTypeRepository.GetByName(typeName) as Class;
-        
+
         // Assert
         result.Should().NotBeNull();
         result.Name.Should().Be(typeName);
