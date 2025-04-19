@@ -1,0 +1,8 @@
+using ObjectSimulator.Domain.Entities;
+
+namespace ObjectSimulator.DataAccess.Abstractions;
+
+public interface ISimulatedTypeRepository
+{
+    public void Add(SimulatedType simulatedType);
+}
