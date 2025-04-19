@@ -8,7 +8,7 @@ public class Class : SimulatedType
 
     public virtual Class? BaseClass { get; set; }
 
-    public virtual List<SimulatedAttribute> Attributes { get; }
+    public virtual List<SimulatedAttribute> Attributes { get; set; }
 
     public Class() : base("ClassName")
     {
