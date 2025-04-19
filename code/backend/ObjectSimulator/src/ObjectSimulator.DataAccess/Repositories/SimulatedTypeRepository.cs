@@ -15,6 +15,7 @@ public class SimulatedTypeRepository : ISimulatedTypeRepository
     
     public void Add(SimulatedType simulatedType)
     {
-        throw new NotImplementedException();
+        _context.Add(simulatedType);
+        _context.SaveChanges();
     }
 }
