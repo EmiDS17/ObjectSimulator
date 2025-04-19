@@ -6,7 +6,6 @@ namespace ObjectSimulator.DataAccess.Test.Utility;
 internal sealed class TestDbContext(DbContextOptions options)
     : DbContext(options)
 {
-    public DbSet<Class> Classes { get; set; }
     public DbSet<Method> Methods { get; set; }
     public DbSet<SimulatedAttribute> SimulatedAttributes { get; set; }
     public DbSet<SimulatedType> SimulatedTypes { get; set; }
