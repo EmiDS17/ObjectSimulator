@@ -30,7 +30,7 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
         modelBuilder.Entity<Parameter>().ToTable("Parameters");
         modelBuilder.Entity<LocalVariable>().ToTable("LocalVariables");
         modelBuilder.Entity<CompositeMethod>().ToTable("CompositeMethods");
-        
+
         modelBuilder.Entity<SimulatedType>()
             .ToTable("SimulatedTypes")
             .HasDiscriminator<string>("Discriminator")

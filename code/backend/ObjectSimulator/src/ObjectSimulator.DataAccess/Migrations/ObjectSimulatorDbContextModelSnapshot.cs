@@ -7,349 +7,351 @@ using ObjectSimulator.DataAccess;
 
 #nullable disable
 
-namespace ObjectSimulator.DataAccess.Migrations;
-
-[DbContext(typeof(ObjectSimulatorDbContext))]
-partial class ObjectSimulatorDbContextModelSnapshot : ModelSnapshot
+namespace ObjectSimulator.DataAccess.Migrations
 {
-    protected override void BuildModel(ModelBuilder modelBuilder)
+    [DbContext(typeof(ObjectSimulatorDbContext))]
+    partial class ObjectSimulatorDbContextModelSnapshot : ModelSnapshot
     {
+        protected override void BuildModel(ModelBuilder modelBuilder)
+        {
 #pragma warning disable 612, 618
-        modelBuilder
-            .HasAnnotation("ProductVersion", "9.0.4")
-            .HasAnnotation("Proxies:ChangeTracking", false)
-            .HasAnnotation("Proxies:CheckEquality", false)
-            .HasAnnotation("Proxies:LazyLoading", true)
-            .HasAnnotation("Relational:MaxIdentifierLength", 128);
+            modelBuilder
+                .HasAnnotation("ProductVersion", "9.0.4")
+                .HasAnnotation("Proxies:ChangeTracking", false)
+                .HasAnnotation("Proxies:CheckEquality", false)
+                .HasAnnotation("Proxies:LazyLoading", true)
+                .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
-        SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
+            SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
-        modelBuilder.Entity("ObjectSimulator.Domain.Entities.Access", b =>
-            {
-                b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.Access", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.HasKey("Id");
+                    b.HasKey("Id");
 
-                b.ToTable("Accesses", (string)null);
-            });
+                    b.ToTable("Accesses", (string)null);
+                });
 
-        modelBuilder.Entity("ObjectSimulator.Domain.Entities.InnerMethodLink", b =>
-            {
-                b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.InnerMethodLink", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<int>("InnerMethodId")
-                    .HasColumnType("int");
+                    b.Property<int>("InnerMethodId")
+                        .HasColumnType("int");
 
-                b.Property<string>("Source")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.HasKey("Id");
+                    b.HasKey("Id");
 
-                b.HasIndex("InnerMethodId");
+                    b.HasIndex("InnerMethodId");
 
-                b.ToTable("InnerMethodLink");
-            });
+                    b.ToTable("InnerMethodLink");
+                });
 
-        modelBuilder.Entity("ObjectSimulator.Domain.Entities.LocalVariable", b =>
-            {
-                b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.LocalVariable", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<int?>("MethodId")
-                    .HasColumnType("int");
+                    b.Property<int?>("MethodId")
+                        .HasColumnType("int");
 
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<int>("SimulatedTypeId")
-                    .HasColumnType("int");
+                    b.Property<int>("SimulatedTypeId")
+                        .HasColumnType("int");
 
-                b.HasKey("Id");
+                    b.HasKey("Id");
 
-                b.HasIndex("MethodId");
+                    b.HasIndex("MethodId");
 
-                b.HasIndex("SimulatedTypeId");
+                    b.HasIndex("SimulatedTypeId");
 
-                b.ToTable("LocalVariables", (string)null);
-            });
+                    b.ToTable("LocalVariables", (string)null);
+                });
 
-        modelBuilder.Entity("ObjectSimulator.Domain.Entities.Method", b =>
-            {
-                b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.Method", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<int>("AccessTypeId")
-                    .HasColumnType("int");
+                    b.Property<int>("AccessTypeId")
+                        .HasColumnType("int");
 
-                b.Property<int>("ReturnTypeId")
-                    .HasColumnType("int");
+                    b.Property<int>("ReturnTypeId")
+                        .HasColumnType("int");
 
-                b.Property<int>("SimulatedTypeId")
-                    .HasColumnType("int");
+                    b.Property<int>("SimulatedTypeId")
+                        .HasColumnType("int");
 
-                b.HasKey("Id");
+                    b.HasKey("Id");
 
-                b.HasIndex("AccessTypeId");
+                    b.HasIndex("AccessTypeId");
 
-                b.HasIndex("ReturnTypeId");
+                    b.HasIndex("ReturnTypeId");
 
-                b.HasIndex("SimulatedTypeId");
+                    b.HasIndex("SimulatedTypeId");
 
-                b.ToTable("Methods", (string)null);
+                    b.ToTable("Methods", (string)null);
 
-                b.UseTptMappingStrategy();
-            });
+                    b.UseTptMappingStrategy();
+                });
 
-        modelBuilder.Entity("ObjectSimulator.Domain.Entities.Parameter", b =>
-            {
-                b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.Parameter", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<int?>("MethodId")
-                    .HasColumnType("int");
+                    b.Property<int?>("MethodId")
+                        .HasColumnType("int");
 
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<int>("SimulatedTypeId")
-                    .HasColumnType("int");
+                    b.Property<int>("SimulatedTypeId")
+                        .HasColumnType("int");
 
-                b.HasKey("Id");
+                    b.HasKey("Id");
 
-                b.HasIndex("MethodId");
+                    b.HasIndex("MethodId");
 
-                b.HasIndex("SimulatedTypeId");
+                    b.HasIndex("SimulatedTypeId");
 
-                b.ToTable("Parameters", (string)null);
-            });
+                    b.ToTable("Parameters", (string)null);
+                });
 
-        modelBuilder.Entity("ObjectSimulator.Domain.Entities.SimulatedAttribute", b =>
-            {
-                b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.SimulatedAttribute", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.Property<int>("AccessTypeId")
-                    .HasColumnType("int");
+                    b.Property<int>("AccessTypeId")
+                        .HasColumnType("int");
 
-                b.Property<int?>("ClassId")
-                    .HasColumnType("int");
+                    b.Property<int?>("ClassId")
+                        .HasColumnType("int");
 
-                b.Property<string>("Name")
-                    .IsRequired()
-                    .HasColumnType("nvarchar(max)");
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
 
-                b.Property<int>("SimulatedTypeId")
-                    .HasColumnType("int");
+                    b.Property<int>("SimulatedTypeId")
+                        .HasColumnType("int");
 
-                b.HasKey("Id");
+                    b.HasKey("Id");
 
-                b.HasIndex("AccessTypeId");
+                    b.HasIndex("AccessTypeId");
 
-                b.HasIndex("ClassId");
+                    b.HasIndex("ClassId");
 
-                b.HasIndex("SimulatedTypeId");
+                    b.HasIndex("SimulatedTypeId");
 
-                b.ToTable("SimulatedAttributes", (string)null);
-            });
+                    b.ToTable("SimulatedAttributes", (string)null);
+                });
 
-        modelBuilder.Entity("ObjectSimulator.Domain.Entities.SimulatedType", b =>
-            {
-                b.Property<int>("Id")
-                    .ValueGeneratedOnAdd()
-                    .HasColumnType("int");
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.SimulatedType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
 
-                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                b.HasKey("Id");
+                    b.Property<string>("Discriminator")
+                        .IsRequired()
+                        .HasMaxLength(13)
+                        .HasColumnType("nvarchar(13)");
 
-                b.ToTable("SimulatedTypes", (string)null);
+                    b.HasKey("Id");
 
-                b.UseTptMappingStrategy();
-            });
+                    b.ToTable("SimulatedTypes", (string)null);
 
-        modelBuilder.Entity("ObjectSimulator.Domain.Entities.CompositeMethod", b =>
-            {
-                b.HasBaseType("ObjectSimulator.Domain.Entities.Method");
+                    b.HasDiscriminator().HasValue("SimulatedType");
 
-                b.ToTable("CompositeMethods", (string)null);
-            });
+                    b.UseTphMappingStrategy();
+                });
 
-        modelBuilder.Entity("ObjectSimulator.Domain.Entities.Class", b =>
-            {
-                b.HasBaseType("ObjectSimulator.Domain.Entities.SimulatedType");
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.CompositeMethod", b =>
+                {
+                    b.HasBaseType("ObjectSimulator.Domain.Entities.Method");
 
-                b.Property<int?>("BaseClassId")
-                    .HasColumnType("int");
+                    b.ToTable("CompositeMethods", (string)null);
+                });
 
-                b.Property<bool>("IsAbstract")
-                    .HasColumnType("bit");
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.Class", b =>
+                {
+                    b.HasBaseType("ObjectSimulator.Domain.Entities.SimulatedType");
 
-                b.Property<bool>("IsSealed")
-                    .HasColumnType("bit");
+                    b.Property<int?>("BaseClassId")
+                        .HasColumnType("int");
 
-                b.HasIndex("BaseClassId");
+                    b.Property<bool>("IsAbstract")
+                        .HasColumnType("bit");
 
-                b.ToTable("Classes", (string)null);
-            });
+                    b.Property<bool>("IsSealed")
+                        .HasColumnType("bit");
 
-        modelBuilder.Entity("ObjectSimulator.Domain.Entities.InnerMethodLink", b =>
-            {
-                b.HasOne("ObjectSimulator.Domain.Entities.Method", "InnerMethod")
-                    .WithMany("InnerMethods")
-                    .HasForeignKey("InnerMethodId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.HasIndex("BaseClassId");
 
-                b.Navigation("InnerMethod");
-            });
+                    b.HasDiscriminator().HasValue("Class");
+                });
 
-        modelBuilder.Entity("ObjectSimulator.Domain.Entities.LocalVariable", b =>
-            {
-                b.HasOne("ObjectSimulator.Domain.Entities.Method", null)
-                    .WithMany("LocalVariables")
-                    .HasForeignKey("MethodId");
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.InnerMethodLink", b =>
+                {
+                    b.HasOne("ObjectSimulator.Domain.Entities.Method", "InnerMethod")
+                        .WithMany("InnerMethods")
+                        .HasForeignKey("InnerMethodId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "SimulatedType")
-                    .WithMany()
-                    .HasForeignKey("SimulatedTypeId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.Navigation("InnerMethod");
+                });
 
-                b.Navigation("SimulatedType");
-            });
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.LocalVariable", b =>
+                {
+                    b.HasOne("ObjectSimulator.Domain.Entities.Method", null)
+                        .WithMany("LocalVariables")
+                        .HasForeignKey("MethodId");
 
-        modelBuilder.Entity("ObjectSimulator.Domain.Entities.Method", b =>
-            {
-                b.HasOne("ObjectSimulator.Domain.Entities.Access", "AccessType")
-                    .WithMany()
-                    .HasForeignKey("AccessTypeId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "SimulatedType")
+                        .WithMany()
+                        .HasForeignKey("SimulatedTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "ReturnType")
-                    .WithMany()
-                    .HasForeignKey("ReturnTypeId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.Navigation("SimulatedType");
+                });
 
-                b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", null)
-                    .WithMany("Methods")
-                    .HasForeignKey("SimulatedTypeId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.Method", b =>
+                {
+                    b.HasOne("ObjectSimulator.Domain.Entities.Access", "AccessType")
+                        .WithMany()
+                        .HasForeignKey("AccessTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                b.Navigation("AccessType");
+                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "ReturnType")
+                        .WithMany()
+                        .HasForeignKey("ReturnTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                b.Navigation("ReturnType");
-            });
+                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", null)
+                        .WithMany("Methods")
+                        .HasForeignKey("SimulatedTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-        modelBuilder.Entity("ObjectSimulator.Domain.Entities.Parameter", b =>
-            {
-                b.HasOne("ObjectSimulator.Domain.Entities.Method", null)
-                    .WithMany("Parameters")
-                    .HasForeignKey("MethodId");
+                    b.Navigation("AccessType");
 
-                b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "SimulatedType")
-                    .WithMany()
-                    .HasForeignKey("SimulatedTypeId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.Navigation("ReturnType");
+                });
 
-                b.Navigation("SimulatedType");
-            });
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.Parameter", b =>
+                {
+                    b.HasOne("ObjectSimulator.Domain.Entities.Method", null)
+                        .WithMany("Parameters")
+                        .HasForeignKey("MethodId");
 
-        modelBuilder.Entity("ObjectSimulator.Domain.Entities.SimulatedAttribute", b =>
-            {
-                b.HasOne("ObjectSimulator.Domain.Entities.Access", "AccessType")
-                    .WithMany()
-                    .HasForeignKey("AccessTypeId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "SimulatedType")
+                        .WithMany()
+                        .HasForeignKey("SimulatedTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                b.HasOne("ObjectSimulator.Domain.Entities.Class", null)
-                    .WithMany("Attributes")
-                    .HasForeignKey("ClassId");
+                    b.Navigation("SimulatedType");
+                });
 
-                b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "SimulatedType")
-                    .WithMany()
-                    .HasForeignKey("SimulatedTypeId")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.SimulatedAttribute", b =>
+                {
+                    b.HasOne("ObjectSimulator.Domain.Entities.Access", "AccessType")
+                        .WithMany()
+                        .HasForeignKey("AccessTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-                b.Navigation("AccessType");
+                    b.HasOne("ObjectSimulator.Domain.Entities.Class", null)
+                        .WithMany("Attributes")
+                        .HasForeignKey("ClassId");
 
-                b.Navigation("SimulatedType");
-            });
+                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "SimulatedType")
+                        .WithMany()
+                        .HasForeignKey("SimulatedTypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
-        modelBuilder.Entity("ObjectSimulator.Domain.Entities.CompositeMethod", b =>
-            {
-                b.HasOne("ObjectSimulator.Domain.Entities.Method", null)
-                    .WithOne()
-                    .HasForeignKey("ObjectSimulator.Domain.Entities.CompositeMethod", "Id")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
-            });
+                    b.Navigation("AccessType");
 
-        modelBuilder.Entity("ObjectSimulator.Domain.Entities.Class", b =>
-            {
-                b.HasOne("ObjectSimulator.Domain.Entities.Class", "BaseClass")
-                    .WithMany()
-                    .HasForeignKey("BaseClassId");
+                    b.Navigation("SimulatedType");
+                });
 
-                b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", null)
-                    .WithOne()
-                    .HasForeignKey("ObjectSimulator.Domain.Entities.Class", "Id")
-                    .OnDelete(DeleteBehavior.Cascade)
-                    .IsRequired();
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.CompositeMethod", b =>
+                {
+                    b.HasOne("ObjectSimulator.Domain.Entities.Method", null)
+                        .WithOne()
+                        .HasForeignKey("ObjectSimulator.Domain.Entities.CompositeMethod", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
 
-                b.Navigation("BaseClass");
-            });
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.Class", b =>
+                {
+                    b.HasOne("ObjectSimulator.Domain.Entities.Class", "BaseClass")
+                        .WithMany()
+                        .HasForeignKey("BaseClassId");
 
-        modelBuilder.Entity("ObjectSimulator.Domain.Entities.Method", b =>
-            {
-                b.Navigation("InnerMethods");
+                    b.Navigation("BaseClass");
+                });
 
-                b.Navigation("LocalVariables");
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.Method", b =>
+                {
+                    b.Navigation("InnerMethods");
 
-                b.Navigation("Parameters");
-            });
+                    b.Navigation("LocalVariables");
 
-        modelBuilder.Entity("ObjectSimulator.Domain.Entities.SimulatedType", b =>
-            {
-                b.Navigation("Methods");
-            });
+                    b.Navigation("Parameters");
+                });
 
-        modelBuilder.Entity("ObjectSimulator.Domain.Entities.Class", b =>
-            {
-                b.Navigation("Attributes");
-            });
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.SimulatedType", b =>
+                {
+                    b.Navigation("Methods");
+                });
+
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.Class", b =>
+                {
+                    b.Navigation("Attributes");
+                });
 #pragma warning restore 612, 618
+        }
     }
 }
