@@ -21,6 +21,8 @@ public class SimulatedTypeRepository : ISimulatedTypeRepository
 
     public SimulatedType? GetByName(string name)
     {
-        throw new NotImplementedException();
+        return _context
+            .Set<SimulatedType>()
+            .FirstOrDefault(s => s.Name == name);
     }
 }
