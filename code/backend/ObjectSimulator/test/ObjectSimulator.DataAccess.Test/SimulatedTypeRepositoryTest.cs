@@ -1,0 +1,67 @@
+using Microsoft.EntityFrameworkCore;
+using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.DataAccess.Repositories;
+using ObjectSimulator.DataAccess.Test.Utility;
+using ObjectSimulator.Domain.Entities;
+using FluentAssertions;
+
+namespace ObjectSimulator.DataAccess.Test;
+
+[TestClass]
+public class SimulatedTypeRepositoryTest
+{
+    private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
+    private ISimulatedTypeRepository _simulatedTypeRepository = null!;
+    
+    [TestInitialize]
+    public void Setup()
+    {
+        _simulatedTypeRepository = new SimulatedTypeRepository(_context);
+        _context.Database.EnsureCreated();
+    }
+    
+    [TestCleanup]
+    public void Cleanup()
+    {
+        _context.Database.EnsureDeleted();
+    }
+    
+    [TestMethod]
+    public void Add_SimulatedType_ShouldAddToDatabase()
+    {
+        // Arrange
+        var simulatedType = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null,
+            attributes: null,
+            methods: null
+        );
+        
+        // Act
+        _simulatedTypeRepository.Add(simulatedType);
+        _context.SaveChanges();
+        
+        // Assert
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        
+        var types = otherContext.SimulatedTypes
+            .Include(c => c.Methods)
+            .Include(@class => ((Class)@class).BaseClass)
+            .Include(@class => ((Class)@class).Attributes)
+            .ToList();
+        
+        types.Should().HaveCount(1);
+        
+        var type = (Class)types.First();
+        type.Should().NotBeNull();
+        type.Id.Should().Be(simulatedType.Id);
+        type.Name.Should().Be("TestClass");
+        type.IsAbstract.Should().BeFalse();
+        type.IsSealed.Should().BeFalse();
+        type.BaseClass.Should().BeNull();
+        type.Attributes.Should().BeEmpty();
+        type.Methods.Should().BeEmpty();
+    }
+}
