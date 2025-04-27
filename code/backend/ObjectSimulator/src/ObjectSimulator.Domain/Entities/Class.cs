@@ -2,11 +2,21 @@ namespace ObjectSimulator.Domain.Entities;
 
 public class Class : SimulatedType
 {
-    public bool IsAbstract { get; set; }
+    private bool _isAbstract;
+
+    public bool IsAbstract
+    {
+        get => _isAbstract;
+        set
+        {
+            ValidateAbstractAndSealed(value, IsSealed);
+            _isAbstract = value;
+        }
+    }
 
     public bool IsSealed { get; set; }
 
-    private readonly Class? _baseClass = null!;
+    private Class? _baseClass = null!;
 
     public virtual Class? BaseClass
     {
