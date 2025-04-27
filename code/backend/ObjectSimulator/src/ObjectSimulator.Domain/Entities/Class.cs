@@ -25,6 +25,8 @@ public class Class : SimulatedType
         List<SimulatedAttribute>? attributes = null,
         List<Method>? methods = null) : base(name, methods)
     {
+        ValidateAbstractAndSealed(isAbstract, isSealed);
+
         IsAbstract = isAbstract;
         IsSealed = isSealed;
         BaseClass = ValidateBaseClass(baseClass);
@@ -44,5 +46,13 @@ public class Class : SimulatedType
         }
 
         return baseClass;
+    }
+
+    private static void ValidateAbstractAndSealed(bool isAbstract, bool isSealed)
+    {
+        if (isAbstract && isSealed)
+        {
+            throw new InvalidOperationException("A class cannot be both abstract and sealed.");
+        }
     }
 }
