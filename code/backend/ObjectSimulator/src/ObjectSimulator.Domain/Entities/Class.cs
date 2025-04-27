@@ -72,8 +72,12 @@ public class Class : SimulatedType
 
         var baseMethods = BaseClass?.GetMethods() ?? new List<Method>();
 
-        var allMethods = ownMethods.Concat(baseMethods).ToList();
-
+        var methodsFromBaseNotOverridden = baseMethods
+            .Where(bm => !ownMethods.Any(om => om.Equals(bm)))
+            .ToList();
+        
+        var allMethods = ownMethods.Concat(methodsFromBaseNotOverridden).ToList();
+        
         return allMethods;
     }
 
