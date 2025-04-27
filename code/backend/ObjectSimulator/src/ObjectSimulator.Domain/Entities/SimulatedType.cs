@@ -28,12 +28,10 @@ public class SimulatedType()
 
     public void RemoveMethod(Method method)
     {
-        if(!Methods.Contains(method))
+        if(!Methods.Remove(method))
         {
             throw new InvalidOperationException("Method not found.");
         }
-
-        Methods.Remove(method);
     }
 
     public virtual IReadOnlyList<Method> GetMethods()
