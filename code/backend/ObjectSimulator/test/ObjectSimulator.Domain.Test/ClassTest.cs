@@ -237,4 +237,21 @@ public class ClassTest
         methods.Should().Contain(m => m.Name == "BaseMethod2");
         methods.Should().Contain(m => m.Name == "TestMethod");
     }
+    
+    [TestMethod]
+    public void AddAttribute_WhenAttributeAlreadyExists_ShouldThrowException()
+    {
+        // Arrange
+        var simulatedType = new SimulatedType("int");
+        var accessType = new Access("public");
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", simulatedType, accessType);
+        _class.AddAttribute(simulatedAttribute);
+
+        // Act
+        var act = () => _class.AddAttribute(simulatedAttribute);
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("Attribute with the same name already exists.");
+    }
 }
