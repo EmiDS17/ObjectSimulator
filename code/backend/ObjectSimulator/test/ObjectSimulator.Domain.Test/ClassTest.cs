@@ -270,4 +270,20 @@ public class ClassTest
         // Assert
         _class.Attributes.Should().HaveCount(0);
     }
+    
+    [TestMethod]
+    public void RemoveAttribute_WhenAttributeDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+        var simulatedType = new SimulatedType("int");
+        var accessType = new Access("public");
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", simulatedType, accessType);
+
+        // Act
+        Action act = () => _class.RemoveAttribute(simulatedAttribute);
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("Attribute not found.");
+    }
 }
