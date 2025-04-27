@@ -286,4 +286,22 @@ public class ClassTest
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("Attribute not found.");
     }
+    
+    [TestMethod]
+    public void AddSealedMethod_WhenMethodDoesNotOverrideBaseClassMethod_ShouldThrowException()
+    {
+        // Arrange
+        var baseClass = new Class("BaseClass", false, false, null);
+        _class.BaseClass = baseClass;
+
+        var method = new CompositeMethod("TestMethod", false, true, new SimulatedType("void"), new Access("public"),
+            null, null, null);
+
+        // Act
+        var act = () => _class.AddMethod(method);
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("Method cannot be sealed because it is not an override.");
+    }
 }
