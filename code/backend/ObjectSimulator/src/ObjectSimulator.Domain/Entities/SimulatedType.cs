@@ -21,6 +21,11 @@ public class SimulatedType()
 
     public virtual void AddMethod(Method method)
     {
+        if(Methods.Contains(method))
+        {
+            throw new InvalidOperationException("Method with the same signature already exists.");
+        }
+
         Methods.Add(method);
     }
 
