@@ -60,6 +60,11 @@ public class Class : SimulatedType
     
     public override void AddMethod(Method method)
     {
+        var baseClassMethod = BaseClass?.Methods.FirstOrDefault(m => m.Equals(method));
+        if(baseClassMethod != null && baseClassMethod.IsSealed)
+        {
+            throw new InvalidOperationException("Cannot override a sealed method.");
+        }
         base.AddMethod(method);
         IsAbstract = true;
     }
