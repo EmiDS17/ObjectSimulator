@@ -103,7 +103,7 @@ public class Class : SimulatedType
 
     private void ValidateSealedMethodOverride(Method method)
     {
-        var baseClassMethod = BaseClass?.Methods.FirstOrDefault(m => m.Equals(method));
+        var baseClassMethod = BaseClass?.GetMethods().FirstOrDefault(m => m.Equals(method));
 
         if(method.IsSealed && baseClassMethod is null)
         {
