@@ -254,7 +254,7 @@ public class ClassTest
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("Attribute with the same name already exists.");
     }
-    
+
     [TestMethod]
     public void RemoveAttribute_ShouldRemoveAttribute()
     {
@@ -270,7 +270,7 @@ public class ClassTest
         // Assert
         _class.Attributes.Should().HaveCount(0);
     }
-    
+
     [TestMethod]
     public void RemoveAttribute_WhenAttributeDoesNotExist_ShouldThrowException()
     {

@@ -65,10 +65,7 @@ public class Class : SimulatedType
 
     public void RemoveAttribute(SimulatedAttribute simulatedAttribute)
     {
-        if(!Attributes.Contains(simulatedAttribute))
-        {
-            throw new InvalidOperationException("Attribute not found.");
-        }
+        ValidateAttributeExistence(simulatedAttribute);
 
         Attributes.Remove(simulatedAttribute);
     }
@@ -128,6 +125,14 @@ public class Class : SimulatedType
         if(isAbstract && isSealed)
         {
             throw new InvalidOperationException("A class cannot be both abstract and sealed.");
+        }
+    }
+
+    private void ValidateAttributeExistence(SimulatedAttribute simulatedAttribute)
+    {
+        if(!Attributes.Contains(simulatedAttribute))
+        {
+            throw new InvalidOperationException("Attribute not found.");
         }
     }
 }
