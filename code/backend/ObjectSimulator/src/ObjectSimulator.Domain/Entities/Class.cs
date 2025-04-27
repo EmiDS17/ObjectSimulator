@@ -57,6 +57,12 @@ public class Class : SimulatedType
     {
         Attributes.Add(simulatedAttribute);
     }
+    
+    public override void AddMethod(Method method)
+    {
+        base.AddMethod(method);
+        IsAbstract = true;
+    }
 
     private static Class? ValidateBaseClass(Class? baseClass)
     {

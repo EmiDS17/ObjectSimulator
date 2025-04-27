@@ -19,7 +19,7 @@ public class SimulatedType()
         Methods = methods ?? [];
     }
 
-    public void AddMethod(Method method)
+    public virtual void AddMethod(Method method)
     {
         Methods.Add(method);
     }
