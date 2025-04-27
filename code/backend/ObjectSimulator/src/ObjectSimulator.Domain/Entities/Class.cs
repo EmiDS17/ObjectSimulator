@@ -65,6 +65,11 @@ public class Class : SimulatedType
 
     public void RemoveAttribute(SimulatedAttribute simulatedAttribute)
     {
+        if(!Attributes.Contains(simulatedAttribute))
+        {
+            throw new InvalidOperationException("Attribute not found.");
+        }
+
         Attributes.Remove(simulatedAttribute);
     }
 
