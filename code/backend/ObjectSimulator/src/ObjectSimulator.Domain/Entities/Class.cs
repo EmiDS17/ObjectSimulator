@@ -62,6 +62,11 @@ public class Class : SimulatedType
 
         Attributes.Add(simulatedAttribute);
     }
+    
+    public void RemoveAttribute(SimulatedAttribute simulatedAttribute)
+    {
+        throw new NotImplementedException();
+    }
 
     public override void AddMethod(Method method)
     {

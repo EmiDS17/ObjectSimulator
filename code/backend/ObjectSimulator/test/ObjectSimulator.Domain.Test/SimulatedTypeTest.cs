@@ -51,7 +51,7 @@ public class SimulatedTypeTest
         addedMethod.LocalVariables[0].SimulatedType.Should().Be(variable.SimulatedType);
         addedMethod.InnerMethods.Should().BeEmpty();
     }
-    
+
     [TestMethod]
     public void GetMethods_ShouldReturnMethods()
     {
@@ -80,7 +80,7 @@ public class SimulatedTypeTest
         methods.Should().HaveCount(1);
         methods[0].Name.Should().Be(method.Name);
     }
-    
+
     [TestMethod]
     public void AddMethod_WhenMethodAlreadyExists_ShouldThrowException()
     {

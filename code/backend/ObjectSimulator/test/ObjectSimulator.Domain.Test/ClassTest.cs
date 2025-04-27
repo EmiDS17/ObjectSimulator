@@ -129,7 +129,7 @@ public class ClassTest
         // Arrange
         var method = new CompositeMethod("TestMethod", true, false, new SimulatedType("void"), new Access("public"),
             null, null, null);
-        
+
         // Act
         _class.AddMethod(method);
 
@@ -137,14 +137,14 @@ public class ClassTest
         _class.Methods.Should().HaveCount(1);
         _class.IsAbstract.Should().BeTrue();
     }
-    
+
     [TestMethod]
     public void AddAbstractMethod_WhenClassIsSealed_ShouldThrowException()
     {
         // Arrange
         var method = new CompositeMethod("TestMethod", true, false, new SimulatedType("void"), new Access("public"),
             null, null, null);
-        
+
         _class.IsSealed = true;
 
         // Act
@@ -154,24 +154,24 @@ public class ClassTest
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("A class cannot be both abstract and sealed.");
     }
-    
+
     [TestMethod]
     public void AddMethod_CannotOverrideSealedMethod()
     {
         // Arrange
         var baseMethod = new CompositeMethod("BaseMethod", false, true, new SimulatedType("void"), new Access("public"),
             null, null, null);
-        
+
         var baseClass = new Class("BaseClass", false, false, null);
         baseClass.AddMethod(baseMethod);
-        
+
         var method = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"), new Access("public"),
             null, null, null);
         _class.BaseClass = baseClass;
 
         // Act
         var act = () => _class.AddMethod(method);
-        
+
         // Assert
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("Cannot override a sealed method.");
@@ -200,7 +200,7 @@ public class ClassTest
         methods.Should().Contain(m => m.Name == "BaseMethod");
         methods.Should().Contain(m => m.Name == "TestMethod");
     }
-    
+
     [TestMethod]
     public void GetMethods_ShouldReturnOwn_Overriden_AndBaseClassMethods()
     {
@@ -208,23 +208,23 @@ public class ClassTest
         var baseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"),
             new Access("public"),
             null, null, null);
-        
+
         var baseNotOverridenMethod = new CompositeMethod("BaseMethod2", false, true, new SimulatedType("void"),
             new Access("public"),
             null, null, null);
 
         var baseClass = new Class("BaseClass", false, false, null);
         _class.BaseClass = baseClass;
-        
+
         baseClass.AddMethod(baseMethod);
         baseClass.AddMethod(baseNotOverridenMethod);
-        
+
         var ownMethod = new CompositeMethod("TestMethod", false, false, new SimulatedType("void"), new Access("public"),
             null, null, null);
 
         var overridenMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"), new Access("public"),
             null, null, null);
-        
+
         _class.AddMethod(ownMethod);
         _class.AddMethod(overridenMethod);
 
@@ -237,7 +237,7 @@ public class ClassTest
         methods.Should().Contain(m => m.Name == "BaseMethod2");
         methods.Should().Contain(m => m.Name == "TestMethod");
     }
-    
+
     [TestMethod]
     public void AddAttribute_WhenAttributeAlreadyExists_ShouldThrowException()
     {
