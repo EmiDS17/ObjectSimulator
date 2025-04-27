@@ -26,6 +26,6 @@ public class SimulatedType()
 
     public virtual IReadOnlyList<Method> GetMethods()
     {
-        throw new NotImplementedException();
+        return Methods;
     }
 }
