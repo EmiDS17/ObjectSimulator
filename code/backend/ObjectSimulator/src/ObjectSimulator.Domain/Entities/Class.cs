@@ -34,23 +34,19 @@ public class Class : SimulatedType
         set => _baseClass = ValidateBaseClass(value);
     }
 
-    public virtual List<SimulatedAttribute> Attributes { get; set; }
+    public virtual List<SimulatedAttribute> Attributes { get; set; } = [];
 
     public Class() : base("ClassName")
     {
-        Attributes = [];
     }
 
-    public Class(string name, bool isAbstract, bool isSealed, Class? baseClass,
-        List<SimulatedAttribute>? attributes = null,
-        List<Method>? methods = null) : base(name, methods)
+    public Class(string name, bool isAbstract, bool isSealed, Class? baseClass) : base(name)
     {
         ValidateAbstractAndSealed(isAbstract, isSealed);
 
         IsAbstract = isAbstract;
         IsSealed = isSealed;
         BaseClass = ValidateBaseClass(baseClass);
-        Attributes = attributes ?? [];
     }
 
     public void AddAttribute(SimulatedAttribute simulatedAttribute)
