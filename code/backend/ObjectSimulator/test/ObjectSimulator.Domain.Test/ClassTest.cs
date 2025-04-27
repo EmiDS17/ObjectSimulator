@@ -61,4 +61,19 @@ public class ClassTest
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("Cannot inherit from a sealed class.");
     }
+
+    [TestMethod]
+    public void SetBaseClass_CannotBeSealed()
+    {
+        // Arrange
+        var objectClass = new Class("Object", false, true, null);
+        var testClass = new Class("TestClass", false, false, null);
+
+        // Act
+        var act = () => testClass.BaseClass = objectClass;
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("Cannot inherit from a sealed class.");
+    }
 }
