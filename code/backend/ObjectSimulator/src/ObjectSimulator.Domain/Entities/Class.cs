@@ -92,7 +92,7 @@ public class Class : SimulatedType
     private void ValidateSealedMethodOverride(Method method)
     {
         var baseClassMethod = BaseClass?.Methods.FirstOrDefault(m => m.Equals(method));
-        if(baseClassMethod != null && baseClassMethod.IsSealed)
+        if(baseClassMethod is { IsSealed: true })
         {
             throw new InvalidOperationException("Cannot override a sealed method.");
         }
