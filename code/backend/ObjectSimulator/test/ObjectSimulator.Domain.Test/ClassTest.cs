@@ -137,4 +137,21 @@ public class ClassTest
         _class.Methods.Should().HaveCount(1);
         _class.IsAbstract.Should().BeTrue();
     }
+    
+    [TestMethod]
+    public void AddAbstractMethod_WhenClassIsSealed_ShouldThrowException()
+    {
+        // Arrange
+        var method = new CompositeMethod("TestMethod", true, false, new SimulatedType("void"), new Access("public"),
+            null, null, null);
+        
+        _class.IsSealed = true;
+
+        // Act
+        var act = () => _class.AddMethod(method);
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("A class cannot be both abstract and sealed.");
+    }
 }
