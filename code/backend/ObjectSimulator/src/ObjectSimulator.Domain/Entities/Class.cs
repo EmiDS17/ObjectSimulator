@@ -61,9 +61,17 @@ public class Class : SimulatedType
     public override void AddMethod(Method method)
     {
         ValidateSealedMethodOverride(method);
-
+        ValidateAbstractMethod(method);
+        
         base.AddMethod(method);
-        IsAbstract = true;
+    }
+
+    private void ValidateAbstractMethod(Method method)
+    {
+        if(method.IsAbstract)
+        {
+            IsAbstract = true;
+        }
     }
 
     private void ValidateSealedMethodOverride(Method method)
