@@ -40,4 +40,25 @@ public class ClassTest
         _class.Attributes[0].SimulatedType.Should().Be(simulatedAttribute.SimulatedType);
         _class.Attributes[0].AccessType.Should().Be(simulatedAttribute.AccessType);
     }
+
+    [TestMethod]
+    public void BaseClass_CannotBeSealed()
+    {
+        // Arrange
+        var objectClass = new Class("Object", false, true, null);
+
+        // Act
+        var act = () => new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: objectClass,
+            attributes: null,
+            methods: null
+        );
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("Cannot inherit from a sealed class.");
+    }
 }
