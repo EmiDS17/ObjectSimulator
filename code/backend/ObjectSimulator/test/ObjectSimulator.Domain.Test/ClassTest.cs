@@ -200,4 +200,41 @@ public class ClassTest
         methods.Should().Contain(m => m.Name == "BaseMethod");
         methods.Should().Contain(m => m.Name == "TestMethod");
     }
+    
+    [TestMethod]
+    public void GetMethods_ShouldReturnOwn_Overriden_AndBaseClassMethods()
+    {
+        // Arrange
+        var baseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"),
+            new Access("public"),
+            null, null, null);
+        
+        var baseNotOverridenMethod = new CompositeMethod("BaseMethod2", false, true, new SimulatedType("void"),
+            new Access("public"),
+            null, null, null);
+
+        var baseClass = new Class("BaseClass", false, false, null);
+        _class.BaseClass = baseClass;
+        
+        baseClass.AddMethod(baseMethod);
+        baseClass.AddMethod(baseNotOverridenMethod);
+        
+        var ownMethod = new CompositeMethod("TestMethod", false, false, new SimulatedType("void"), new Access("public"),
+            null, null, null);
+
+        var overridenMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"), new Access("public"),
+            null, null, null);
+        
+        _class.AddMethod(ownMethod);
+        _class.AddMethod(overridenMethod);
+
+        // Act
+        var methods = _class.GetMethods();
+
+        // Assert
+        methods.Should().HaveCount(3);
+        methods.Should().Contain(m => m.Name == "BaseMethod");
+        methods.Should().Contain(m => m.Name == "BaseMethod2");
+        methods.Should().Contain(m => m.Name == "TestMethod");
+    }
 }
