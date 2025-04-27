@@ -23,10 +23,20 @@ public class Class : SimulatedType
         IsSealed = isSealed;
         BaseClass = baseClass;
         Attributes = attributes ?? [];
+        
+        ValidateBaseClass();
     }
 
     public void AddAttribute(SimulatedAttribute simulatedAttribute)
     {
         Attributes.Add(simulatedAttribute);
+    }
+    
+    private void ValidateBaseClass()
+    {
+        if (BaseClass is { IsSealed: true })
+        {
+            throw new InvalidOperationException("Cannot inherit from a sealed class.");
+        }
     }
 }
