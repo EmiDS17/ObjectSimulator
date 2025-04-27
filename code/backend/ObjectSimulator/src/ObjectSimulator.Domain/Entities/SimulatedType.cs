@@ -11,7 +11,7 @@ public class SimulatedType()
 
     public string Name { get; set; } = null!;
 
-    public virtual List<Method> Methods { get; set; } = [];
+    public virtual List<Method> Methods { get; init; } = [];
 
     public SimulatedType(string name, List<Method>? methods = null) : this()
     {
@@ -22,5 +22,10 @@ public class SimulatedType()
     public virtual void AddMethod(Method method)
     {
         Methods.Add(method);
+    }
+
+    public virtual IReadOnlyList<Method> GetMethods()
+    {
+        throw new NotImplementedException();
     }
 }

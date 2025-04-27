@@ -51,4 +51,33 @@ public class SimulatedTypeTest
         addedMethod.LocalVariables[0].SimulatedType.Should().Be(variable.SimulatedType);
         addedMethod.InnerMethods.Should().BeEmpty();
     }
+    
+    [TestMethod]
+    public void GetMethods_ShouldReturnMethods()
+    {
+        // Arrange
+        var simulatedType = new SimulatedType("int");
+        var accessType = new Access("public");
+        var parameter = new Parameter("param1", simulatedType);
+        var variable = new LocalVariable("var1", simulatedType);
+        var method = new CompositeMethod(
+            name: "TestMethod",
+            isAbstract: false,
+            isSealed: false,
+            returnSimulatedType: simulatedType,
+            accessType: accessType,
+            parameters: [parameter],
+            localVariables: [variable],
+            innerMethods: null
+        );
+
+        _simulatedType.AddMethod(method);
+
+        // Act
+        var methods = _simulatedType.GetMethods();
+
+        // Assert
+        methods.Should().HaveCount(1);
+        methods[0].Name.Should().Be(method.Name);
+    }
 }
