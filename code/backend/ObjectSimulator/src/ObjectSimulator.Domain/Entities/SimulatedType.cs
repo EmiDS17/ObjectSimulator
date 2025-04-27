@@ -25,6 +25,11 @@ public class SimulatedType()
 
         Methods.Add(method);
     }
+    
+    public void RemoveMethod(Method method)
+    {
+        throw new NotImplementedException();
+    }
 
     public virtual IReadOnlyList<Method> GetMethods()
     {

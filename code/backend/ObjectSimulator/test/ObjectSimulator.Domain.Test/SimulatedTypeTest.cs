@@ -96,4 +96,19 @@ public class SimulatedTypeTest
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("Method with the same signature already exists.");
     }
+    
+    [TestMethod]
+    public void RemoveMethod_ShouldRemoveMethod()
+    {
+        // Arrange
+        var method = new CompositeMethod("TestMethod", false, false, new SimulatedType("void"), new Access("public"),
+            null, null, null);
+        _simulatedType.AddMethod(method);
+
+        // Act
+        _simulatedType.RemoveMethod(method);
+
+        // Assert
+        _simulatedType.Methods.Should().HaveCount(0);
+    }
 }
