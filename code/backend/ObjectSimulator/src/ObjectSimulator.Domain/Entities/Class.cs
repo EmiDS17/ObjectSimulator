@@ -55,6 +55,11 @@ public class Class : SimulatedType
 
     public void AddAttribute(SimulatedAttribute simulatedAttribute)
     {
+        if(Attributes.Contains(simulatedAttribute))
+        {
+            throw new InvalidOperationException("Attribute with the same name already exists.");
+        }
+
         Attributes.Add(simulatedAttribute);
     }
 
@@ -75,9 +80,9 @@ public class Class : SimulatedType
         var methodsFromBaseNotOverridden = baseMethods
             .Where(bm => !ownMethods.Any(om => om.Equals(bm)))
             .ToList();
-        
+
         var allMethods = ownMethods.Concat(methodsFromBaseNotOverridden).ToList();
-        
+
         return allMethods;
     }
 
