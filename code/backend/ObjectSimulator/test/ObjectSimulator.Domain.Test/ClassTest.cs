@@ -254,4 +254,20 @@ public class ClassTest
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("Attribute with the same name already exists.");
     }
+    
+    [TestMethod]
+    public void RemoveAttribute_ShouldRemoveAttribute()
+    {
+        // Arrange
+        var simulatedType = new SimulatedType("int");
+        var accessType = new Access("public");
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", simulatedType, accessType);
+        _class.AddAttribute(simulatedAttribute);
+
+        // Act
+        _class.RemoveAttribute(simulatedAttribute);
+
+        // Assert
+        _class.Attributes.Should().HaveCount(0);
+    }
 }
