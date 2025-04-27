@@ -19,7 +19,7 @@ public class Class : SimulatedType
     public bool IsSealed
     {
         get => _isSealed;
-        set 
+        set
         {
             ValidateAbstractAndSealed(IsAbstract, value);
             _isSealed = value;
@@ -57,13 +57,24 @@ public class Class : SimulatedType
     {
         Attributes.Add(simulatedAttribute);
     }
-    
+
     public override void AddMethod(Method method)
     {
         ValidateSealedMethodOverride(method);
         ValidateAbstractMethod(method);
-        
+
         base.AddMethod(method);
+    }
+
+    public override IReadOnlyList<Method> GetMethods()
+    {
+        var ownMethods = Methods;
+
+        var baseMethods = BaseClass?.GetMethods() ?? new List<Method>();
+
+        var allMethods = ownMethods.Concat(baseMethods).ToList();
+
+        return allMethods;
     }
 
     private void ValidateAbstractMethod(Method method)
@@ -85,7 +96,7 @@ public class Class : SimulatedType
 
     private static Class? ValidateBaseClass(Class? baseClass)
     {
-        if (baseClass is { IsSealed: true })
+        if(baseClass is { IsSealed: true })
         {
             throw new InvalidOperationException("Cannot inherit from a sealed class.");
         }
@@ -95,7 +106,7 @@ public class Class : SimulatedType
 
     private static void ValidateAbstractAndSealed(bool isAbstract, bool isSealed)
     {
-        if (isAbstract && isSealed)
+        if(isAbstract && isSealed)
         {
             throw new InvalidOperationException("A class cannot be both abstract and sealed.");
         }
