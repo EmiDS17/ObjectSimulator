@@ -16,12 +16,12 @@ public class Class : SimulatedType
 
     public bool IsSealed { get; set; }
 
-    private Class? _baseClass = null!;
+    private Class? _baseClass;
 
     public virtual Class? BaseClass
     {
         get => _baseClass;
-        set => ValidateBaseClass(value);
+        set => _baseClass = ValidateBaseClass(value);
     }
 
     public virtual List<SimulatedAttribute> Attributes { get; set; }
