@@ -80,4 +80,20 @@ public class SimulatedTypeTest
         methods.Should().HaveCount(1);
         methods[0].Name.Should().Be(method.Name);
     }
+    
+    [TestMethod]
+    public void AddMethod_WhenMethodAlreadyExists_ShouldThrowException()
+    {
+        // Arrange
+        var method = new CompositeMethod("TestMethod", false, false, new SimulatedType("void"), new Access("public"),
+            null, null, null);
+        _simulatedType.AddMethod(method);
+
+        // Act
+        var act = () => _simulatedType.AddMethod(method);
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("Method with the same signature already exists.");
+    }
 }
