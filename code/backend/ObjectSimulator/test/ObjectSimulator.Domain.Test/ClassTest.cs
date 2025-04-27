@@ -108,7 +108,7 @@ public class ClassTest
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("A class cannot be both abstract and sealed.");
     }
-    
+
     [TestMethod]
     public void SetSealedTrue_WhenAbstract_ShouldThrowException()
     {
@@ -121,5 +121,20 @@ public class ClassTest
         // Assert
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("A class cannot be both abstract and sealed.");
+    }
+
+    [TestMethod]
+    public void AddAbstractMethod_ShouldSetIsAbstractTrue()
+    {
+        // Arrange
+        var method = new CompositeMethod("TestMethod", true, false, new SimulatedType("void"), new Access("public"),
+            null, null, null);
+        
+        // Act
+        _class.AddMethod(method);
+
+        // Assert
+        _class.Methods.Should().HaveCount(1);
+        _class.IsAbstract.Should().BeTrue();
     }
 }
