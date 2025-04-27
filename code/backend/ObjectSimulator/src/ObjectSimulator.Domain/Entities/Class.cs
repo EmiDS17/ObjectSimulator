@@ -6,7 +6,13 @@ public class Class : SimulatedType
 
     public bool IsSealed { get; set; }
 
-    public virtual Class? BaseClass { get; set; }
+    private readonly Class? _baseClass = null!;
+
+    public virtual Class? BaseClass
+    {
+        get => _baseClass;
+        set => ValidateBaseClass(value);
+    }
 
     public virtual List<SimulatedAttribute> Attributes { get; set; }
 
@@ -21,22 +27,22 @@ public class Class : SimulatedType
     {
         IsAbstract = isAbstract;
         IsSealed = isSealed;
-        BaseClass = baseClass;
+        BaseClass = ValidateBaseClass(baseClass);
         Attributes = attributes ?? [];
-        
-        ValidateBaseClass();
     }
 
     public void AddAttribute(SimulatedAttribute simulatedAttribute)
     {
         Attributes.Add(simulatedAttribute);
     }
-    
-    private void ValidateBaseClass()
+
+    private static Class? ValidateBaseClass(Class? baseClass)
     {
-        if (BaseClass is { IsSealed: true })
+        if (baseClass is { IsSealed: true })
         {
             throw new InvalidOperationException("Cannot inherit from a sealed class.");
         }
+
+        return baseClass;
     }
 }
