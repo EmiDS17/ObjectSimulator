@@ -76,4 +76,22 @@ public class ClassTest
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("Cannot inherit from a sealed class.");
     }
+    
+    [TestMethod]
+    public void Class_CannotBeAbstractAndSealed()
+    {
+        // Act
+        var act = () => new Class(
+            name: "TestClass",
+            isAbstract: true,
+            isSealed: true,
+            baseClass: null,
+            attributes: null,
+            methods: null
+        );
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("A class cannot be both abstract and sealed.");
+    }
 }
