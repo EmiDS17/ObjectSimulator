@@ -21,10 +21,7 @@ public class SimulatedType()
 
     public virtual void AddMethod(Method method)
     {
-        if(Methods.Contains(method))
-        {
-            throw new InvalidOperationException("Method with the same signature already exists.");
-        }
+        CheckForDuplicateMethod(method);
 
         Methods.Add(method);
     }
@@ -32,5 +29,13 @@ public class SimulatedType()
     public virtual IReadOnlyList<Method> GetMethods()
     {
         return Methods;
+    }
+
+    private void CheckForDuplicateMethod(Method method)
+    {
+        if(Methods.Contains(method))
+        {
+            throw new InvalidOperationException("Method with the same signature already exists.");
+        }
     }
 }
