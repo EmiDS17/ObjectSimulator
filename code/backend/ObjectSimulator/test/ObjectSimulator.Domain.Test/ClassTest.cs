@@ -162,8 +162,7 @@ public class ClassTest
         var baseMethod = new CompositeMethod("BaseMethod", false, true, new SimulatedType("void"), new Access("public"),
             null, null, null);
 
-        var baseClass = new Class("BaseClass", false, false, null);
-        baseClass.AddMethod(baseMethod);
+        var baseClass = new Class("BaseClass", false, false, null, methods: [baseMethod]);
 
         var method = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"), new Access("public"),
             null, null, null);
@@ -213,11 +212,8 @@ public class ClassTest
             new Access("public"),
             null, null, null);
 
-        var baseClass = new Class("BaseClass", false, false, null);
+        var baseClass = new Class("BaseClass", false, false, null, methods: [baseMethod, baseNotOverridenMethod]);
         _class.BaseClass = baseClass;
-
-        baseClass.AddMethod(baseMethod);
-        baseClass.AddMethod(baseNotOverridenMethod);
 
         var ownMethod = new CompositeMethod("TestMethod", false, false, new SimulatedType("void"), new Access("public"),
             null, null, null);
