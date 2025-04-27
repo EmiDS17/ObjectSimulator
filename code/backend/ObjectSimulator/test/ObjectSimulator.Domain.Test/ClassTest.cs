@@ -176,4 +176,28 @@ public class ClassTest
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("Cannot override a sealed method.");
     }
+
+    [TestMethod]
+    public void GetMethods_ShouldReturnOwnAndBaseClassMethods()
+    {
+        // Arrange
+        var baseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"),
+            new Access("public"),
+            null, null, null);
+
+        var baseClass = new Class("BaseClass", false, false, null);
+        baseClass.AddMethod(baseMethod);
+        _class.BaseClass = baseClass;
+        var method = new CompositeMethod("TestMethod", false, false, new SimulatedType("void"), new Access("public"),
+            null, null, null);
+        _class.AddMethod(method);
+
+        // Act
+        var methods = _class.GetMethods();
+
+        // Assert
+        methods.Should().HaveCount(2);
+        methods.Should().Contain(m => m.Name == "BaseMethod");
+        methods.Should().Contain(m => m.Name == "TestMethod");
+    }
 }
