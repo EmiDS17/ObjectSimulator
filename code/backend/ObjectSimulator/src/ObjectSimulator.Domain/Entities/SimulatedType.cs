@@ -11,16 +11,38 @@ public class SimulatedType()
 
     public string Name { get; set; } = null!;
 
-    public virtual List<Method> Methods { get; set; } = [];
+    public virtual List<Method> Methods { get; init; } = [];
 
-    public SimulatedType(string name, List<Method>? methods = null) : this()
+    public SimulatedType(string name) : this()
     {
         Name = name;
-        Methods = methods ?? [];
     }
 
-    public void AddMethod(Method method)
+    public virtual void AddMethod(Method method)
     {
+        CheckForDuplicateMethod(method);
+
         Methods.Add(method);
+    }
+
+    public void RemoveMethod(Method method)
+    {
+        if(!Methods.Remove(method))
+        {
+            throw new InvalidOperationException("Method not found.");
+        }
+    }
+
+    public virtual IReadOnlyList<Method> GetMethods()
+    {
+        return Methods;
+    }
+
+    private void CheckForDuplicateMethod(Method method)
+    {
+        if(Methods.Contains(method))
+        {
+            throw new InvalidOperationException("Method with the same signature already exists.");
+        }
     }
 }
