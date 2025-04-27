@@ -14,7 +14,17 @@ public class Class : SimulatedType
         }
     }
 
-    public bool IsSealed { get; set; }
+    private bool _isSealed;
+
+    public bool IsSealed
+    {
+        get => _isSealed;
+        set 
+        {
+            ValidateAbstractAndSealed(IsAbstract, value);
+            _isSealed = value;
+        }
+    }
 
     private Class? _baseClass;
 
