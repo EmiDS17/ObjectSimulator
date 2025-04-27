@@ -157,7 +157,7 @@ public class ClassTest
         var baseBaseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"), new Access("public"),
             null, null, null);
         baseBaseClass.AddMethod(baseBaseMethod);
-        
+
         var baseClass = new Class("BaseClass", false, false, baseBaseClass);
         var baseMethod = new CompositeMethod("BaseMethod", false, true, new SimulatedType("void"), new Access("public"),
             null, null, null);
@@ -283,7 +283,7 @@ public class ClassTest
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("Attribute not found.");
     }
-    
+
     [TestMethod]
     public void AddSealedMethod_WhenMethodDoesNotOverrideBaseClassMethod_ShouldThrowException()
     {
