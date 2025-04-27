@@ -34,9 +34,7 @@ public class SimulatedTypeRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null,
-            attributes: null,
-            methods: null
+            baseClass: null
         );
 
         // Act
@@ -74,9 +72,7 @@ public class SimulatedTypeRepositoryTest
             name: typeName,
             isAbstract: false,
             isSealed: false,
-            baseClass: null,
-            attributes: null,
-            methods: null
+            baseClass: null
         );
 
         var otherContext = DbContextBuilder.BuildTestDbContext();

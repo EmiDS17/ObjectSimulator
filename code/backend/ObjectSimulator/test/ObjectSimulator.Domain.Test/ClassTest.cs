@@ -17,9 +17,7 @@ public class ClassTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: objectClass,
-            attributes: null,
-            methods: null
+            baseClass: objectClass
         );
     }
 
@@ -52,9 +50,7 @@ public class ClassTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: objectClass,
-            attributes: null,
-            methods: null
+            baseClass: objectClass
         );
 
         // Assert
@@ -85,9 +81,7 @@ public class ClassTest
             name: "TestClass",
             isAbstract: true,
             isSealed: true,
-            baseClass: null,
-            attributes: null,
-            methods: null
+            baseClass: null
         );
 
         // Assert
@@ -159,14 +153,19 @@ public class ClassTest
     public void AddMethod_CannotOverrideSealedMethod()
     {
         // Arrange
+        var baseBaseClass = new Class("BaseClass", false, false, null);
+        var baseBaseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"), new Access("public"),
+            null, null, null);
+        baseBaseClass.AddMethod(baseBaseMethod);
+        
+        var baseClass = new Class("BaseClass", false, false, baseBaseClass);
         var baseMethod = new CompositeMethod("BaseMethod", false, true, new SimulatedType("void"), new Access("public"),
             null, null, null);
-
-        var baseClass = new Class("BaseClass", false, false, null, methods: [baseMethod]);
+        baseClass.AddMethod(baseMethod);
+        _class.BaseClass = baseClass;
 
         var method = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"), new Access("public"),
             null, null, null);
-        _class.BaseClass = baseClass;
 
         // Act
         var act = () => _class.AddMethod(method);
@@ -208,11 +207,13 @@ public class ClassTest
             new Access("public"),
             null, null, null);
 
-        var baseNotOverridenMethod = new CompositeMethod("BaseMethod2", false, true, new SimulatedType("void"),
+        var baseNotOverridenMethod = new CompositeMethod("BaseMethod2", false, false, new SimulatedType("void"),
             new Access("public"),
             null, null, null);
 
-        var baseClass = new Class("BaseClass", false, false, null, methods: [baseMethod, baseNotOverridenMethod]);
+        var baseClass = new Class("BaseClass", false, false, null);
+        baseClass.AddMethod(baseMethod);
+        baseClass.AddMethod(baseNotOverridenMethod);
         _class.BaseClass = baseClass;
 
         var ownMethod = new CompositeMethod("TestMethod", false, false, new SimulatedType("void"), new Access("public"),
