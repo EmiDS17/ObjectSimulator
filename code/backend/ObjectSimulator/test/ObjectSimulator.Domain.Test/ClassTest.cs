@@ -154,4 +154,26 @@ public class ClassTest
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("A class cannot be both abstract and sealed.");
     }
+    
+    [TestMethod]
+    public void AddMethod_CannotOverrideSealedMethod()
+    {
+        // Arrange
+        var baseMethod = new CompositeMethod("BaseMethod", false, true, new SimulatedType("void"), new Access("public"),
+            null, null, null);
+        
+        var baseClass = new Class("BaseClass", false, false, null);
+        baseClass.AddMethod(baseMethod);
+        
+        var method = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"), new Access("public"),
+            null, null, null);
+        _class.BaseClass = baseClass;
+
+        // Act
+        var act = () => _class.AddMethod(method);
+        
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("Cannot override a sealed method.");
+    }
 }
