@@ -28,7 +28,7 @@ public class SimulatedType()
     
     public void RemoveMethod(Method method)
     {
-        throw new NotImplementedException();
+        Methods.Remove(method);
     }
 
     public virtual IReadOnlyList<Method> GetMethods()
