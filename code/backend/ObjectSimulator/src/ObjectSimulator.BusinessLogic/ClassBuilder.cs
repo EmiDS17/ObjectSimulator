@@ -28,9 +28,7 @@ public class ClassBuilder : IClassBuilder
             name: name,
             isAbstract: isAbstract,
             isSealed: isSealed,
-            baseClass: baseClass,
-            attributes: [],
-            methods: []
+            baseClass: baseClass
         );
     }
 
