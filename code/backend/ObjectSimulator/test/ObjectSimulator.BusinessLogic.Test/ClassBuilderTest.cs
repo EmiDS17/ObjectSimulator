@@ -318,4 +318,21 @@ public class ClassBuilderTest
     
     
     #endregion
+    
+    #region Reset
+    [TestMethod]
+    public void Reset_ShouldResetClassBuilder()
+    {
+        // Arrange
+        _classBuilder.setInitialValues(_name, _isAbstract, _isSealed, _baseClass);
+        
+        // Act
+        _classBuilder.reset();
+        
+        // Assert
+        var result = ()=> _classBuilder.getClass();
+        result.Should().Throw<NullReferenceException>().WithMessage("Class not initialized. Please call setInitialValues first.");
+    }   
+    
+    #endregion
 }
