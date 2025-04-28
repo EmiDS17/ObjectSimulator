@@ -282,4 +282,27 @@ public class ClassBuilderTest
         result.Should().Throw<NullReferenceException>().WithMessage("Class not initialized. Please call setInitialValues first.");
     }
     #endregion
+    
+    #region getClass
+    
+    
+    [TestMethod] 
+    public void GetClass_ShouldReturnClass()
+    {
+        // Arrange
+        _classBuilder.setInitialValues(_name, _isAbstract, _isSealed, _baseClass);
+        
+        // Act
+        var simulatedClass = _classBuilder.getClass();
+        
+        // Assert
+        simulatedClass.Should().NotBeNull();
+        simulatedClass.Name.Should().Be(_name);
+        simulatedClass.IsAbstract.Should().Be(_isAbstract);
+        simulatedClass.IsSealed.Should().Be(_isSealed);
+    }
+    
+    
+    
+    #endregion
 }

@@ -120,5 +120,6 @@ public class ClassBuilder : IClassBuilder
     public Class getClass()
     {
         return _class;
+        
     }
 }
