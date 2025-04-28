@@ -23,15 +23,15 @@ public abstract class Method(
 
     public bool IsSealed { get; } = isSealed;
 
-    public SimulatedType ReturnType { get; set; } = returnType;
+    public virtual SimulatedType ReturnType { get; set; } = returnType;
 
-    public Access AccessType { get; } = accessType;
+    public virtual Access AccessType { get; } = accessType;
 
-    public List<Parameter> Parameters { get; } = parameters ?? [];
+    public virtual List<Parameter> Parameters { get; } = parameters ?? [];
 
-    public List<LocalVariable> LocalVariables { get; } = localVariables ?? [];
+    public virtual List<LocalVariable> LocalVariables { get; } = localVariables ?? [];
 
-    public List<InnerMethodLink> InnerMethods { get; } = innerMethods ?? [];
+    public virtual List<InnerMethodLink> InnerMethods { get; } = innerMethods ?? [];
 
     public abstract void AddInnerMethod(string source, Method innerMethod);
 

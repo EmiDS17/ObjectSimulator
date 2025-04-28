@@ -11,7 +11,7 @@ public class LocalVariable() : IEquatable<LocalVariable>
 
     public string Name { get; set; } = null!;
 
-    public SimulatedType SimulatedType { get; set; } = null!;
+    public virtual SimulatedType SimulatedType { get; set; } = null!;
 
     public LocalVariable(string name, SimulatedType simulatedType) : this()
     {
