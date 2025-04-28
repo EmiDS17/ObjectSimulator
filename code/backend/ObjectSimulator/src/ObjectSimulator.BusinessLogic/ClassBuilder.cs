@@ -119,6 +119,11 @@ public class ClassBuilder : IClassBuilder
 
     public Class getClass()
     {
+        if(_class == null)
+        {
+            throw new NullReferenceException("Class not initialized. Please call setInitialValues first."
+            );
+        }
         return _class;
         
     }

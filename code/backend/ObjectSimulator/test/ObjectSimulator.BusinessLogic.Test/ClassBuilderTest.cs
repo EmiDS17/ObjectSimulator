@@ -302,6 +302,19 @@ public class ClassBuilderTest
         simulatedClass.IsSealed.Should().Be(_isSealed);
     }
     
+    [TestMethod]
+    public void GetClass_ShouldThrowExceptionIfClassNotInitialized()
+    {
+        // Arrange
+        // No initialization
+        
+        // Act
+        var result = () => _classBuilder.getClass();
+        
+        // Assert
+        result.Should().Throw<NullReferenceException>().WithMessage("Class not initialized. Please call setInitialValues first.");
+    }
+    
     
     
     #endregion
