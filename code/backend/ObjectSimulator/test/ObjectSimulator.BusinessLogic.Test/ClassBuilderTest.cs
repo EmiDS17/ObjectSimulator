@@ -124,7 +124,7 @@ public class ClassBuilderTest
     
     [TestMethod]
     
-    public void AddAttribute_ShouldThrowExceptionIfAccessTypeIsNull()
+    public void AddAttribute_ShouldThrowExceptionIfAccessTypeIsNull() 
     {
         // Arrange
         _classBuilder.setInitialValues(_name, _isAbstract, _isSealed, _baseClass);
