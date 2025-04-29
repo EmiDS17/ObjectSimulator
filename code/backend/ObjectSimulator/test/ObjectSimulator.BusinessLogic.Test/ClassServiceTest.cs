@@ -71,14 +71,22 @@ public class ClassServiceTest
     {
         // Arrange
         var className = "Clase";
-        var Class = new Class(className, false, false, null);
+        var Class = new Class
+        {
+            Id = 1,
+            Name = className,
+            IsAbstract = false,
+            IsSealed = false,
+            BaseClass = null
+        };
+        
 
         // Act
-        _classService.DeleteClass(className);
 
         // Assert
         _classRepositoryMock.Setup(x => x.Delete(It.IsAny<int>()));
         _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns(Class);
+        _classService.DeleteClass(className);
         _classRepositoryMock.Verify(x => x.Delete(It.IsAny<int>()), Times.Once);
     }
 

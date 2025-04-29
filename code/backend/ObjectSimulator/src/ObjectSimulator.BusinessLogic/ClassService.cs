@@ -69,8 +69,11 @@ public class ClassService : IClassService
     
     public void DeleteClass(string name)
     {
-        throw new NotImplementedException();
-
+        var classToDelete = _classRepository.GetByName(name).Id;
+        if (classToDelete != null)
+        {
+            _classRepository.Delete(classToDelete);
+        }
     }
     
 }
