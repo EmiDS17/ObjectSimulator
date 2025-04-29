@@ -1,0 +1,14 @@
+using ObjectSimulator.Domain.Entities;
+
+namespace ObjectSimulator.DataAccess.Abstractions;
+
+public interface IClassRepository
+{
+    public void Add(Class simulatedClass);
+    public bool Exists(string name);
+    public Class? GetById(Guid id);
+    public List<Class> GetAll();
+    public void Update(Class simulatedClass);
+    public void Delete(Guid id);
+    
+}

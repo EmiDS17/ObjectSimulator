@@ -29,4 +29,6 @@ public interface IClassBuilder
         List<LocalVariable> localVariables,
         List<InnerMethodLink>? innerMethods
     );
+    
+    public Class getClass();
 }

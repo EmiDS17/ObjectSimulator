@@ -13,7 +13,6 @@ public class ClassBuilderTest
     private bool _isSealed;
     
     [TestInitialize]
-    
     public void Setup()
     {
         _classBuilder = new ClassBuilder();
