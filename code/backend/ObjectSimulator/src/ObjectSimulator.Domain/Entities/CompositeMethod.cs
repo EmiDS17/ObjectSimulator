@@ -31,6 +31,11 @@ public class CompositeMethod : Method
 
     public override void AddParameter(Parameter parameter)
     {
+        if(Parameters.Contains(parameter))
+        {
+            throw new InvalidOperationException("Parameter with same name already exists.");
+        }
+
         throw new NotImplementedException();
     }
 }
