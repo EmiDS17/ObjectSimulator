@@ -28,4 +28,9 @@ public class CompositeMethod : Method
         var innerMethodLink = new InnerMethodLink(source, innerMethod);
         InnerMethods.Add(innerMethodLink);
     }
+
+    public override void AddParameter(Parameter parameter)
+    {
+        throw new NotImplementedException();
+    }
 }

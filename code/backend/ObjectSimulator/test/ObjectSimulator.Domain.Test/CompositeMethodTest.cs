@@ -51,4 +51,19 @@ public class CompositeMethodTest
         _compositeMethod.InnerMethods[0].Source.Should().Be(source);
         _compositeMethod.InnerMethods[0].InnerMethod.Should().Be(innerMethod);
     }
+    
+    [TestMethod]
+    public void AddParameter_WhenParameterAlreadyExists_ShouldThrowException()
+    {
+        // Arrange
+        var parameter = new Parameter("param1", new SimulatedType("int"));
+        _compositeMethod.Parameters.Add(parameter);
+
+        // Act
+        Action act = () => _compositeMethod.AddParameter(parameter);
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("Parameter with same name already exists.");
+    }
 }
