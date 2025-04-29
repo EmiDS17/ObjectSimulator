@@ -6,7 +6,9 @@ public interface IClassRepository
 {
     public void Add(Class simulatedClass);
     public bool Exists(string name);
-    public Class? GetById(Guid id);
+    
+    public Class GetByName(string name);
+    public Class? GetById(int id);
     public List<Class> GetAll();
     public void Update(Class simulatedClass);
     public void Delete(Guid id);

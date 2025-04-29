@@ -1,0 +1,10 @@
+using ObjectSimulator.Domain.Entities;
+
+namespace ObjectSimulator.DataAccess.Abstractions;
+
+public interface IMethodRepository
+{
+    
+    public Method? GetById(int id);
+
+}

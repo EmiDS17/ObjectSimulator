@@ -9,15 +9,61 @@ public class ClassService : IClassService
 {
     private readonly IClassRepository _classRepository;
     private readonly IClassBuilder _classBuilder;
+    private readonly IAccessTypeRepository _accessTypeRepository;
+    private readonly IMethodRepository _methodRepository;
     
-    public ClassService(IClassRepository classRepository, IClassBuilder classBuilder)
+    
+    public ClassService(IClassRepository classRepository, IClassBuilder classBuilder, IAccessTypeRepository accessTypeRepository,
+        IMethodRepository methodRepository)
     {
         _classRepository = classRepository;
+        _accessTypeRepository = accessTypeRepository;
         _classBuilder = classBuilder;
+        _methodRepository = methodRepository;
     }
     
     public Class CreateClass(ClassDataDto classData, List<ClassAttributeDto> attributes, List<ClassMethodDto> methods)
     {
-        throw new NotImplementedException();
+        _classBuilder.reset();
+        
+        _classBuilder.setInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, null);
+        
+        foreach (var attribute in attributes)
+        {
+            _classBuilder.addAttribute(attribute.Name!,_classRepository.GetByName(attribute.SimulatedType)  , _accessTypeRepository.GetAccessType(attribute.AccessType));
+        }
+        
+        foreach (var method in methods)
+        {
+            var parameters = method.Parameters
+                .Select(parameterDto => new Parameter
+                {
+                    Name = parameterDto.Name,
+                    SimulatedType = _classRepository.GetByName(parameterDto.SimulatedType),
+                    
+                })
+                .ToList();
+            var localVariables = method.LocalVariables.Select(localvariableDto => new LocalVariable
+            {
+                Name = localvariableDto.Name,
+                SimulatedType = _classRepository.GetByName(localvariableDto.SimulatedType),
+            }).ToList();
+            var innerMethodLinks = method.InnerMethods!.Select(innerMethodLinkDto => new InnerMethodLink
+            {
+                Source = innerMethodLinkDto.Source,
+                InnerMethod = _methodRepository.GetById(innerMethodLinkDto.innerMethodId)!,
+                InnerMethodId = innerMethodLinkDto.innerMethodId
+                
+            }).ToList();
+            
+            _classBuilder.addMethod(method.Name!, method.IsAbstract, method.IsSealed, _classRepository.GetByName(method.SimulatedType),_accessTypeRepository.GetAccessType(method.AccessType), parameters, localVariables, innerMethodLinks);
+        }
+        
+        var retorno = _classBuilder.getClass();
+        
+        _classRepository.Add(retorno);
+        
+        return retorno;
+        
     }
 }

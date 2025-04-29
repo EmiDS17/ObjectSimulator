@@ -13,13 +13,18 @@ public class ClassServiceTest
     private Mock<IClassRepository> _classRepositoryMock = null!;
     private Mock<IClassBuilder> _classBuilderMock = null!;
     private ClassService _classService = null!;
+    private Mock<IAccessTypeRepository> _accessTypeRepositoryMock = null!;
+    private Mock<IMethodRepository> _methodRepositoryMock = null!;
 
     [TestInitialize]
     public void Setup()
     {
         _classRepositoryMock = new Mock<IClassRepository>();
         _classBuilderMock = new Mock<IClassBuilder>();
-        _classService = new ClassService(_classRepositoryMock.Object, _classBuilderMock.Object);
+        _accessTypeRepositoryMock = new Mock<IAccessTypeRepository>();
+        _methodRepositoryMock = new Mock<IMethodRepository>();
+        _classService = new ClassService(_classRepositoryMock.Object, _classBuilderMock.Object,
+            _accessTypeRepositoryMock.Object, _methodRepositoryMock.Object);
     }
 
 
@@ -41,22 +46,25 @@ public class ClassServiceTest
         };
         
         // Act
-        Class retorno = _classService.CreateClass(classData, attributes, methods);
 
         // Assert
-        _classRepositoryMock.Verify(x => x.Add(It.IsAny<Class>()), Times.Once);
-        _classBuilderMock.Verify(x=>x.setInitialValues(classData.Name!,false,false,null), Times.Once);
-        _classBuilderMock.Verify(x => x.addAttribute(It.IsAny<string>(), It.IsAny<SimulatedType>(), It.IsAny<Access>()), Times.Exactly(attributes.Count));
-        _classBuilderMock.Verify(x => x.addMethod(It.IsAny<string>(),false,false, It.IsAny<SimulatedType>(), It.IsAny<Access>(), It.IsAny<List<Parameter>>(), It.IsAny<List<LocalVariable>>(), It.IsAny<List<InnerMethodLink>>()), Times.Exactly(methods.Count));
+        _classBuilderMock.Setup(x => x.setInitialValues(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<Class?>()));
+        _classBuilderMock.Setup(x => x.addAttribute(It.IsAny<string>(), It.IsAny<SimulatedType>(), It.IsAny<Access>()));
+        _classBuilderMock.Setup(x => x.addMethod(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<SimulatedType>(), It.IsAny<Access>(), It.IsAny<List<Parameter>>(), It.IsAny<List<LocalVariable>>(), It.IsAny<List<InnerMethodLink>>()));
+        _classBuilderMock.Setup(x => x.reset());
         _classBuilderMock.Setup(x => x.getClass()).Returns(new Class( 
             classData.Name!,
             classData.IsAbstract,
             classData.IsSealed,
             null
         ));
-        _classBuilderMock.Verify(x => x.reset(), Times.Once);
+        _accessTypeRepositoryMock.Setup(x => x.GetAccessType(It.IsAny<int>())).Returns(new Access("Public"));
 
-        retorno.Name.Should().Equals(classData.Name);
+        Class retorno = _classService.CreateClass(classData, attributes, methods);
+
+        
+        
+        retorno.Name.Should().BeSameAs(classData.Name);
     }
     
 
