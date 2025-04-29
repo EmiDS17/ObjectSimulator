@@ -79,14 +79,22 @@ public class ClassService : IClassService
     public void ModifyClass(string name,ClassDataDto newData)
     {
         var Class =_classRepository.GetByName(name);
-        
-        if (Class != null)
+
+        if(Class != null && !_classRepository.IsFather(Class.Name))
         {
             Class.Name = newData.Name;
             Class.IsAbstract = newData.IsAbstract;
             Class.IsSealed = newData.IsSealed;
             _classRepository.Update(Class);
+
+            return;
         }
+        else
+        {
+            throw new Exception("Cannot modify a class that is a father of another class.");
+            
+        }
+
     }
     
 }

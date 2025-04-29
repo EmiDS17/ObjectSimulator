@@ -6,6 +6,7 @@ public interface IClassRepository
 {
     public void Add(Class simulatedClass);
     public bool Exists(string name);
+    public bool IsFather(string name);
     
     public Class GetByName(string name);
     public Class? GetById(int id);
