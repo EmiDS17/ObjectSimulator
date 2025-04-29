@@ -117,6 +117,38 @@ public class ClassServiceTest
     }
     
     
+    [TestMethod]
+    public void ModifyClass_ThrowsException_IfClassIsFatherAndAffectsChildrens()
+    {
+        // Arrange
+        var Class = new Class
+        {
+            Id = 1,
+            Name = "Clase",
+            IsAbstract = false,
+            IsSealed = false,
+            BaseClass = null
+        };
+        var Class2 = new Class
+        {
+            Id = 2,
+            Name = "Clase2",
+            IsAbstract = false,
+            IsSealed = false,
+            BaseClass = Class
+        };
+        var classData = new ClassDataDto("Clase2", false, false, null);
+        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns(Class);
+        _classRepositoryMock.Setup(x => x.Update(It.IsAny<Class>())).Verifiable();
+        
+        // Act
+        Action act = () => _classService.ModifyClass("Clase", classData);
+
+        // Assert
+        act.Should().Throw<Exception>().WithMessage("No se pueden modificar datos de una clase que tiene Hijos");
+        
+    }
+    
     
     #endregion
     
