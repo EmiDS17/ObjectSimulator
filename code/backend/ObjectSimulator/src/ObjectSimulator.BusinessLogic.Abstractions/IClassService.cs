@@ -11,6 +11,8 @@ public interface IClassService
         List<ClassMethodDto> methods
     );
     
+    public void DeleteClass(string Name);
+    
     
     
     

@@ -30,29 +30,25 @@ public class ClassServiceTest
 
     #region CreateClass
 
-
     [TestMethod]
     public void CreateClass_ShouldWork_WithCorrectCall()
     {
         // Arrange
         var classData = new ClassDataDto("Clase");
-        var attributes = new List<ClassAttributeDto>
-        {
-            new ClassAttributeDto("atributo", "string", 0),
-        };
-        var methods = new List<ClassMethodDto>
-        {
-            new ClassMethodDto("metodo","string" ,0,false,false,[],[],[])
-        };
-        
+        var attributes = new List<ClassAttributeDto> { new ClassAttributeDto("atributo", "string", 0), };
+        var methods = new List<ClassMethodDto> { new ClassMethodDto("metodo", "string", 0, false, false, [], [], []) };
+
         // Act
 
         // Assert
-        _classBuilderMock.Setup(x => x.setInitialValues(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<Class?>()));
+        _classBuilderMock.Setup(x =>
+            x.setInitialValues(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<Class?>()));
         _classBuilderMock.Setup(x => x.addAttribute(It.IsAny<string>(), It.IsAny<SimulatedType>(), It.IsAny<Access>()));
-        _classBuilderMock.Setup(x => x.addMethod(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<SimulatedType>(), It.IsAny<Access>(), It.IsAny<List<Parameter>>(), It.IsAny<List<LocalVariable>>(), It.IsAny<List<InnerMethodLink>>()));
+        _classBuilderMock.Setup(x => x.addMethod(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(),
+            It.IsAny<SimulatedType>(), It.IsAny<Access>(), It.IsAny<List<Parameter>>(), It.IsAny<List<LocalVariable>>(),
+            It.IsAny<List<InnerMethodLink>>()));
         _classBuilderMock.Setup(x => x.reset());
-        _classBuilderMock.Setup(x => x.getClass()).Returns(new Class( 
+        _classBuilderMock.Setup(x => x.getClass()).Returns(new Class(
             classData.Name!,
             classData.IsAbstract,
             classData.IsSealed,
@@ -62,11 +58,29 @@ public class ClassServiceTest
 
         Class retorno = _classService.CreateClass(classData, attributes, methods);
 
-        
-        
+
         retorno.Name.Should().BeSameAs(classData.Name);
     }
-    
+
+    #endregion
+
+    #region DeleteClass
+
+    [TestMethod]
+    public void DeleteClass_ShouldWork_WithCorrectCall()
+    {
+        // Arrange
+        var className = "Clase";
+        var Class = new Class(className, false, false, null);
+
+        // Act
+        _classService.DeleteClass(className);
+
+        // Assert
+        _classRepositoryMock.Setup(x => x.Delete(It.IsAny<int>()));
+        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns(Class);
+        _classRepositoryMock.Verify(x => x.Delete(It.IsAny<int>()), Times.Once);
+    }
 
     #endregion
 }

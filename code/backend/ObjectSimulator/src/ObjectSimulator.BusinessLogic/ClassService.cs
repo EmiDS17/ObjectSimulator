@@ -66,4 +66,11 @@ public class ClassService : IClassService
         return retorno;
         
     }
+    
+    public void DeleteClass(string name)
+    {
+        throw new NotImplementedException();
+
+    }
+    
 }
