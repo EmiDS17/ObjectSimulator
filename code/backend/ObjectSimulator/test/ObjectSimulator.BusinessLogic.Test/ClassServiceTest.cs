@@ -107,13 +107,17 @@ public class ClassServiceTest
             BaseClass = null
         };
         var classData = new ClassDataDto("Clase2", false, false, null);
-
-
+        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns(Class);
+        _classRepositoryMock.Setup(x => x.Update(It.IsAny<Class>())).Verifiable();
         _classService.ModifyClass("Clase", classData);
 
+        _classRepositoryMock.Verify(x => x.Update(It.IsAny<Class>()), Times.Once);
+        
 
     }
-
+    
+    
+    
     #endregion
     
 }

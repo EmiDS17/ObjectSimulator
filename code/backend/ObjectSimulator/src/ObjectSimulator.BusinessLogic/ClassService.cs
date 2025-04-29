@@ -78,7 +78,15 @@ public class ClassService : IClassService
     
     public void ModifyClass(string name,ClassDataDto newData)
     {
-        throw new NotImplementedException();
+        var Class =_classRepository.GetByName(name);
+        
+        if (Class != null)
+        {
+            Class.Name = newData.Name;
+            Class.IsAbstract = newData.IsAbstract;
+            Class.IsSealed = newData.IsSealed;
+            _classRepository.Update(Class);
+        }
     }
     
 }
