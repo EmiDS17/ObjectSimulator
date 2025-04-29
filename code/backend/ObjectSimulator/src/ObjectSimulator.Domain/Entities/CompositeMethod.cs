@@ -36,6 +36,6 @@ public class CompositeMethod : Method
             throw new InvalidOperationException("Parameter with same name already exists.");
         }
 
-        throw new NotImplementedException();
+        Parameters.Add(parameter);
     }
 }
