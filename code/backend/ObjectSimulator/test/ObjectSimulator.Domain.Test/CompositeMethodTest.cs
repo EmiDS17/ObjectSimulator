@@ -51,7 +51,23 @@ public class CompositeMethodTest
         _compositeMethod.InnerMethods[0].Source.Should().Be(source);
         _compositeMethod.InnerMethods[0].InnerMethod.Should().Be(innerMethod);
     }
-    
+
+    [TestMethod]
+    public void AddParameter_ShouldAddParameter()
+    {
+        // Arrange
+        var parameter = new Parameter("param1", new SimulatedType("int"));
+
+        // Act
+        _compositeMethod.AddParameter(parameter);
+
+        // Assert
+        _compositeMethod.Parameters.Should().HaveCount(1);
+        var addedParameter = _compositeMethod.Parameters[0];
+        addedParameter.Should().Be(parameter);
+        addedParameter.SimulatedType.Should().Be(parameter.SimulatedType);
+    }
+
     [TestMethod]
     public void AddParameter_WhenParameterAlreadyExists_ShouldThrowException()
     {
