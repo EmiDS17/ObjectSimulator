@@ -13,7 +13,10 @@ public interface IClassService
     
     public void DeleteClass(string Name);
     
-    
+    public void ModifyClass(
+        string name,
+        ClassDataDto newData
+    );
     
     
     

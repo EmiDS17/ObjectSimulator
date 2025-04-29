@@ -91,4 +91,29 @@ public class ClassServiceTest
     }
 
     #endregion
+
+    #region ModifyClass
+
+    [TestMethod]
+    public void ModifyClass_ShouldWork_WithCorrectCall()
+    {
+        // Arrange
+        var Class = new Class
+        {
+            Id = 1,
+            Name = "Clase",
+            IsAbstract = false,
+            IsSealed = false,
+            BaseClass = null
+        };
+        var classData = new ClassDataDto("Clase2", false, false, null);
+
+
+        _classService.ModifyClass("Clase", classData);
+
+
+    }
+
+    #endregion
+    
 }

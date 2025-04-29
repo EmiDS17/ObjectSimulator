@@ -76,4 +76,9 @@ public class ClassService : IClassService
         }
     }
     
+    public void ModifyClass(string name,ClassDataDto newData)
+    {
+        throw new NotImplementedException();
+    }
+    
 }
