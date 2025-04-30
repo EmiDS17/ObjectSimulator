@@ -46,6 +46,6 @@ public class CompositeMethod : Method
             throw new InvalidOperationException("Local variable with same name already exists.");
         }
 
-        throw new NotImplementedException();
+        LocalVariables.Add(localVariable);
     }
 }
