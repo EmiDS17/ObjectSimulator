@@ -139,4 +139,30 @@ public class ClassServiceTest
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
     }
+
+    [TestMethod]
+    public void RemoveMethod_WhenMethodDoesNotBelongToClass_ThrowsException()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var methodId = 999;
+
+        _classRepositoryMock.Setup(c => c.GetById(classId))
+            .Returns(_testClass).Verifiable();
+        
+        _methodRepositoryMock.Setup(m => m.GetById(methodId))
+            .Returns(new CompositeMethod()).Verifiable();
+
+        _methodRepositoryMock.Setup(m => m.CheckIfIsUsed(methodId))
+            .Returns(false).Verifiable();
+        
+        // Act
+        var act = () => _classService.RemoveMethod(classId, methodId);
+        
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("This method does not belong to this class.");
+        _classRepositoryMock.VerifyAll();
+        _methodRepositoryMock.VerifyAll();
+    }
 }
