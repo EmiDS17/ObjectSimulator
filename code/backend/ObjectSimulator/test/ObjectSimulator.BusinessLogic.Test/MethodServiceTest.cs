@@ -64,6 +64,35 @@ public class MethodServiceTest
         _methodRepositoryMock.VerifyAll();
         _simulatedTypeRepositoryMock.VerifyAll();
     }
+    
+    [TestMethod]
+    public void AddLocalVariable_ValidInput_AddsLocalVariable()
+    {
+        // Arrange
+        var methodId = _testMethod.Id;
+        var localVariableName = "localVar1";
+        var simulatedTypeName = "SimulatedType1";
+        var simulatedType = new SimulatedType { Name = simulatedTypeName };
+
+        _methodRepositoryMock.Setup(m => m.GetById(methodId))
+            .Returns(_testMethod).Verifiable();
+        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
+            .Returns(simulatedType);
+
+        _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
+
+        // Act
+        var act = () => _methodService.AddLocalVariable(methodId, localVariableName, simulatedTypeName);
+
+        // Assert
+        act.Should().NotThrow();
+        _testMethod.LocalVariables.Should().HaveCount(1);
+        var addedLocalVariable = _testMethod.LocalVariables[0];
+        addedLocalVariable.Name.Should().Be(localVariableName);
+        addedLocalVariable.SimulatedType.Should().Be(simulatedType);
+        _methodRepositoryMock.VerifyAll();
+        _simulatedTypeRepositoryMock.VerifyAll();
+    }
 
     [TestMethod]
     public void AddParameter_WhenMethodNotFound_ThrowsException()

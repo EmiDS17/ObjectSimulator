@@ -5,7 +5,8 @@ using ObjectSimulator.Domain.ViewModels;
 
 namespace ObjectSimulator.BusinessLogic;
 
-public class MethodService(IMethodRepository methodRepository, ISimulatedTypeRepository simulatedTypeRepository) : IMethodService
+public class MethodService(IMethodRepository methodRepository, ISimulatedTypeRepository simulatedTypeRepository)
+    : IMethodService
 {
     public void AddParameter(AddParameterArgs args)
     {
@@ -16,6 +17,11 @@ public class MethodService(IMethodRepository methodRepository, ISimulatedTypeRep
         var parameter = new Parameter(args.ParameterName, simulatedType);
         method.Parameters.Add(parameter);
         methodRepository.Update(method);
+    }
+
+    public void AddLocalVariable(int methodId, string localVariableName, string simulatedTypeName)
+    {
+        throw new NotImplementedException();
     }
 
     private SimulatedType GetSimulatedType(string simulatedTypeName)
