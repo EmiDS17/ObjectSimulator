@@ -51,19 +51,17 @@ public class Class : SimulatedType
 
     public void AddAttribute(SimulatedAttribute simulatedAttribute)
     {
-        if(Attributes.Contains(simulatedAttribute))
-        {
-            throw new InvalidOperationException("Attribute with the same name already exists.");
-        }
+        ValidateAttributeExistence(simulatedAttribute);
 
         Attributes.Add(simulatedAttribute);
     }
 
     public void RemoveAttribute(SimulatedAttribute simulatedAttribute)
     {
-        ValidateAttributeExistence(simulatedAttribute);
-
-        Attributes.Remove(simulatedAttribute);
+        if(!Attributes.Remove(simulatedAttribute))
+        {
+            throw new InvalidOperationException("Attribute not found.");
+        }
     }
 
     public override void AddMethod(Method method)
@@ -134,9 +132,9 @@ public class Class : SimulatedType
 
     private void ValidateAttributeExistence(SimulatedAttribute simulatedAttribute)
     {
-        if(!Attributes.Contains(simulatedAttribute))
+        if(Attributes.Contains(simulatedAttribute))
         {
-            throw new InvalidOperationException("Attribute not found.");
+            throw new InvalidOperationException("Attribute with the same name already exists.");
         }
     }
 
