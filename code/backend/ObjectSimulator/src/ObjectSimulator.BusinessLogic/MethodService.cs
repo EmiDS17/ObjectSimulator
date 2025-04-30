@@ -30,6 +30,8 @@ public class MethodService(IMethodRepository methodRepository, ISimulatedTypeRep
         methodRepository.Update(method);
     }
 
+    #region Auxiliary Methods
+
     private SimulatedType GetSimulatedType(string simulatedTypeName)
     {
         var simulatedType = simulatedTypeRepository.GetByName(simulatedTypeName);
@@ -51,4 +53,6 @@ public class MethodService(IMethodRepository methodRepository, ISimulatedTypeRep
 
         return method;
     }
+
+    #endregion
 }
