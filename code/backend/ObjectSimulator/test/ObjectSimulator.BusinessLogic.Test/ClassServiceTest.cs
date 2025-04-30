@@ -92,4 +92,26 @@ public class ClassServiceTest
             .WithMessage("Class not found.");
         _classRepositoryMock.VerifyAll();
     }
+
+    [TestMethod]
+    public void RemoveMethod_WhenMethodNotFound_ThrowsException()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var methodId = _testMethod.Id;
+
+        _classRepositoryMock.Setup(c => c.GetById(classId))
+            .Returns(_testClass).Verifiable();
+        
+        _methodRepositoryMock.Setup(m => m.GetById(methodId))
+            .Returns((Method?)null).Verifiable();
+        
+        // Act
+        var act = () => _classService.RemoveMethod(classId, methodId);
+        
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Method not found.");
+        _classRepositoryMock.VerifyAll();
+    }
 }
