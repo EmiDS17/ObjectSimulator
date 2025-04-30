@@ -8,13 +8,13 @@ public class ClassService : IClassService
 {
     private readonly IMethodRepository _methodRepository;
     private readonly IClassRepository _classRepository;
-    
+
     public ClassService(IClassRepository classRepository, IMethodRepository methodRepository)
     {
         _methodRepository = methodRepository;
         _classRepository = classRepository;
     }
-    
+
     public void RemoveMethod(int classId, int methodId)
     {
         Class classEntity = GetClass(classId);
@@ -23,7 +23,15 @@ public class ClassService : IClassService
 
         ValidateMethodUsage(methodId);
 
-        classEntity.RemoveMethod(methodEntity);
+        try
+        {
+            classEntity.RemoveMethod(methodEntity);
+        }
+        catch(InvalidOperationException e)
+        {
+            throw new InvalidOperationException("This method does not belong to this class.", e);
+        }
+
         _classRepository.Update(classEntity);
     }
 
@@ -38,7 +46,7 @@ public class ClassService : IClassService
     private Method GetMethod(int methodId)
     {
         var methodEntity = _methodRepository.GetById(methodId);
-        if (methodEntity == null)
+        if(methodEntity == null)
         {
             throw new ArgumentException("Method not found.");
         }
@@ -49,7 +57,7 @@ public class ClassService : IClassService
     private Class GetClass(int classId)
     {
         var classEntity = _classRepository.GetById(classId);
-        if (classEntity == null)
+        if(classEntity == null)
         {
             throw new ArgumentException("Class not found.");
         }
