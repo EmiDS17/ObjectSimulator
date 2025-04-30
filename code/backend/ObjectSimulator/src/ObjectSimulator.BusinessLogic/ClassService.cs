@@ -30,7 +30,7 @@ public class ClassService : IClassService
 
         if(_methodRepository.CheckIfIsUsed(methodId))
         {
-            return;
+            throw new InvalidOperationException("Method is being used and cannot be removed.");
         }
 
         classEntity.RemoveMethod(methodEntity!);
