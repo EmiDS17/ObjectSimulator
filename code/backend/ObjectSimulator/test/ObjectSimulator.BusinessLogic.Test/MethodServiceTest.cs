@@ -63,4 +63,24 @@ public class MethodServiceTest
         _methodRepositoryMock.VerifyAll();
         _simulatedTypeRepositoryMock.VerifyAll();
     }
+    
+    [TestMethod]
+    public void AddParameter_WhenMethodNotFound_ThrowsException()
+    {
+        // Arrange
+        var methodId = _testMethod.Id;
+        var parameterName = "param1";
+        var simulatedTypeName = "SimulatedType1";
+
+        _methodRepositoryMock.Setup(m => m.GetById(methodId))
+            .Returns((Method?)null).Verifiable();
+
+        // Act
+        var act = () => _methodService.AddParameter(methodId, parameterName, simulatedTypeName);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Method not found.");
+        _methodRepositoryMock.VerifyAll();
+    }
 }
