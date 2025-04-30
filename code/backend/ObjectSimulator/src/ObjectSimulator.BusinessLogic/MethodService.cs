@@ -17,16 +17,23 @@ public class MethodService : IMethodService
     
     public void AddParameter(int methodId, string parameterName, string simulatedTypeName)
     {
+        Method method = GetMethod(methodId);
+
+        var simulatedType = _simulatedTypeRepository.GetByName(simulatedTypeName);
+        
+        var parameter = new Parameter(parameterName, simulatedType!);
+        method.Parameters.Add(parameter);
+        _methodRepository.Update(method);
+    }
+
+    private Method GetMethod(int methodId)
+    {
         var method = _methodRepository.GetById(methodId);
         if (method == null)
         {
             throw new ArgumentException("Method not found.");
         }
-        
-        var simulatedType = _simulatedTypeRepository.GetByName(simulatedTypeName);
-        
-        var parameter = new Parameter(parameterName, simulatedType!);
-        method!.Parameters.Add(parameter);
-        _methodRepository.Update(method);
+
+        return method;
     }
 }
