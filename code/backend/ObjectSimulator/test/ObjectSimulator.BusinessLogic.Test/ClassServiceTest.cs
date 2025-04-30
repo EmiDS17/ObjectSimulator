@@ -1,0 +1,76 @@
+using FluentAssertions;
+using Moq;
+using ObjectSimulator.BusinessLogic.Abstractions;
+using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.Domain.Entities;
+
+namespace ObjectSimulator.BusinessLogic.Test;
+
+[TestClass]
+public class ClassServiceTest
+{
+    private IClassService _classService = null!;
+    private Mock<IClassRepository> _classRepositoryMock = null!;
+    private Mock<IMethodRepository> _methodRepositoryMock = null!;
+
+    private Class _testClass = null!;
+    private Method _testMethod = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _classRepositoryMock = new Mock<IClassRepository>(MockBehavior.Strict);
+        _methodRepositoryMock = new Mock<IMethodRepository>(MockBehavior.Strict);
+        _classService = new ClassService(_classRepositoryMock.Object, _methodRepositoryMock.Object);
+
+        var objectClass = new Class("Object", false, false, null);
+
+        _testClass = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: objectClass
+        );
+
+        _testMethod = new CompositeMethod(
+            name: "TestMethod",
+            isAbstract: false,
+            isSealed: false,
+            returnSimulatedType: new SimulatedType("void"),
+            accessType: new Access("public"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        );
+
+        _testClass.AddMethod(_testMethod);
+    }
+
+    [TestMethod]
+    public void RemoveMethod_ValidInput_RemovesMethod()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var methodId = _testMethod.Id;
+
+        _classRepositoryMock.Setup(c => c.GetById(classId))
+            .Returns(_testClass).Verifiable();
+        
+        _methodRepositoryMock.Setup(m => m.GetById(methodId))
+            .Returns(_testMethod).Verifiable();
+        
+        _methodRepositoryMock.Setup(m => m.CheckIfIsUsed(methodId))
+            .Returns(false).Verifiable();
+        
+        _classRepositoryMock.Setup(c => c.Update(_testClass)).Verifiable();
+        
+        // Act
+        var act = () => _classService.RemoveMethod(classId, methodId);
+        
+        // Assert
+        act.Should().NotThrow();
+        _testClass.Methods.Should().HaveCount(0);
+        _classRepositoryMock.VerifyAll();
+        _methodRepositoryMock.VerifyAll();
+    }
+}
