@@ -4,17 +4,8 @@ using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.BusinessLogic;
 
-public class ClassService : IClassService
+public class ClassService(IClassRepository classRepository, IMethodRepository methodRepository) : IClassService
 {
-    private readonly IMethodRepository _methodRepository;
-    private readonly IClassRepository _classRepository;
-
-    public ClassService(IClassRepository classRepository, IMethodRepository methodRepository)
-    {
-        _methodRepository = methodRepository;
-        _classRepository = classRepository;
-    }
-
     public void RemoveMethod(int classId, int methodId)
     {
         Class classEntity = GetClass(classId);
@@ -25,7 +16,7 @@ public class ClassService : IClassService
 
         RemoveMethodFromClass(classEntity, methodEntity);
 
-        _classRepository.Update(classEntity);
+        classRepository.Update(classEntity);
     }
 
     #region Auxiliary Methods
@@ -44,7 +35,7 @@ public class ClassService : IClassService
 
     private void ValidateMethodUsage(int methodId)
     {
-        if(_methodRepository.CheckIfIsUsed(methodId))
+        if(methodRepository.CheckIfIsUsed(methodId))
         {
             throw new InvalidOperationException("Method is being used and cannot be removed.");
         }
@@ -52,7 +43,7 @@ public class ClassService : IClassService
 
     private Method GetMethod(int methodId)
     {
-        var methodEntity = _methodRepository.GetById(methodId);
+        var methodEntity = methodRepository.GetById(methodId);
         if(methodEntity == null)
         {
             throw new ArgumentException("Method not found.");
@@ -63,7 +54,7 @@ public class ClassService : IClassService
 
     private Class GetClass(int classId)
     {
-        var classEntity = _classRepository.GetById(classId);
+        var classEntity = classRepository.GetById(classId);
         if(classEntity == null)
         {
             throw new ArgumentException("Class not found.");

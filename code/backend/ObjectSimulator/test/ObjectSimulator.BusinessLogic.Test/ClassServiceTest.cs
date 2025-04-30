@@ -55,18 +55,18 @@ public class ClassServiceTest
 
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns(_testClass).Verifiable();
-        
+
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
             .Returns(_testMethod).Verifiable();
-        
+
         _methodRepositoryMock.Setup(m => m.CheckIfIsUsed(methodId))
             .Returns(false).Verifiable();
-        
+
         _classRepositoryMock.Setup(c => c.Update(_testClass)).Verifiable();
-        
+
         // Act
         var act = () => _classService.RemoveMethod(classId, methodId);
-        
+
         // Assert
         act.Should().NotThrow();
         _testClass.Methods.Should().HaveCount(0);
@@ -83,10 +83,10 @@ public class ClassServiceTest
 
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns((Class?)null).Verifiable();
-        
+
         // Act
         var act = () => _classService.RemoveMethod(classId, methodId);
-        
+
         // Assert
         act.Should().Throw<ArgumentException>()
             .WithMessage("Class not found.");
@@ -102,13 +102,13 @@ public class ClassServiceTest
 
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns(_testClass).Verifiable();
-        
+
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
             .Returns((Method?)null).Verifiable();
-        
+
         // Act
         var act = () => _classService.RemoveMethod(classId, methodId);
-        
+
         // Assert
         act.Should().Throw<ArgumentException>()
             .WithMessage("Method not found.");
@@ -132,7 +132,7 @@ public class ClassServiceTest
 
         // Act
         var act = () => _classService.RemoveMethod(classId, methodId);
-        
+
         // Assert
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("Method is being used and cannot be removed.");
@@ -149,16 +149,16 @@ public class ClassServiceTest
 
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns(_testClass).Verifiable();
-        
+
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
             .Returns(new CompositeMethod()).Verifiable();
 
         _methodRepositoryMock.Setup(m => m.CheckIfIsUsed(methodId))
             .Returns(false).Verifiable();
-        
+
         // Act
         var act = () => _classService.RemoveMethod(classId, methodId);
-        
+
         // Assert
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("This method does not belong to this class.");
