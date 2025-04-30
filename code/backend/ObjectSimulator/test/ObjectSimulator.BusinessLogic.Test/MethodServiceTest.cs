@@ -3,6 +3,7 @@ using Moq;
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.ViewModels;
 
 namespace ObjectSimulator.BusinessLogic.Test;
 
@@ -50,9 +51,9 @@ public class MethodServiceTest
 
         _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
 
-
+        var addParameterArgs = new AddParameterArgs(methodId, parameterName, simulatedTypeName);
         // Act
-        var act = () => _methodService.AddParameter(methodId, parameterName, simulatedTypeName);
+        var act = () => _methodService.AddParameter(addParameterArgs);
 
         // Assert
         act.Should().NotThrow();
@@ -63,7 +64,7 @@ public class MethodServiceTest
         _methodRepositoryMock.VerifyAll();
         _simulatedTypeRepositoryMock.VerifyAll();
     }
-    
+
     [TestMethod]
     public void AddParameter_WhenMethodNotFound_ThrowsException()
     {
@@ -75,15 +76,16 @@ public class MethodServiceTest
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
             .Returns((Method?)null).Verifiable();
 
+        var addParameterArgs = new AddParameterArgs(methodId, parameterName, simulatedTypeName);
         // Act
-        var act = () => _methodService.AddParameter(methodId, parameterName, simulatedTypeName);
+        var act = () => _methodService.AddParameter(addParameterArgs);
 
         // Assert
         act.Should().Throw<ArgumentException>()
             .WithMessage("Method not found.");
         _methodRepositoryMock.VerifyAll();
     }
-    
+
     [TestMethod]
     public void AddParameter_WhenSimulatedTypeNotFound_ThrowsException()
     {
@@ -97,8 +99,9 @@ public class MethodServiceTest
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
             .Returns((SimulatedType?)null);
 
+        var addParameterArgs = new AddParameterArgs(methodId, parameterName, simulatedTypeName);
         // Act
-        var act = () => _methodService.AddParameter(methodId, parameterName, simulatedTypeName);
+        var act = () => _methodService.AddParameter(addParameterArgs);
 
         // Assert
         act.Should().Throw<ArgumentException>()

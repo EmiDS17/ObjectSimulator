@@ -1,6 +1,8 @@
+using ObjectSimulator.Domain.ViewModels;
+
 namespace ObjectSimulator.BusinessLogic.Abstractions;
 
 public interface IMethodService
 {
-    public void AddParameter(int methodId, string parameterName, string simulatedTypeName);
+    public void AddParameter(AddParameterArgs args);
 }

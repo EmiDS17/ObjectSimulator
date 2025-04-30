@@ -1,6 +1,7 @@
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.ViewModels;
 
 namespace ObjectSimulator.BusinessLogic;
 
@@ -15,13 +16,13 @@ public class MethodService : IMethodService
         _simulatedTypeRepository = simulatedTypeRepository;
     }
     
-    public void AddParameter(int methodId, string parameterName, string simulatedTypeName)
+    public void AddParameter(AddParameterArgs args)
     {
-        Method method = GetMethod(methodId);
+        Method method = GetMethod(args.MethodId);
 
-        SimulatedType simulatedType = GetSimulatedType(simulatedTypeName);
+        SimulatedType simulatedType = GetSimulatedType(args.SimulatedTypeName);
 
-        var parameter = new Parameter(parameterName, simulatedType);
+        var parameter = new Parameter(args.ParameterName, simulatedType);
         method.Parameters.Add(parameter);
         _methodRepository.Update(method);
     }
