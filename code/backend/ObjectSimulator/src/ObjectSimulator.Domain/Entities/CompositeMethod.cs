@@ -28,4 +28,24 @@ public class CompositeMethod : Method
         var innerMethodLink = new InnerMethodLink(source, innerMethod);
         InnerMethods.Add(innerMethodLink);
     }
+
+    public override void AddParameter(Parameter parameter)
+    {
+        if(Parameters.Contains(parameter))
+        {
+            throw new InvalidOperationException("Parameter with same name already exists.");
+        }
+
+        Parameters.Add(parameter);
+    }
+
+    public override void AddLocalVariable(LocalVariable localVariable)
+    {
+        if(LocalVariables.Contains(localVariable))
+        {
+            throw new InvalidOperationException("Local variable with same name already exists.");
+        }
+
+        LocalVariables.Add(localVariable);
+    }
 }

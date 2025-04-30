@@ -11,7 +11,7 @@ public class Parameter() : IEquatable<Parameter>
 
     public string Name { get; init; } = null!;
 
-    public virtual SimulatedType SimulatedType { get; set; } = null!;
+    public virtual SimulatedType SimulatedType { get; init; } = null!;
 
     public Parameter(string name, SimulatedType simulatedType) : this()
     {

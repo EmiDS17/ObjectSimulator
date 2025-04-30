@@ -34,6 +34,8 @@ public abstract class Method(
     public virtual List<InnerMethodLink> InnerMethods { get; } = innerMethods ?? [];
 
     public abstract void AddInnerMethod(string source, Method innerMethod);
+    public abstract void AddParameter(Parameter parameter);
+    public abstract void AddLocalVariable(LocalVariable localVariable);
 
     public bool Equals(Method? other)
     {
