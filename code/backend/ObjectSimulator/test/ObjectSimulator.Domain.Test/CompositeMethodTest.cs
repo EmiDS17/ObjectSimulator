@@ -69,6 +69,22 @@ public class CompositeMethodTest
     }
 
     [TestMethod]
+    public void AddLocalVariable_ShouldAddLocalVariable()
+    {
+        // Arrange
+        var localVariable = new LocalVariable("var1", new SimulatedType("int"));
+
+        // Act
+        _compositeMethod.AddLocalVariable(localVariable);
+
+        // Assert
+        _compositeMethod.LocalVariables.Should().HaveCount(1);
+        var addedLocalVariable = _compositeMethod.LocalVariables[0];
+        addedLocalVariable.Should().Be(localVariable);
+        addedLocalVariable.SimulatedType.Should().Be(localVariable.SimulatedType);
+    }
+
+    [TestMethod]
     public void AddParameter_WhenParameterAlreadyExists_ShouldThrowException()
     {
         // Arrange
