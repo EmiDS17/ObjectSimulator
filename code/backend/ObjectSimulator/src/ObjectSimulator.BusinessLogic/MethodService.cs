@@ -8,9 +8,9 @@ namespace ObjectSimulator.BusinessLogic;
 public class MethodService(IMethodRepository methodRepository, ISimulatedTypeRepository simulatedTypeRepository)
     : IMethodService
 {
-    public void AddParameter(AddParameterArgs args)
+    public void AddParameter(int methodId, AddParameterArgs args)
     {
-        Method method = GetMethod(args.MethodId);
+        Method method = GetMethod(methodId);
 
         SimulatedType simulatedType = GetSimulatedType(args.SimulatedTypeName);
 

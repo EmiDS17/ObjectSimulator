@@ -38,7 +38,7 @@ public class CompositeMethod : Method
 
         Parameters.Add(parameter);
     }
-    
+
     public override void AddLocalVariable(LocalVariable localVariable)
     {
         if(LocalVariables.Contains(localVariable))
