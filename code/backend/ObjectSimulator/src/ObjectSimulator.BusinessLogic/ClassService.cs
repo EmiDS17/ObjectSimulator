@@ -1,5 +1,6 @@
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.BusinessLogic;
 
@@ -16,11 +17,7 @@ public class ClassService : IClassService
     
     public void RemoveMethod(int classId, int methodId)
     {
-        var classEntity = _classRepository.GetById(classId);
-        if (classEntity == null)
-        {
-            throw new ArgumentException("Class not found.");
-        }
+        Class classEntity = GetClass(classId);
 
         var methodEntity = _methodRepository.GetById(methodId);
         if (methodEntity == null)
@@ -35,5 +32,16 @@ public class ClassService : IClassService
 
         classEntity.RemoveMethod(methodEntity!);
         _classRepository.Update(classEntity);
+    }
+
+    private Class GetClass(int classId)
+    {
+        var classEntity = _classRepository.GetById(classId);
+        if (classEntity == null)
+        {
+            throw new ArgumentException("Class not found.");
+        }
+
+        return classEntity;
     }
 }
