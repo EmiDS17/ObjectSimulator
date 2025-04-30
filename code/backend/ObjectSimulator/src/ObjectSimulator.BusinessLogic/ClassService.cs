@@ -21,13 +21,18 @@ public class ClassService : IClassService
 
         Method methodEntity = GetMethod(methodId);
 
+        ValidateMethodUsage(methodId);
+
+        classEntity.RemoveMethod(methodEntity);
+        _classRepository.Update(classEntity);
+    }
+
+    private void ValidateMethodUsage(int methodId)
+    {
         if(_methodRepository.CheckIfIsUsed(methodId))
         {
             throw new InvalidOperationException("Method is being used and cannot be removed.");
         }
-
-        classEntity.RemoveMethod(methodEntity);
-        _classRepository.Update(classEntity);
     }
 
     private Method GetMethod(int methodId)
