@@ -19,13 +19,13 @@ public class MethodService(IMethodRepository methodRepository, ISimulatedTypeRep
         methodRepository.Update(method);
     }
 
-    public void AddLocalVariable(int methodId, string localVariableName, string simulatedTypeName)
+    public void AddLocalVariable(int methodId, AddLocalVariableArgs args)
     {
         Method method = GetMethod(methodId);
 
-        SimulatedType simulatedType = GetSimulatedType(simulatedTypeName);
+        SimulatedType simulatedType = GetSimulatedType(args.SimulatedTypeName);
 
-        var localVariable = new LocalVariable(localVariableName, simulatedType);
+        var localVariable = new LocalVariable(args.LocalVariableName, simulatedType);
         method.LocalVariables.Add(localVariable);
         methodRepository.Update(method);
     }

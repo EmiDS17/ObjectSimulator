@@ -43,6 +43,7 @@ public class MethodServiceTest
         var parameterName = "param1";
         var simulatedTypeName = "SimulatedType1";
         var simulatedType = new SimulatedType { Name = simulatedTypeName };
+        var addParameterArgs = new AddParameterArgs(methodId, parameterName, simulatedTypeName);
 
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
             .Returns(_testMethod).Verifiable();
@@ -51,7 +52,6 @@ public class MethodServiceTest
 
         _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
 
-        var addParameterArgs = new AddParameterArgs(methodId, parameterName, simulatedTypeName);
         // Act
         var act = () => _methodService.AddParameter(addParameterArgs);
 
@@ -73,6 +73,7 @@ public class MethodServiceTest
         var localVariableName = "localVar1";
         var simulatedTypeName = "SimulatedType1";
         var simulatedType = new SimulatedType { Name = simulatedTypeName };
+        var addLocalVariableArgs = new AddLocalVariableArgs(localVariableName, simulatedTypeName);
 
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
             .Returns(_testMethod).Verifiable();
@@ -82,7 +83,7 @@ public class MethodServiceTest
         _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
 
         // Act
-        var act = () => _methodService.AddLocalVariable(methodId, localVariableName, simulatedTypeName);
+        var act = () => _methodService.AddLocalVariable(methodId, addLocalVariableArgs);
 
         // Assert
         act.Should().NotThrow();
@@ -101,11 +102,11 @@ public class MethodServiceTest
         var methodId = _testMethod.Id;
         var parameterName = "param1";
         var simulatedTypeName = "SimulatedType1";
+        var addParameterArgs = new AddParameterArgs(methodId, parameterName, simulatedTypeName);
 
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
             .Returns((Method?)null).Verifiable();
 
-        var addParameterArgs = new AddParameterArgs(methodId, parameterName, simulatedTypeName);
         // Act
         var act = () => _methodService.AddParameter(addParameterArgs);
 
@@ -122,13 +123,13 @@ public class MethodServiceTest
         var methodId = _testMethod.Id;
         var parameterName = "param1";
         var simulatedTypeName = "SimulatedType1";
+        var addParameterArgs = new AddParameterArgs(methodId, parameterName, simulatedTypeName);
 
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
             .Returns(_testMethod).Verifiable();
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
             .Returns((SimulatedType?)null);
 
-        var addParameterArgs = new AddParameterArgs(methodId, parameterName, simulatedTypeName);
         // Act
         var act = () => _methodService.AddParameter(addParameterArgs);
 
@@ -146,12 +147,13 @@ public class MethodServiceTest
         var methodId = _testMethod.Id;
         var localVariableName = "localVar1";
         var simulatedTypeName = "SimulatedType1";
+        var addLocalVariableArgs = new AddLocalVariableArgs(localVariableName, simulatedTypeName);
 
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
             .Returns((Method?)null).Verifiable();
 
         // Act
-        var act = () => _methodService.AddLocalVariable(methodId, localVariableName, simulatedTypeName);
+        var act = () => _methodService.AddLocalVariable(methodId, addLocalVariableArgs);
 
         // Assert
         act.Should().Throw<ArgumentException>()
@@ -166,6 +168,7 @@ public class MethodServiceTest
         var methodId = _testMethod.Id;
         var localVariableName = "localVar1";
         var simulatedTypeName = "SimulatedType1";
+        var addLocalVariableArgs = new AddLocalVariableArgs(localVariableName, simulatedTypeName);
 
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
             .Returns(_testMethod).Verifiable();
@@ -173,7 +176,7 @@ public class MethodServiceTest
             .Returns((SimulatedType?)null);
 
         // Act
-        var act = () => _methodService.AddLocalVariable(methodId, localVariableName, simulatedTypeName);
+        var act = () => _methodService.AddLocalVariable(methodId, addLocalVariableArgs);
 
         // Assert
         act.Should().Throw<ArgumentException>()
