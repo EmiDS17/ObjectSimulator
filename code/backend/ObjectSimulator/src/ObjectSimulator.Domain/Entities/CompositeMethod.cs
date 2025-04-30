@@ -41,6 +41,11 @@ public class CompositeMethod : Method
     
     public override void AddLocalVariable(LocalVariable localVariable)
     {
+        if(LocalVariables.Contains(localVariable))
+        {
+            throw new InvalidOperationException("Local variable with same name already exists.");
+        }
+
         throw new NotImplementedException();
     }
 }
