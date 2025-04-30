@@ -82,4 +82,19 @@ public class CompositeMethodTest
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("Parameter with same name already exists.");
     }
+    
+    [TestMethod]
+    public void AddLocalVariable_WhenVariableAlreadyExists_ShouldThrowException()
+    {
+        // Arrange
+        var localVariable = new LocalVariable("var1", new SimulatedType("int"));
+        _compositeMethod.LocalVariables.Add(localVariable);
+
+        // Act
+        Action act = () => _compositeMethod.AddLocalVariable(localVariable);
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("Local variable with same name already exists.");
+    }
 }

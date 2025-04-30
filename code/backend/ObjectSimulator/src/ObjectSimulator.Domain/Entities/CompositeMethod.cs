@@ -38,4 +38,9 @@ public class CompositeMethod : Method
 
         Parameters.Add(parameter);
     }
+    
+    public override void AddLocalVariable(LocalVariable localVariable)
+    {
+        throw new NotImplementedException();
+    }
 }
