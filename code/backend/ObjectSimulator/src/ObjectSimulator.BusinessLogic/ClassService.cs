@@ -23,6 +23,10 @@ public class ClassService : IClassService
         }
 
         var methodEntity = _methodRepository.GetById(methodId);
+        if (methodEntity == null)
+        {
+            throw new ArgumentException("Method not found.");
+        }
 
         if(_methodRepository.CheckIfIsUsed(methodId))
         {
