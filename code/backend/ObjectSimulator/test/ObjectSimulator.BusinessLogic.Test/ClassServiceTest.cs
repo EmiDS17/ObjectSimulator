@@ -114,4 +114,29 @@ public class ClassServiceTest
             .WithMessage("Method not found.");
         _classRepositoryMock.VerifyAll();
     }
+
+    [TestMethod]
+    public void RemoveMethod_WhenMethodIsUsed_ThrowsException()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var methodId = _testMethod.Id;
+        _classRepositoryMock.Setup(c => c.GetById(classId))
+            .Returns(_testClass).Verifiable();
+
+        _methodRepositoryMock.Setup(m => m.GetById(methodId))
+            .Returns(_testMethod).Verifiable();
+
+        _methodRepositoryMock.Setup(m => m.CheckIfIsUsed(methodId))
+            .Returns(true).Verifiable();
+
+        // Act
+        var act = () => _classService.RemoveMethod(classId, methodId);
+        
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("Method is being used and cannot be removed.");
+        _classRepositoryMock.VerifyAll();
+        _methodRepositoryMock.VerifyAll();
+    }
 }
