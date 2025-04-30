@@ -19,19 +19,26 @@ public class ClassService : IClassService
     {
         Class classEntity = GetClass(classId);
 
-        var methodEntity = _methodRepository.GetById(methodId);
-        if (methodEntity == null)
-        {
-            throw new ArgumentException("Method not found.");
-        }
+        Method methodEntity = GetMethod(methodId);
 
         if(_methodRepository.CheckIfIsUsed(methodId))
         {
             throw new InvalidOperationException("Method is being used and cannot be removed.");
         }
 
-        classEntity.RemoveMethod(methodEntity!);
+        classEntity.RemoveMethod(methodEntity);
         _classRepository.Update(classEntity);
+    }
+
+    private Method GetMethod(int methodId)
+    {
+        var methodEntity = _methodRepository.GetById(methodId);
+        if (methodEntity == null)
+        {
+            throw new ArgumentException("Method not found.");
+        }
+
+        return methodEntity;
     }
 
     private Class GetClass(int classId)
