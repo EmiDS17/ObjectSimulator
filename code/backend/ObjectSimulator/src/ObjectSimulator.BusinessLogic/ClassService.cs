@@ -17,6 +17,10 @@ public class ClassService : IClassService
     public void RemoveMethod(int classId, int methodId)
     {
         var classEntity = _classRepository.GetById(classId);
+        if (classEntity == null)
+        {
+            throw new ArgumentException("Class not found.");
+        }
 
         var methodEntity = _methodRepository.GetById(methodId);
 
@@ -25,7 +29,7 @@ public class ClassService : IClassService
             return;
         }
 
-        classEntity!.RemoveMethod(methodEntity!);
+        classEntity.RemoveMethod(methodEntity!);
         _classRepository.Update(classEntity);
     }
 }
