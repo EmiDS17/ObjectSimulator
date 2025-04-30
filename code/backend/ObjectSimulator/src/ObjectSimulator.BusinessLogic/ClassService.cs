@@ -16,6 +16,16 @@ public class ClassService : IClassService
     
     public void RemoveMethod(int classId, int methodId)
     {
-        throw new NotImplementedException();
+        var classEntity = _classRepository.GetById(classId);
+
+        var methodEntity = _methodRepository.GetById(methodId);
+
+        if(_methodRepository.CheckIfIsUsed(methodId))
+        {
+            return;
+        }
+
+        classEntity!.RemoveMethod(methodEntity!);
+        _classRepository.Update(classEntity);
     }
 }
