@@ -99,7 +99,7 @@ public class ClassBuilder : IClassBuilder
             throw new ArgumentException(nameof(accessType), "Access type cannot be null.");
         }
 
-        
+
 
         var method = new CompositeMethod(
             name: name,
@@ -123,6 +123,6 @@ public class ClassBuilder : IClassBuilder
             );
         }
         return _class;
-        
+
     }
 }

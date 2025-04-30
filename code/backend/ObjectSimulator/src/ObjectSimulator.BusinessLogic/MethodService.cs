@@ -5,17 +5,11 @@ using ObjectSimulator.Domain.ViewModels;
 
 namespace ObjectSimulator.BusinessLogic;
 
-public class MethodService : IMethodService
+public class MethodService(IMethodRepository methodRepository, ISimulatedTypeRepository simulatedTypeRepository) : IMethodService
 {
-    private readonly IMethodRepository _methodRepository;
-    private readonly ISimulatedTypeRepository _simulatedTypeRepository;
-    
-    public MethodService(IMethodRepository methodRepository, ISimulatedTypeRepository simulatedTypeRepository)
-    {
-        _methodRepository = methodRepository;
-        _simulatedTypeRepository = simulatedTypeRepository;
-    }
-    
+    private readonly IMethodRepository _methodRepository = methodRepository;
+    private readonly ISimulatedTypeRepository _simulatedTypeRepository = simulatedTypeRepository;
+
     public void AddParameter(AddParameterArgs args)
     {
         Method method = GetMethod(args.MethodId);
@@ -30,7 +24,7 @@ public class MethodService : IMethodService
     private SimulatedType GetSimulatedType(string simulatedTypeName)
     {
         var simulatedType = _simulatedTypeRepository.GetByName(simulatedTypeName);
-        if (simulatedType == null)
+        if(simulatedType == null)
         {
             throw new ArgumentException($"Type '{simulatedTypeName}' not found.");
         }
@@ -41,7 +35,7 @@ public class MethodService : IMethodService
     private Method GetMethod(int methodId)
     {
         var method = _methodRepository.GetById(methodId);
-        if (method == null)
+        if(method == null)
         {
             throw new ArgumentException("Method not found.");
         }
