@@ -64,7 +64,7 @@ public class MethodServiceTest
         _methodRepositoryMock.VerifyAll();
         _simulatedTypeRepositoryMock.VerifyAll();
     }
-    
+
     [TestMethod]
     public void AddLocalVariable_ValidInput_AddsLocalVariable()
     {
@@ -138,7 +138,7 @@ public class MethodServiceTest
         _methodRepositoryMock.VerifyAll();
         _simulatedTypeRepositoryMock.VerifyAll();
     }
-    
+
     [TestMethod]
     public void AddLocalVariable_WhenMethodNotFound_ThrowsException()
     {
@@ -157,5 +157,28 @@ public class MethodServiceTest
         act.Should().Throw<ArgumentException>()
             .WithMessage("Method not found.");
         _methodRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void AddLocalVariable_WhenSimulatedTypeNotFound_ThrowsException()
+    {
+        // Arrange
+        var methodId = _testMethod.Id;
+        var localVariableName = "localVar1";
+        var simulatedTypeName = "SimulatedType1";
+
+        _methodRepositoryMock.Setup(m => m.GetById(methodId))
+            .Returns(_testMethod).Verifiable();
+        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
+            .Returns((SimulatedType?)null);
+
+        // Act
+        var act = () => _methodService.AddLocalVariable(methodId, localVariableName, simulatedTypeName);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage($"Type '{simulatedTypeName}' not found.");
+        _methodRepositoryMock.VerifyAll();
+        _simulatedTypeRepositoryMock.VerifyAll();
     }
 }
