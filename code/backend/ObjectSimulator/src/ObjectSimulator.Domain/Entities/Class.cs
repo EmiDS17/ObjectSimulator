@@ -97,6 +97,8 @@ public class Class : SimulatedType
         }
     }
 
+    #region Auxiliary Methods
+
     private void ValidateSealedMethodOverride(Method method)
     {
         var baseClassMethod = BaseClass?.GetMethods().FirstOrDefault(m => m.Equals(method));
@@ -137,4 +139,6 @@ public class Class : SimulatedType
             throw new InvalidOperationException("Attribute not found.");
         }
     }
+
+    #endregion
 }

@@ -28,6 +28,8 @@ public class ClassService : IClassService
         _classRepository.Update(classEntity);
     }
 
+    #region Auxiliary Methods
+
     private static void RemoveMethodFromClass(Class classEntity, Method methodEntity)
     {
         try
@@ -69,4 +71,6 @@ public class ClassService : IClassService
 
         return classEntity;
     }
+
+    #endregion
 }
