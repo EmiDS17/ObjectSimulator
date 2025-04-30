@@ -19,15 +19,22 @@ public class MethodService : IMethodService
     {
         Method method = GetMethod(methodId);
 
+        SimulatedType simulatedType = GetSimulatedType(simulatedTypeName);
+
+        var parameter = new Parameter(parameterName, simulatedType);
+        method.Parameters.Add(parameter);
+        _methodRepository.Update(method);
+    }
+
+    private SimulatedType GetSimulatedType(string simulatedTypeName)
+    {
         var simulatedType = _simulatedTypeRepository.GetByName(simulatedTypeName);
         if (simulatedType == null)
         {
             throw new ArgumentException($"Type '{simulatedTypeName}' not found.");
         }
-        
-        var parameter = new Parameter(parameterName, simulatedType);
-        method.Parameters.Add(parameter);
-        _methodRepository.Update(method);
+
+        return simulatedType;
     }
 
     private Method GetMethod(int methodId)
