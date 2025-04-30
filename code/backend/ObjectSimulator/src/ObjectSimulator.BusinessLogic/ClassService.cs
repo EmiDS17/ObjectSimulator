@@ -23,6 +23,13 @@ public class ClassService : IClassService
 
         ValidateMethodUsage(methodId);
 
+        RemoveMethodFromClass(classEntity, methodEntity);
+
+        _classRepository.Update(classEntity);
+    }
+
+    private static void RemoveMethodFromClass(Class classEntity, Method methodEntity)
+    {
         try
         {
             classEntity.RemoveMethod(methodEntity);
@@ -31,8 +38,6 @@ public class ClassService : IClassService
         {
             throw new InvalidOperationException("This method does not belong to this class.", e);
         }
-
-        _classRepository.Update(classEntity);
     }
 
     private void ValidateMethodUsage(int methodId)
