@@ -51,7 +51,7 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
             return true;
         }
         
-        if(fromClass.GetMethods().Contains(targetMethod) && (targetMethod.AccessType.Name.Equals("public") || targetMethod.AccessType.Name.Equals("protected")))
+        if(IsInHierarchy(fromClass, targetMethod) && IsPublicOrProtected(targetMethod))
         {
             return true;
         }
@@ -59,7 +59,18 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
         return false;
     }
 
+    private static bool IsPublicOrProtected(Method targetMethod)
+    {
+        return (targetMethod.AccessType.Name.Equals("public") || targetMethod.AccessType.Name.Equals("protected"));
+    }
+
+
     #region Auxiliary Methods
+
+    private static bool IsInHierarchy(Class fromClass, Method targetMethod)
+    {
+        return fromClass.GetMethods().Contains(targetMethod);
+    }
 
     private static void RemoveMethodFromClass(Class classEntity, Method methodEntity)
     {
