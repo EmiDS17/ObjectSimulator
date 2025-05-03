@@ -26,10 +26,7 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
 
         var methodEntity = GetMethod(methodId);
 
-        if(!classEntity.Methods.Contains(methodEntity))
-        {
-            throw new InvalidOperationException("This method does not belong to this class.");
-        }
+        CheckMethodBelongsToClass(classEntity, methodEntity);
 
         throw new NotImplementedException();
     }
@@ -76,6 +73,14 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
         }
 
         return classEntity;
+    }
+
+    private static void CheckMethodBelongsToClass(Class classEntity, Method methodEntity)
+    {
+        if(!classEntity.Methods.Contains(methodEntity))
+        {
+            throw new InvalidOperationException("This method does not belong to this class.");
+        }
     }
 
     #endregion
