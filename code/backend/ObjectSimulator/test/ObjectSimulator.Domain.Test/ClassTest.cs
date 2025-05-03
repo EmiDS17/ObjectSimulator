@@ -264,6 +264,34 @@ public class ClassTest
         methods.Should().Contain(m => m.AccessType.Name.Equals("protected"));
         methods.Should().NotContain(m => m.AccessType.Name.Equals("private"));
     }
+    
+    [TestMethod]
+    public void GetPublicMethods_ShouldReturnOnlyPublicMethods()
+    {
+        // Arrange
+        var publicMethod = new CompositeMethod("PublicMethod", false, false, new SimulatedType("void"),
+            new Access("public"),
+            null, null, null);
+        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, new SimulatedType("void"),
+            new Access("protected"),
+            null, null, null);
+        var privateMethod = new CompositeMethod("PrivateMethod", false, false, new SimulatedType("void"),
+            new Access("private"),
+            null, null, null);
+
+        _class.AddMethod(publicMethod);
+        _class.AddMethod(protectedMethod);
+        _class.AddMethod(privateMethod);
+
+        // Act
+        var methods = _class.GetPublicMethods();
+
+        // Assert
+        methods.Should().HaveCount(1);
+        methods.Should().Contain(m => m.AccessType.Name.Equals("public"));
+        methods.Should().NotContain(m => m.AccessType.Name.Equals("protected"));
+        methods.Should().NotContain(m => m.AccessType.Name.Equals("private"));
+    }
 
     [TestMethod]
     public void AddAttribute_WhenAttributeAlreadyExists_ShouldThrowException()
