@@ -26,6 +26,11 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
 
         var methodEntity = GetMethod(methodId);
 
+        if(!classEntity.Methods.Contains(methodEntity))
+        {
+            throw new InvalidOperationException("This method does not belong to this class.");
+        }
+
         throw new NotImplementedException();
     }
 
