@@ -192,6 +192,10 @@ namespace ObjectSimulator.DataAccess.Migrations
                         .HasMaxLength(13)
                         .HasColumnType("nvarchar(13)");
 
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
                     b.HasKey("Id");
 
                     b.ToTable("SimulatedTypes", (string)null);
@@ -263,13 +267,13 @@ namespace ObjectSimulator.DataAccess.Migrations
                     b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "ReturnType")
                         .WithMany()
                         .HasForeignKey("ReturnTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", null)
                         .WithMany("Methods")
                         .HasForeignKey("SimulatedTypeId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("AccessType");
