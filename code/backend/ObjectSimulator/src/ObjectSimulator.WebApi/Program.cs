@@ -1,30 +1,26 @@
 using Microsoft.EntityFrameworkCore;
-using ObjectSimulator.DataAccess;
+using ObjectSimulator.Factory;
 using ObjectSimulator.WebApi.Configuration;
 
-var builder = WebApplication.CreateBuilder(args);
+WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
-var services = builder.Services;
-var configuration = builder.Configuration;
+IServiceCollection services = builder.Services;
+ConfigurationManager configuration = builder.Configuration;
 
 services.AddWebApiServices();
 
-var objectSimulatorConnectionString = configuration.GetConnectionString("ObjectSimulator");
-if(string.IsNullOrEmpty(objectSimulatorConnectionString))
+var connectionString = builder.Configuration.GetConnectionString("ObjectSimulator");
+if(string.IsNullOrEmpty(connectionString))
 {
     throw new InvalidOperationException("ObjectSimulator connection string is missing.");
 }
 
-services.AddDbContext<DbContext, ObjectSimulatorDbContext>(options =>
-{
-    options.UseLazyLoadingProxies();
-    options.UseSqlServer(objectSimulatorConnectionString,
-        sqlOptions => sqlOptions.EnableRetryOnFailure()
-                .MigrationsAssembly("ObjectSimulator.DataAccess.Migrations"));
-});
+builder.Services.BusinessServicesFactorySetup();
 
-var app = builder.Build();
+builder.Services.PersistenceServicesFactorySetup(connectionString);
+
+WebApplication app = builder.Build();
 
 // Configure the HTTP request pipeline.
 if(app.Environment.IsDevelopment())

@@ -3,4 +3,6 @@
 dotnet tool install --global dotnet-ef --version 8.0.15
 
 # update database
+## Compile Migrations project
+## Run from the root of the solution without the --environment flag
 dotnet ef database update -p src/ObjectSimulator.DataAccess -s src/ObjectSimulator.WebApi -- --environment Production
