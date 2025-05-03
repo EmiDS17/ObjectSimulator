@@ -35,7 +35,10 @@ public class SimulatedType()
 
     public virtual IReadOnlyList<Method> GetPublicOrProtectedMethods()
     {
-        return Methods;
+        return Methods
+            .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase) ||
+                        m.AccessType.Name.Equals("protected", StringComparison.OrdinalIgnoreCase))
+            .ToList();
     }
 
     private void CheckForDuplicateMethod(Method method)
