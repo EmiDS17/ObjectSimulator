@@ -180,8 +180,8 @@ public class ClassServiceTest
         var classId = 999;
         var methodId = 1;
         var args = new AddInnerMethodCallArgs(
-        innerMethodId: _testMethod.Id,
-        callerName: "this");
+            innerMethodId: _testMethod.Id,
+            callerName: "this");
 
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns((Class?)null).Verifiable();
@@ -193,6 +193,36 @@ public class ClassServiceTest
         act.Should().Throw<ArgumentException>()
             .WithMessage("Class not found.");
         _classRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void AddInnerMethodCall_WhenMethodDoesNotExist_ThrowsException()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var methodId = 9999;
+
+        var innerMethodId = _testMethod.Id;
+        var callerName = "caller";
+        var args = new AddInnerMethodCallArgs(
+            innerMethodId: innerMethodId,
+            callerName: callerName
+        );
+
+        _classRepositoryMock.Setup(c => c.GetById(classId))
+            .Returns(_testClass).Verifiable();
+
+        _methodRepositoryMock.Setup(m => m.GetById(methodId))
+            .Returns((Method?)null).Verifiable();
+
+        // Act
+        var act = () => _classService.AddInnerMethodCall(classId, methodId, args);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Method not found.");
+        _classRepositoryMock.VerifyAll();
+        _methodRepositoryMock.VerifyAll();
     }
 
     #endregion
