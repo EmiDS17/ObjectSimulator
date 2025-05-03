@@ -72,11 +72,11 @@ public class Class : SimulatedType
         base.AddMethod(method);
     }
 
-    public override IReadOnlyList<Method> GetMethods()
+    public override IReadOnlyList<Method> GetPublicOrProtectedMethods()
     {
         var ownMethods = Methods;
 
-        var baseMethods = BaseClass?.GetMethods() ?? new List<Method>();
+        var baseMethods = BaseClass?.GetPublicOrProtectedMethods() ?? [];
 
         var methodsFromBaseNotOverridden = baseMethods
             .Where(bm => !ownMethods.Any(om => om.Equals(bm)))
@@ -99,7 +99,7 @@ public class Class : SimulatedType
 
     private void ValidateSealedMethodOverride(Method method)
     {
-        var baseClassMethod = BaseClass?.GetMethods().FirstOrDefault(m => m.Equals(method));
+        var baseClassMethod = BaseClass?.GetPublicOrProtectedMethods().FirstOrDefault(m => m.Equals(method));
 
         if(method.IsSealed && baseClassMethod is null)
         {

@@ -83,17 +83,17 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
 
     private static bool IsFromLocalVariable(Method fromMethod, Method targetMethod)
     {
-        return fromMethod.LocalVariables.Any(lv => lv.SimulatedType.GetMethods().Contains(targetMethod));
+        return fromMethod.LocalVariables.Any(lv => lv.SimulatedType.GetPublicOrProtectedMethods().Contains(targetMethod));
     }
 
     private static bool IsFromParameter(Method fromMethod, Method targetMethod)
     {
-        return fromMethod.Parameters.Any(param => param.SimulatedType.GetMethods().Contains(targetMethod));
+        return fromMethod.Parameters.Any(param => param.SimulatedType.GetPublicOrProtectedMethods().Contains(targetMethod));
     }
 
     private static bool IsFromAttribute(Class fromClass, Method targetMethod)
     {
-        return fromClass.Attributes.Any(attr => attr.SimulatedType.GetMethods().Contains(targetMethod));
+        return fromClass.Attributes.Any(attr => attr.SimulatedType.GetPublicOrProtectedMethods().Contains(targetMethod));
     }
 
     private static bool IsPublic(Method targetMethod) => targetMethod.AccessType.Name.Equals("public");
@@ -102,7 +102,7 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
 
     private static bool IsInHierarchy(Class fromClass, Method targetMethod)
     {
-        return fromClass.GetMethods().Contains(targetMethod);
+        return fromClass.GetPublicOrProtectedMethods().Contains(targetMethod);
     }
 
     private static void RemoveMethodFromClass(Class classEntity, Method methodEntity)

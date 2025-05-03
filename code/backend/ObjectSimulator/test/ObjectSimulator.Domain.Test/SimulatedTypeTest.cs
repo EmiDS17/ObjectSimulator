@@ -74,7 +74,7 @@ public class SimulatedTypeTest
         _simulatedType.AddMethod(method);
 
         // Act
-        var methods = _simulatedType.GetMethods();
+        var methods = _simulatedType.GetPublicOrProtectedMethods();
 
         // Assert
         methods.Should().HaveCount(1);

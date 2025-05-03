@@ -33,7 +33,7 @@ public class SimulatedType()
         }
     }
 
-    public virtual IReadOnlyList<Method> GetMethods()
+    public virtual IReadOnlyList<Method> GetPublicOrProtectedMethods()
     {
         return Methods;
     }

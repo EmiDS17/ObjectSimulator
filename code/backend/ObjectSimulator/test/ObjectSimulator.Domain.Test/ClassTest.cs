@@ -191,7 +191,7 @@ public class ClassTest
         _class.AddMethod(method);
 
         // Act
-        var methods = _class.GetMethods();
+        var methods = _class.GetPublicOrProtectedMethods();
 
         // Assert
         methods.Should().HaveCount(2);
@@ -226,7 +226,7 @@ public class ClassTest
         _class.AddMethod(overridenMethod);
 
         // Act
-        var methods = _class.GetMethods();
+        var methods = _class.GetPublicOrProtectedMethods();
 
         // Assert
         methods.Should().HaveCount(3);
