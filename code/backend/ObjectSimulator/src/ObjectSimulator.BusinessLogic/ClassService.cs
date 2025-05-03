@@ -30,7 +30,7 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
 
         var innerMethodToAdd = GetMethod(args.InnerMethodId, "Inner method not found.");
 
-        if(!IsReachableMethod(methodEntity, innerMethodToAdd))
+        if(!IsReachableMethod(classEntity, methodEntity, innerMethodToAdd))
         {
             throw new NotImplementedException();
         }
@@ -39,9 +39,19 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
         methodRepository.Update(methodEntity);
     }
 
-    private static bool IsReachableMethod(Method methodEntity, Method innerMethodToAdd)
+    private static bool IsReachableMethod(Class fromClass, Method fromMethod, Method targetMethod)
     {
-        return methodEntity.Id == innerMethodToAdd.Id;
+        if(fromMethod.Id == targetMethod.Id)
+        {
+            return true;
+        }
+
+        if(fromClass.Methods.Contains(targetMethod))
+        {
+            return true;
+        }
+        
+        return false;
     }
 
     #region Auxiliary Methods
