@@ -90,52 +90,6 @@ public abstract class Method(
         );
     }
 
-    public static CompositeMethod FromDto(CompositeMethodDto compositeMethod)
-    {
-        ArgumentNullException.ThrowIfNull(compositeMethod);
-
-        if(string.IsNullOrWhiteSpace(compositeMethod.Name))
-        {
-            throw new ArgumentException("The method 'Name' cannot be null or empty.", nameof(compositeMethod));
-        }
-
-        if(compositeMethod.ReturnType == null)
-        {
-            throw new ArgumentNullException(nameof(compositeMethod.ReturnType), "'ReturnType' cannot be null.");
-        }
-
-        if(compositeMethod.AccessType == null)
-        {
-            throw new ArgumentNullException(nameof(compositeMethod.AccessType), "Access type cannot be null.");
-        }
-
-        if(compositeMethod.Parameters == null)
-        {
-            throw new ArgumentNullException(nameof(compositeMethod.Parameters), "Parameters cannot be null.");
-        }
-
-        if(compositeMethod.LocalVariables == null)
-        {
-            throw new ArgumentNullException(nameof(compositeMethod.LocalVariables), "Local variables cannot be null.");
-        }
-
-        if(compositeMethod.InnerMethods == null)
-        {
-            throw new ArgumentNullException(nameof(compositeMethod.InnerMethods), "Inner methods cannot be null.");
-        }
-
-        return new CompositeMethod(
-            name: compositeMethod.Name,
-            isAbstract: compositeMethod.IsAbstract,
-            isSealed: compositeMethod.IsSealed,
-            returnSimulatedType: SimulatedType.FromDto(compositeMethod.ReturnType),
-            accessType: new Access(compositeMethod.AccessType.ToString()),
-            parameters: compositeMethod.Parameters.ConvertAll<Parameter>(Parameter.FromDto),
-            localVariables: compositeMethod.LocalVariables.ConvertAll<LocalVariable>(LocalVariable.FromDto),
-            innerMethods: compositeMethod.InnerMethods.ConvertAll<InnerMethodLink>(InnerMethodLink.FromDto)
-        );
-    }
-
     public static CompositeMethod FromDto(MethodDto dto)
     {
         return new CompositeMethod(
