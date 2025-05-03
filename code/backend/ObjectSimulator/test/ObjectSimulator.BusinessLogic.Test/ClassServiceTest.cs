@@ -560,5 +560,68 @@ public class ClassServiceTest
         _methodRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void AddInnerMethodCall_WhenInnerMethodIsFromMethodLocalVariable_And_IsPublic_AddsInnerMethod()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var methodId = _testMethod.Id;
+
+        var innerMethodId = 9999;
+        var callerName = "localVariable1";
+        var args = new AddInnerMethodCallArgs(
+            innerMethodId: innerMethodId,
+            callerName: callerName
+        );
+
+        var innerMethod = new CompositeMethod(
+            name: "InnerMethod",
+            isAbstract: false,
+            isSealed: false,
+            returnSimulatedType: new SimulatedType("void"),
+            accessType: new Access("public"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        ) { Id = innerMethodId };
+
+        var localVariableClass = new Class(
+            name: "LocalVariableClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null
+        );
+
+        var localVariable = new LocalVariable(
+            name: "localVariable1",
+            simulatedType: localVariableClass
+        );
+
+        localVariableClass.AddMethod(innerMethod);
+        _testMethod.AddLocalVariable(localVariable);
+
+        _classRepositoryMock.Setup(c => c.GetById(classId))
+            .Returns(_testClass).Verifiable();
+
+        _methodRepositoryMock.Setup(m => m.GetById(methodId))
+            .Returns(_testMethod).Verifiable();
+
+        _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
+            .Returns(innerMethod).Verifiable();
+
+        _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
+
+        // Act
+        var act = () => _classService.AddInnerMethodCall(classId, methodId, args);
+
+        // Assert
+        act.Should().NotThrow();
+        _testMethod.InnerMethods.Should().HaveCount(1);
+        var addedInnerMethod = _testMethod.InnerMethods[0];
+        addedInnerMethod.InnerMethod.Should().Be(innerMethod);
+        addedInnerMethod.Source.Should().Be(callerName);
+        _classRepositoryMock.VerifyAll();
+        _methodRepositoryMock.VerifyAll();
+    }
     #endregion
 }
