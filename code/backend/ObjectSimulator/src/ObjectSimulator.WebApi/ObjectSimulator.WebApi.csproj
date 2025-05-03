@@ -16,6 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\ObjectSimulator.DataAccess.Migrations\ObjectSimulator.DataAccess.Migrations.csproj" />
     <ProjectReference Include="..\ObjectSimulator.DataAccess\ObjectSimulator.DataAccess.csproj" />
   </ItemGroup>
 
