@@ -30,6 +30,13 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
 
         var innerMethodToAdd = GetMethod(args.InnerMethodId, "Inner method not found.");
 
+        if(methodEntity.Id == innerMethodToAdd.Id)
+        {
+            methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd);
+            methodRepository.Update(methodEntity);
+            return;
+        }
+
         throw new NotImplementedException();
     }
 
