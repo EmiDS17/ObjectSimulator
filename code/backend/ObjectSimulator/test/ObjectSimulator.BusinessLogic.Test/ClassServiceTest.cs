@@ -623,5 +623,50 @@ public class ClassServiceTest
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
     }
+
+    [TestMethod]
+    public void AddInnerMethodCall_WhenInnerMethodIsNotReachable_ThrowsException()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var methodId = _testMethod.Id;
+        
+        var innerMethodId = 9999;
+        var callerName = "base";
+        var args = new AddInnerMethodCallArgs(
+            innerMethodId: innerMethodId,
+            callerName: callerName
+        );
+        
+        var innerMethod = new CompositeMethod(
+            name: "InnerMethod",
+            isAbstract: false,
+            isSealed: false,
+            returnSimulatedType: new SimulatedType("void"),
+            accessType: new Access("private"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        ) { Id = innerMethodId };
+        
+        _testClass.BaseClass!.AddMethod(innerMethod);
+        
+        _classRepositoryMock.Setup(c => c.GetById(classId))
+            .Returns(_testClass).Verifiable();
+        
+        _methodRepositoryMock.Setup(m => m.GetById(methodId))
+            .Returns(_testMethod).Verifiable();
+        
+        _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
+            .Returns(innerMethod).Verifiable();
+        
+        // Act
+        var act = () => _classService.AddInnerMethodCall(classId, methodId, args);
+        
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("This method call is not reachable from the current method.");
+    }
+
     #endregion
 }
