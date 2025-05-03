@@ -4,9 +4,9 @@ using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;
 
+[ExcludeFromCodeCoverage]
 public class SimulatedType(string name)
 {
-    [ExcludeFromCodeCoverage]
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
 

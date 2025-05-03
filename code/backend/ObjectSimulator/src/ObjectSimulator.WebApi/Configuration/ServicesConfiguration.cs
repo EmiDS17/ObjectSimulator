@@ -1,7 +1,9 @@
-﻿using Asp.Versioning;
+﻿using System.Diagnostics.CodeAnalysis;
+using Asp.Versioning;
 
 namespace ObjectSimulator.WebApi.Configuration;
 
+[ExcludeFromCodeCoverage]
 public static class ServicesConfiguration
 {
     public static IServiceCollection AddWebApiServices(this IServiceCollection services)

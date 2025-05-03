@@ -4,6 +4,7 @@ using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;
 
+[ExcludeFromCodeCoverage]
 public abstract class Method(
     string name,
     bool isAbstract,

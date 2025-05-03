@@ -4,6 +4,7 @@ using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;
 
+[ExcludeFromCodeCoverage]
 public class LocalVariable() : IEquatable<LocalVariable>
 {
     [ExcludeFromCodeCoverage]

@@ -1,5 +1,8 @@
-﻿namespace ObjectSimulator.Domain.Dtos;
+﻿using System.Diagnostics.CodeAnalysis;
 
+namespace ObjectSimulator.Domain.Dtos;
+
+[ExcludeFromCodeCoverage]
 public record CompositeMethodDto(
     int? Id,
     string Name,

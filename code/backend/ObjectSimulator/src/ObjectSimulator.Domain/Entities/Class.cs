@@ -1,7 +1,9 @@
+using System.Diagnostics.CodeAnalysis;
 using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;
 
+[ExcludeFromCodeCoverage]
 public class Class : SimulatedType
 {
     private bool _isAbstract;

@@ -1,5 +1,8 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace ObjectSimulator.Domain.Dtos;
 
+[ExcludeFromCodeCoverage]
 public record AddParameterArgs()
 {
     public string ParameterName { get; init; } = null!;

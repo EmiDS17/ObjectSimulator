@@ -1,5 +1,8 @@
+using System.Diagnostics.CodeAnalysis;
+
 namespace ObjectSimulator.Domain.Dtos;
 
+[ExcludeFromCodeCoverage]
 public record AddLocalVariableArgs()
 {
     public string LocalVariableName { get; init; } = null!;
