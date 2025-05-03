@@ -22,6 +22,8 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
 
     public void AddInnerMethodCall(int classId, int methodId, AddInnerMethodCallArgs args)
     {
+        var classEntity = GetClass(classId);
+
         throw new NotImplementedException();
     }
 
