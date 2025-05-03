@@ -12,7 +12,7 @@ public abstract class Method(
     Access accessType,
     List<Parameter>? parameters,
     List<LocalVariable>? localVariables,
-    List<InnerMethodLink>? innerMethods) : IEquatable<Method>
+    List<InnerMethodLink>? innerMethods) : IEqualityComparer<Method>, IEquatable<Method>
 {
     [ExcludeFromCodeCoverage]
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -64,6 +64,16 @@ public abstract class Method(
     public override int GetHashCode()
     {
         return HashCode.Combine(Id, Name);
+    }
+
+    public bool Equals(Method? x, Method? y)
+    {
+        return x?.Equals(y) ?? false;
+    }
+
+    public int GetHashCode([DisallowNull] Method obj)
+    {
+        return GetHashCode();
     }
 
     public static MethodDto ToDto(Method method)
