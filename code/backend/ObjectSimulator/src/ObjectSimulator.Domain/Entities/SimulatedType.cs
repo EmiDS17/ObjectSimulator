@@ -41,6 +41,11 @@ public class SimulatedType()
             .ToList();
     }
 
+    public virtual IReadOnlyList<Method> GetPublicMethods()
+    {
+        return [];
+    }
+
     private void CheckForDuplicateMethod(Method method)
     {
         if(Methods.Contains(method))

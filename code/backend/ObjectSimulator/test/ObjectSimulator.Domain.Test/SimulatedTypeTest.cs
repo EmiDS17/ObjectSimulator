@@ -122,4 +122,29 @@ public class SimulatedTypeTest
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("Method not found.");
     }
+    
+    [TestMethod]
+    public void GetPublicMethods_ShouldReturnPublicMethods()
+    {
+        // Arrange
+        var publicMethod = new CompositeMethod("PublicMethod", false, false, new SimulatedType("void"), new Access("public"),
+            null, null, null);
+        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, new SimulatedType("void"), new Access("protected"),
+            null, null, null);
+        var privateMethod = new CompositeMethod("PrivateMethod", false, false, new SimulatedType("void"), new Access("private"),
+            null, null, null);
+
+        _simulatedType.AddMethod(publicMethod);
+        _simulatedType.AddMethod(protectedMethod);
+        _simulatedType.AddMethod(privateMethod);
+
+        // Act
+        var result = _simulatedType.GetPublicMethods();
+
+        // Assert
+        result.Should().HaveCount(1);
+        result.Should().Contain(publicMethod);
+        result.Should().NotContain(protectedMethod);
+        result.Should().NotContain(privateMethod);
+    }
 }
