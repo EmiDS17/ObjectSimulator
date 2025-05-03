@@ -34,7 +34,7 @@ public class InnerMethodLink()
 
     public static InnerMethodLink FromDto(InnerMethodLinkDto dto)
     {
-        if (dto.InnerMethod != null)
+        if(dto.InnerMethod != null)
         {
             return new InnerMethodLink(dto.Source, InnerMethodLink.FromDto(dto.InnerMethod).InnerMethod);
         }

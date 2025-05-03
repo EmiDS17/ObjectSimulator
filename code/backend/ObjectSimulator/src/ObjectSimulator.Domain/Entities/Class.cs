@@ -144,7 +144,7 @@ public class Class : SimulatedType
     {
         ArgumentNullException.ThrowIfNull(cls);
 
-        if (string.IsNullOrWhiteSpace(cls.Name))
+        if(string.IsNullOrWhiteSpace(cls.Name))
         {
             throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(cls.Name));
         }

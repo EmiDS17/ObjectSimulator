@@ -44,7 +44,7 @@ public class Parameter()
         {
             throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(parameter.Name));
         }
-        
+
         return new Parameter(parameter.Name, SimulatedType.FromDto(parameter.SimulatedType));
     }
 }

@@ -39,12 +39,12 @@ public class LocalVariable() : IEquatable<LocalVariable>
     public static LocalVariable FromDto(LocalVariableDto localVariableDto)
     {
         ArgumentNullException.ThrowIfNull(localVariableDto);
-        
+
         if(string.IsNullOrWhiteSpace(localVariableDto.Name))
         {
             throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(localVariableDto.Name));
         }
-        
+
         return new LocalVariable(localVariableDto.Name, SimulatedType.FromDto(localVariableDto.SimulatedType));
     }
 }

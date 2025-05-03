@@ -16,7 +16,7 @@ public class Access(string name)
     {
         ArgumentNullException.ThrowIfNull(access);
 
-        if (string.IsNullOrWhiteSpace(access.Name))
+        if(string.IsNullOrWhiteSpace(access.Name))
         {
             throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(access.Name));
         }
