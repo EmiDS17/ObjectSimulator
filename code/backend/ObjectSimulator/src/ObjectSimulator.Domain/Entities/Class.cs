@@ -83,13 +83,19 @@ public class Class : SimulatedType
             .ToList();
 
         var allMethods = ownMethods.Concat(methodsFromBaseNotOverridden).ToList();
-        
+
         var publicAndProtectedMethods = allMethods
             .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase) ||
                         m.AccessType.Name.Equals("protected", StringComparison.OrdinalIgnoreCase))
             .ToList();
 
         return publicAndProtectedMethods;
+    }
+
+    public override IReadOnlyList<Method> GetPublicMethods()
+    {
+        return GetPublicOrProtectedMethods()
+            .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase)).ToList();
     }
 
     private void ValidateAbstractMethod(Method method)
