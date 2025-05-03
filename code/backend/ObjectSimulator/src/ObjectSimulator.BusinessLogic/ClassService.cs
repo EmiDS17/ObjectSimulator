@@ -39,6 +39,8 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
         methodRepository.Update(methodEntity);
     }
 
+    #region Auxiliary Methods
+
     private static bool IsReachableMethod(Class fromClass, Method fromMethod, Method targetMethod)
     {
         if(fromMethod.Id == targetMethod.Id)
@@ -56,8 +58,7 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
             return true;
         }
 
-        if(fromClass.Attributes.Any(attr => attr.SimulatedType.GetMethods().Contains(targetMethod))
-                                            && targetMethod.AccessType.Name.Equals("public"))
+        if(IsFromAttribute(fromClass, targetMethod) && IsPublic(targetMethod))
         {
             return true;
         }
@@ -65,13 +66,14 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
         return false;
     }
 
-    private static bool IsPublicOrProtected(Method targetMethod)
+    private static bool IsFromAttribute(Class fromClass, Method targetMethod)
     {
-        return (targetMethod.AccessType.Name.Equals("public") || targetMethod.AccessType.Name.Equals("protected"));
+        return fromClass.Attributes.Any(attr => attr.SimulatedType.GetMethods().Contains(targetMethod));
     }
 
-
-    #region Auxiliary Methods
+    private static bool IsPublic(Method targetMethod) => targetMethod.AccessType.Name.Equals("public");
+    private static bool IsProtected(Method targetMethod) => targetMethod.AccessType.Name.Equals("protected");
+    private static bool IsPublicOrProtected(Method targetMethod) => IsPublic(targetMethod) || IsProtected(targetMethod);
 
     private static bool IsInHierarchy(Class fromClass, Method targetMethod)
     {
