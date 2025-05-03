@@ -63,6 +63,12 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
             return true;
         }
 
+        if(fromMethod.Parameters.Any(param => param.SimulatedType.GetMethods().Contains(targetMethod)) &&
+           IsPublic(targetMethod))
+        {
+            return true;
+        }
+
         return false;
     }
 
