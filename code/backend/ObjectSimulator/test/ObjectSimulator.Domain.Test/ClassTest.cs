@@ -154,7 +154,8 @@ public class ClassTest
     {
         // Arrange
         var baseBaseClass = new Class("BaseClass", false, false, null);
-        var baseBaseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"), new Access("public"),
+        var baseBaseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"),
+            new Access("public"),
             null, null, null);
         baseBaseClass.AddMethod(baseBaseMethod);
 
@@ -176,7 +177,7 @@ public class ClassTest
     }
 
     [TestMethod]
-    public void GetMethods_ShouldReturnOwnAndBaseClassMethods()
+    public void GetPublicOrProtectedMethods_ShouldReturnOwnAndBaseClassMethods()
     {
         // Arrange
         var baseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"),
@@ -200,7 +201,7 @@ public class ClassTest
     }
 
     [TestMethod]
-    public void GetMethods_ShouldReturnOwn_Overriden_AndBaseClassMethods()
+    public void GetPublicOrProtectedMethods_ShouldReturnOwn_Overriden_AndBaseClassMethods()
     {
         // Arrange
         var baseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"),
@@ -219,7 +220,8 @@ public class ClassTest
         var ownMethod = new CompositeMethod("TestMethod", false, false, new SimulatedType("void"), new Access("public"),
             null, null, null);
 
-        var overridenMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"), new Access("public"),
+        var overridenMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"),
+            new Access("public"),
             null, null, null);
 
         _class.AddMethod(ownMethod);
@@ -233,6 +235,34 @@ public class ClassTest
         methods.Should().Contain(m => m.Name == "BaseMethod");
         methods.Should().Contain(m => m.Name == "BaseMethod2");
         methods.Should().Contain(m => m.Name == "TestMethod");
+    }
+
+    [TestMethod]
+    public void GetPublicOrProtectedMethods_ShouldReturnOnlyPublicAndProtectedMethods()
+    {
+        // Arrange
+        var publicMethod = new CompositeMethod("PublicMethod", false, false, new SimulatedType("void"),
+            new Access("public"),
+            null, null, null);
+        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, new SimulatedType("void"),
+            new Access("protected"),
+            null, null, null);
+        var privateMethod = new CompositeMethod("PrivateMethod", false, false, new SimulatedType("void"),
+            new Access("private"),
+            null, null, null);
+
+        _class.AddMethod(publicMethod);
+        _class.AddMethod(protectedMethod);
+        _class.AddMethod(privateMethod);
+
+        // Act
+        var methods = _class.GetPublicOrProtectedMethods();
+
+        // Assert
+        methods.Should().HaveCount(2);
+        methods.Should().Contain(m => m.AccessType.Name.Equals("public"));
+        methods.Should().Contain(m => m.AccessType.Name.Equals("protected"));
+        methods.Should().NotContain(m => m.AccessType.Name.Equals("private"));
     }
 
     [TestMethod]
