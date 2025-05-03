@@ -24,6 +24,8 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
     {
         var classEntity = GetClass(classId);
 
+        var methodEntity = GetMethod(methodId);
+
         throw new NotImplementedException();
     }
 
