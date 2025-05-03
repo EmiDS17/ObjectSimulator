@@ -51,6 +51,11 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
             return true;
         }
         
+        if(fromClass.GetMethods().Contains(targetMethod) && (targetMethod.AccessType.Name.Equals("public") || targetMethod.AccessType.Name.Equals("protected")))
+        {
+            return true;
+        }
+        
         return false;
     }
 
