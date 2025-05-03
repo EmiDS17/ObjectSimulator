@@ -28,11 +28,7 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
 
         CheckMethodBelongsToClass(classEntity, methodEntity);
 
-        var innerMethodToAdd = methodRepository.GetById(args.InnerMethodId);
-        if(innerMethodToAdd == null)
-        {
-            throw new ArgumentException("Inner method not found.");
-        }
+        var innerMethodToAdd = GetMethod(args.InnerMethodId, "Inner method not found.");
 
         throw new NotImplementedException();
     }
@@ -59,12 +55,12 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
         }
     }
 
-    private Method GetMethod(int methodId)
+    private Method GetMethod(int methodId, string exceptionMessage = "Method not found.")
     {
         var methodEntity = methodRepository.GetById(methodId);
         if(methodEntity == null)
         {
-            throw new ArgumentException("Method not found.");
+            throw new ArgumentException(exceptionMessage);
         }
 
         return methodEntity;
