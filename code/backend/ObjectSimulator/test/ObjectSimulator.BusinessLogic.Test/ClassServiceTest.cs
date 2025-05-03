@@ -263,29 +263,67 @@ public class ClassServiceTest
         // Arrange
         var classId = _testClass.Id;
         var methodId = _testMethod.Id;
-        
+
         var innerMethodId = 9999;
         var callerName = "caller";
         var args = new AddInnerMethodCallArgs(
             innerMethodId: innerMethodId,
             callerName: callerName
         );
-        
+
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns(_testClass).Verifiable();
-        
+
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
             .Returns(_testMethod).Verifiable();
-        
+
         _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
             .Returns((Method?)null).Verifiable();
-        
+
         // Act
         var act = () => _classService.AddInnerMethodCall(classId, methodId, args);
-        
+
         // Assert
         act.Should().Throw<ArgumentException>()
             .WithMessage("Inner method not found.");
+        _classRepositoryMock.VerifyAll();
+        _methodRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void AddInnerMethodCall_WhenInnerMethodIsSameMethod_AddsInnerMethod()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var methodId = _testMethod.Id;
+
+        var innerMethodId = _testMethod.Id;
+        var callerName = "this";
+        var args = new AddInnerMethodCallArgs(
+            innerMethodId: innerMethodId,
+            callerName: callerName
+        );
+
+        _classRepositoryMock.Setup(c => c.GetById(classId))
+            .Returns(_testClass).Verifiable();
+
+        _methodRepositoryMock.Setup(m => m.GetById(methodId))
+            .Returns(_testMethod).Verifiable();
+
+        _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
+            .Returns(_testMethod).Verifiable();
+
+        _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
+
+        // Act
+        var act = () => _classService.AddInnerMethodCall(classId, methodId, args);
+
+        // Assert
+        act.Should().NotThrow();
+        _testMethod.InnerMethods.Should().HaveCount(1);
+        var addedInnerMethod = _testMethod.InnerMethods[0];
+        addedInnerMethod.InnerMethod.Should().Be(_testMethod);
+        addedInnerMethod.Source.Should().Be(callerName);
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
     }
