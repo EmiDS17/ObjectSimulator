@@ -68,13 +68,17 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
             return true;
         }
 
-        if(fromMethod.LocalVariables.Any(lv => lv.SimulatedType.GetMethods().Contains(targetMethod)) &&
-           IsPublic(targetMethod))
+        if(IsFromLocalVariable(fromMethod, targetMethod) && IsPublic(targetMethod))
         {
             return true;
         }
 
         return false;
+    }
+
+    private static bool IsFromLocalVariable(Method fromMethod, Method targetMethod)
+    {
+        return fromMethod.LocalVariables.Any(lv => lv.SimulatedType.GetMethods().Contains(targetMethod));
     }
 
     private static bool IsFromParameter(Method fromMethod, Method targetMethod)
