@@ -309,7 +309,7 @@ public class ClassBuilderTest
         // No initialization
 
         // Act
-        var result = () => _classBuilder.getClass();
+        var result = _classBuilder.getClass;
 
         // Assert
         result.Should().Throw<NullReferenceException>().WithMessage("Class not initialized. Please call setInitialValues first.");
@@ -330,7 +330,7 @@ public class ClassBuilderTest
         _classBuilder.reset();
 
         // Assert
-        var result = () => _classBuilder.getClass();
+        var result = _classBuilder.getClass;
         result.Should().Throw<NullReferenceException>().WithMessage("Class not initialized. Please call setInitialValues first.");
     }
 

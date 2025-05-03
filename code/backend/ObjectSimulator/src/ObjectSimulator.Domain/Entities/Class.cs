@@ -1,5 +1,9 @@
+using System.Diagnostics.CodeAnalysis;
+using ObjectSimulator.Domain.Dtos;
+
 namespace ObjectSimulator.Domain.Entities;
 
+[ExcludeFromCodeCoverage]
 public class Class : SimulatedType
 {
     private bool _isAbstract;
@@ -76,7 +80,7 @@ public class Class : SimulatedType
     {
         var ownMethods = Methods;
 
-        var baseMethods = BaseClass?.GetMethods() ?? new List<Method>();
+        var baseMethods = BaseClass?.GetMethods() ?? [];
 
         var methodsFromBaseNotOverridden = baseMethods
             .Where(bm => !ownMethods.Any(om => om.Equals(bm)))
@@ -136,6 +140,42 @@ public class Class : SimulatedType
         {
             throw new InvalidOperationException("Attribute with the same name already exists.");
         }
+    }
+
+    public static ClassDto ToDto(Class? cls)
+    {
+        ArgumentNullException.ThrowIfNull(cls);
+
+        if(string.IsNullOrWhiteSpace(cls.Name))
+        {
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(cls.Name));
+        }
+
+        return new ClassDto(
+            cls.Id,
+            cls.Name,
+            cls.IsAbstract,
+            cls.IsSealed,
+            cls.BaseClass != null ? Class.ToDto(cls.BaseClass).BaseClass : new SimulatedTypeDto(null, "object"),
+            cls.Attributes.ConvertAll(SimulatedAttribute.ToDto),
+            cls.Methods.ConvertAll(Method.ToDto)
+        );
+    }
+
+    public static Class FromDto(ClassDto dto)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+
+        if(string.IsNullOrWhiteSpace(dto.Name))
+        {
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(dto.Name));
+        }
+
+        return new Class(
+            dto.Name,
+            dto.IsAbstract,
+            dto.IsSealed,
+            dto.BaseClass != null ? SimulatedType.FromDto(dto.BaseClass) as Class : null);
     }
 
     #endregion

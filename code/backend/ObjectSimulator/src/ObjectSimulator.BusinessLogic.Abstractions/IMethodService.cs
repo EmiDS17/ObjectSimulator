@@ -1,4 +1,4 @@
-using ObjectSimulator.Domain.ViewModels;
+using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.BusinessLogic.Abstractions;
 

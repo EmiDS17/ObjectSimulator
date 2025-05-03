@@ -2,8 +2,8 @@ using FluentAssertions;
 using Moq;
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Entities;
-using ObjectSimulator.Domain.ViewModels;
 
 namespace ObjectSimulator.BusinessLogic.Test;
 
@@ -42,7 +42,7 @@ public class MethodServiceTest
         var methodId = _testMethod.Id;
         var parameterName = "param1";
         var simulatedTypeName = "SimulatedType1";
-        var simulatedType = new SimulatedType { Name = simulatedTypeName };
+        var simulatedType = new SimulatedType(simulatedTypeName);
         var addParameterArgs = new AddParameterArgs(parameterName, simulatedTypeName);
 
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
@@ -72,7 +72,7 @@ public class MethodServiceTest
         var methodId = _testMethod.Id;
         var localVariableName = "localVar1";
         var simulatedTypeName = "SimulatedType1";
-        var simulatedType = new SimulatedType { Name = simulatedTypeName };
+        var simulatedType = new SimulatedType(simulatedTypeName);
         var addLocalVariableArgs = new AddLocalVariableArgs(localVariableName, simulatedTypeName);
 
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
