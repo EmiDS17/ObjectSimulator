@@ -40,6 +40,11 @@ public class SimulatedAttribute() : IEqualityComparer<SimulatedAttribute>, IEqua
 
     public int GetHashCode([DisallowNull] SimulatedAttribute obj)
     {
+        return GetHashCode();
+    }
+
+    public override int GetHashCode()
+    {
         return HashCode.Combine(Id, Name);
     }
 

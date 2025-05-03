@@ -12,7 +12,7 @@ public sealed class Parameter() : IEquatable<Parameter>
 
     public string? Name { get; set; }
 
-    public  SimulatedType? SimulatedType { get; set; }
+    public SimulatedType? SimulatedType { get; set; }
 
     public Parameter(string name, SimulatedType simulatedType) : this()
     {
@@ -22,7 +22,7 @@ public sealed class Parameter() : IEquatable<Parameter>
 
     public bool Equals(Parameter? other)
     {
-        if (other is null)
+        if(other is null)
         {
             return false;
         }
@@ -44,7 +44,7 @@ public sealed class Parameter() : IEquatable<Parameter>
     {
         ArgumentNullException.ThrowIfNull(parameter);
 
-        if (string.IsNullOrWhiteSpace(parameter.Name))
+        if(string.IsNullOrWhiteSpace(parameter.Name))
         {
             throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(parameter));
         }
@@ -55,7 +55,7 @@ public sealed class Parameter() : IEquatable<Parameter>
     {
         ArgumentNullException.ThrowIfNull(parameter);
 
-        if (string.IsNullOrWhiteSpace(parameter.Name))
+        if(string.IsNullOrWhiteSpace(parameter.Name))
         {
             throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(parameter));
         }
