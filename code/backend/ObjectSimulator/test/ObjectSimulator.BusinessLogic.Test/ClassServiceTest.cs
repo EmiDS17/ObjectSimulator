@@ -46,6 +46,8 @@ public class ClassServiceTest
         _testClass.AddMethod(_testMethod);
     }
 
+    #region RemoveMethod
+
     [TestMethod]
     public void RemoveMethod_ValidInput_RemovesMethod()
     {
@@ -165,4 +167,10 @@ public class ClassServiceTest
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
     }
+
+    #endregion
+
+    #region AddInnerMethodCall
+
+    #endregion
 }
