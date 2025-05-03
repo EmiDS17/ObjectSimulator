@@ -4,7 +4,7 @@ using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;
 
-public class SimulatedAttribute() : IEquatable<SimulatedAttribute>
+public class SimulatedAttribute() : IEqualityComparer<SimulatedAttribute>, IEquatable<SimulatedAttribute>
 {
     [ExcludeFromCodeCoverage]
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -28,13 +28,28 @@ public class SimulatedAttribute() : IEquatable<SimulatedAttribute>
         return other is not null && string.Equals(Name, other.Name, StringComparison.Ordinal);
     }
 
+    public override bool Equals(object? obj)
+    {
+        return Equals(obj as SimulatedAttribute);
+    }
+
+    public bool Equals(SimulatedAttribute? x, SimulatedAttribute? y)
+    {
+        return x?.Equals(y) ?? false;
+    }
+
+    public int GetHashCode([DisallowNull] SimulatedAttribute obj)
+    {
+        return HashCode.Combine(Id, Name);
+    }
+
     public static AttributeDto ToDto(SimulatedAttribute attribute)
     {
         ArgumentNullException.ThrowIfNull(attribute);
 
         if(string.IsNullOrWhiteSpace(attribute.Name))
         {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(attribute.Name));
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(attribute));
         }
 
         return new AttributeDto(attribute.Id, (AccessDto)attribute.Id, attribute.Name, SimulatedType.ToDto(attribute.SimulatedType)

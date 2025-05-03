@@ -18,7 +18,7 @@ public class Access(string name)
 
         if(string.IsNullOrWhiteSpace(access.Name))
         {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(access.Name));
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(access));
         }
 
         return (AccessDto)access.Id;

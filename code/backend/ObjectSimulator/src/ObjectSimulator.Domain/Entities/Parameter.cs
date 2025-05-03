@@ -4,7 +4,7 @@ using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;
 
-public class Parameter()
+public sealed class Parameter() : IEquatable<Parameter>
 {
     [ExcludeFromCodeCoverage]
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -12,7 +12,7 @@ public class Parameter()
 
     public string? Name { get; set; }
 
-    public virtual SimulatedType? SimulatedType { get; set; }
+    public  SimulatedType? SimulatedType { get; set; }
 
     public Parameter(string name, SimulatedType simulatedType) : this()
     {
@@ -22,16 +22,31 @@ public class Parameter()
 
     public bool Equals(Parameter? other)
     {
-        return other is not null && string.Equals(Name, other.Name, StringComparison.Ordinal);
+        if (other is null)
+        {
+            return false;
+        }
+
+        return Id == other.Id && string.Equals(Name, other.Name, StringComparison.Ordinal);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return Equals(obj as Parameter);
+    }
+
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(Id, Name);
     }
 
     public static ParameterDto ToDto(Parameter parameter)
     {
         ArgumentNullException.ThrowIfNull(parameter);
 
-        if(string.IsNullOrWhiteSpace(parameter.Name))
+        if (string.IsNullOrWhiteSpace(parameter.Name))
         {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(parameter.Name));
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(parameter));
         }
         return new ParameterDto(parameter.Id, parameter.Name, SimulatedType.ToDto(parameter.SimulatedType));
     }
@@ -40,9 +55,9 @@ public class Parameter()
     {
         ArgumentNullException.ThrowIfNull(parameter);
 
-        if(string.IsNullOrWhiteSpace(parameter.Name))
+        if (string.IsNullOrWhiteSpace(parameter.Name))
         {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(parameter.Name));
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(parameter));
         }
 
         return new Parameter(parameter.Name, SimulatedType.FromDto(parameter.SimulatedType));

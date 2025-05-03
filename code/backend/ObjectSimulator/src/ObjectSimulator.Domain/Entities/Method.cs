@@ -56,6 +56,16 @@ public abstract class Method(
         return true;
     }
 
+    public override bool Equals(object? obj)
+    {
+        return Equals(obj as Method);
+    }
+
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(Id, Name);
+    }
+
     public static MethodDto ToDto(Method method)
     {
         return new MethodDto(
@@ -75,12 +85,12 @@ public abstract class Method(
 
         if(string.IsNullOrWhiteSpace(compositeMethod.Name))
         {
-            throw new ArgumentException("The method name cannot be null or empty.", nameof(compositeMethod.Name));
+            throw new ArgumentException("The method 'Name' cannot be null or empty.", nameof(compositeMethod));
         }
 
         if(compositeMethod.ReturnType == null)
         {
-            throw new ArgumentNullException(nameof(compositeMethod.ReturnType), "Return type cannot be null.");
+            throw new ArgumentNullException(nameof(compositeMethod.ReturnType), "'ReturnType' cannot be null.");
         }
 
         if(compositeMethod.AccessType == null)

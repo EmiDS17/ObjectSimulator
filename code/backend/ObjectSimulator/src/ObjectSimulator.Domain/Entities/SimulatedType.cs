@@ -48,7 +48,7 @@ public class SimulatedType(string name)
 
         if(string.IsNullOrWhiteSpace(simulatedType.Name))
         {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(simulatedType.Name));
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(simulatedType));
         }
 
         return new SimulatedTypeDto(
@@ -63,7 +63,7 @@ public class SimulatedType(string name)
 
         if(string.IsNullOrWhiteSpace(dto.Name))
         {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(dto.Name));
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(dto));
         }
 
         return new SimulatedType(dto.Name)
