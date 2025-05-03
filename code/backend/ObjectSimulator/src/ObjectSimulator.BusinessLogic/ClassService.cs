@@ -32,7 +32,7 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
 
         if(!IsReachableMethod(classEntity, methodEntity, innerMethodToAdd))
         {
-            throw new NotImplementedException();
+            throw new InvalidOperationException("This method call is not reachable from the current method.");
         }
 
         methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd);
