@@ -63,13 +63,17 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
             return true;
         }
 
-        if(fromMethod.Parameters.Any(param => param.SimulatedType.GetMethods().Contains(targetMethod)) &&
-           IsPublic(targetMethod))
+        if(IsFromParameter(fromMethod, targetMethod) && IsPublic(targetMethod))
         {
             return true;
         }
 
         return false;
+    }
+
+    private static bool IsFromParameter(Method fromMethod, Method targetMethod)
+    {
+        return fromMethod.Parameters.Any(param => param.SimulatedType.GetMethods().Contains(targetMethod));
     }
 
     private static bool IsFromAttribute(Class fromClass, Method targetMethod)
