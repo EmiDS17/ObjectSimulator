@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Diagnostics.CodeAnalysis;
+using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;
 
@@ -53,5 +54,78 @@ public abstract class Method(
         }
 
         return true;
+    }
+
+    public static MethodDto ToDto(Method method)
+    {
+        return new MethodDto(
+            method.Id,
+            method.Name,
+            method.IsAbstract,
+            method.IsSealed,
+            Access.ToDto(method.AccessType),
+            SimulatedType.ToDto(method.ReturnType),
+            method.Parameters.ConvertAll(Parameter.ToDto)
+        );
+    }
+
+    public static CompositeMethod FromDto(CompositeMethodDto compositeMethod)
+    {
+        ArgumentNullException.ThrowIfNull(compositeMethod);
+
+        if(string.IsNullOrWhiteSpace(compositeMethod.Name))
+        {
+            throw new ArgumentException("The method name cannot be null or empty.", nameof(compositeMethod.Name));
+        }
+
+        if(compositeMethod.ReturnType == null)
+        {
+            throw new ArgumentNullException(nameof(compositeMethod.ReturnType), "Return type cannot be null.");
+        }
+
+        if(compositeMethod.AccessType == null)
+        {
+            throw new ArgumentNullException(nameof(compositeMethod.AccessType), "Access type cannot be null.");
+        }
+
+        if(compositeMethod.Parameters == null)
+        {
+            throw new ArgumentNullException(nameof(compositeMethod.Parameters), "Parameters cannot be null.");
+        }
+
+        if(compositeMethod.LocalVariables == null)
+        {
+            throw new ArgumentNullException(nameof(compositeMethod.LocalVariables), "Local variables cannot be null.");
+        }
+
+        if(compositeMethod.InnerMethods == null)
+        {
+            throw new ArgumentNullException(nameof(compositeMethod.InnerMethods), "Inner methods cannot be null.");
+        }
+
+        return new CompositeMethod(
+            name: compositeMethod.Name,
+            isAbstract: compositeMethod.IsAbstract,
+            isSealed: compositeMethod.IsSealed,
+            returnSimulatedType: SimulatedType.FromDto(compositeMethod.ReturnType),
+            accessType: new Access(compositeMethod.AccessType.ToString()),
+            parameters: compositeMethod.Parameters.ConvertAll<Parameter>(Parameter.FromDto),
+            localVariables: compositeMethod.LocalVariables.ConvertAll<LocalVariable>(LocalVariable.FromDto),
+            innerMethods: compositeMethod.InnerMethods.ConvertAll<InnerMethodLink>(InnerMethodLink.FromDto)
+        );
+    }
+
+    public static CompositeMethod FromDto(MethodDto dto)
+    {
+        return new CompositeMethod(
+            name: dto.Name,
+            isAbstract: dto.IsAbstract,
+            isSealed: dto.IsSealed,
+            returnSimulatedType: SimulatedType.FromDto(dto.ReturnType),
+            accessType: Access.FromDto(dto.Access),
+            parameters: dto.Parameters.ConvertAll<Parameter>(Parameter.FromDto),
+            localVariables: null,
+            innerMethods: null
+        );
     }
 }

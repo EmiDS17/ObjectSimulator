@@ -1,3 +1,5 @@
+using ObjectSimulator.Domain.Dtos;
+
 namespace ObjectSimulator.Domain.Entities;
 
 public class CompositeMethod : Method
@@ -8,7 +10,7 @@ public class CompositeMethod : Method
             isAbstract: false,
             isSealed: false,
             returnType: new SimulatedType("DefaultType"),
-            accessType: new Access(),
+            accessType: new Access("Access"),
             parameters: null,
             localVariables: null,
             innerMethods: null)
@@ -47,5 +49,41 @@ public class CompositeMethod : Method
         }
 
         LocalVariables.Add(localVariable);
+    }
+
+    public static CompositeMethodDto ToDto(CompositeMethod method)
+    {
+        return new CompositeMethodDto(
+            method.Id,
+            method.Name,
+            method.IsAbstract,
+            method.IsSealed,
+            SimulatedType.ToDto(method.ReturnType),
+            Access.ToDto(method.AccessType),
+            method.Parameters.ConvertAll<ParameterDto>(Parameter.ToDto),
+            method.LocalVariables.ConvertAll<LocalVariableDto>(LocalVariable.ToDto),
+            method.InnerMethods.ConvertAll<InnerMethodLinkDto>(InnerMethodLink.ToDto)
+        );
+    }
+
+    public static CompositeMethod FromDto(CompositeMethodDto compositeMethod)
+    {
+        ArgumentNullException.ThrowIfNull(compositeMethod);
+
+        if(string.IsNullOrWhiteSpace(compositeMethod.Name))
+        {
+            throw new ArgumentException("The method name cannot be null or empty.", nameof(compositeMethod.Name));
+        }
+
+        return new CompositeMethod(
+            compositeMethod.Name,
+            compositeMethod.IsAbstract,
+            compositeMethod.IsSealed,
+            SimulatedType.FromDto(compositeMethod.ReturnType),
+            Access.FromDto(compositeMethod.AccessType),
+            compositeMethod.Parameters.ConvertAll<Parameter>(Parameter.FromDto),
+            compositeMethod.LocalVariables.ConvertAll<LocalVariable>(LocalVariable.FromDto),
+            compositeMethod.InnerMethods.ConvertAll<InnerMethodLink>(InnerMethodLink.FromDto)
+        );
     }
 }
