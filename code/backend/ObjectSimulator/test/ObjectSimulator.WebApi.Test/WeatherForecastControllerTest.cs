@@ -16,7 +16,7 @@ public class WeatherForecastControllerTest
         var result = controller.Get();
 
         // Assert
-        IEnumerable<WeatherForecast> weatherForecasts = result.ToList();
+        IEnumerable<WeatherForecast> weatherForecasts = [.. result];
         weatherForecasts.Should().NotBeNull();
         weatherForecasts.Should().NotBeEmpty();
         weatherForecasts.Should().HaveCount(5);

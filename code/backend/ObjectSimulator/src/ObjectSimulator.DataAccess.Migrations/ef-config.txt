@@ -1,0 +1,6 @@
+﻿
+# Install tools
+dotnet tool install --global dotnet-ef --version 8.0.15
+
+# update database
+dotnet ef database update -p src/ObjectSimulator.DataAccess -s src/ObjectSimulator.WebApi -- --environment Production
