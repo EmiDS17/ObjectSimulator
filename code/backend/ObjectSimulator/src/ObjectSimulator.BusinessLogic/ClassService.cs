@@ -50,12 +50,18 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
         {
             return true;
         }
-        
+
         if(IsInHierarchy(fromClass, targetMethod) && IsPublicOrProtected(targetMethod))
         {
             return true;
         }
-        
+
+        if(fromClass.Attributes.Any(attr => attr.SimulatedType.GetMethods().Contains(targetMethod))
+                                            && targetMethod.AccessType.Name.Equals("public"))
+        {
+            return true;
+        }
+
         return false;
     }
 
