@@ -1,6 +1,7 @@
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.ViewModels;
 
 namespace ObjectSimulator.BusinessLogic;
 
@@ -17,6 +18,11 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
         RemoveMethodFromClass(classEntity, methodEntity);
 
         classRepository.Update(classEntity);
+    }
+
+    public void AddInnerMethodCall(int classId, int methodId, AddInnerMethodCallArgs args)
+    {
+        throw new NotImplementedException();
     }
 
     #region Auxiliary Methods

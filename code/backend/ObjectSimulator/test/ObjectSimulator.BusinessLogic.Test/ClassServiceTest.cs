@@ -3,6 +3,7 @@ using Moq;
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.ViewModels;
 
 namespace ObjectSimulator.BusinessLogic.Test;
 
@@ -170,7 +171,29 @@ public class ClassServiceTest
 
     #endregion
 
-    #region AddInnerMethodCall
+    #region AddInnerMethod
+
+    [TestMethod]
+    public void AddInnerMethod_WhenClassDoesNotExist_ThrowsException()
+    {
+        // Arrange
+        var classId = 999;
+        var methodId = 1;
+        var args = new AddInnerMethodCallArgs(
+        innerMethodId: _testMethod.Id,
+        callerName: "this");
+
+        _classRepositoryMock.Setup(c => c.GetById(classId))
+            .Returns((Class?)null).Verifiable();
+
+        // Act
+        var act = () => _classService.AddInnerMethodCall(classId, methodId, args);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Class not found.");
+        _classRepositoryMock.VerifyAll();
+    }
 
     #endregion
 }
