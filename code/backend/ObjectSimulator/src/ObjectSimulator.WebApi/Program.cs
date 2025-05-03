@@ -23,7 +23,11 @@ services.AddDbContext<DbContext, ObjectSimulatorDbContext>(options =>
 {
     options.UseLazyLoadingProxies();
     options.UseSqlServer(objectSimulatorConnectionString,
-        sqlOptions => sqlOptions.EnableRetryOnFailure());
+        sqlOptions =>
+        {
+            sqlOptions.MigrationsAssembly("ObjectSimulator.DataAccess.Migrations");
+            sqlOptions.EnableRetryOnFailure();
+        });
 });
 
 var app = builder.Build();
