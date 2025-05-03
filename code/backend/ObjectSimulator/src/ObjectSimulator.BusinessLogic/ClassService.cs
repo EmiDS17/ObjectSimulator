@@ -68,6 +68,12 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
             return true;
         }
 
+        if(fromMethod.LocalVariables.Any(lv => lv.SimulatedType.GetMethods().Contains(targetMethod)) &&
+           IsPublic(targetMethod))
+        {
+            return true;
+        }
+
         return false;
     }
 
