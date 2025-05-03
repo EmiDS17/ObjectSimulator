@@ -225,5 +225,37 @@ public class ClassServiceTest
         _methodRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void AddInnerMethodCall_WhenMethodDoesNotBelongToClass_ThrowsException()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var methodId = _testMethod.Id;
+
+        _testClass.RemoveMethod(_testMethod);
+
+        var innerMethodId = 9999;
+        var callerName = "caller";
+        var args = new AddInnerMethodCallArgs(
+            innerMethodId: innerMethodId,
+            callerName: callerName
+        );
+
+        _classRepositoryMock.Setup(c => c.GetById(classId))
+            .Returns(_testClass).Verifiable();
+
+        _methodRepositoryMock.Setup(m => m.GetById(methodId))
+            .Returns(_testMethod).Verifiable();
+
+        // Act
+        var act = () => _classService.AddInnerMethodCall(classId, methodId, args);
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("This method does not belong to this class.");
+        _classRepositoryMock.VerifyAll();
+        _methodRepositoryMock.VerifyAll();
+    }
+
     #endregion
 }
