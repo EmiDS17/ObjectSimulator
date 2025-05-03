@@ -53,7 +53,7 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
                  return true;
              }
      
-             if(IsInHierarchy(fromClass, targetMethod) && IsPublicOrProtected(targetMethod))
+             if(IsPublicOrProtected(targetMethod) && IsInHierarchy(fromClass, targetMethod))
              {
                  return true;
              }
