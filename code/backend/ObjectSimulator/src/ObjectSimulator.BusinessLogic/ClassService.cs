@@ -83,17 +83,17 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
 
     private static bool IsFromLocalVariable(Method fromMethod, Method targetMethod)
     {
-        return fromMethod.LocalVariables.Any(lv => lv.SimulatedType.GetPublicOrProtectedMethods().Contains(targetMethod));
+        return fromMethod.LocalVariables.Any(lv => lv.SimulatedType.GetPublicMethods().Contains(targetMethod));
     }
 
     private static bool IsFromParameter(Method fromMethod, Method targetMethod)
     {
-        return fromMethod.Parameters.Any(param => param.SimulatedType.GetPublicOrProtectedMethods().Contains(targetMethod));
+        return fromMethod.Parameters.Any(param => param.SimulatedType.GetPublicMethods().Contains(targetMethod));
     }
 
     private static bool IsFromAttribute(Class fromClass, Method targetMethod)
     {
-        return fromClass.Attributes.Any(attr => attr.SimulatedType.GetPublicOrProtectedMethods().Contains(targetMethod));
+        return fromClass.Attributes.Any(attr => attr.SimulatedType.GetPublicMethods().Contains(targetMethod));
     }
 
     private static bool IsPublic(Method targetMethod) => targetMethod.AccessType.Name.Equals("public");
