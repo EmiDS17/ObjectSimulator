@@ -108,6 +108,8 @@ public class MethodServiceTest
         // Assert
         act.Should().Throw<ArgumentException>()
             .WithMessage($"Type '{_testAddMethodArgs.ReturnTypeName}' not found.");
+        _classRepositoryMock.VerifyAll();
+        _simulatedTypeRepositoryMock.VerifyAll();
     }
 
     [TestMethod]
@@ -131,6 +133,43 @@ public class MethodServiceTest
         // Assert
         act.Should().Throw<ArgumentException>()
             .WithMessage($"Access type '{_testAddMethodArgs.AccessTypeName}' not found.");
+        _classRepositoryMock.VerifyAll();
+        _simulatedTypeRepositoryMock.VerifyAll();
+        _accessRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void AddMethod_ShouldAddMethodToClass()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+
+        _classRepositoryMock.Setup(c => c.GetById(classId))
+            .Returns(_testClass).Verifiable();
+
+        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testAddMethodArgs.ReturnTypeName))
+            .Returns(_testSimulatedType).Verifiable();
+
+        _accessRepositoryMock.Setup(a => a.GetAccessByName(_testAddMethodArgs.AccessTypeName))
+            .Returns(_testAccess).Verifiable();
+
+        _classRepositoryMock.Setup(c => c.Update(_testClass)).Verifiable();
+        
+        // Act
+        var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
+        
+        // Assert
+        act.Should().NotThrow();
+        _testClass.Methods.Should().HaveCount(2);
+        var addedMethod = _testClass.Methods[1];
+        addedMethod.Name.Should().Be(_testAddMethodArgs.MethodName);
+        addedMethod.IsAbstract.Should().Be(_testAddMethodArgs.IsAbstract);
+        addedMethod.IsSealed.Should().Be(_testAddMethodArgs.IsSealed);
+        addedMethod.ReturnType.Should().Be(_testSimulatedType);
+        addedMethod.AccessType.Should().Be(_testAccess);
+        _classRepositoryMock.VerifyAll();
+        _simulatedTypeRepositoryMock.VerifyAll();
+        _accessRepositoryMock.VerifyAll();
     }
 
     #endregion
