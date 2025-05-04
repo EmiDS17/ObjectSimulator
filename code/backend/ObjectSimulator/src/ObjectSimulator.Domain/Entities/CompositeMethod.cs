@@ -2,7 +2,6 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace ObjectSimulator.Domain.Entities;
 
-[ExcludeFromCodeCoverage]
 public class CompositeMethod : Method
 {
     public CompositeMethod()

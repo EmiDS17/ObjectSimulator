@@ -4,8 +4,7 @@ using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;
 
-[ExcludeFromCodeCoverage]
-public class LocalVariable() : IEqualityComparer<LocalVariable>, IEquatable<LocalVariable>
+public class LocalVariable() : IEquatable<LocalVariable>
 {
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
@@ -23,26 +22,6 @@ public class LocalVariable() : IEqualityComparer<LocalVariable>, IEquatable<Loca
     public bool Equals(LocalVariable? other)
     {
         return other is not null && string.Equals(Name, other.Name, StringComparison.Ordinal);
-    }
-
-    public override bool Equals(object? obj)
-    {
-        return Equals(obj as LocalVariable);
-    }
-
-    public bool Equals(LocalVariable? x, LocalVariable? y)
-    {
-        return x?.Equals(y) ?? false;
-    }
-
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(Id, Name);
-    }
-
-    public int GetHashCode([DisallowNull] LocalVariable obj)
-    {
-        return GetHashCode();
     }
 
     public static LocalVariableDto ToDto(LocalVariable localVariable)

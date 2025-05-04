@@ -4,7 +4,6 @@ using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;
 
-[ExcludeFromCodeCoverage]
 public class InnerMethodLink()
 {
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -24,11 +23,6 @@ public class InnerMethodLink()
 
     public static InnerMethodLinkDto ToDto(InnerMethodLink innerMethodLink)
     {
-        if(innerMethodLink.InnerMethod != null)
-        {
-            return new InnerMethodLinkDto(innerMethodLink.Id, innerMethodLink.Source, InnerMethodLink.ToDto(innerMethodLink));
-        }
-
-        return new InnerMethodLinkDto(innerMethodLink.Id, innerMethodLink.Source, null);
+        return new InnerMethodLinkDto(innerMethodLink.Id, innerMethodLink.Source, innerMethodLink.InnerMethod.Name);
     }
 }
