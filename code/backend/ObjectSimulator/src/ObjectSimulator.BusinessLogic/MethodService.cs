@@ -8,9 +8,12 @@ namespace ObjectSimulator.BusinessLogic;
 public class MethodService(
     IClassRepository classRepository,
     IMethodRepository methodRepository,
-    ISimulatedTypeRepository simulatedTypeRepository)
+    ISimulatedTypeRepository simulatedTypeRepository,
+    IAccessRepository accessRepository)
     : IMethodService
 {
+    public IAccessRepository AccessRepository { get; } = accessRepository;
+
     public void AddMethod(int classId, AddMethodArgs args)
     {
         Class classEntity = GetClass(classId);

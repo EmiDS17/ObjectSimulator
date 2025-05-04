@@ -14,10 +14,13 @@ public class MethodServiceTest
     private Mock<IClassRepository> _classRepositoryMock = null!;
     private Mock<IMethodRepository> _methodRepositoryMock = null!;
     private Mock<ISimulatedTypeRepository> _simulatedTypeRepositoryMock = null!;
+    private Mock<IAccessRepository> _accessRepositoryMock = null!;
 
     private Class _testClass = null!;
     private Method _testMethod = null!;
     private AddMethodArgs _testAddMethodArgs = null!;
+    private SimulatedType _testSimulatedType = null!;
+    private Access _testAccess = null!;
 
     [TestInitialize]
     public void Setup()
@@ -25,8 +28,9 @@ public class MethodServiceTest
         _classRepositoryMock = new Mock<IClassRepository>(MockBehavior.Strict);
         _methodRepositoryMock = new Mock<IMethodRepository>(MockBehavior.Strict);
         _simulatedTypeRepositoryMock = new Mock<ISimulatedTypeRepository>(MockBehavior.Strict);
+        _accessRepositoryMock = new Mock<IAccessRepository>(MockBehavior.Strict);
         _methodService = new MethodService(_classRepositoryMock.Object, _methodRepositoryMock.Object,
-            _simulatedTypeRepositoryMock.Object);
+            _simulatedTypeRepositoryMock.Object, _accessRepositoryMock.Object);
 
         var objectClass = new Class("Object", false, false, null);
 
@@ -60,6 +64,10 @@ public class MethodServiceTest
             localVariables: null,
             innerMethodCalls: null
         );
+
+        _testSimulatedType = new SimulatedType("void");
+
+        _testAccess = new Access("public");
     }
 
     #region AddMethod
@@ -100,6 +108,29 @@ public class MethodServiceTest
         // Assert
         act.Should().Throw<ArgumentException>()
             .WithMessage($"Type '{_testAddMethodArgs.ReturnTypeName}' not found.");
+    }
+
+    [TestMethod]
+    public void AddMethod_WhenAccessTypeDoesNotExist_ThrowsException()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+
+        _classRepositoryMock.Setup(c => c.GetById(classId))
+            .Returns(_testClass).Verifiable();
+
+        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testAddMethodArgs.ReturnTypeName))
+            .Returns(_testSimulatedType).Verifiable();
+
+        _accessRepositoryMock.Setup(a => a.GetAccessByName(_testAddMethodArgs.AccessType))
+            .Returns(((Access?)null)).Verifiable();
+
+        // Act
+        var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage($"Access type '{_testAddMethodArgs.AccessType}' not found.");
     }
 
     #endregion

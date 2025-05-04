@@ -4,5 +4,5 @@ namespace ObjectSimulator.DataAccess.Abstractions;
 
 public interface IAccessRepository
 {
-    public Access GetAccessByName(string name);
+    public Access? GetAccessByName(string name);
 }
