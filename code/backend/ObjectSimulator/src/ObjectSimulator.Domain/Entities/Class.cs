@@ -1,9 +1,7 @@
-using System.Diagnostics.CodeAnalysis;
 using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;
 
-[ExcludeFromCodeCoverage]
 public class Class : SimulatedType
 {
     private bool _isAbstract;
@@ -116,26 +114,10 @@ public class Class : SimulatedType
             cls.Name,
             cls.IsAbstract,
             cls.IsSealed,
-            cls.BaseClass != null ? Class.ToDto(cls.BaseClass).BaseClass : new SimulatedTypeDto(null, "object"),
+            cls.BaseClass != null ? ToDto(cls.BaseClass).BaseClass : new SimulatedTypeDto(null, "object"),
             cls.Attributes.ConvertAll(SimulatedAttribute.ToDto),
             cls.Methods.ConvertAll(Method.ToDto)
         );
-    }
-
-    public static Class FromDto(ClassDto dto)
-    {
-        ArgumentNullException.ThrowIfNull(dto);
-
-        if(string.IsNullOrWhiteSpace(dto.Name))
-        {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(dto.Name));
-        }
-
-        return new Class(
-            dto.Name,
-            dto.IsAbstract,
-            dto.IsSealed,
-            dto.BaseClass != null ? SimulatedType.FromDto(dto.BaseClass) as Class : null);
     }
 
     #region Auxiliary Methods

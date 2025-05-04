@@ -4,7 +4,6 @@ using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;
 
-[ExcludeFromCodeCoverage]
 public abstract class Method(
     string name,
     bool isAbstract,
@@ -13,7 +12,7 @@ public abstract class Method(
     Access accessType,
     List<Parameter>? parameters,
     List<LocalVariable>? localVariables,
-    List<InnerMethodLink>? innerMethods) : IEqualityComparer<Method>, IEquatable<Method>
+    List<InnerMethodLink>? innerMethods) : IEquatable<Method>
 {
     [ExcludeFromCodeCoverage]
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -57,26 +56,6 @@ public abstract class Method(
         return true;
     }
 
-    public override bool Equals(object? obj)
-    {
-        return Equals(obj as Method);
-    }
-
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(Id, Name);
-    }
-
-    public bool Equals(Method? x, Method? y)
-    {
-        return x?.Equals(y) ?? false;
-    }
-
-    public int GetHashCode([DisallowNull] Method obj)
-    {
-        return GetHashCode();
-    }
-
     public static MethodDto ToDto(Method method)
     {
         return new MethodDto(
@@ -84,23 +63,11 @@ public abstract class Method(
             method.Name,
             method.IsAbstract,
             method.IsSealed,
-            Access.ToDto(method.AccessType),
             SimulatedType.ToDto(method.ReturnType),
-            method.Parameters.ConvertAll(Parameter.ToDto)
-        );
-    }
-
-    public static CompositeMethod FromDto(MethodDto dto)
-    {
-        return new CompositeMethod(
-            name: dto.Name,
-            isAbstract: dto.IsAbstract,
-            isSealed: dto.IsSealed,
-            returnSimulatedType: SimulatedType.FromDto(dto.ReturnType),
-            accessType: Access.FromDto(dto.Access),
-            parameters: dto.Parameters.ConvertAll(Parameter.FromDto),
-            localVariables: null,
-            innerMethods: null
+            Access.ToDto(method.AccessType),
+            method.Parameters.ConvertAll(Parameter.ToDto),
+            method.LocalVariables.ConvertAll(LocalVariable.ToDto),
+            method.InnerMethods.ConvertAll(InnerMethodLink.ToDto)
         );
     }
 }

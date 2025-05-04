@@ -1,16 +1,14 @@
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Diagnostics.CodeAnalysis;
 using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;
 
-[ExcludeFromCodeCoverage]
 public class SimulatedType(string name)
 {
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
 
-    public string Name { get; set; } = name;
+    public string Name { get; init; } = name;
 
     public virtual List<Method> Methods { get; init; } = [];
 
@@ -64,20 +62,5 @@ public class SimulatedType(string name)
             simulatedType.Id,
             simulatedType.Name
         );
-    }
-
-    public static SimulatedType FromDto(SimulatedTypeDto dto)
-    {
-        ArgumentNullException.ThrowIfNull(dto);
-
-        if(string.IsNullOrWhiteSpace(dto.Name))
-        {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(dto));
-        }
-
-        return new SimulatedType(dto.Name)
-        {
-            Id = dto.Id == null ? 0 : dto.Id.Value
-        };
     }
 }

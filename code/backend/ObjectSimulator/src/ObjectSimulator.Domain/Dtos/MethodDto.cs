@@ -1,6 +1,13 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿namespace ObjectSimulator.Domain.Dtos;
 
-namespace ObjectSimulator.Domain.Dtos;
-
-[ExcludeFromCodeCoverage]
-public record MethodDto(int? Id, string Name, bool IsAbstract, bool IsSealed, AccessDto Access, SimulatedTypeDto ReturnType, List<ParameterDto> Parameters);
+public record MethodDto(
+    int? Id,
+    string Name,
+    bool IsAbstract,
+    bool IsSealed,
+    SimulatedTypeDto ReturnType,
+    AccessDto AccessType,
+    List<ParameterDto> Parameters,
+    List<LocalVariableDto> LocalVariables,
+    List<InnerMethodLinkDto> InnerMethods
+);

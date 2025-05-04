@@ -5,7 +5,7 @@ using ObjectSimulator.Domain.Dtos;
 namespace ObjectSimulator.Domain.Entities;
 
 [ExcludeFromCodeCoverage]
-public class SimulatedAttribute() : IEqualityComparer<SimulatedAttribute>, IEquatable<SimulatedAttribute>
+public class SimulatedAttribute() : IEquatable<SimulatedAttribute>
 {
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
@@ -28,26 +28,6 @@ public class SimulatedAttribute() : IEqualityComparer<SimulatedAttribute>, IEqua
         return other is not null && string.Equals(Name, other.Name, StringComparison.Ordinal);
     }
 
-    public override bool Equals(object? obj)
-    {
-        return Equals(obj as SimulatedAttribute);
-    }
-
-    public bool Equals(SimulatedAttribute? x, SimulatedAttribute? y)
-    {
-        return x?.Equals(y) ?? false;
-    }
-
-    public int GetHashCode([DisallowNull] SimulatedAttribute obj)
-    {
-        return GetHashCode();
-    }
-
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(Id, Name);
-    }
-
     public static AttributeDto ToDto(SimulatedAttribute attribute)
     {
         ArgumentNullException.ThrowIfNull(attribute);
@@ -57,16 +37,8 @@ public class SimulatedAttribute() : IEqualityComparer<SimulatedAttribute>, IEqua
             throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(attribute));
         }
 
-        return new AttributeDto(attribute.Id, (AccessDto)attribute.Id, attribute.Name, SimulatedType.ToDto(attribute.SimulatedType)
+        return new AttributeDto(attribute.Id, (AccessDto)attribute.Id, attribute.Name,
+            SimulatedType.ToDto(attribute.SimulatedType)
         );
-    }
-
-    public static SimulatedAttribute FromDto(AttributeDto dto)
-    {
-        ArgumentNullException.ThrowIfNull(dto);
-        return new SimulatedAttribute(dto.Name, SimulatedType.FromDto(dto.SimulatedType), Access.FromDto(dto.AccessType))
-        {
-            Id = dto?.Id == null ? 0 : (int)dto.Id
-        };
     }
 }
