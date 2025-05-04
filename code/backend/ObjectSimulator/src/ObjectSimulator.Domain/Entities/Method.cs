@@ -84,9 +84,11 @@ public abstract class Method(
             method.Name,
             method.IsAbstract,
             method.IsSealed,
-            Access.ToDto(method.AccessType),
             SimulatedType.ToDto(method.ReturnType),
-            method.Parameters.ConvertAll(Parameter.ToDto)
+            Access.ToDto(method.AccessType),
+            method.Parameters.ConvertAll(Parameter.ToDto),
+            method.LocalVariables.ConvertAll(LocalVariable.ToDto),
+            method.InnerMethods.ConvertAll(InnerMethodLink.ToDto)
         );
     }
 
@@ -97,7 +99,7 @@ public abstract class Method(
             isAbstract: dto.IsAbstract,
             isSealed: dto.IsSealed,
             returnSimulatedType: SimulatedType.FromDto(dto.ReturnType),
-            accessType: Access.FromDto(dto.Access),
+            accessType: Access.FromDto(dto.AccessType),
             parameters: dto.Parameters.ConvertAll(Parameter.FromDto),
             localVariables: null,
             innerMethods: null

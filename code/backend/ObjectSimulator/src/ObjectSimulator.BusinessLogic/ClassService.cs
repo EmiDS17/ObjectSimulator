@@ -23,6 +23,14 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
 
     public ClassDto GetClass(int classId)
     {
-        throw new NotImplementedException();
+        var classEntity = ClassRepository.GetById(classId);
+        if(classEntity == null)
+        {
+            throw new ArgumentException($"Class with ID {classId} not found.");
+        }
+
+        var classDto = Class.ToDto(classEntity);
+
+        return classDto;
     }
 }

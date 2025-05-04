@@ -116,7 +116,7 @@ public class Class : SimulatedType
             cls.Name,
             cls.IsAbstract,
             cls.IsSealed,
-            cls.BaseClass != null ? Class.ToDto(cls.BaseClass).BaseClass : new SimulatedTypeDto(null, "object"),
+            cls.BaseClass != null ? ToDto(cls.BaseClass).BaseClass : new SimulatedTypeDto(null, "object"),
             cls.Attributes.ConvertAll(SimulatedAttribute.ToDto),
             cls.Methods.ConvertAll(Method.ToDto)
         );
