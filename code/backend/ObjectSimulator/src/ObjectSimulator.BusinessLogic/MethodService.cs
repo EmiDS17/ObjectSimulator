@@ -5,17 +5,39 @@ using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.BusinessLogic;
 
-public class MethodService(IMethodRepository methodRepository, ISimulatedTypeRepository simulatedTypeRepository)
+public class MethodService(
+    IClassRepository classRepository,
+    IMethodRepository methodRepository,
+    ISimulatedTypeRepository simulatedTypeRepository,
+    IAccessRepository accessRepository)
     : IMethodService
 {
+    public void AddMethod(int classId, AddMethodArgs args)
+    {
+        Class classEntity = GetClass(classId);
+
+        SimulatedType returnType = GetSimulatedType(args.ReturnTypeName);
+
+        Access accessType = GetAccessType(args.AccessTypeName);
+
+        var method = new CompositeMethod(args.MethodName, args.IsAbstract, args.IsSealed, returnType, accessType);
+        classEntity.AddMethod(method);
+
+        AddParametersToMethod(method, args.Parameters);
+
+        AddLocalVariablesToMethod(method, args.LocalVariables);
+
+        ValidateAndAddInnerMethodCalls(args.InnerMethodCalls, classEntity, method);
+
+        classRepository.Update(classEntity);
+    }
+
     public void AddParameter(int methodId, AddParameterArgs args)
     {
         Method method = GetMethod(methodId);
 
-        SimulatedType simulatedType = GetSimulatedType(args.SimulatedTypeName);
+        AddParameterToMethod(method, args);
 
-        var parameter = new Parameter(args.ParameterName, simulatedType);
-        method.Parameters.Add(parameter);
         methodRepository.Update(method);
     }
 
@@ -23,31 +45,228 @@ public class MethodService(IMethodRepository methodRepository, ISimulatedTypeRep
     {
         Method method = GetMethod(methodId);
 
-        SimulatedType simulatedType = GetSimulatedType(args.SimulatedTypeName);
+        AddLocalVariableToMethod(method, args);
 
-        var localVariable = new LocalVariable(args.LocalVariableName, simulatedType);
-        method.LocalVariables.Add(localVariable);
         methodRepository.Update(method);
+    }
+
+    public void RemoveMethod(int classId, int methodId)
+    {
+        Class classEntity = GetClass(classId);
+
+        Method methodEntity = GetMethod(methodId);
+
+        ValidateMethodUsage(methodId);
+
+        RemoveMethodFromClass(classEntity, methodEntity);
+
+        classRepository.Update(classEntity);
+    }
+
+    public void AddInnerMethodCall(int classId, int methodId, AddInnerMethodCallArgs args)
+    {
+        var classEntity = GetClass(classId);
+
+        var methodEntity = GetMethod(methodId);
+
+        CheckMethodBelongsToClass(classEntity, methodEntity);
+
+        ValidateAndAddInnerMethodCall(args, classEntity, methodEntity);
+
+        methodRepository.Update(methodEntity);
     }
 
     #region Auxiliary Methods
 
+    #region Getters
+
     private SimulatedType GetSimulatedType(string simulatedTypeName)
     {
-        var simulatedType = simulatedTypeRepository.GetByName(simulatedTypeName) ?? throw new ArgumentException($"Type '{simulatedTypeName}' not found.");
+        var simulatedType = simulatedTypeRepository.GetByName(simulatedTypeName) ??
+                            throw new ArgumentException($"Type '{simulatedTypeName}' not found.");
         return simulatedType;
     }
 
-    private Method GetMethod(int methodId)
+    private Method GetMethod(int methodId, string exceptionMessage = "Method not found.")
     {
-        var method = methodRepository.GetById(methodId);
-        if(method == null)
+        var methodEntity = methodRepository.GetById(methodId) ??
+                           throw new ArgumentException(exceptionMessage);
+
+
+        return methodEntity;
+    }
+
+    private Class GetClass(int classId)
+    {
+        var classEntity = classRepository.GetById(classId) ??
+                          throw new ArgumentException("Class not found.");
+
+        return classEntity;
+    }
+
+    private Access GetAccessType(string accessTypeName)
+    {
+        var accessType = accessRepository.GetAccessByName(accessTypeName) ??
+                         throw new ArgumentException($"Access type '{accessTypeName}' not found.");
+
+        return accessType;
+    }
+
+    #endregion
+
+    #region Method Reachability
+
+    private static bool IsReachableMethod(Class fromClass, Method fromMethod, Method targetMethod)
+    {
+        if(fromMethod.Id == targetMethod.Id)
         {
-            throw new ArgumentException("Method not found.");
+            return true;
         }
 
-        return method;
+        if(fromClass.Methods.Contains(targetMethod))
+        {
+            return true;
+        }
+
+        if(IsPublicOrProtected(targetMethod) && IsInHierarchy(fromClass, targetMethod))
+        {
+            return true;
+        }
+
+        if(!IsPublic(targetMethod))
+        {
+            return false;
+        }
+
+        if(IsFromAttribute(fromClass, targetMethod))
+        {
+            return true;
+        }
+
+        if(IsFromParameter(fromMethod, targetMethod))
+        {
+            return true;
+        }
+
+        if(IsFromLocalVariable(fromMethod, targetMethod))
+        {
+            return true;
+        }
+
+        return false;
     }
+
+    private static bool IsPublic(Method targetMethod) => targetMethod.AccessType.Name.Equals("public");
+    private static bool IsProtected(Method targetMethod) => targetMethod.AccessType.Name.Equals("protected");
+    private static bool IsPublicOrProtected(Method targetMethod) => IsPublic(targetMethod) || IsProtected(targetMethod);
+
+    private static bool IsInHierarchy(Class fromClass, Method targetMethod)
+    {
+        return fromClass.GetPublicOrProtectedMethods().Contains(targetMethod);
+    }
+
+    private static bool IsFromAttribute(Class fromClass, Method targetMethod)
+    {
+        return fromClass.Attributes.Any(attr => attr.SimulatedType.GetPublicMethods().Contains(targetMethod));
+    }
+
+    private static bool IsFromParameter(Method fromMethod, Method targetMethod)
+    {
+        return fromMethod.Parameters.Any(param => param.SimulatedType.GetPublicMethods().Contains(targetMethod));
+    }
+
+    private static bool IsFromLocalVariable(Method fromMethod, Method targetMethod)
+    {
+        return fromMethod.LocalVariables.Any(lv => lv.SimulatedType.GetPublicMethods().Contains(targetMethod));
+    }
+
+    #endregion
+
+    #region Method Validation
+
+    private void ValidateMethodUsage(int methodId)
+    {
+        if(methodRepository.CheckIfIsUsed(methodId))
+        {
+            throw new InvalidOperationException("Method is being used and cannot be removed.");
+        }
+    }
+
+    private static void CheckMethodBelongsToClass(Class classEntity, Method methodEntity)
+    {
+        if(!classEntity.Methods.Contains(methodEntity))
+        {
+            throw new InvalidOperationException("This method does not belong to this class.");
+        }
+    }
+
+    private static void RemoveMethodFromClass(Class classEntity, Method methodEntity)
+    {
+        try
+        {
+            classEntity.RemoveMethod(methodEntity);
+        }
+        catch(InvalidOperationException e)
+        {
+            throw new InvalidOperationException("This method does not belong to this class.", e);
+        }
+    }
+
+    #endregion
+
+    #region AddToLists
+
+    private void AddParameterToMethod(Method method, AddParameterArgs arg)
+    {
+        var type = GetSimulatedType(arg.SimulatedTypeName);
+        var parameter = new Parameter(arg.ParameterName, type);
+        method.Parameters.Add(parameter);
+    }
+
+    private void AddParametersToMethod(Method method, List<AddParameterArgs> args)
+    {
+        foreach(var arg in args)
+        {
+            AddParameterToMethod(method, arg);
+        }
+    }
+
+    private void AddLocalVariableToMethod(Method method, AddLocalVariableArgs arg)
+    {
+        var simulatedType = GetSimulatedType(arg.SimulatedTypeName);
+        var localVariable = new LocalVariable(arg.LocalVariableName, simulatedType);
+        method.LocalVariables.Add(localVariable);
+    }
+
+    private void AddLocalVariablesToMethod(Method method, List<AddLocalVariableArgs> args)
+    {
+        foreach(var arg in args)
+        {
+            AddLocalVariableToMethod(method, arg);
+        }
+    }
+
+    private void ValidateAndAddInnerMethodCall(AddInnerMethodCallArgs args, Class classEntity, Method methodEntity)
+    {
+        var innerMethodToAdd = GetMethod(args.InnerMethodId, "Inner method not found.");
+
+        if(!IsReachableMethod(classEntity, methodEntity, innerMethodToAdd))
+        {
+            throw new InvalidOperationException("This method call is not reachable from the current method.");
+        }
+
+        methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd);
+    }
+
+    private void ValidateAndAddInnerMethodCalls(List<AddInnerMethodCallArgs> args, Class classEntity, CompositeMethod method)
+    {
+        foreach(var innerMethodCall in args)
+        {
+            ValidateAndAddInnerMethodCall(innerMethodCall, classEntity, method);
+        }
+    }
+
+    #endregion
 
     #endregion
 }
