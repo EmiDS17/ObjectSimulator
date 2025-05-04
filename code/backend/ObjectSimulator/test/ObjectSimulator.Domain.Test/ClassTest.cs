@@ -264,7 +264,7 @@ public class ClassTest
         methods.Should().Contain(m => m.AccessType.Name.Equals("protected"));
         methods.Should().NotContain(m => m.AccessType.Name.Equals("private"));
     }
-    
+
     [TestMethod]
     public void GetPublicMethods_ShouldReturnOnlyPublicMethods()
     {

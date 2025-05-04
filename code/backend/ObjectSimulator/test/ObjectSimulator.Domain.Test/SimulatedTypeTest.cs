@@ -122,7 +122,7 @@ public class SimulatedTypeTest
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("Method not found.");
     }
-    
+
     [TestMethod]
     public void GetPublicMethods_ShouldReturnPublicMethods()
     {

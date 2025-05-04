@@ -351,7 +351,8 @@ public class ClassServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        ) { Id = innerMethodId };
+        )
+        { Id = innerMethodId };
 
         _testClass.AddMethod(innerMethod);
 
@@ -402,7 +403,8 @@ public class ClassServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        ) { Id = innerMethodId };
+        )
+        { Id = innerMethodId };
 
         _testClass.BaseClass!.AddMethod(innerMethod);
 
@@ -453,7 +455,8 @@ public class ClassServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        ) { Id = innerMethodId };
+        )
+        { Id = innerMethodId };
 
         var attributeClass = new Class(
             name: "AttributeClass",
@@ -519,7 +522,8 @@ public class ClassServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        ) { Id = innerMethodId };
+        )
+        { Id = innerMethodId };
 
         var parameterClass = new Class(
             name: "ParameterClass",
@@ -583,7 +587,8 @@ public class ClassServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        ) { Id = innerMethodId };
+        )
+        { Id = innerMethodId };
 
         var localVariableClass = new Class(
             name: "LocalVariableClass",
@@ -630,14 +635,14 @@ public class ClassServiceTest
         // Arrange
         var classId = _testClass.Id;
         var methodId = _testMethod.Id;
-        
+
         var innerMethodId = 9999;
         var callerName = "base";
         var args = new AddInnerMethodCallArgs(
             innerMethodId: innerMethodId,
             callerName: callerName
         );
-        
+
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
@@ -647,22 +652,23 @@ public class ClassServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        ) { Id = innerMethodId };
-        
+        )
+        { Id = innerMethodId };
+
         _testClass.BaseClass!.AddMethod(innerMethod);
-        
+
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns(_testClass).Verifiable();
-        
+
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
             .Returns(_testMethod).Verifiable();
-        
+
         _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
             .Returns(innerMethod).Verifiable();
-        
+
         // Act
         var act = () => _classService.AddInnerMethodCall(classId, methodId, args);
-        
+
         // Assert
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("This method call is not reachable from the current method.");

@@ -21,65 +21,65 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
     }
 
     public void AddInnerMethodCall(int classId, int methodId, AddInnerMethodCallArgs args)
-         {
-             var classEntity = GetClass(classId);
-     
-             var methodEntity = GetMethod(methodId);
-     
-             CheckMethodBelongsToClass(classEntity, methodEntity);
-     
-             var innerMethodToAdd = GetMethod(args.InnerMethodId, "Inner method not found.");
-     
-             if(!IsReachableMethod(classEntity, methodEntity, innerMethodToAdd))
-             {
-                 throw new InvalidOperationException("This method call is not reachable from the current method.");
-             }
-     
-             methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd);
-             methodRepository.Update(methodEntity);
-         }
-     
-         #region Auxiliary Methods
-     
-         private static bool IsReachableMethod(Class fromClass, Method fromMethod, Method targetMethod)
-         {
-             if(fromMethod.Id == targetMethod.Id)
-             {
-                 return true;
-             }
-     
-             if(fromClass.Methods.Contains(targetMethod))
-             {
-                 return true;
-             }
-     
-             if(IsPublicOrProtected(targetMethod) && IsInHierarchy(fromClass, targetMethod))
-             {
-                 return true;
-             }
+    {
+        var classEntity = GetClass(classId);
 
-             if(!IsPublic(targetMethod))
-             {
-                 return false;
-             }
-     
-             if(IsFromAttribute(fromClass, targetMethod))
-             {
-                 return true;
-             }
-     
-             if(IsFromParameter(fromMethod, targetMethod))
-             {
-                 return true;
-             }
-     
-             if(IsFromLocalVariable(fromMethod, targetMethod))
-             {
-                 return true;
-             }
-     
-             return false;
-         }
+        var methodEntity = GetMethod(methodId);
+
+        CheckMethodBelongsToClass(classEntity, methodEntity);
+
+        var innerMethodToAdd = GetMethod(args.InnerMethodId, "Inner method not found.");
+
+        if(!IsReachableMethod(classEntity, methodEntity, innerMethodToAdd))
+        {
+            throw new InvalidOperationException("This method call is not reachable from the current method.");
+        }
+
+        methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd);
+        methodRepository.Update(methodEntity);
+    }
+
+    #region Auxiliary Methods
+
+    private static bool IsReachableMethod(Class fromClass, Method fromMethod, Method targetMethod)
+    {
+        if(fromMethod.Id == targetMethod.Id)
+        {
+            return true;
+        }
+
+        if(fromClass.Methods.Contains(targetMethod))
+        {
+            return true;
+        }
+
+        if(IsPublicOrProtected(targetMethod) && IsInHierarchy(fromClass, targetMethod))
+        {
+            return true;
+        }
+
+        if(!IsPublic(targetMethod))
+        {
+            return false;
+        }
+
+        if(IsFromAttribute(fromClass, targetMethod))
+        {
+            return true;
+        }
+
+        if(IsFromParameter(fromMethod, targetMethod))
+        {
+            return true;
+        }
+
+        if(IsFromLocalVariable(fromMethod, targetMethod))
+        {
+            return true;
+        }
+
+        return false;
+    }
 
     private static bool IsFromLocalVariable(Method fromMethod, Method targetMethod)
     {
