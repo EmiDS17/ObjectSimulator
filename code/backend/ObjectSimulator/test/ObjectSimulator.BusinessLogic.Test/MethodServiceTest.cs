@@ -266,6 +266,50 @@ public class MethodServiceTest
         _accessRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void AddMethod_ShouldAddInnerMethodsToMethod()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var innerMethodId = _testMethod.Id;
+        
+        _testAddMethodArgs.InnerMethodCalls.Add(new AddInnerMethodCallArgs(innerMethodId,"this"));
+        _testAddMethodArgs.InnerMethodCalls.Add(new AddInnerMethodCallArgs(innerMethodId, "this"));
+        
+        _classRepositoryMock.Setup(c => c.GetById(classId))
+            .Returns(_testClass).Verifiable();
+        
+        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testAddMethodArgs.ReturnTypeName))
+            .Returns(_testSimulatedType).Verifiable();
+        
+        _accessRepositoryMock.Setup(a => a.GetAccessByName(_testAddMethodArgs.AccessTypeName))
+            .Returns(_testAccess).Verifiable();
+        
+        _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
+            .Returns(_testMethod).Verifiable();
+        
+        _classRepositoryMock.Setup(c => c.Update(_testClass)).Verifiable();
+        
+        // Act
+        var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
+        
+        // Assert
+        act.Should().NotThrow();
+        _testClass.Methods.Should().HaveCount(2);
+        var addedMethod = _testClass.Methods[1];
+        addedMethod.InnerMethods.Should().HaveCount(2);
+        var addedInnerMethod = addedMethod.InnerMethods[0];
+        addedInnerMethod.InnerMethod.Should().Be(_testMethod);
+        addedInnerMethod.Source.Should().Be("this");
+        var addedInnerMethod2 = addedMethod.InnerMethods[1];
+        addedInnerMethod2.InnerMethod.Should().Be(_testMethod);
+        addedInnerMethod2.Source.Should().Be("this");
+        _classRepositoryMock.VerifyAll();
+        _simulatedTypeRepositoryMock.VerifyAll();
+        _accessRepositoryMock.VerifyAll();
+        _methodRepositoryMock.VerifyAll();
+    }
+
     #endregion
 
     #region AddParameter
