@@ -20,7 +20,10 @@ public class MethodService(
 
         Access accessType = GetAccessType(args.AccessTypeName);
 
-        throw new NotImplementedException();
+        var method = new CompositeMethod(args.MethodName, args.IsAbstract, args.IsSealed, returnType, accessType);
+        classEntity.AddMethod(method);
+
+        classRepository.Update(classEntity);
     }
 
     public void AddParameter(int methodId, AddParameterArgs args)
