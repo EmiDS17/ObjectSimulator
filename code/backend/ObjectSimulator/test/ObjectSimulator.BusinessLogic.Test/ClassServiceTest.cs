@@ -61,11 +61,29 @@ public class ClassServiceTest
 
         // Act
         var result = _classService.GetAllClasses();
-        
+
         // Assert
         result.Classes.Should().HaveCount(2);
         result.Classes[0].Should().BeEquivalentTo(dto1);
         result.Classes[1].Should().BeEquivalentTo(dto2);
+        _classRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void GetClass_ShouldReturnClassById()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var expectedDto = Class.ToDto(_testClass);
+
+        _classRepositoryMock.Setup(repo => repo.GetById(classId))
+            .Returns(_testClass).Verifiable();
+
+        // Act
+        var result = _classService.GetClass(classId);
+
+        // Assert
+        result.Should().BeEquivalentTo(expectedDto);
         _classRepositoryMock.VerifyAll();
     }
 }

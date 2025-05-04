@@ -1,6 +1,7 @@
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.BusinessLogic;
 
@@ -15,12 +16,13 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
     {
         var classes = ClassRepository.GetAll();
 
-        var classDtos = classes.Select(c => new ClassBasicInfoDto
-        {
-            ClassId = c.Id,
-            ClassName = c.Name
-        }).ToList();
+        var classDtos = classes.Select(c => new ClassBasicInfoDto { ClassId = c.Id, ClassName = c.Name }).ToList();
 
         return new ClassListDto(classDtos);
+    }
+
+    public ClassDto GetClass(int classId)
+    {
+        throw new NotImplementedException();
     }
 }
