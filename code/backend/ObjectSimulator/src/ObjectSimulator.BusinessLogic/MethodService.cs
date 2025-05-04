@@ -25,6 +25,13 @@ public class MethodService(
 
         AddParametersToMethod(method, args.Parameters);
 
+        foreach(var localVariable in args.LocalVariables)
+        {
+            var simulatedType = GetSimulatedType(localVariable.SimulatedTypeName);
+            var lv = new LocalVariable(localVariable.LocalVariableName, simulatedType);
+            method.LocalVariables.Add(lv);
+        }
+
         classRepository.Update(classEntity);
     }
 
