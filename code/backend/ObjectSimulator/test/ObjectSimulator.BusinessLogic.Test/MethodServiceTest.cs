@@ -125,7 +125,7 @@ public class MethodServiceTest
             .Returns(_testSimulatedType).Verifiable();
 
         _accessRepositoryMock.Setup(a => a.GetAccessByName(_testAddMethodArgs.AccessTypeName))
-            .Returns(((Access?)null)).Verifiable();
+            .Returns((Access?)null).Verifiable();
 
         // Act
         var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
@@ -154,10 +154,10 @@ public class MethodServiceTest
             .Returns(_testAccess).Verifiable();
 
         _classRepositoryMock.Setup(c => c.Update(_testClass)).Verifiable();
-        
+
         // Act
         var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
-        
+
         // Assert
         act.Should().NotThrow();
         _testClass.Methods.Should().HaveCount(2);
@@ -179,30 +179,30 @@ public class MethodServiceTest
         var classId = _testClass.Id;
         var parameterName = "param1";
         var parameterName2 = "param2";
-        
+
         var simulatedTypeName = "SimulatedType1";
         var parameterSimulatedType = new SimulatedType(simulatedTypeName);
-        
+
         _testAddMethodArgs.Parameters.Add(new AddParameterArgs(parameterName, simulatedTypeName));
         _testAddMethodArgs.Parameters.Add(new AddParameterArgs(parameterName2, simulatedTypeName));
-        
+
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns(_testClass).Verifiable();
-        
+
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testAddMethodArgs.ReturnTypeName))
             .Returns(_testSimulatedType).Verifiable();
-        
+
         _accessRepositoryMock.Setup(a => a.GetAccessByName(_testAddMethodArgs.AccessTypeName))
             .Returns(_testAccess).Verifiable();
-        
+
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
             .Returns(parameterSimulatedType).Verifiable();
-        
+
         _classRepositoryMock.Setup(c => c.Update(_testClass)).Verifiable();
-        
+
         // Act
         var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
-        
+
         // Assert
         act.Should().NotThrow();
         _testClass.Methods.Should().HaveCount(2);
@@ -226,30 +226,30 @@ public class MethodServiceTest
         var classId = _testClass.Id;
         var localVariableName = "localVar1";
         var localVariableName2 = "localVar2";
-        
+
         var simulatedTypeName = "SimulatedType1";
         var localVariableSimulatedType = new SimulatedType(simulatedTypeName);
-        
+
         _testAddMethodArgs.LocalVariables.Add(new AddLocalVariableArgs(localVariableName, simulatedTypeName));
         _testAddMethodArgs.LocalVariables.Add(new AddLocalVariableArgs(localVariableName2, simulatedTypeName));
-        
+
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns(_testClass).Verifiable();
-        
+
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testAddMethodArgs.ReturnTypeName))
             .Returns(_testSimulatedType).Verifiable();
-        
+
         _accessRepositoryMock.Setup(a => a.GetAccessByName(_testAddMethodArgs.AccessTypeName))
             .Returns(_testAccess).Verifiable();
-        
+
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
             .Returns(localVariableSimulatedType).Verifiable();
-        
+
         _classRepositoryMock.Setup(c => c.Update(_testClass)).Verifiable();
-        
+
         // Act
         var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
-        
+
         // Assert
         act.Should().NotThrow();
         _testClass.Methods.Should().HaveCount(2);
@@ -272,27 +272,27 @@ public class MethodServiceTest
         // Arrange
         var classId = _testClass.Id;
         var innerMethodId = _testMethod.Id;
-        
-        _testAddMethodArgs.InnerMethodCalls.Add(new AddInnerMethodCallArgs(innerMethodId,"this"));
+
         _testAddMethodArgs.InnerMethodCalls.Add(new AddInnerMethodCallArgs(innerMethodId, "this"));
-        
+        _testAddMethodArgs.InnerMethodCalls.Add(new AddInnerMethodCallArgs(innerMethodId, "this"));
+
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns(_testClass).Verifiable();
-        
+
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testAddMethodArgs.ReturnTypeName))
             .Returns(_testSimulatedType).Verifiable();
-        
+
         _accessRepositoryMock.Setup(a => a.GetAccessByName(_testAddMethodArgs.AccessTypeName))
             .Returns(_testAccess).Verifiable();
-        
+
         _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
             .Returns(_testMethod).Verifiable();
-        
+
         _classRepositoryMock.Setup(c => c.Update(_testClass)).Verifiable();
-        
+
         // Act
         var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
-        
+
         // Assert
         act.Should().NotThrow();
         _testClass.Methods.Should().HaveCount(2);
@@ -774,7 +774,8 @@ public class MethodServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        ) { Id = innerMethodId };
+        )
+        { Id = innerMethodId };
 
         _testClass.AddMethod(innerMethod);
 
@@ -825,7 +826,8 @@ public class MethodServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        ) { Id = innerMethodId };
+        )
+        { Id = innerMethodId };
 
         _testClass.BaseClass!.AddMethod(innerMethod);
 
@@ -876,7 +878,8 @@ public class MethodServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        ) { Id = innerMethodId };
+        )
+        { Id = innerMethodId };
 
         var attributeClass = new Class(
             name: "AttributeClass",
@@ -942,7 +945,8 @@ public class MethodServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        ) { Id = innerMethodId };
+        )
+        { Id = innerMethodId };
 
         var parameterClass = new Class(
             name: "ParameterClass",
@@ -1006,7 +1010,8 @@ public class MethodServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        ) { Id = innerMethodId };
+        )
+        { Id = innerMethodId };
 
         var localVariableClass = new Class(
             name: "LocalVariableClass",
@@ -1070,7 +1075,8 @@ public class MethodServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        ) { Id = innerMethodId };
+        )
+        { Id = innerMethodId };
 
         _testClass.BaseClass!.AddMethod(innerMethod);
 
