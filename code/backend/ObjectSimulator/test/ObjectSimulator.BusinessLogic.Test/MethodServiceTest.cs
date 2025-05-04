@@ -219,6 +219,53 @@ public class MethodServiceTest
         _accessRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void AddMethod_ShouldAddLocalVariablesToMethod()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var localVariableName = "localVar1";
+        var localVariableName2 = "localVar2";
+        
+        var simulatedTypeName = "SimulatedType1";
+        var localVariableSimulatedType = new SimulatedType(simulatedTypeName);
+        
+        _testAddMethodArgs.LocalVariables.Add(new AddLocalVariableArgs(localVariableName, simulatedTypeName));
+        _testAddMethodArgs.LocalVariables.Add(new AddLocalVariableArgs(localVariableName2, simulatedTypeName));
+        
+        _classRepositoryMock.Setup(c => c.GetById(classId))
+            .Returns(_testClass).Verifiable();
+        
+        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testAddMethodArgs.ReturnTypeName))
+            .Returns(_testSimulatedType).Verifiable();
+        
+        _accessRepositoryMock.Setup(a => a.GetAccessByName(_testAddMethodArgs.AccessTypeName))
+            .Returns(_testAccess).Verifiable();
+        
+        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
+            .Returns(localVariableSimulatedType).Verifiable();
+        
+        _classRepositoryMock.Setup(c => c.Update(_testClass)).Verifiable();
+        
+        // Act
+        var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
+        
+        // Assert
+        act.Should().NotThrow();
+        _testClass.Methods.Should().HaveCount(2);
+        var addedMethod = _testClass.Methods[1];
+        addedMethod.LocalVariables.Should().HaveCount(2);
+        var addedLocalVariable = addedMethod.LocalVariables[0];
+        addedLocalVariable.Name.Should().Be(localVariableName);
+        addedLocalVariable.SimulatedType.Should().Be(localVariableSimulatedType);
+        var addedLocalVariable2 = addedMethod.LocalVariables[1];
+        addedLocalVariable2.Name.Should().Be(localVariableName2);
+        addedLocalVariable2.SimulatedType.Should().Be(localVariableSimulatedType);
+        _classRepositoryMock.VerifyAll();
+        _simulatedTypeRepositoryMock.VerifyAll();
+        _accessRepositoryMock.VerifyAll();
+    }
+
     #endregion
 
     #region AddParameter
