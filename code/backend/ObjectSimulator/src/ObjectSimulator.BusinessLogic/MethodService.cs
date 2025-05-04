@@ -13,6 +13,8 @@ public class MethodService(
 {
     public void AddMethod(int classId, AddMethodArgs args)
     {
+        Class classEntity = GetClass(classId);
+
         throw new NotImplementedException();
     }
 
