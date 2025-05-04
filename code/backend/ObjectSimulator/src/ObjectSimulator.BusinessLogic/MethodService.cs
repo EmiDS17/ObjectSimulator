@@ -11,9 +11,10 @@ public class MethodService(
     ISimulatedTypeRepository simulatedTypeRepository)
     : IMethodService
 {
-    private readonly IClassRepository classRepository = classRepository;
-    private readonly IMethodRepository methodRepository = methodRepository;
-    private readonly ISimulatedTypeRepository simulatedTypeRepository = simulatedTypeRepository;
+    public void AddMethod(int classId, AddMethodArgs args)
+    {
+        throw new NotImplementedException();
+    }
 
     public void AddParameter(int methodId, AddParameterArgs args)
     {

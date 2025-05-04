@@ -21,6 +21,7 @@ public class MethodServiceTest
     [TestInitialize]
     public void Setup()
     {
+        _classRepositoryMock = new Mock<IClassRepository>(MockBehavior.Strict);
         _methodRepositoryMock = new Mock<IMethodRepository>(MockBehavior.Strict);
         _simulatedTypeRepositoryMock = new Mock<ISimulatedTypeRepository>(MockBehavior.Strict);
         _methodService = new MethodService(_classRepositoryMock.Object, _methodRepositoryMock.Object,
@@ -48,6 +49,38 @@ public class MethodServiceTest
 
         _testClass.Methods.Add(_testMethod);
     }
+
+    #region AddMethod
+
+    [TestMethod]
+    public void AddMethod_WhenClassDoesNotExist_ThrowsException()
+    {
+        // Arrange
+        var classId = 999;
+        var args = new AddMethodArgs(
+            methodName: "methodName",
+            isAbstract: false,
+            isSealed: false,
+            returnTypeName: "void",
+            accessType: "public",
+            parameters: null,
+            localVariables: null,
+            innerMethodCalls: null
+        );
+
+        _classRepositoryMock.Setup(c => c.GetById(classId))
+            .Returns((Class?)null).Verifiable();
+
+        // Act
+        var act = () => _methodService.AddMethod(classId, args);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("Class not found.");
+        _classRepositoryMock.VerifyAll();
+    }
+
+    #endregion
 
     #region AddParameter
 
@@ -328,9 +361,9 @@ public class MethodServiceTest
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
     }
-    
+
     #endregion
-    
+
     #region AddInnerMethod
 
     [TestMethod]
@@ -511,8 +544,7 @@ public class MethodServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        )
-        { Id = innerMethodId };
+        ) { Id = innerMethodId };
 
         _testClass.AddMethod(innerMethod);
 
@@ -563,8 +595,7 @@ public class MethodServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        )
-        { Id = innerMethodId };
+        ) { Id = innerMethodId };
 
         _testClass.BaseClass!.AddMethod(innerMethod);
 
@@ -615,8 +646,7 @@ public class MethodServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        )
-        { Id = innerMethodId };
+        ) { Id = innerMethodId };
 
         var attributeClass = new Class(
             name: "AttributeClass",
@@ -682,8 +712,7 @@ public class MethodServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        )
-        { Id = innerMethodId };
+        ) { Id = innerMethodId };
 
         var parameterClass = new Class(
             name: "ParameterClass",
@@ -747,8 +776,7 @@ public class MethodServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        )
-        { Id = innerMethodId };
+        ) { Id = innerMethodId };
 
         var localVariableClass = new Class(
             name: "LocalVariableClass",
@@ -812,8 +840,7 @@ public class MethodServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        )
-        { Id = innerMethodId };
+        ) { Id = innerMethodId };
 
         _testClass.BaseClass!.AddMethod(innerMethod);
 
