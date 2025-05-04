@@ -13,7 +13,7 @@ public abstract class Method(
     Access accessType,
     List<Parameter>? parameters,
     List<LocalVariable>? localVariables,
-    List<InnerMethodLink>? innerMethods) : IEqualityComparer<Method>, IEquatable<Method>
+    List<InnerMethodLink>? innerMethods) : IEquatable<Method>
 {
     [ExcludeFromCodeCoverage]
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
@@ -25,7 +25,7 @@ public abstract class Method(
 
     public bool IsSealed { get; } = isSealed;
 
-    public virtual SimulatedType ReturnType { get; set; } = returnType;
+    public virtual SimulatedType ReturnType { get; init; } = returnType;
 
     public virtual Access AccessType { get; } = accessType;
 
@@ -55,26 +55,6 @@ public abstract class Method(
         }
 
         return true;
-    }
-
-    public override bool Equals(object? obj)
-    {
-        return Equals(obj as Method);
-    }
-
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(Id, Name);
-    }
-
-    public bool Equals(Method? x, Method? y)
-    {
-        return x?.Equals(y) ?? false;
-    }
-
-    public int GetHashCode([DisallowNull] Method obj)
-    {
-        return GetHashCode();
     }
 
     public static MethodDto ToDto(Method method)
@@ -130,9 +110,9 @@ public abstract class Method(
             isSealed: compositeMethod.IsSealed,
             returnSimulatedType: SimulatedType.FromDto(compositeMethod.ReturnType),
             accessType: new Access(compositeMethod.AccessType.ToString()),
-            parameters: compositeMethod.Parameters.ConvertAll<Parameter>(Parameter.FromDto),
-            localVariables: compositeMethod.LocalVariables.ConvertAll<LocalVariable>(LocalVariable.FromDto),
-            innerMethods: compositeMethod.InnerMethods.ConvertAll<InnerMethodLink>(InnerMethodLink.FromDto)
+            parameters: compositeMethod.Parameters.ConvertAll(Parameter.FromDto),
+            localVariables: compositeMethod.LocalVariables.ConvertAll(LocalVariable.FromDto),
+            innerMethods: compositeMethod.InnerMethods.ConvertAll(InnerMethodLink.FromDto)
         );
     }
 
@@ -144,7 +124,7 @@ public abstract class Method(
             isSealed: dto.IsSealed,
             returnSimulatedType: SimulatedType.FromDto(dto.ReturnType),
             accessType: Access.FromDto(dto.Access),
-            parameters: dto.Parameters.ConvertAll<Parameter>(Parameter.FromDto),
+            parameters: dto.Parameters.ConvertAll(Parameter.FromDto),
             localVariables: null,
             innerMethods: null
         );
