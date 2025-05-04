@@ -102,12 +102,40 @@ public class Class : SimulatedType
             .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase)).ToList();
     }
 
-    private void ValidateAbstractMethod(Method method)
+    public static ClassDto ToDto(Class? cls)
     {
-        if(method.IsAbstract)
+        ArgumentNullException.ThrowIfNull(cls);
+
+        if(string.IsNullOrWhiteSpace(cls.Name))
         {
-            IsAbstract = true;
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(cls.Name));
         }
+
+        return new ClassDto(
+            cls.Id,
+            cls.Name,
+            cls.IsAbstract,
+            cls.IsSealed,
+            cls.BaseClass != null ? Class.ToDto(cls.BaseClass).BaseClass : new SimulatedTypeDto(null, "object"),
+            cls.Attributes.ConvertAll(SimulatedAttribute.ToDto),
+            cls.Methods.ConvertAll(Method.ToDto)
+        );
+    }
+
+    public static Class FromDto(ClassDto dto)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+
+        if(string.IsNullOrWhiteSpace(dto.Name))
+        {
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(dto.Name));
+        }
+
+        return new Class(
+            dto.Name,
+            dto.IsAbstract,
+            dto.IsSealed,
+            dto.BaseClass != null ? SimulatedType.FromDto(dto.BaseClass) as Class : null);
     }
 
     #region Auxiliary Methods
@@ -153,40 +181,12 @@ public class Class : SimulatedType
         }
     }
 
-    public static ClassDto ToDto(Class? cls)
+    private void ValidateAbstractMethod(Method method)
     {
-        ArgumentNullException.ThrowIfNull(cls);
-
-        if(string.IsNullOrWhiteSpace(cls.Name))
+        if(method.IsAbstract)
         {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(cls.Name));
+            IsAbstract = true;
         }
-
-        return new ClassDto(
-            cls.Id,
-            cls.Name,
-            cls.IsAbstract,
-            cls.IsSealed,
-            cls.BaseClass != null ? Class.ToDto(cls.BaseClass).BaseClass : new SimulatedTypeDto(null, "object"),
-            cls.Attributes.ConvertAll(SimulatedAttribute.ToDto),
-            cls.Methods.ConvertAll(Method.ToDto)
-        );
-    }
-
-    public static Class FromDto(ClassDto dto)
-    {
-        ArgumentNullException.ThrowIfNull(dto);
-
-        if(string.IsNullOrWhiteSpace(dto.Name))
-        {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(dto.Name));
-        }
-
-        return new Class(
-            dto.Name,
-            dto.IsAbstract,
-            dto.IsSealed,
-            dto.BaseClass != null ? SimulatedType.FromDto(dto.BaseClass) as Class : null);
     }
 
     #endregion
