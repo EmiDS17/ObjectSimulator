@@ -26,11 +26,8 @@ public class MethodService(
         AddParametersToMethod(method, args.Parameters);
 
         AddLocalVariablesToMethod(method, args.LocalVariables);
-        
-        foreach(var innerMethodCall in args.InnerMethodCalls)
-        {
-            ValidateAndAddInnerMethodCall(innerMethodCall, classEntity, method);
-        }
+
+        ValidateAndAddInnerMethodCalls(args.InnerMethodCalls, classEntity, method);
 
         classRepository.Update(classEntity);
     }
@@ -259,6 +256,14 @@ public class MethodService(
         }
 
         methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd);
+    }
+
+    private void ValidateAndAddInnerMethodCalls(List<AddInnerMethodCallArgs> args, Class classEntity, CompositeMethod method)
+    {
+        foreach(var innerMethodCall in args)
+        {
+            ValidateAndAddInnerMethodCall(innerMethodCall, classEntity, method);
+        }
     }
 
     #endregion
