@@ -55,16 +55,4 @@ public class LocalVariable() : IEqualityComparer<LocalVariable>, IEquatable<Loca
         }
         return new LocalVariableDto(localVariable.Id, localVariable.Name, SimulatedType.ToDto(localVariable.SimulatedType));
     }
-
-    public static LocalVariable FromDto(LocalVariableDto localVariableDto)
-    {
-        ArgumentNullException.ThrowIfNull(localVariableDto);
-
-        if(string.IsNullOrWhiteSpace(localVariableDto.Name))
-        {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(localVariableDto));
-        }
-
-        return new LocalVariable(localVariableDto.Name, SimulatedType.FromDto(localVariableDto.SimulatedType));
-    }
 }

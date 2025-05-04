@@ -65,19 +65,4 @@ public class SimulatedType(string name)
             simulatedType.Name
         );
     }
-
-    public static SimulatedType FromDto(SimulatedTypeDto dto)
-    {
-        ArgumentNullException.ThrowIfNull(dto);
-
-        if(string.IsNullOrWhiteSpace(dto.Name))
-        {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(dto));
-        }
-
-        return new SimulatedType(dto.Name)
-        {
-            Id = dto.Id == null ? 0 : dto.Id.Value
-        };
-    }
 }

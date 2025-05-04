@@ -1,8 +1,5 @@
-﻿using System.Diagnostics.CodeAnalysis;
+﻿namespace ObjectSimulator.Domain.Dtos;
 
-namespace ObjectSimulator.Domain.Dtos;
-
-[ExcludeFromCodeCoverage]
 public record MethodDto(
     int? Id,
     string Name,

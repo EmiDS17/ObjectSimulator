@@ -5,14 +5,14 @@ using ObjectSimulator.Domain.Dtos;
 namespace ObjectSimulator.Domain.Entities;
 
 [ExcludeFromCodeCoverage]
-public class Parameter() : IEqualityComparer<Parameter>, IEquatable<Parameter>
+public class Parameter() : IEquatable<Parameter>
 {
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
 
-    public string? Name { get; set; }
+    public string Name { get; init; } = null!;
 
-    public virtual SimulatedType? SimulatedType { get; set; }
+    public virtual SimulatedType SimulatedType { get; init; } = null!;
 
     public Parameter(string name, SimulatedType simulatedType) : this()
     {
@@ -30,26 +30,6 @@ public class Parameter() : IEqualityComparer<Parameter>, IEquatable<Parameter>
         return Id == other.Id && string.Equals(Name, other.Name, StringComparison.Ordinal);
     }
 
-    public override bool Equals(object? obj)
-    {
-        return Equals(obj as Parameter);
-    }
-
-    public bool Equals(Parameter? x, Parameter? y)
-    {
-        return x?.Equals(y) ?? false;
-    }
-
-    public override int GetHashCode()
-    {
-        return HashCode.Combine(Id, Name);
-    }
-
-    public int GetHashCode([DisallowNull] Parameter obj)
-    {
-        return GetHashCode();
-    }
-
     public static ParameterDto ToDto(Parameter parameter)
     {
         ArgumentNullException.ThrowIfNull(parameter);
@@ -60,17 +40,5 @@ public class Parameter() : IEqualityComparer<Parameter>, IEquatable<Parameter>
         }
 
         return new ParameterDto(parameter.Id, parameter.Name, SimulatedType.ToDto(parameter.SimulatedType));
-    }
-
-    public static Parameter FromDto(ParameterDto parameter)
-    {
-        ArgumentNullException.ThrowIfNull(parameter);
-
-        if(string.IsNullOrWhiteSpace(parameter.Name))
-        {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(parameter));
-        }
-
-        return new Parameter(parameter.Name, SimulatedType.FromDto(parameter.SimulatedType));
     }
 }

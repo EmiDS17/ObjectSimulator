@@ -31,14 +31,4 @@ public class InnerMethodLink()
 
         return new InnerMethodLinkDto(innerMethodLink.Id, innerMethodLink.Source, null);
     }
-
-    public static InnerMethodLink FromDto(InnerMethodLinkDto dto)
-    {
-        if(dto.InnerMethod != null)
-        {
-            return new InnerMethodLink(dto.Source, InnerMethodLink.FromDto(dto.InnerMethod).InnerMethod);
-        }
-
-        return new InnerMethodLink(dto.Source, null);
-    }
 }
