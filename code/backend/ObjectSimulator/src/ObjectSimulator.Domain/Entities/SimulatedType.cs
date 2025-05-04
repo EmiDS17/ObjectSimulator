@@ -1,5 +1,4 @@
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Diagnostics.CodeAnalysis;
 using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;

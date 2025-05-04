@@ -1,5 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
-
 namespace ObjectSimulator.Domain.Entities;
 
 public class CompositeMethod : Method

@@ -94,13 +94,13 @@ public class ClassServiceTest
         var classId = _testClass.Id;
         _testMethod.AddLocalVariable(new LocalVariable("localVar", new SimulatedType("int")));
         var expectedDto = Class.ToDto(_testClass);
-        
+
         _classRepositoryMock.Setup(repo => repo.GetById(classId))
             .Returns(_testClass).Verifiable();
-        
+
         // Act
         var result = _classService.GetClass(classId);
-        
+
         // Assert
         result.Should().BeEquivalentTo(expectedDto);
         result.Methods[0].LocalVariables.Should().HaveCount(1);
