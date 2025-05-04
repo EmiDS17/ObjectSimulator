@@ -90,33 +90,25 @@ public class MethodService(
 
     private Method GetMethod(int methodId, string exceptionMessage = "Method not found.")
     {
-        var methodEntity = methodRepository.GetById(methodId);
-        if(methodEntity == null)
-        {
-            throw new ArgumentException(exceptionMessage);
-        }
+        var methodEntity = methodRepository.GetById(methodId) ??
+                           throw new ArgumentException(exceptionMessage);
+
 
         return methodEntity;
     }
 
     private Class GetClass(int classId)
     {
-        var classEntity = classRepository.GetById(classId);
-        if(classEntity == null)
-        {
-            throw new ArgumentException("Class not found.");
-        }
+        var classEntity = classRepository.GetById(classId) ??
+                          throw new ArgumentException("Class not found.");
 
         return classEntity;
     }
 
     private Access GetAccessType(string accessTypeName)
     {
-        var accessType = accessRepository.GetAccessByName(accessTypeName);
-        if(accessType == null)
-        {
-            throw new ArgumentException($"Access type '{accessTypeName}' not found.");
-        }
+        var accessType = accessRepository.GetAccessByName(accessTypeName) ??
+                         throw new ArgumentException($"Access type '{accessTypeName}' not found.");
 
         return accessType;
     }
