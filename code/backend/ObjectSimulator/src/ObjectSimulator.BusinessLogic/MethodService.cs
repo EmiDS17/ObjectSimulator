@@ -25,12 +25,7 @@ public class MethodService(
 
         AddParametersToMethod(method, args.Parameters);
 
-        foreach(var localVariable in args.LocalVariables)
-        {
-            var simulatedType = GetSimulatedType(localVariable.SimulatedTypeName);
-            var lv = new LocalVariable(localVariable.LocalVariableName, simulatedType);
-            method.LocalVariables.Add(lv);
-        }
+        AddLocalVariablesToMethod(method, args.LocalVariables);
 
         classRepository.Update(classEntity);
     }
@@ -48,10 +43,8 @@ public class MethodService(
     {
         Method method = GetMethod(methodId);
 
-        SimulatedType simulatedType = GetSimulatedType(args.SimulatedTypeName);
+        AddLocalVariableToMethod(method, args);
 
-        var localVariable = new LocalVariable(args.LocalVariableName, simulatedType);
-        method.LocalVariables.Add(localVariable);
         methodRepository.Update(method);
     }
 
@@ -234,11 +227,26 @@ public class MethodService(
         method.Parameters.Add(parameter);
     }
 
-    private void AddParametersToMethod(Method method, IEnumerable<AddParameterArgs> args)
+    private void AddParametersToMethod(Method method, List<AddParameterArgs> args)
     {
         foreach(var arg in args)
         {
             AddParameterToMethod(method, arg);
+        }
+    }
+
+    private void AddLocalVariableToMethod(Method method, AddLocalVariableArgs arg)
+    {
+        var simulatedType = GetSimulatedType(arg.SimulatedTypeName);
+        var localVariable = new LocalVariable(arg.LocalVariableName, simulatedType);
+        method.LocalVariables.Add(localVariable);
+    }
+
+    private void AddLocalVariablesToMethod(Method method, List<AddLocalVariableArgs> args)
+    {
+        foreach(var arg in args)
+        {
+            AddLocalVariableToMethod(method, arg);
         }
     }
 
