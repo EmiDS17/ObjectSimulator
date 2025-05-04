@@ -76,11 +76,11 @@ public class Class : SimulatedType
         base.AddMethod(method);
     }
 
-    public override IReadOnlyList<Method> GetMethods()
+    public override IReadOnlyList<Method> GetPublicOrProtectedMethods()
     {
         var ownMethods = Methods;
 
-        var baseMethods = BaseClass?.GetMethods() ?? [];
+        var baseMethods = BaseClass?.GetPublicOrProtectedMethods() ?? [];
 
         var methodsFromBaseNotOverridden = baseMethods
             .Where(bm => !ownMethods.Any(om => om.Equals(bm)))
@@ -88,22 +88,61 @@ public class Class : SimulatedType
 
         var allMethods = ownMethods.Concat(methodsFromBaseNotOverridden).ToList();
 
-        return allMethods;
+        var publicAndProtectedMethods = allMethods
+            .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase) ||
+                        m.AccessType.Name.Equals("protected", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        return publicAndProtectedMethods;
     }
 
-    private void ValidateAbstractMethod(Method method)
+    public override IReadOnlyList<Method> GetPublicMethods()
     {
-        if(method.IsAbstract)
+        return GetPublicOrProtectedMethods()
+            .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase)).ToList();
+    }
+
+    public static ClassDto ToDto(Class? cls)
+    {
+        ArgumentNullException.ThrowIfNull(cls);
+
+        if(string.IsNullOrWhiteSpace(cls.Name))
         {
-            IsAbstract = true;
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(cls.Name));
         }
+
+        return new ClassDto(
+            cls.Id,
+            cls.Name,
+            cls.IsAbstract,
+            cls.IsSealed,
+            cls.BaseClass != null ? Class.ToDto(cls.BaseClass).BaseClass : new SimulatedTypeDto(null, "object"),
+            cls.Attributes.ConvertAll(SimulatedAttribute.ToDto),
+            cls.Methods.ConvertAll(Method.ToDto)
+        );
+    }
+
+    public static Class FromDto(ClassDto dto)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+
+        if(string.IsNullOrWhiteSpace(dto.Name))
+        {
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(dto.Name));
+        }
+
+        return new Class(
+            dto.Name,
+            dto.IsAbstract,
+            dto.IsSealed,
+            dto.BaseClass != null ? SimulatedType.FromDto(dto.BaseClass) as Class : null);
     }
 
     #region Auxiliary Methods
 
     private void ValidateSealedMethodOverride(Method method)
     {
-        var baseClassMethod = BaseClass?.GetMethods().FirstOrDefault(m => m.Equals(method));
+        var baseClassMethod = BaseClass?.GetPublicOrProtectedMethods().FirstOrDefault(m => m.Equals(method));
 
         if(method.IsSealed && baseClassMethod is null)
         {
@@ -142,40 +181,12 @@ public class Class : SimulatedType
         }
     }
 
-    public static ClassDto ToDto(Class? cls)
+    private void ValidateAbstractMethod(Method method)
     {
-        ArgumentNullException.ThrowIfNull(cls);
-
-        if(string.IsNullOrWhiteSpace(cls.Name))
+        if(method.IsAbstract)
         {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(cls.Name));
+            IsAbstract = true;
         }
-
-        return new ClassDto(
-            cls.Id,
-            cls.Name,
-            cls.IsAbstract,
-            cls.IsSealed,
-            cls.BaseClass != null ? Class.ToDto(cls.BaseClass).BaseClass : new SimulatedTypeDto(null, "object"),
-            cls.Attributes.ConvertAll(SimulatedAttribute.ToDto),
-            cls.Methods.ConvertAll(Method.ToDto)
-        );
-    }
-
-    public static Class FromDto(ClassDto dto)
-    {
-        ArgumentNullException.ThrowIfNull(dto);
-
-        if(string.IsNullOrWhiteSpace(dto.Name))
-        {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(dto.Name));
-        }
-
-        return new Class(
-            dto.Name,
-            dto.IsAbstract,
-            dto.IsSealed,
-            dto.BaseClass != null ? SimulatedType.FromDto(dto.BaseClass) as Class : null);
     }
 
     #endregion

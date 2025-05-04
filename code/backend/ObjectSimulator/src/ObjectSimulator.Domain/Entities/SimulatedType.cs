@@ -29,9 +29,18 @@ public class SimulatedType(string name)
         }
     }
 
-    public virtual IReadOnlyList<Method> GetMethods()
+    public virtual IReadOnlyList<Method> GetPublicOrProtectedMethods()
     {
-        return Methods;
+        return Methods
+            .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase) ||
+                        m.AccessType.Name.Equals("protected", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
+
+    public virtual IReadOnlyList<Method> GetPublicMethods()
+    {
+        return GetPublicOrProtectedMethods()
+            .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase)).ToList();
     }
 
     private void CheckForDuplicateMethod(Method method)

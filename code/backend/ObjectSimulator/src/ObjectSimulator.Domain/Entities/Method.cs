@@ -25,7 +25,7 @@ public abstract class Method(
 
     public bool IsSealed { get; } = isSealed;
 
-    public virtual SimulatedType ReturnType { get; set; } = returnType;
+    public virtual SimulatedType ReturnType { get; init; } = returnType;
 
     public virtual Access AccessType { get; } = accessType;
 
@@ -98,7 +98,7 @@ public abstract class Method(
             isSealed: dto.IsSealed,
             returnSimulatedType: SimulatedType.FromDto(dto.ReturnType),
             accessType: Access.FromDto(dto.Access),
-            parameters: dto.Parameters.ConvertAll<Parameter>(Parameter.FromDto),
+            parameters: dto.Parameters.ConvertAll(Parameter.FromDto),
             localVariables: null,
             innerMethods: null
         );

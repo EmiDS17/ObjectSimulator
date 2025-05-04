@@ -1,5 +1,6 @@
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.BusinessLogic;
@@ -19,7 +20,90 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
         classRepository.Update(classEntity);
     }
 
+    public void AddInnerMethodCall(int classId, int methodId, AddInnerMethodCallArgs args)
+    {
+        var classEntity = GetClass(classId);
+
+        var methodEntity = GetMethod(methodId);
+
+        CheckMethodBelongsToClass(classEntity, methodEntity);
+
+        var innerMethodToAdd = GetMethod(args.InnerMethodId, "Inner method not found.");
+
+        if(!IsReachableMethod(classEntity, methodEntity, innerMethodToAdd))
+        {
+            throw new InvalidOperationException("This method call is not reachable from the current method.");
+        }
+
+        methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd);
+        methodRepository.Update(methodEntity);
+    }
+
     #region Auxiliary Methods
+
+    private static bool IsReachableMethod(Class fromClass, Method fromMethod, Method targetMethod)
+    {
+        if(fromMethod.Id == targetMethod.Id)
+        {
+            return true;
+        }
+
+        if(fromClass.Methods.Contains(targetMethod))
+        {
+            return true;
+        }
+
+        if(IsPublicOrProtected(targetMethod) && IsInHierarchy(fromClass, targetMethod))
+        {
+            return true;
+        }
+
+        if(!IsPublic(targetMethod))
+        {
+            return false;
+        }
+
+        if(IsFromAttribute(fromClass, targetMethod))
+        {
+            return true;
+        }
+
+        if(IsFromParameter(fromMethod, targetMethod))
+        {
+            return true;
+        }
+
+        if(IsFromLocalVariable(fromMethod, targetMethod))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool IsFromLocalVariable(Method fromMethod, Method targetMethod)
+    {
+        return fromMethod.LocalVariables.Any(lv => lv.SimulatedType.GetPublicMethods().Contains(targetMethod));
+    }
+
+    private static bool IsFromParameter(Method fromMethod, Method targetMethod)
+    {
+        return fromMethod.Parameters.Any(param => param.SimulatedType.GetPublicMethods().Contains(targetMethod));
+    }
+
+    private static bool IsFromAttribute(Class fromClass, Method targetMethod)
+    {
+        return fromClass.Attributes.Any(attr => attr.SimulatedType.GetPublicMethods().Contains(targetMethod));
+    }
+
+    private static bool IsPublic(Method targetMethod) => targetMethod.AccessType.Name.Equals("public");
+    private static bool IsProtected(Method targetMethod) => targetMethod.AccessType.Name.Equals("protected");
+    private static bool IsPublicOrProtected(Method targetMethod) => IsPublic(targetMethod) || IsProtected(targetMethod);
+
+    private static bool IsInHierarchy(Class fromClass, Method targetMethod)
+    {
+        return fromClass.GetPublicOrProtectedMethods().Contains(targetMethod);
+    }
 
     private static void RemoveMethodFromClass(Class classEntity, Method methodEntity)
     {
@@ -41,12 +125,12 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
         }
     }
 
-    private Method GetMethod(int methodId)
+    private Method GetMethod(int methodId, string exceptionMessage = "Method not found.")
     {
         var methodEntity = methodRepository.GetById(methodId);
         if(methodEntity == null)
         {
-            throw new ArgumentException("Method not found.");
+            throw new ArgumentException(exceptionMessage);
         }
 
         return methodEntity;
@@ -61,6 +145,14 @@ public class ClassService(IClassRepository classRepository, IMethodRepository me
         }
 
         return classEntity;
+    }
+
+    private static void CheckMethodBelongsToClass(Class classEntity, Method methodEntity)
+    {
+        if(!classEntity.Methods.Contains(methodEntity))
+        {
+            throw new InvalidOperationException("This method does not belong to this class.");
+        }
     }
 
     #endregion

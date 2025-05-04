@@ -58,6 +58,7 @@ public class Parameter() : IEqualityComparer<Parameter>, IEquatable<Parameter>
         {
             throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(parameter));
         }
+
         return new ParameterDto(parameter.Id, parameter.Name, SimulatedType.ToDto(parameter.SimulatedType));
     }
 
