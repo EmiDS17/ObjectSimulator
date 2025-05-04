@@ -23,6 +23,13 @@ public class MethodService(
         var method = new CompositeMethod(args.MethodName, args.IsAbstract, args.IsSealed, returnType, accessType);
         classEntity.AddMethod(method);
 
+        foreach(var parameter in args.Parameters)
+        {
+            SimulatedType parameterType = GetSimulatedType(parameter.SimulatedTypeName);
+            var methodParameter = new Parameter(parameter.ParameterName, parameterType);
+            method.Parameters.Add(methodParameter);
+        }
+
         classRepository.Update(classEntity);
     }
 
