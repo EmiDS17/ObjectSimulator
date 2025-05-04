@@ -172,6 +172,53 @@ public class MethodServiceTest
         _accessRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void AddMethod_ShouldAddParametersToMethod()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var parameterName = "param1";
+        var parameterName2 = "param2";
+        
+        var simulatedTypeName = "SimulatedType1";
+        var parameterSimulatedType = new SimulatedType(simulatedTypeName);
+        
+        _testAddMethodArgs.Parameters.Add(new AddParameterArgs(parameterName, simulatedTypeName));
+        _testAddMethodArgs.Parameters.Add(new AddParameterArgs(parameterName2, simulatedTypeName));
+        
+        _classRepositoryMock.Setup(c => c.GetById(classId))
+            .Returns(_testClass).Verifiable();
+        
+        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testAddMethodArgs.ReturnTypeName))
+            .Returns(_testSimulatedType).Verifiable();
+        
+        _accessRepositoryMock.Setup(a => a.GetAccessByName(_testAddMethodArgs.AccessTypeName))
+            .Returns(_testAccess).Verifiable();
+        
+        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
+            .Returns(parameterSimulatedType).Verifiable();
+        
+        _classRepositoryMock.Setup(c => c.Update(_testClass)).Verifiable();
+        
+        // Act
+        var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
+        
+        // Assert
+        act.Should().NotThrow();
+        _testClass.Methods.Should().HaveCount(2);
+        var addedMethod = _testClass.Methods[1];
+        addedMethod.Parameters.Should().HaveCount(2);
+        var addedParameter = addedMethod.Parameters[0];
+        addedParameter.Name.Should().Be(parameterName);
+        addedParameter.SimulatedType.Should().Be(parameterSimulatedType);
+        var addedParameter2 = addedMethod.Parameters[1];
+        addedParameter2.Name.Should().Be(parameterName2);
+        addedParameter2.SimulatedType.Should().Be(parameterSimulatedType);
+        _classRepositoryMock.VerifyAll();
+        _simulatedTypeRepositoryMock.VerifyAll();
+        _accessRepositoryMock.VerifyAll();
+    }
+
     #endregion
 
     #region AddParameter
