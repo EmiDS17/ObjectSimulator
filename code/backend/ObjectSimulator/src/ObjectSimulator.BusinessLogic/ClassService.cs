@@ -4,14 +4,23 @@ using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.BusinessLogic;
 
-public class ClassService(IClassRepository classRepository, IMethodRepository methodRepository) : IClassService
+public class ClassService(IClassRepository classRepository, IMethodRepository methodRepository)
+    : IClassService
 {
     //ToDo: Remove this properties after merge
-    public IClassRepository ClassRepository { get; } = classRepository;
-    public IMethodRepository MethodRepository { get; } = methodRepository;
-    
+    private IClassRepository ClassRepository { get; } = classRepository;
+    private IMethodRepository MethodRepository { get; } = methodRepository;
+
     public ClassListDto GetAllClasses()
     {
-        throw new NotImplementedException();
+        var classes = ClassRepository.GetAll();
+
+        var classDtos = classes.Select(c => new ClassBasicInfoDto
+        {
+            ClassId = c.Id,
+            ClassName = c.Name
+        }).ToList();
+
+        return new ClassListDto(classDtos);
     }
 }
