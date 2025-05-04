@@ -59,7 +59,7 @@ public class MethodServiceTest
             isAbstract: false,
             isSealed: false,
             returnTypeName: "void",
-            accessType: "public",
+            accessTypeName: "public",
             parameters: null,
             localVariables: null,
             innerMethodCalls: null
@@ -122,7 +122,7 @@ public class MethodServiceTest
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testAddMethodArgs.ReturnTypeName))
             .Returns(_testSimulatedType).Verifiable();
 
-        _accessRepositoryMock.Setup(a => a.GetAccessByName(_testAddMethodArgs.AccessType))
+        _accessRepositoryMock.Setup(a => a.GetAccessByName(_testAddMethodArgs.AccessTypeName))
             .Returns(((Access?)null)).Verifiable();
 
         // Act
@@ -130,7 +130,7 @@ public class MethodServiceTest
 
         // Assert
         act.Should().Throw<ArgumentException>()
-            .WithMessage($"Access type '{_testAddMethodArgs.AccessType}' not found.");
+            .WithMessage($"Access type '{_testAddMethodArgs.AccessTypeName}' not found.");
     }
 
     #endregion

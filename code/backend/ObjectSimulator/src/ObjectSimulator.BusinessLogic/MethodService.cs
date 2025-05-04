@@ -18,7 +18,7 @@ public class MethodService(
 
         SimulatedType returnType = GetSimulatedType(args.ReturnTypeName);
 
-        Access accessType = GetAccessType(args.AccessType);
+        Access accessType = GetAccessType(args.AccessTypeName);
 
         throw new NotImplementedException();
     }
