@@ -17,6 +17,7 @@ public class MethodServiceTest
 
     private Class _testClass = null!;
     private Method _testMethod = null!;
+    private AddMethodArgs _testAddMethodArgs = null!;
 
     [TestInitialize]
     public void Setup()
@@ -48,16 +49,8 @@ public class MethodServiceTest
         );
 
         _testClass.Methods.Add(_testMethod);
-    }
 
-    #region AddMethod
-
-    [TestMethod]
-    public void AddMethod_WhenClassDoesNotExist_ThrowsException()
-    {
-        // Arrange
-        var classId = 999;
-        var args = new AddMethodArgs(
+        _testAddMethodArgs = new AddMethodArgs(
             methodName: "methodName",
             isAbstract: false,
             isSealed: false,
@@ -67,12 +60,21 @@ public class MethodServiceTest
             localVariables: null,
             innerMethodCalls: null
         );
+    }
+
+    #region AddMethod
+
+    [TestMethod]
+    public void AddMethod_WhenClassDoesNotExist_ThrowsException()
+    {
+        // Arrange
+        var classId = 999;
 
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns((Class?)null).Verifiable();
 
         // Act
-        var act = () => _methodService.AddMethod(classId, args);
+        var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
 
         // Assert
         act.Should().Throw<ArgumentException>()
@@ -85,29 +87,19 @@ public class MethodServiceTest
     {
         // Arrange
         var classId = _testClass.Id;
-        var args = new AddMethodArgs(
-            methodName: "methodName",
-            isAbstract: false,
-            isSealed: false,
-            returnTypeName: "void",
-            accessType: "public",
-            parameters: null,
-            localVariables: null,
-            innerMethodCalls: null
-        );
 
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns(_testClass).Verifiable();
 
-        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(args.ReturnTypeName))
+        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testAddMethodArgs.ReturnTypeName))
             .Returns((SimulatedType?)null).Verifiable();
 
         // Act
-        var act = () => _methodService.AddMethod(classId, args);
+        var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
 
         // Assert
         act.Should().Throw<ArgumentException>()
-            .WithMessage($"Type '{args.ReturnTypeName}' not found.");
+            .WithMessage($"Type '{_testAddMethodArgs.ReturnTypeName}' not found.");
     }
 
     #endregion
