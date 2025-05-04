@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using ObjectSimulator.DataAccess;
+using ObjectSimulator.WebApi.Configuration;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -7,11 +8,7 @@ var builder = WebApplication.CreateBuilder(args);
 var services = builder.Services;
 var configuration = builder.Configuration;
 
-services.AddControllers();
-
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
-services.AddEndpointsApiExplorer();
-services.AddSwaggerGen();
+services.AddWebApiServices();
 
 var objectSimulatorConnectionString = configuration.GetConnectionString("ObjectSimulator");
 if(string.IsNullOrEmpty(objectSimulatorConnectionString))
@@ -23,12 +20,11 @@ services.AddDbContext<DbContext, ObjectSimulatorDbContext>(options =>
 {
     options.UseLazyLoadingProxies();
     options.UseSqlServer(objectSimulatorConnectionString,
-        sqlOptions => sqlOptions.EnableRetryOnFailure());
+        sqlOptions => sqlOptions.EnableRetryOnFailure()
+                .MigrationsAssembly("ObjectSimulator.DataAccess.Migrations"));
 });
 
 var app = builder.Build();
-
-// Configure the HTTP request pipeline.
 
 // Configure the HTTP request pipeline.
 if(app.Environment.IsDevelopment())
@@ -36,6 +32,7 @@ if(app.Environment.IsDevelopment())
     app.UseSwagger();
     app.UseSwaggerUI();
 }
+app.MapHealthChecks("/health");
 
 app.UseHttpsRedirection();
 

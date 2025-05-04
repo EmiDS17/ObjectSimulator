@@ -52,7 +52,8 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
     {
         modelBuilder.Entity<SimulatedType>()
             .HasMany(st => st.Methods)
-            .WithOne();
+            .WithOne()
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Class>()
             .HasOne<Class>(c => c.BaseClass);
@@ -73,7 +74,10 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
             .HasOne<Access>(m => m.AccessType);
 
         modelBuilder.Entity<Method>()
-            .HasOne<SimulatedType>(m => m.ReturnType);
+            .HasOne<SimulatedType>(m => m.ReturnType)
+            .WithMany()
+            .HasForeignKey("ReturnTypeId")
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Method>()
             .HasMany(m => m.InnerMethods);

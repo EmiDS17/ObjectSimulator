@@ -1,7 +1,7 @@
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Entities;
-using ObjectSimulator.Domain.ViewModels;
 
 namespace ObjectSimulator.BusinessLogic;
 
@@ -34,12 +34,7 @@ public class MethodService(IMethodRepository methodRepository, ISimulatedTypeRep
 
     private SimulatedType GetSimulatedType(string simulatedTypeName)
     {
-        var simulatedType = simulatedTypeRepository.GetByName(simulatedTypeName);
-        if(simulatedType == null)
-        {
-            throw new ArgumentException($"Type '{simulatedTypeName}' not found.");
-        }
-
+        var simulatedType = simulatedTypeRepository.GetByName(simulatedTypeName) ?? throw new ArgumentException($"Type '{simulatedTypeName}' not found.");
         return simulatedType;
     }
 
