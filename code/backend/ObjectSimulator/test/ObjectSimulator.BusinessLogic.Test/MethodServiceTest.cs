@@ -80,6 +80,36 @@ public class MethodServiceTest
         _classRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void AddMethod_WhenReturnTypeDoesNotExist_ThrowsException()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var args = new AddMethodArgs(
+            methodName: "methodName",
+            isAbstract: false,
+            isSealed: false,
+            returnTypeName: "void",
+            accessType: "public",
+            parameters: null,
+            localVariables: null,
+            innerMethodCalls: null
+        );
+
+        _classRepositoryMock.Setup(c => c.GetById(classId))
+            .Returns(_testClass).Verifiable();
+
+        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(args.ReturnTypeName))
+            .Returns((SimulatedType?)null).Verifiable();
+
+        // Act
+        var act = () => _methodService.AddMethod(classId, args);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage($"Type '{args.ReturnTypeName}' not found.");
+    }
+
     #endregion
 
     #region AddParameter
