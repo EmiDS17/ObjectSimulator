@@ -20,8 +20,8 @@ public class CompositeMethod : Method
     }
 
     public CompositeMethod(string name, bool isAbstract, bool isSealed, SimulatedType returnSimulatedType,
-        Access accessType, List<Parameter>? parameters, List<LocalVariable>? localVariables,
-        List<InnerMethodLink>? innerMethods)
+        Access accessType, List<Parameter>? parameters = null, List<LocalVariable>? localVariables = null,
+        List<InnerMethodLink>? innerMethods = null)
         : base(name, isAbstract, isSealed, returnSimulatedType,
             accessType, parameters, localVariables, innerMethods)
     {
