@@ -86,4 +86,59 @@ public class ClassServiceTest
         result.Should().BeEquivalentTo(expectedDto);
         _classRepositoryMock.VerifyAll();
     }
+
+    [TestMethod]
+    public void GetClass_WhenMethodsHaveVariables_ShouldIncludeThem()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        _testMethod.AddLocalVariable(new LocalVariable("localVar", new SimulatedType("int")));
+        var expectedDto = Class.ToDto(_testClass);
+        
+        _classRepositoryMock.Setup(repo => repo.GetById(classId))
+            .Returns(_testClass).Verifiable();
+        
+        // Act
+        var result = _classService.GetClass(classId);
+        
+        // Assert
+        result.Should().BeEquivalentTo(expectedDto);
+        result.Methods[0].LocalVariables.Should().HaveCount(1);
+        result.Methods[0].LocalVariables[0].Name.Should().Be("localVar");
+        result.Methods[0].LocalVariables[0].SimulatedType.Name.Should().Be("int");
+        _classRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void GetClass_WhenMethodsHaveInnerMethods_ShouldIncludeThem()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var innerMethod = new CompositeMethod(
+            name: "InnerMethod",
+            isAbstract: false,
+            isSealed: false,
+            returnSimulatedType: new SimulatedType("void"),
+            accessType: new Access("public"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        );
+
+        _testMethod.AddInnerMethod("source", innerMethod);
+        var expectedDto = Class.ToDto(_testClass);
+
+        _classRepositoryMock.Setup(repo => repo.GetById(classId))
+            .Returns(_testClass).Verifiable();
+
+        // Act
+        var result = _classService.GetClass(classId);
+
+        // Assert
+        result.Should().BeEquivalentTo(expectedDto);
+        result.Methods[0].InnerMethods.Should().HaveCount(1);
+        result.Methods[0].InnerMethods[0].MethodName.Should().Be("InnerMethod");
+        result.Methods[0].InnerMethods[0].Source.Should().Be("source");
+        _classRepositoryMock.VerifyAll();
+    }
 }
