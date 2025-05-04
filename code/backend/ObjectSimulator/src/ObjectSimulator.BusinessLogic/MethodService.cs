@@ -15,6 +15,8 @@ public class MethodService(
     {
         Class classEntity = GetClass(classId);
 
+        SimulatedType returnType = GetSimulatedType(args.ReturnTypeName);
+
         throw new NotImplementedException();
     }
 
