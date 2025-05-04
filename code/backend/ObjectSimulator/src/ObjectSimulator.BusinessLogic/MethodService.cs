@@ -19,6 +19,9 @@ public class MethodService(
         Class classEntity = GetClass(classId);
 
         SimulatedType returnType = GetSimulatedType(args.ReturnTypeName);
+        
+        Access accessType = AccessRepository.GetAccessByName(args.AccessType) ??
+                             throw new ArgumentException($"Access type '{args.AccessType}' not found.");
 
         throw new NotImplementedException();
     }
