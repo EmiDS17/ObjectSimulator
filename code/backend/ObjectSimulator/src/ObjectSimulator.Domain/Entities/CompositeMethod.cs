@@ -55,6 +55,38 @@ public class CompositeMethod : Method
 
     public static CompositeMethodDto ToDto(CompositeMethod method)
     {
+        ArgumentNullException.ThrowIfNull(method);
+
+        if(string.IsNullOrWhiteSpace(method.Name))
+        {
+            throw new ArgumentException("The method 'Name' cannot be null or empty.", nameof(method));
+        }
+
+        if(method.ReturnType == null)
+        {
+            throw new ArgumentNullException(nameof(method), "'ReturnType' cannot be null.");
+        }
+
+        if(method.AccessType == null)
+        {
+            throw new ArgumentNullException(nameof(method), "Access type cannot be null.");
+        }
+
+        if(method.Parameters == null)
+        {
+            throw new ArgumentNullException(nameof(method), "Parameters cannot be null.");
+        }
+
+        if(method.LocalVariables == null)
+        {
+            throw new ArgumentNullException(nameof(method), "Local variables cannot be null.");
+        }
+
+        if(method.InnerMethods == null)
+        {
+            throw new ArgumentNullException(nameof(method), "Inner methods cannot be null.");
+        }
+
         return new CompositeMethodDto(
             method.Id,
             method.Name,
@@ -74,7 +106,7 @@ public class CompositeMethod : Method
 
         if(string.IsNullOrWhiteSpace(compositeMethod.Name))
         {
-            throw new ArgumentException("The method name cannot be null or empty.", nameof(compositeMethod.Name));
+            throw new ArgumentException("The method 'Name' cannot be null or empty.", nameof(compositeMethod));
         }
 
         return new CompositeMethod(

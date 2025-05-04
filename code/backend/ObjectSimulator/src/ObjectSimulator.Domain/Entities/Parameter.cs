@@ -5,14 +5,14 @@ using ObjectSimulator.Domain.Dtos;
 namespace ObjectSimulator.Domain.Entities;
 
 [ExcludeFromCodeCoverage]
-public class Parameter() : IEquatable<Parameter>
+public class Parameter() : IEqualityComparer<Parameter>, IEquatable<Parameter>
 {
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
 
     public string? Name { get; set; }
 
-    public virtual SimulatedType SimulatedType { get; set; } = null!;
+    public virtual SimulatedType? SimulatedType { get; set; }
 
     public Parameter(string name, SimulatedType simulatedType) : this()
     {
@@ -28,6 +28,26 @@ public class Parameter() : IEquatable<Parameter>
         }
 
         return Id == other.Id && string.Equals(Name, other.Name, StringComparison.Ordinal);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return Equals(obj as Parameter);
+    }
+
+    public bool Equals(Parameter? x, Parameter? y)
+    {
+        return x?.Equals(y) ?? false;
+    }
+
+    public override int GetHashCode()
+    {
+        return HashCode.Combine(Id, Name);
+    }
+
+    public int GetHashCode([DisallowNull] Parameter obj)
+    {
+        return GetHashCode();
     }
 
     public static ParameterDto ToDto(Parameter parameter)

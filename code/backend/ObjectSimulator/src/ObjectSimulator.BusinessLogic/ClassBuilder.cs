@@ -80,8 +80,7 @@ public class ClassBuilder : IClassBuilder
     {
         if(_class == null)
         {
-            throw new NullReferenceException("Class not initialized. Please call setInitialValues first."
-            );
+            throw new NullReferenceException("Class not initialized. Please call setInitialValues first.");
         }
 
         if(string.IsNullOrWhiteSpace(name))
@@ -119,8 +118,7 @@ public class ClassBuilder : IClassBuilder
     {
         if(_class == null)
         {
-            throw new NullReferenceException("Class not initialized. Please call setInitialValues first."
-            );
+            throw new NullReferenceException("Class not initialized. Please call setInitialValues first.");
         }
         return _class;
 
