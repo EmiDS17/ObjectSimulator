@@ -1,6 +1,8 @@
+using FluentAssertions;
 using Moq;
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.BusinessLogic.Test;
@@ -43,5 +45,27 @@ public class ClassServiceTest
         );
 
         _testClass.AddMethod(_testMethod);
+    }
+
+    [TestMethod]
+    public void GetAllClasses_ShouldReturnAllClasses()
+    {
+        // Arrange
+        var anotherClass = new Class("AnotherClass", false, false, null);
+
+        var dto1 = new ClassBasicInfoDto(_testClass.Id, _testClass.Name);
+        var dto2 = new ClassBasicInfoDto(anotherClass.Id, anotherClass.Name);
+
+        _classRepositoryMock.Setup(repo => repo.GetAll())
+            .Returns([_testClass, anotherClass]).Verifiable();
+
+        // Act
+        var result = _classService.GetAllClasses();
+        
+        // Assert
+        result.Classes.Should().HaveCount(2);
+        result.Classes[0].Should().BeEquivalentTo(dto1);
+        result.Classes[1].Should().BeEquivalentTo(dto2);
+        _classRepositoryMock.VerifyAll();
     }
 }
