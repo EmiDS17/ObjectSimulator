@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 using ObjectSimulator.Factory;
 using ObjectSimulator.WebApi.Configuration;
@@ -37,3 +38,11 @@ app.UseAuthorization();
 app.MapControllers();
 
 await app.RunAsync();
+
+
+[ExcludeFromCodeCoverage]
+public partial class Program
+{
+    // This class is for the purpose of testing only.
+    // It is not used in the production code.
+}

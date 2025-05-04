@@ -6,8 +6,7 @@ using ObjectSimulator.Domain.Exceptions;
 namespace ObjectSimulator.WebApi.Filters;
 
 [ExcludeFromCodeCoverage]
-[AttributeUsage(AttributeTargets.All)]
-public class ExceptionFilterAttribute(ILogger<ExceptionFilterAttribute> logger) : Attribute, IExceptionFilter
+public class ExceptionFilter(ILogger<ExceptionFilter> logger) : IExceptionFilter
 {
     public void OnException(ExceptionContext context)
     {

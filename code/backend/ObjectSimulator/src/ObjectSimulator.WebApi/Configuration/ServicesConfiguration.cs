@@ -1,6 +1,6 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Asp.Versioning;
-using Microsoft.AspNetCore.Mvc.Filters;
+using ObjectSimulator.WebApi.Filters;
 
 namespace ObjectSimulator.WebApi.Configuration;
 
@@ -20,7 +20,7 @@ public static class ServicesConfiguration
             options.ApiVersionReader = new UrlSegmentApiVersionReader();    // Usar versionado en la URL
         });
 
-        services.AddControllers(options => options.Filters.Add(typeof(ExceptionFilterAttribute)));
+        services.AddControllers(options => options.Filters.Add(typeof(ExceptionFilter)));
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen();
         services.AddCors(options =>
