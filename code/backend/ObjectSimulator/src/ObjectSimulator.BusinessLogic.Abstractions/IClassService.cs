@@ -1,9 +1,3 @@
-using ObjectSimulator.Domain.Dtos;
-
 namespace ObjectSimulator.BusinessLogic.Abstractions;
 
-public interface IClassService
-{
-    public void RemoveMethod(int classId, int methodId);
-    public void AddInnerMethodCall(int classId, int methodId, AddInnerMethodCallArgs args);
-}
+public interface IClassService;
