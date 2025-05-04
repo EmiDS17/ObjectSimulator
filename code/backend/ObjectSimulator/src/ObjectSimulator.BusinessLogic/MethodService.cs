@@ -12,16 +12,13 @@ public class MethodService(
     IAccessRepository accessRepository)
     : IMethodService
 {
-    public IAccessRepository AccessRepository { get; } = accessRepository;
-
     public void AddMethod(int classId, AddMethodArgs args)
     {
         Class classEntity = GetClass(classId);
 
         SimulatedType returnType = GetSimulatedType(args.ReturnTypeName);
-        
-        Access accessType = AccessRepository.GetAccessByName(args.AccessType) ??
-                             throw new ArgumentException($"Access type '{args.AccessType}' not found.");
+
+        Access accessType = GetAccessType(args.AccessType);
 
         throw new NotImplementedException();
     }
@@ -111,6 +108,17 @@ public class MethodService(
         }
 
         return classEntity;
+    }
+
+    private Access GetAccessType(string accessTypeName)
+    {
+        var accessType = accessRepository.GetAccessByName(accessTypeName);
+        if(accessType == null)
+        {
+            throw new ArgumentException($"Access type '{accessTypeName}' not found.");
+        }
+
+        return accessType;
     }
 
     #endregion
