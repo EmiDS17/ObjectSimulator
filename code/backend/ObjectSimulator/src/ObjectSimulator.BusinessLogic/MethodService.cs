@@ -23,12 +23,7 @@ public class MethodService(
         var method = new CompositeMethod(args.MethodName, args.IsAbstract, args.IsSealed, returnType, accessType);
         classEntity.AddMethod(method);
 
-        foreach(var parameter in args.Parameters)
-        {
-            SimulatedType parameterType = GetSimulatedType(parameter.SimulatedTypeName);
-            var methodParameter = new Parameter(parameter.ParameterName, parameterType);
-            method.Parameters.Add(methodParameter);
-        }
+        AddParametersToMethod(method, args.Parameters);
 
         classRepository.Update(classEntity);
     }
@@ -37,10 +32,8 @@ public class MethodService(
     {
         Method method = GetMethod(methodId);
 
-        SimulatedType simulatedType = GetSimulatedType(args.SimulatedTypeName);
+        AddParameterToMethod(method, args);
 
-        var parameter = new Parameter(args.ParameterName, simulatedType);
-        method.Parameters.Add(parameter);
         methodRepository.Update(method);
     }
 
@@ -193,6 +186,8 @@ public class MethodService(
 
     #endregion
 
+    #region Method Validation
+
     private void ValidateMethodUsage(int methodId)
     {
         if(methodRepository.CheckIfIsUsed(methodId))
@@ -220,6 +215,27 @@ public class MethodService(
             throw new InvalidOperationException("This method does not belong to this class.", e);
         }
     }
+
+    #endregion
+
+    #region AddToLists
+
+    private void AddParameterToMethod(Method method, AddParameterArgs arg)
+    {
+        var type = GetSimulatedType(arg.SimulatedTypeName);
+        var parameter = new Parameter(arg.ParameterName, type);
+        method.Parameters.Add(parameter);
+    }
+
+    private void AddParametersToMethod(Method method, IEnumerable<AddParameterArgs> args)
+    {
+        foreach(var arg in args)
+        {
+            AddParameterToMethod(method, arg);
+        }
+    }
+
+    #endregion
 
     #endregion
 }
