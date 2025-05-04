@@ -26,6 +26,11 @@ public class MethodService(
         AddParametersToMethod(method, args.Parameters);
 
         AddLocalVariablesToMethod(method, args.LocalVariables);
+        
+        foreach(var innerMethodCall in args.InnerMethodCalls)
+        {
+            ValidateAndAddInnerMethodCall(innerMethodCall, classEntity, method);
+        }
 
         classRepository.Update(classEntity);
     }
@@ -69,14 +74,8 @@ public class MethodService(
 
         CheckMethodBelongsToClass(classEntity, methodEntity);
 
-        var innerMethodToAdd = GetMethod(args.InnerMethodId, "Inner method not found.");
+        ValidateAndAddInnerMethodCall(args, classEntity, methodEntity);
 
-        if(!IsReachableMethod(classEntity, methodEntity, innerMethodToAdd))
-        {
-            throw new InvalidOperationException("This method call is not reachable from the current method.");
-        }
-
-        methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd);
         methodRepository.Update(methodEntity);
     }
 
@@ -248,6 +247,18 @@ public class MethodService(
         {
             AddLocalVariableToMethod(method, arg);
         }
+    }
+
+    private void ValidateAndAddInnerMethodCall(AddInnerMethodCallArgs args, Class classEntity, Method methodEntity)
+    {
+        var innerMethodToAdd = GetMethod(args.InnerMethodId, "Inner method not found.");
+
+        if(!IsReachableMethod(classEntity, methodEntity, innerMethodToAdd))
+        {
+            throw new InvalidOperationException("This method call is not reachable from the current method.");
+        }
+
+        methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd);
     }
 
     #endregion
