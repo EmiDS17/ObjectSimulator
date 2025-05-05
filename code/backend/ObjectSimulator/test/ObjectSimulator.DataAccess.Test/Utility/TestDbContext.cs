@@ -48,7 +48,7 @@ internal sealed class TestDbContext(DbContextOptions options)
         
         modelBuilder.Entity<SimulatedType>()
             .HasMany(st => st.Methods)
-            .WithOne()
+            .WithOne(m => m.DeclaringType)
             .HasForeignKey(m => m.DeclaringTypeId)
             .OnDelete(DeleteBehavior.Restrict);
 
