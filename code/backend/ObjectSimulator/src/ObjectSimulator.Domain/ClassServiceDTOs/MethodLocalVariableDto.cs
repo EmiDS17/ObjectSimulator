@@ -1,5 +1,8 @@
-namespace ObjectSimulator.BusinessLogic.Abstractions.DTOS;
+using System.Diagnostics.CodeAnalysis;
 
+namespace ObjectSimulator.Domain.ClassServiceDTOs;
+
+[ExcludeFromCodeCoverage]
 public record MethodLocalVariableDto
 {
     public string Name { get; set; } = null!;
@@ -10,5 +13,4 @@ public record MethodLocalVariableDto
         Name = name;
         SimulatedType = simulatedType;
     }
-
-};
+}

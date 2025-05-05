@@ -4,39 +4,55 @@ using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;
 
-public abstract class Method(
-    string name,
-    bool isAbstract,
-    bool isSealed,
-    SimulatedType returnType,
-    Access accessType,
-    List<Parameter>? parameters,
-    List<LocalVariable>? localVariables,
-    List<InnerMethodLink>? innerMethods) : IEquatable<Method>
+public abstract class Method() : IEquatable<Method>
 {
     [ExcludeFromCodeCoverage]
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
 
-    public string Name { get; } = name;
+    public string Name { get; set; } = null!;
 
-    public bool IsAbstract { get; } = isAbstract;
+    public bool IsAbstract { get; set; }
 
-    public bool IsSealed { get; } = isSealed;
+    public bool IsSealed { get; set; }
 
-    public virtual SimulatedType ReturnType { get; init; } = returnType;
+    public virtual SimulatedType ReturnType { get; set; } = null!;
+    public int ReturnTypeId { get; set; }
 
-    public virtual Access AccessType { get; } = accessType;
+    public virtual Access AccessType { get; set; } = null!;
+    public int AccessTypeId { get; set; }
 
-    public virtual List<Parameter> Parameters { get; } = parameters ?? [];
+    public virtual SimulatedType? DeclaringType { get; set; }
+    public int DeclaringTypeId { get; set; }
 
-    public virtual List<LocalVariable> LocalVariables { get; } = localVariables ?? [];
+    public virtual List<Parameter> Parameters { get; set; } = null!;
 
-    public virtual List<InnerMethodLink> InnerMethods { get; } = innerMethods ?? [];
+    public virtual List<LocalVariable> LocalVariables { get; set; } = null!;
+
+    public virtual List<InnerMethodLink> InnerMethods { get; set; } = null!;
 
     public abstract void AddInnerMethod(string source, Method innerMethod);
     public abstract void AddParameter(Parameter parameter);
     public abstract void AddLocalVariable(LocalVariable localVariable);
+
+    protected Method(string name, bool isAbstract, bool isSealed, SimulatedType? declaringType,
+        SimulatedType returnType, Access accessType, List<Parameter>? parameters = null,
+        List<LocalVariable>? localVariables = null, List<InnerMethodLink>? innerMethods = null)
+        : this()
+    {
+        Name = name;
+        IsAbstract = isAbstract;
+        IsSealed = isSealed;
+        DeclaringType = declaringType;
+        DeclaringTypeId = declaringType?.Id ?? 0;
+        ReturnType = returnType;
+        ReturnTypeId = returnType.Id;
+        AccessType = accessType;
+        AccessTypeId = accessType.Id;
+        Parameters = parameters ?? [];
+        LocalVariables = localVariables ?? [];
+        InnerMethods = innerMethods ?? [];
+    }
 
     public bool Equals(Method? other)
     {

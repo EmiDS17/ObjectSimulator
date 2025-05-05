@@ -1,6 +1,4 @@
-using ObjectSimulator.Domain.Entities;
-
-namespace ObjectSimulator.BusinessLogic.Abstractions.DTOS;
+namespace ObjectSimulator.Domain.ClassServiceDTOs;
 
 public record ClassMethodDto
 {

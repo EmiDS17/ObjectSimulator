@@ -121,8 +121,13 @@ public class ClassTest
     public void AddAbstractMethod_ShouldSetIsAbstractTrue()
     {
         // Arrange
-        var method = new CompositeMethod("TestMethod", true, false, new SimulatedType("void"), new Access("public"),
-            null, null, null);
+        var method = new CompositeMethod(
+            "TestMethod",
+            true,
+            false,
+            new SimulatedType("Class"),
+            new SimulatedType("void"),
+            new Access("public"));
 
         // Act
         _class.AddMethod(method);
@@ -136,8 +141,13 @@ public class ClassTest
     public void AddAbstractMethod_WhenClassIsSealed_ShouldThrowException()
     {
         // Arrange
-        var method = new CompositeMethod("TestMethod", true, false, new SimulatedType("void"), new Access("public"),
-            null, null, null);
+        var method = new CompositeMethod(
+            "TestMethod",
+            true,
+            false,
+            new SimulatedType("Class"),
+            new SimulatedType("void"),
+            new Access("public"));
 
         _class.IsSealed = true;
 
@@ -154,19 +164,19 @@ public class ClassTest
     {
         // Arrange
         var baseBaseClass = new Class("BaseClass", false, false, null);
-        var baseBaseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"),
-            new Access("public"),
-            null, null, null);
+        var baseBaseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("Class"),
+            new SimulatedType("void"),
+            new Access("public"));
         baseBaseClass.AddMethod(baseBaseMethod);
 
         var baseClass = new Class("BaseClass", false, false, baseBaseClass);
-        var baseMethod = new CompositeMethod("BaseMethod", false, true, new SimulatedType("void"), new Access("public"),
-            null, null, null);
+        var baseMethod = new CompositeMethod("BaseMethod", false, true, new SimulatedType("SomeClass"),
+            new SimulatedType("void"), new Access("public"));
         baseClass.AddMethod(baseMethod);
         _class.BaseClass = baseClass;
 
-        var method = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"), new Access("public"),
-            null, null, null);
+        var method = new CompositeMethod("BaseMethod", false, false, new SimulatedType("Class2"),
+            new SimulatedType("void"), new Access("public"));
 
         // Act
         var act = () => _class.AddMethod(method);
@@ -180,15 +190,15 @@ public class ClassTest
     public void GetPublicOrProtectedMethods_ShouldReturnOwnAndBaseClassMethods()
     {
         // Arrange
-        var baseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"),
-            new Access("public"),
-            null, null, null);
+        var baseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("SomeClass"),
+            new SimulatedType("void"),
+            new Access("public"));
 
         var baseClass = new Class("BaseClass", false, false, null);
         baseClass.AddMethod(baseMethod);
         _class.BaseClass = baseClass;
-        var method = new CompositeMethod("TestMethod", false, false, new SimulatedType("void"), new Access("public"),
-            null, null, null);
+        var method = new CompositeMethod("TestMethod", false, false, new SimulatedType("Class2"),
+            new SimulatedType("void"), new Access("public"));
         _class.AddMethod(method);
 
         // Act
@@ -204,25 +214,25 @@ public class ClassTest
     public void GetPublicOrProtectedMethods_ShouldReturnOwn_Overriden_AndBaseClassMethods()
     {
         // Arrange
-        var baseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"),
-            new Access("public"),
-            null, null, null);
+        var baseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("SomeClass"),
+            new SimulatedType("void"),
+            new Access("public"));
 
-        var baseNotOverridenMethod = new CompositeMethod("BaseMethod2", false, false, new SimulatedType("void"),
-            new Access("public"),
-            null, null, null);
+        var baseNotOverridenMethod = new CompositeMethod("BaseMethod2", false, false, new SimulatedType("SomeClass"),
+            new SimulatedType("void"),
+            new Access("public"));
 
         var baseClass = new Class("BaseClass", false, false, null);
         baseClass.AddMethod(baseMethod);
         baseClass.AddMethod(baseNotOverridenMethod);
         _class.BaseClass = baseClass;
 
-        var ownMethod = new CompositeMethod("TestMethod", false, false, new SimulatedType("void"), new Access("public"),
-            null, null, null);
+        var ownMethod = new CompositeMethod("TestMethod", false, false, new SimulatedType("Class"),
+            new SimulatedType("void"), new Access("public"));
 
-        var overridenMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("void"),
-            new Access("public"),
-            null, null, null);
+        var overridenMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("Class"),
+            new SimulatedType("void"),
+            new Access("public"));
 
         _class.AddMethod(ownMethod);
         _class.AddMethod(overridenMethod);
@@ -241,15 +251,15 @@ public class ClassTest
     public void GetPublicOrProtectedMethods_ShouldReturnOnlyPublicAndProtectedMethods()
     {
         // Arrange
-        var publicMethod = new CompositeMethod("PublicMethod", false, false, new SimulatedType("void"),
-            new Access("public"),
-            null, null, null);
-        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, new SimulatedType("void"),
-            new Access("protected"),
-            null, null, null);
-        var privateMethod = new CompositeMethod("PrivateMethod", false, false, new SimulatedType("void"),
-            new Access("private"),
-            null, null, null);
+        var publicMethod = new CompositeMethod("PublicMethod", false, false, new SimulatedType("SomeClass"),
+            new SimulatedType("void"),
+            new Access("public"));
+        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, new SimulatedType("SomeClass"),
+            new SimulatedType("void"),
+            new Access("protected"));
+        var privateMethod = new CompositeMethod("PrivateMethod", false, false, new SimulatedType("SomeClass"),
+            new SimulatedType("void"),
+            new Access("private"));
 
         _class.AddMethod(publicMethod);
         _class.AddMethod(protectedMethod);
@@ -269,15 +279,15 @@ public class ClassTest
     public void GetPublicMethods_ShouldReturnOnlyPublicMethods()
     {
         // Arrange
-        var publicMethod = new CompositeMethod("PublicMethod", false, false, new SimulatedType("void"),
-            new Access("public"),
-            null, null, null);
-        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, new SimulatedType("void"),
-            new Access("protected"),
-            null, null, null);
-        var privateMethod = new CompositeMethod("PrivateMethod", false, false, new SimulatedType("void"),
-            new Access("private"),
-            null, null, null);
+        var publicMethod = new CompositeMethod("PublicMethod", false, false, new SimulatedType("SomeClass"),
+            new SimulatedType("void"),
+            new Access("public"));
+        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, new SimulatedType("SomeClass"),
+            new SimulatedType("void"),
+            new Access("protected"));
+        var privateMethod = new CompositeMethod("PrivateMethod", false, false, new SimulatedType("SomeClass"),
+            new SimulatedType("void"),
+            new Access("private"));
 
         _class.AddMethod(publicMethod);
         _class.AddMethod(protectedMethod);
@@ -349,8 +359,8 @@ public class ClassTest
         var baseClass = new Class("BaseClass", false, false, null);
         _class.BaseClass = baseClass;
 
-        var method = new CompositeMethod("TestMethod", false, true, new SimulatedType("void"), new Access("public"),
-            null, null, null);
+        var method = new CompositeMethod("TestMethod", false, true, new SimulatedType("SomeClass"),
+            new SimulatedType("void"), new Access("public"));
 
         // Act
         var act = () => _class.AddMethod(method);
