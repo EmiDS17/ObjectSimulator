@@ -7,8 +7,12 @@ namespace ObjectSimulator.WebApi.Controllers;
 public class ClassController(IClassService ClassService) : BaseController
 {
     [HttpPost]
+    [Consumes(typeof(ClassDto), "application/json")]
+    [ProducesResponseType(typeof(ClassDto), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public IActionResult Create([FromBody] ClassDto classData)
     {
-        return CreatedAtAction("Get", new { id = 1 }, new ClassDto(1, "Class1", false, false, null, [], []));
+        ClassDto createdClass = ClassService.CreateClass(classData);
+        return CreatedAtAction("Get", new { id = createdClass.Id }, createdClass);
     }
 }
