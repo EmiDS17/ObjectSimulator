@@ -98,6 +98,10 @@ public class AttributeService : IAttributeService
             throw new NullReferenceException("Access type not found.");
         }
         
+        if(string.IsNullOrEmpty(attribute.Name))
+        {
+            throw new ArgumentException("Attribute name cannot be null or empty.");
+        }
         
         
         oldAttribute.Name = attribute.Name;
