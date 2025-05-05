@@ -20,6 +20,7 @@ public class AccessTypeRepository : IAccessTypeRepository
 
     public Access? GetAccessByName(string name)
     {
-        throw new NotImplementedException();
+        return _context.Set<Access>()
+            .FirstOrDefault(a => a.Name == name);
     }
 }
