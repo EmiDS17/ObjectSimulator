@@ -146,6 +146,21 @@ public class AttributeServiceTest
         _attributeRepositoryMock.Verify(x => x.Delete(attributeId), Times.Once);
     }
     
+    [TestMethod]
+    public void DeleteAttribute_ShouldThrowException_WhenAttributeNotFound()
+    {
+        // Arrange
+        var attributeId = 1;
+
+        _attributeRepositoryMock.Setup(x => x.Delete(attributeId));
+
+        // Act
+        Action act = () => _attributeService.DeleteAttribute(attributeId);
+
+        // Assert
+        act.Should().Throw<DataException>().WithMessage("Attribute not found.");
+    }
+    
     #endregion
     
     
