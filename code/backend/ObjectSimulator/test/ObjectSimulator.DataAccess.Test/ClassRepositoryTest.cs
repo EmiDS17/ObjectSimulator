@@ -25,7 +25,7 @@ public class ClassRepositoryTest
     {
         _context.Database.EnsureDeleted();
     }
-    
+
     [TestMethod]
     public void AddClass_ShouldAddClassToDatabase()
     {
@@ -54,5 +54,29 @@ public class ClassRepositoryTest
         addedClass.Name.Should().Be("TestClass");
         addedClass.IsAbstract.Should().BeFalse();
         addedClass.IsSealed.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void GetByName_ShouldReturnClass_WhenClassExists()
+    {
+        // Arrange
+        var classToAdd = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null
+        );
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(classToAdd);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _classRepository.GetByName(classToAdd.Name);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.Id.Should().Be(classToAdd.Id);
+        result.Name.Should().Be(classToAdd.Name);
     }
 }
