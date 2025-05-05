@@ -71,6 +71,8 @@ public class ClassRepository(DbContext context) : IClassRepository
 
     public Class? GetByAttributeId(int attributeId)
     {
-        throw new NotImplementedException();
+        return context.Set<Class>()
+            .Include(c => c.Attributes)
+            .FirstOrDefault(c => c.Attributes.Any(a => a.Id == attributeId));
     }
 }
