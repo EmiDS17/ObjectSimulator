@@ -15,7 +15,8 @@ public class AccessTypeRepository : IAccessTypeRepository
 
     public Access? GetAccessById(int id)
     {
-        throw new NotImplementedException();
+        return _context.Set<Access>()
+            .FirstOrDefault(a => a.Id == id);
     }
 
     public Access? GetAccessByName(string name)
