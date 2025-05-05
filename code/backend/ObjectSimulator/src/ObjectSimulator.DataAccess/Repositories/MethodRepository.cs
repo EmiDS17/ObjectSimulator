@@ -4,18 +4,12 @@ using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.DataAccess.Repositories;
 
-public class MethodRepository : IMethodRepository
+public class MethodRepository(DbContext context) : IMethodRepository
 {
-    private readonly DbContext _context;
-
-    public MethodRepository(DbContext context)
-    {
-        _context = context;
-    }
-
     public Method? GetById(int id)
     {
-        throw new NotImplementedException();
+        return context.Set<Method>()
+            .FirstOrDefault(m => m.Id == id);
     }
 
     public void Update(Method method)
