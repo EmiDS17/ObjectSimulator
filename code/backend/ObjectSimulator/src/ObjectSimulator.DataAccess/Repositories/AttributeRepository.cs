@@ -26,7 +26,8 @@ public class AttributeRepository : IAttributeRepository
 
     public void Delete(SimulatedAttribute attribute)
     {
-        throw new NotImplementedException();
+        _context.Remove(attribute);
+        _context.SaveChanges();
     }
 
     public void Update(SimulatedAttribute attribute)
