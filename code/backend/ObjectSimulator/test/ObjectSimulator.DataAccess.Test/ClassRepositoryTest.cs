@@ -225,4 +225,34 @@ public class ClassRepositoryTest
         result.Attributes.Should().ContainSingle(a => a.Name == simulatedAttribute.Name);
         result.Methods.Should().ContainSingle(m => m.Id == method.Id);
     }
+    
+    [TestMethod]
+    public void IsBeingUsed_ShouldReturnTrue_WhenClassIsBaseClass()
+    {
+        // Arrange
+        var baseClass = new Class(
+            name: "BaseClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null
+        );
+
+        var derivedClass = new Class(
+            name: "DerivedClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: baseClass
+        );
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(baseClass);
+        otherContext.SimulatedTypes.Add(derivedClass);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _classRepository.IsBeingUsed(baseClass.Id);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 }
