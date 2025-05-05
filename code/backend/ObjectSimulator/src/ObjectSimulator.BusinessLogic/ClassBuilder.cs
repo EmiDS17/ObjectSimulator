@@ -7,12 +7,12 @@ public class ClassBuilder : IClassBuilder
 {
     private Class _class = null!;
 
-    public void reset()
+    public void Reset()
     {
         _class = null!;
     }
 
-    public void setInitialValues(
+    public void SetInitialValues(
         string name,
         bool isAbstract,
         bool isSealed,
@@ -32,7 +32,7 @@ public class ClassBuilder : IClassBuilder
         );
     }
 
-    public void addAttribute(
+    public void AddAttribute(
         string name,
         SimulatedType simulatedType,
         Access accessType
@@ -67,7 +67,7 @@ public class ClassBuilder : IClassBuilder
         _class.AddAttribute(simulatedAttribute);
     }
 
-    public void addMethod(
+    public void AddMethod(
         string name,
         bool isAbstract,
         bool isSealed,
@@ -113,7 +113,7 @@ public class ClassBuilder : IClassBuilder
         _class.AddMethod(method);
     }
 
-    public Class getClass()
+    public Class GetClass()
     {
         if(_class == null)
         {

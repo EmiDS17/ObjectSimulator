@@ -4,22 +4,22 @@ namespace ObjectSimulator.BusinessLogic.Abstractions;
 
 public interface IClassBuilder
 {
-    public void reset();
+    public void Reset();
 
-    public void setInitialValues(
+    public void SetInitialValues(
         string name,
         bool isAbstract,
         bool isSealed,
         Class? baseClass
     );
 
-    public void addAttribute(
+    public void AddAttribute(
         string name,
         SimulatedType simulatedType,
         Access accessType
     );
 
-    public void addMethod(
+    public void AddMethod(
         string name,
         bool isAbstract,
         bool isSealed,
@@ -29,4 +29,6 @@ public interface IClassBuilder
         List<LocalVariable> localVariables,
         List<InnerMethodLink>? innerMethods
     );
+
+    public Class GetClass();
 }
