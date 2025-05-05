@@ -114,6 +114,21 @@ public class ClassServiceTest
         // Assert
         act.Should().Throw<Exception>().WithMessage("Cannot delete a class that is being used by other class.");
     }
+    
+    [TestMethod]
+    
+    public void DeleteClass_ShouldThrowException_WhenClassDoesNotExist()
+    {
+        // Arrange
+        var className = "Clase";
+        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns((Class?)null);
+        
+        // Act
+        Action act = () => _classService.DeleteClass(className);
+
+        // Assert
+        act.Should().Throw<NullReferenceException>().WithMessage("Class not found.");
+    }
 
     #endregion
 
