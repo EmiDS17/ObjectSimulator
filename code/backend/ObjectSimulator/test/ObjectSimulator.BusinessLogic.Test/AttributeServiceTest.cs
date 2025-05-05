@@ -256,6 +256,7 @@ public class AttributeServiceTest
         var attribute = new ClassAttributeDto("atributo", "string", 0, 0);
         var attributeEntity = new SimulatedAttribute("oldatributo", new SimulatedType("string"), new Access("Public"));
         
+        _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(new Class());
         _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity);
         _classRepositoryMock.Setup(x => x.GetByName("string")).Returns((Class?)null);
         
@@ -263,8 +264,10 @@ public class AttributeServiceTest
         Action act = () => _attributeService.ModifyAttribute(attribute);
 
         // Assert
-        act.Should().Throw<NullReferenceException>().WithMessage("Class not found.");
+        act.Should().Throw<NullReferenceException>().WithMessage("Attribute type not found.");
     }
+    
+    
     
     
     #endregion
