@@ -44,14 +44,14 @@ public class ParameterTest
     [TestMethod]
     public void Equals_ShouldReturnTrue_When_OtherHasSameName()
     {
-        // Arrange
-        var name = _parameter.Name;
+        // Arrange  
+        var name = _parameter.Name ?? throw new ArgumentNullException(nameof(_parameter.Name));
         var otherParameter = new Parameter(name, new SimulatedType("int"));
 
-        // Act
+        // Act  
         var result = _parameter.Equals(otherParameter);
 
-        // Assert
+        // Assert  
         result.Should().BeTrue();
     }
 }

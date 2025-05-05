@@ -1,22 +1,16 @@
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Diagnostics.CodeAnalysis;
+using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;
 
-public class SimulatedType()
+public class SimulatedType(string name)
 {
-    [ExcludeFromCodeCoverage]
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
 
-    public string Name { get; set; } = null!;
+    public string Name { get; set; } = name;
 
     public virtual List<Method> Methods { get; init; } = [];
-
-    public SimulatedType(string name) : this()
-    {
-        Name = name;
-    }
 
     public virtual void AddMethod(Method method)
     {
@@ -33,9 +27,18 @@ public class SimulatedType()
         }
     }
 
-    public virtual IReadOnlyList<Method> GetMethods()
+    public virtual IReadOnlyList<Method> GetPublicOrProtectedMethods()
     {
-        return Methods;
+        return Methods
+            .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase) ||
+                        m.AccessType.Name.Equals("protected", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+    }
+
+    public virtual IReadOnlyList<Method> GetPublicMethods()
+    {
+        return GetPublicOrProtectedMethods()
+            .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase)).ToList();
     }
 
     private void CheckForDuplicateMethod(Method method)
@@ -44,5 +47,20 @@ public class SimulatedType()
         {
             throw new InvalidOperationException("Method with the same signature already exists.");
         }
+    }
+
+    public static SimulatedTypeDto ToDto(SimulatedType? simulatedType)
+    {
+        ArgumentNullException.ThrowIfNull(simulatedType);
+
+        if(string.IsNullOrWhiteSpace(simulatedType.Name))
+        {
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(simulatedType));
+        }
+
+        return new SimulatedTypeDto(
+            simulatedType.Id,
+            simulatedType.Name
+        );
     }
 }

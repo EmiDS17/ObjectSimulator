@@ -1,17 +1,18 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Diagnostics.CodeAnalysis;
+using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;
 
+[ExcludeFromCodeCoverage]
 public class Parameter() : IEquatable<Parameter>
 {
-    [ExcludeFromCodeCoverage]
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
 
     public string Name { get; init; } = null!;
 
-    public virtual SimulatedType SimulatedType { get; set; } = null!;
+    public virtual SimulatedType SimulatedType { get; init; } = null!;
 
     public Parameter(string name, SimulatedType simulatedType) : this()
     {
@@ -21,6 +22,23 @@ public class Parameter() : IEquatable<Parameter>
 
     public bool Equals(Parameter? other)
     {
-        return other is not null && string.Equals(Name, other.Name, StringComparison.Ordinal);
+        if(other is null)
+        {
+            return false;
+        }
+
+        return Id == other.Id && string.Equals(Name, other.Name, StringComparison.Ordinal);
+    }
+
+    public static ParameterDto ToDto(Parameter parameter)
+    {
+        ArgumentNullException.ThrowIfNull(parameter);
+
+        if(string.IsNullOrWhiteSpace(parameter.Name))
+        {
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(parameter));
+        }
+
+        return new ParameterDto(parameter.Id, parameter.Name, SimulatedType.ToDto(parameter.SimulatedType));
     }
 }

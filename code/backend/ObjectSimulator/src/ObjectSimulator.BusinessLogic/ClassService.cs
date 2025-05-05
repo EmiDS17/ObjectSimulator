@@ -1,6 +1,7 @@
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.BusinessLogic.Abstractions.DTOS;
 using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.BusinessLogic;
@@ -66,6 +67,31 @@ public class ClassService : IClassService
         return retorno;
         
     }
+    public ClassListDto GetAllClasses()
+    {
+        var classes = _classRepository.GetAll();
+
+        var classDtos = classes.Select(c => new ClassBasicInfoDto { ClassId = c.Id, ClassName = c.Name }).ToList();
+
+        return new ClassListDto(classDtos);
+    }
+
+    public ClassDto GetClass(int classId)
+    {
+        var classEntity = _classRepository.GetById(classId);
+        if(classEntity == null)
+        {
+            throw new ArgumentException($"Class with ID {classId} not found.");
+        }
+
+        var classDto = Class.ToDto(classEntity);
+
+        return classDto;
+    }  
+    
+    
+    
+    
     
     public void DeleteClass(string name)
     {

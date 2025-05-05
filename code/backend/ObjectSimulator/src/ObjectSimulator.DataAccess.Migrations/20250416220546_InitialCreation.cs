@@ -84,13 +84,13 @@ public partial class InitialCreation : Migration
                     column: x => x.ReturnTypeId,
                     principalTable: "SimulatedTypes",
                     principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
+                    onDelete: ReferentialAction.Restrict);
                 table.ForeignKey(
                     name: "FK_Methods_SimulatedTypes_SimulatedTypeId",
                     column: x => x.SimulatedTypeId,
                     principalTable: "SimulatedTypes",
                     principalColumn: "Id",
-                    onDelete: ReferentialAction.Cascade);
+                    onDelete: ReferentialAction.Restrict);
             });
 
         migrationBuilder.CreateTable(

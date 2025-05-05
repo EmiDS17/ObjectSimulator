@@ -1,3 +1,5 @@
+using ObjectSimulator.Domain.Dtos;
+
 namespace ObjectSimulator.Domain.Entities;
 
 public class Class : SimulatedType
@@ -51,19 +53,17 @@ public class Class : SimulatedType
 
     public void AddAttribute(SimulatedAttribute simulatedAttribute)
     {
-        if(Attributes.Contains(simulatedAttribute))
-        {
-            throw new InvalidOperationException("Attribute with the same name already exists.");
-        }
+        ValidateAttributeExistence(simulatedAttribute);
 
         Attributes.Add(simulatedAttribute);
     }
 
     public void RemoveAttribute(SimulatedAttribute simulatedAttribute)
     {
-        ValidateAttributeExistence(simulatedAttribute);
-
-        Attributes.Remove(simulatedAttribute);
+        if(!Attributes.Remove(simulatedAttribute))
+        {
+            throw new InvalidOperationException("Attribute not found.");
+        }
     }
 
     public override void AddMethod(Method method)
@@ -74,11 +74,11 @@ public class Class : SimulatedType
         base.AddMethod(method);
     }
 
-    public override IReadOnlyList<Method> GetMethods()
+    public override IReadOnlyList<Method> GetPublicOrProtectedMethods()
     {
         var ownMethods = Methods;
 
-        var baseMethods = BaseClass?.GetMethods() ?? new List<Method>();
+        var baseMethods = BaseClass?.GetPublicOrProtectedMethods() ?? [];
 
         var methodsFromBaseNotOverridden = baseMethods
             .Where(bm => !ownMethods.Any(om => om.Equals(bm)))
@@ -86,20 +86,45 @@ public class Class : SimulatedType
 
         var allMethods = ownMethods.Concat(methodsFromBaseNotOverridden).ToList();
 
-        return allMethods;
+        var publicAndProtectedMethods = allMethods
+            .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase) ||
+                        m.AccessType.Name.Equals("protected", StringComparison.OrdinalIgnoreCase))
+            .ToList();
+
+        return publicAndProtectedMethods;
     }
 
-    private void ValidateAbstractMethod(Method method)
+    public override IReadOnlyList<Method> GetPublicMethods()
     {
-        if(method.IsAbstract)
-        {
-            IsAbstract = true;
-        }
+        return GetPublicOrProtectedMethods()
+            .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase)).ToList();
     }
+
+    public static ClassDto ToDto(Class? cls)
+    {
+        ArgumentNullException.ThrowIfNull(cls);
+
+        if(string.IsNullOrWhiteSpace(cls.Name))
+        {
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(cls.Name));
+        }
+
+        return new ClassDto(
+            cls.Id,
+            cls.Name,
+            cls.IsAbstract,
+            cls.IsSealed,
+            cls.BaseClass != null ? ToDto(cls.BaseClass).BaseClass : new SimulatedTypeDto(null, "object"),
+            cls.Attributes.ConvertAll(SimulatedAttribute.ToDto),
+            cls.Methods.ConvertAll(Method.ToDto)
+        );
+    }
+
+    #region Auxiliary Methods
 
     private void ValidateSealedMethodOverride(Method method)
     {
-        var baseClassMethod = BaseClass?.GetMethods().FirstOrDefault(m => m.Equals(method));
+        var baseClassMethod = BaseClass?.GetPublicOrProtectedMethods().FirstOrDefault(m => m.Equals(method));
 
         if(method.IsSealed && baseClassMethod is null)
         {
@@ -132,9 +157,19 @@ public class Class : SimulatedType
 
     private void ValidateAttributeExistence(SimulatedAttribute simulatedAttribute)
     {
-        if(!Attributes.Contains(simulatedAttribute))
+        if(Attributes.Contains(simulatedAttribute))
         {
-            throw new InvalidOperationException("Attribute not found.");
+            throw new InvalidOperationException("Attribute with the same name already exists.");
         }
     }
+
+    private void ValidateAbstractMethod(Method method)
+    {
+        if(method.IsAbstract)
+        {
+            IsAbstract = true;
+        }
+    }
+
+    #endregion
 }

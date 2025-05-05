@@ -1,11 +1,10 @@
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Diagnostics.CodeAnalysis;
+using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;
 
 public class LocalVariable() : IEquatable<LocalVariable>
 {
-    [ExcludeFromCodeCoverage]
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
 
@@ -22,5 +21,16 @@ public class LocalVariable() : IEquatable<LocalVariable>
     public bool Equals(LocalVariable? other)
     {
         return other is not null && string.Equals(Name, other.Name, StringComparison.Ordinal);
+    }
+
+    public static LocalVariableDto ToDto(LocalVariable localVariable)
+    {
+        ArgumentNullException.ThrowIfNull(localVariable);
+
+        if(string.IsNullOrWhiteSpace(localVariable.Name))
+        {
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(localVariable));
+        }
+        return new LocalVariableDto(localVariable.Id, localVariable.Name, SimulatedType.ToDto(localVariable.SimulatedType));
     }
 }

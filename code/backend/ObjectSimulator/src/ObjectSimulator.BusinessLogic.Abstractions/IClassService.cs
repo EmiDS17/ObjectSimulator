@@ -1,4 +1,5 @@
 using ObjectSimulator.BusinessLogic.Abstractions.DTOS;
+using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.BusinessLogic.Abstractions;
@@ -18,7 +19,9 @@ public interface IClassService
         ClassDataDto newData
     );
     
-    
+    public ClassListDto GetAllClasses();
+
+    public ClassDto GetClass(int classId);
     
 
 }

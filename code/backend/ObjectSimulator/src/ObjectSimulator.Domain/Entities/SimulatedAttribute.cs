@@ -1,11 +1,12 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Diagnostics.CodeAnalysis;
+using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;
 
+[ExcludeFromCodeCoverage]
 public class SimulatedAttribute() : IEquatable<SimulatedAttribute>
 {
-    [ExcludeFromCodeCoverage]
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
 
@@ -25,5 +26,19 @@ public class SimulatedAttribute() : IEquatable<SimulatedAttribute>
     public bool Equals(SimulatedAttribute? other)
     {
         return other is not null && string.Equals(Name, other.Name, StringComparison.Ordinal);
+    }
+
+    public static AttributeDto ToDto(SimulatedAttribute attribute)
+    {
+        ArgumentNullException.ThrowIfNull(attribute);
+
+        if(string.IsNullOrWhiteSpace(attribute.Name))
+        {
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(attribute));
+        }
+
+        return new AttributeDto(attribute.Id, (AccessDto)attribute.Id, attribute.Name,
+            SimulatedType.ToDto(attribute.SimulatedType)
+        );
     }
 }

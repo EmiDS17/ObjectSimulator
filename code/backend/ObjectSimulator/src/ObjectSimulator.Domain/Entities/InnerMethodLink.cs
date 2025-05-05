@@ -1,23 +1,27 @@
 using System.ComponentModel.DataAnnotations.Schema;
-using System.Diagnostics.CodeAnalysis;
+using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;
 
 public class InnerMethodLink()
 {
-    [ExcludeFromCodeCoverage]
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; set; }
 
     public string Source { get; set; } = null!;
 
     public int InnerMethodId { get; set; }
+
     public virtual Method InnerMethod { get; set; } = null!;
 
     public InnerMethodLink(string source, Method innerMethod) : this()
     {
         Source = source;
         InnerMethod = innerMethod;
-        InnerMethodId = innerMethod.Id;
+    }
+
+    public static InnerMethodLinkDto ToDto(InnerMethodLink innerMethodLink)
+    {
+        return new InnerMethodLinkDto(innerMethodLink.Id, innerMethodLink.Source, innerMethodLink.InnerMethod.Name);
     }
 }

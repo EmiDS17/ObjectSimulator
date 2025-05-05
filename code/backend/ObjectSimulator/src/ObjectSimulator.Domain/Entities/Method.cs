@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Diagnostics.CodeAnalysis;
+using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.Domain.Entities;
 
@@ -23,7 +24,7 @@ public abstract class Method(
 
     public bool IsSealed { get; } = isSealed;
 
-    public virtual SimulatedType ReturnType { get; set; } = returnType;
+    public virtual SimulatedType ReturnType { get; init; } = returnType;
 
     public virtual Access AccessType { get; } = accessType;
 
@@ -34,6 +35,8 @@ public abstract class Method(
     public virtual List<InnerMethodLink> InnerMethods { get; } = innerMethods ?? [];
 
     public abstract void AddInnerMethod(string source, Method innerMethod);
+    public abstract void AddParameter(Parameter parameter);
+    public abstract void AddLocalVariable(LocalVariable localVariable);
 
     public bool Equals(Method? other)
     {
@@ -51,5 +54,20 @@ public abstract class Method(
         }
 
         return true;
+    }
+
+    public static MethodDto ToDto(Method method)
+    {
+        return new MethodDto(
+            method.Id,
+            method.Name,
+            method.IsAbstract,
+            method.IsSealed,
+            SimulatedType.ToDto(method.ReturnType),
+            Access.ToDto(method.AccessType),
+            method.Parameters.ConvertAll(Parameter.ToDto),
+            method.LocalVariables.ConvertAll(LocalVariable.ToDto),
+            method.InnerMethods.ConvertAll(InnerMethodLink.ToDto)
+        );
     }
 }

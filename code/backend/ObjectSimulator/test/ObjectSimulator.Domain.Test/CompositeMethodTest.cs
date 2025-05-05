@@ -51,4 +51,66 @@ public class CompositeMethodTest
         _compositeMethod.InnerMethods[0].Source.Should().Be(source);
         _compositeMethod.InnerMethods[0].InnerMethod.Should().Be(innerMethod);
     }
+
+    [TestMethod]
+    public void AddParameter_ShouldAddParameter()
+    {
+        // Arrange
+        var parameter = new Parameter("param1", new SimulatedType("int"));
+
+        // Act
+        _compositeMethod.AddParameter(parameter);
+
+        // Assert
+        _compositeMethod.Parameters.Should().HaveCount(1);
+        var addedParameter = _compositeMethod.Parameters[0];
+        addedParameter.Should().Be(parameter);
+        addedParameter.SimulatedType.Should().Be(parameter.SimulatedType);
+    }
+
+    [TestMethod]
+    public void AddLocalVariable_ShouldAddLocalVariable()
+    {
+        // Arrange
+        var localVariable = new LocalVariable("var1", new SimulatedType("int"));
+
+        // Act
+        _compositeMethod.AddLocalVariable(localVariable);
+
+        // Assert
+        _compositeMethod.LocalVariables.Should().HaveCount(1);
+        var addedLocalVariable = _compositeMethod.LocalVariables[0];
+        addedLocalVariable.Should().Be(localVariable);
+        addedLocalVariable.SimulatedType.Should().Be(localVariable.SimulatedType);
+    }
+
+    [TestMethod]
+    public void AddParameter_WhenParameterAlreadyExists_ShouldThrowException()
+    {
+        // Arrange
+        var parameter = new Parameter("param1", new SimulatedType("int"));
+        _compositeMethod.Parameters.Add(parameter);
+
+        // Act
+        Action act = () => _compositeMethod.AddParameter(parameter);
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("Parameter with same name already exists.");
+    }
+
+    [TestMethod]
+    public void AddLocalVariable_WhenVariableAlreadyExists_ShouldThrowException()
+    {
+        // Arrange
+        var localVariable = new LocalVariable("var1", new SimulatedType("int"));
+        _compositeMethod.LocalVariables.Add(localVariable);
+
+        // Act
+        Action act = () => _compositeMethod.AddLocalVariable(localVariable);
+
+        // Assert
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("Local variable with same name already exists.");
+    }
 }
