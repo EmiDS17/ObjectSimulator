@@ -6,7 +6,7 @@ public interface IClassRepository
 {
     public void Add(Class simulatedClass);
     public bool IsBeingUsed(int id);
-    public Class GetByName(string name);
+    public Class? GetByName(string name);
     public Class? GetById(int id);
     public List<Class> GetAll();
     public void Update(Class simulatedClass);

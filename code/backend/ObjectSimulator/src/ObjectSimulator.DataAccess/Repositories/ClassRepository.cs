@@ -17,9 +17,11 @@ public class ClassRepository(DbContext context) : IClassRepository
         throw new NotImplementedException();
     }
 
-    public Class GetByName(string name)
+    public Class? GetByName(string name)
     {
-        throw new NotImplementedException();
+        return context
+            .Set<Class>()
+            .FirstOrDefault(c => c.Name == name);
     }
 
     public Class? GetById(int id)
