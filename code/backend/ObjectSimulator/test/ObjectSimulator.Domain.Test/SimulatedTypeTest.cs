@@ -52,6 +52,21 @@ public class SimulatedTypeTest
         addedMethod.LocalVariables[0].SimulatedType.Should().Be(variable.SimulatedType);
         addedMethod.InnerMethods.Should().BeEmpty();
     }
+    
+    [TestMethod]
+    public void AddMethod_ShouldSetDeclaringTypeToSimulatedType()
+    {
+        // Arrange
+        var method = new CompositeMethod("TestMethod", false, false, null,
+            new SimulatedType("void"), new Access("public"));
+
+        // Act
+        _simulatedType.AddMethod(method);
+
+        // Assert
+        method.DeclaringType.Should().Be(_simulatedType);
+        method.DeclaringType.Name.Should().Be(_simulatedType.Name);
+    }
 
     [TestMethod]
     public void GetPublicOrProtectedMethods_ShouldReturnPublicOrProtectedMethods()
