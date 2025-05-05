@@ -14,8 +14,10 @@ public class ClassRepository(DbContext context) : IClassRepository
 
     public bool IsBeingUsed(int id)
     {
-        return context.Set<Class>()
+        var isBaseClass = context.Set<Class>()
             .Any(c => c.BaseClass != null && c.BaseClass.Id == id);
+
+        return isBaseClass;
     }
 
     public Class? GetByName(string name)
