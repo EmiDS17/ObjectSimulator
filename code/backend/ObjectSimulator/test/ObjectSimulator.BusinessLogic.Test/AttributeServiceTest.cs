@@ -33,7 +33,9 @@ public class AttributeServiceTest
         var attribute = new ClassAttributeDto("atributo", "string", 0);
         var clase = new Class(className, false, false, null);
 
-        _classRepositoryMock.Setup(x => x.GetByName(It.IsAny<string>())).Returns(clase);
+        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns(clase);
+        _classRepositoryMock.Setup(x => x.Update(clase));
+        _classRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null));
         _accessTypeRepositoryMock.Setup(x => x.GetAccessType(It.IsAny<int>())).Returns(new Access("Public"));
 
         // Act

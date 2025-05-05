@@ -1,5 +1,6 @@
 using ObjectSimulator.BusinessLogic.Abstractions.DTOS;
 using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.BusinessLogic;
 
@@ -18,6 +19,17 @@ public class AttributeService
     
     public void CreateAttribute(string className, ClassAttributeDto attribute)
     {
-        throw new NotImplementedException();
+        var clase = _classRepository.GetByName(className);
+
+        var accessType = _accessTypeRepository.GetAccessType(attribute.AccessType);
+        
+        var simulatedAttribute = new SimulatedAttribute(attribute.Name!, _classRepository.GetByName(attribute.SimulatedType), accessType);
+        
+        _attributeRepository.Add(simulatedAttribute);
+        
+        clase.Attributes.Add(simulatedAttribute);
+        
+        _classRepository.Update(clase);
+        
     }
 }
