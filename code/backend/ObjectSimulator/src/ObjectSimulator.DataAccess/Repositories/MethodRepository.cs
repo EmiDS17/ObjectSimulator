@@ -14,7 +14,8 @@ public class MethodRepository(DbContext context) : IMethodRepository
 
     public void Update(Method method)
     {
-        throw new NotImplementedException();
+        context.Update(method);
+        context.SaveChanges();
     }
 
     public bool CheckIfIsUsed(int id)
