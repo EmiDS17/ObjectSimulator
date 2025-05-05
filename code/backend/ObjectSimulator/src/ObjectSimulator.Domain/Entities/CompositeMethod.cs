@@ -7,6 +7,7 @@ public class CompositeMethod : Method
             name: "DefaultName",
             isAbstract: false,
             isSealed: false,
+            declaringType: new SimulatedType("DefaultType"),
             returnType: new SimulatedType("DefaultType"),
             accessType: new Access("Access"),
             parameters: null,
@@ -15,10 +16,10 @@ public class CompositeMethod : Method
     {
     }
 
-    public CompositeMethod(string name, bool isAbstract, bool isSealed, SimulatedType returnSimulatedType,
+    public CompositeMethod(string name, bool isAbstract, bool isSealed, SimulatedType? declaringSimulatedType, SimulatedType returnSimulatedType,
         Access accessType, List<Parameter>? parameters = null, List<LocalVariable>? localVariables = null,
         List<InnerMethodLink>? innerMethods = null)
-        : base(name, isAbstract, isSealed, returnSimulatedType,
+        : base(name, isAbstract, isSealed, declaringSimulatedType, returnSimulatedType,
             accessType, parameters, localVariables, innerMethods)
     {
     }

@@ -8,6 +8,7 @@ public abstract class Method(
     string name,
     bool isAbstract,
     bool isSealed,
+    SimulatedType? declaringType,
     SimulatedType returnType,
     Access accessType,
     List<Parameter>? parameters,
@@ -25,8 +26,13 @@ public abstract class Method(
     public bool IsSealed { get; } = isSealed;
 
     public virtual SimulatedType ReturnType { get; init; } = returnType;
+    public int ReturnTypeId { get; init; } = returnType.Id;
 
     public virtual Access AccessType { get; } = accessType;
+    public int AccessTypeId { get; init; } = accessType.Id;
+    
+    public virtual SimulatedType? DeclaringType { get; } = declaringType;
+    public int DeclaringTypeId { get; init; } = declaringType?.Id ?? 0;
 
     public virtual List<Parameter> Parameters { get; } = parameters ?? [];
 
