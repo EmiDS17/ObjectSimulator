@@ -155,7 +155,7 @@ public class ClassServiceTest
 
         // Act
         var act = () => _classService.GetClass(classId);
-        
+
         // Assert
         act.Should().Throw<ArgumentException>()
             .WithMessage($"Class with ID {classId} not found.");

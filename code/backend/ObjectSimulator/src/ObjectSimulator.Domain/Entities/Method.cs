@@ -23,7 +23,7 @@ public abstract class Method() : IEquatable<Method>
     public int AccessTypeId { get; set; }
 
     public virtual SimulatedType? DeclaringType { get; set; }
-    public int DeclaringTypeId { get; set; } 
+    public int DeclaringTypeId { get; set; }
 
     public virtual List<Parameter> Parameters { get; set; } = null!;
 

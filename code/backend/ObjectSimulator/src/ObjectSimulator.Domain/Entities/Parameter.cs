@@ -13,7 +13,7 @@ public class Parameter() : IEquatable<Parameter>
     public string Name { get; init; } = null!;
 
     public virtual SimulatedType SimulatedType { get; init; } = null!;
-    public int SimulatedTypeId { get; init; } 
+    public int SimulatedTypeId { get; init; }
 
     public Parameter(string name, SimulatedType simulatedType) : this()
     {

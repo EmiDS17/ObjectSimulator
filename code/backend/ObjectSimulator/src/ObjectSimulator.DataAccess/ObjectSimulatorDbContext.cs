@@ -53,17 +53,17 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
 
     private static void NavigationConfigs(ModelBuilder modelBuilder)
     {
-         modelBuilder.Entity<Method>()
-            .HasMany(m => m.InnerMethods)
-            .WithOne()
-            .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<Method>()
+           .HasMany(m => m.InnerMethods)
+           .WithOne()
+           .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<InnerMethodLink>()
             .HasOne(im => im.InnerMethod)
             .WithMany()
             .HasForeignKey(im => im.InnerMethodId)
             .OnDelete(DeleteBehavior.Restrict);
-        
+
         modelBuilder.Entity<SimulatedType>()
             .HasMany(st => st.Methods)
             .WithOne(m => m.DeclaringType)

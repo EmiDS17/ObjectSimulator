@@ -13,7 +13,7 @@ internal sealed class TestDbContext(DbContextOptions options)
     public DbSet<Parameter> Parameters { get; set; }
     public DbSet<LocalVariable> LocalVariables { get; set; }
     public DbSet<CompositeMethod> CompositeMethods { get; set; }
-    
+
     public DbSet<InnerMethodLink> InnerMethodLink { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -45,7 +45,7 @@ internal sealed class TestDbContext(DbContextOptions options)
             .WithMany()
             .HasForeignKey(im => im.InnerMethodId)
             .OnDelete(DeleteBehavior.Restrict);
-        
+
         modelBuilder.Entity<SimulatedType>()
             .HasMany(st => st.Methods)
             .WithOne(m => m.DeclaringType)

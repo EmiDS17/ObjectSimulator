@@ -52,7 +52,7 @@ public class SimulatedTypeTest
         addedMethod.LocalVariables[0].SimulatedType.Should().Be(variable.SimulatedType);
         addedMethod.InnerMethods.Should().BeEmpty();
     }
-    
+
     [TestMethod]
     public void AddMethod_ShouldSetDeclaringTypeToSimulatedType()
     {

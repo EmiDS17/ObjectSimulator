@@ -33,7 +33,7 @@ public class CompositeMethodTest
     {
         // Arrange
         var declaringType = new SimulatedType("String");
-        
+
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
