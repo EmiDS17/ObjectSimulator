@@ -16,4 +16,6 @@ public interface IClassRepository
     public void Update(Class simulatedClass);
     public void Delete(int id);
     
+    public Class GetByAttributeId(int attributeId);
+    
 }

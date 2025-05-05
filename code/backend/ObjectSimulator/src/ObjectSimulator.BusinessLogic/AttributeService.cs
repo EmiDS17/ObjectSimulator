@@ -60,6 +60,8 @@ public class AttributeService : IAttributeService
         {
             throw new NullReferenceException("Attribute not found.");
         }
+
+        
         _attributeRepository.Delete(attributeId);
     }
     

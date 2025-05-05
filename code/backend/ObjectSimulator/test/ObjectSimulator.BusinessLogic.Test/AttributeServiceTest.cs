@@ -163,6 +163,25 @@ public class AttributeServiceTest
         act.Should().Throw<NullReferenceException>().WithMessage("Attribute not found.");
     }
     
+    [TestMethod]
+    public void DeleteAttribute_ShouldThrowException_WhenClassIsBeingUsed()
+    {
+        // Arrange
+        var attributeId = 1;
+        var classEntity = new Class("Clase", false, false, null);
+        var attribute = new SimulatedAttribute("atributo", new SimulatedType("string"), new Access("Public"));
+        classEntity.Attributes.Add(attribute);
+        var classTwo = new Class("ClaseDos", false, false, classEntity);
+        
+        
+        
+        // Act
+        Action act = () => _attributeService.DeleteAttribute(attributeId);
+
+        // Assert
+        act.Should().Throw<Exception>().WithMessage("Cannot delete an attribute if its class is being used by another class.");
+    }
+    
     #endregion
     
     
