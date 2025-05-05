@@ -92,7 +92,7 @@ public class AttributeRepositoryTest
 
         var newSimulatedType = new Class("NewType", false, false, null);
         var newAccessType = new Access("private");
-        
+
         using var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.SimulatedAttributes.Add(attribute);
         otherContext.SaveChanges();
@@ -117,7 +117,7 @@ public class AttributeRepositoryTest
         updatedAttribute.AccessType.Should().NotBeNull();
         updatedAttribute.AccessType.Name.Should().Be(newAccessType.Name);
     }
-    
+
     [TestMethod]
     public void GetById_ShouldReturnAttribute_WhenAttributeExists()
     {

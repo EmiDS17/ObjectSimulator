@@ -445,7 +445,7 @@ public class ClassRepositoryTest
         // Assert
         result.Should().BeTrue();
     }
-    
+
     [TestMethod]
     public void GetByAttributeId_ShouldReturnClass_WhenClassIsUsedInAttribute()
     {
@@ -461,7 +461,7 @@ public class ClassRepositoryTest
             name: "SimulatedAttribute",
             simulatedType: classToAdd,
             accessType: new Access("public"));
-        
+
         classToAdd.Attributes.Add(simulatedAttribute);
 
         var otherContext = DbContextBuilder.BuildTestDbContext();

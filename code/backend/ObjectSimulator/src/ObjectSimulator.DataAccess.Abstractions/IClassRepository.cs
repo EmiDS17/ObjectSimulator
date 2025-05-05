@@ -11,6 +11,6 @@ public interface IClassRepository
     public List<Class> GetAll();
     public void Update(Class simulatedClass);
     public void Delete(Class simulatedClass);
-    
+
     public Class? GetByAttributeId(int attributeId);
 }

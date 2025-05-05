@@ -4,14 +4,9 @@ using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.DataAccess.Repositories;
 
-public class AttributeRepository : IAttributeRepository
+public class AttributeRepository(DbContext context) : IAttributeRepository
 {
-    private readonly DbContext _context;
-
-    public AttributeRepository(DbContext context)
-    {
-        _context = context;
-    }
+    private readonly DbContext _context = context;
 
     public void Add(SimulatedAttribute attribute)
     {
