@@ -445,4 +445,36 @@ public class ClassRepositoryTest
         // Assert
         result.Should().BeTrue();
     }
+    
+    [TestMethod]
+    public void GetByAttributeId_ShouldReturnClass_WhenClassIsUsedInAttribute()
+    {
+        // Arrange
+        var classToAdd = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null
+        );
+
+        var simulatedAttribute = new SimulatedAttribute(
+            name: "SimulatedAttribute",
+            simulatedType: classToAdd,
+            accessType: new Access("public"));
+        
+        classToAdd.Attributes.Add(simulatedAttribute);
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(classToAdd);
+        otherContext.SimulatedAttributes.Add(simulatedAttribute);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _classRepository.GetByAttributeId(simulatedAttribute.Id);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.Id.Should().Be(classToAdd.Id);
+        result.Name.Should().Be(classToAdd.Name);
+    }
 }

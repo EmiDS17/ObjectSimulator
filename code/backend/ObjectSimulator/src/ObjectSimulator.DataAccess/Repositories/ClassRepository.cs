@@ -69,7 +69,7 @@ public class ClassRepository(DbContext context) : IClassRepository
         context.SaveChanges();
     }
 
-    public Class GetByAttributeId(int attributeId)
+    public Class? GetByAttributeId(int attributeId)
     {
         throw new NotImplementedException();
     }

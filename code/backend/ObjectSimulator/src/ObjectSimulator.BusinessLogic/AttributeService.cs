@@ -62,7 +62,7 @@ public class AttributeService : IAttributeService
         }
 
         var clase = _classRepository.GetByAttributeId(attributeId);
-        if(_classRepository.IsBeingUsed(clase.Id))
+        if(_classRepository.IsBeingUsed(clase!.Id))
         {
             throw new Exception("Cannot delete an attribute if its class is being used.");
         }
@@ -80,7 +80,7 @@ public class AttributeService : IAttributeService
 
         var clase = _classRepository.GetByAttributeId(attribute.Id);
 
-        if(_classRepository.IsBeingUsed(clase.Id))
+        if(_classRepository.IsBeingUsed(clase!.Id))
         {
             throw new Exception("Cannot Modify an attribute if its class is being used.");
         }
