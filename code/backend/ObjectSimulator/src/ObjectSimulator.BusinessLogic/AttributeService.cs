@@ -1,6 +1,6 @@
 using ObjectSimulator.BusinessLogic.Abstractions;
-using ObjectSimulator.BusinessLogic.Abstractions.DTOS;
 using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.Domain.ClassServiceDTOs;
 using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.BusinessLogic;

@@ -1,8 +1,7 @@
-using System.Data;
 using FluentAssertions;
 using Moq;
-using ObjectSimulator.BusinessLogic.Abstractions.DTOS;
 using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.Domain.ClassServiceDTOs;
 using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.BusinessLogic.Test;
