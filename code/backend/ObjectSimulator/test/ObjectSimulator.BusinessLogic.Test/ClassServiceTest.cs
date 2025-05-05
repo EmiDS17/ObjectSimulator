@@ -37,6 +37,7 @@ public class ClassServiceTest
             name: "TestMethod",
             isAbstract: false,
             isSealed: false,
+            declaringSimulatedType: null,
             returnSimulatedType: new SimulatedType("void"),
             accessType: new Access("public"),
             parameters: null,
@@ -118,6 +119,7 @@ public class ClassServiceTest
             name: "InnerMethod",
             isAbstract: false,
             isSealed: false,
+            declaringSimulatedType: _testClass,
             returnSimulatedType: new SimulatedType("void"),
             accessType: new Access("public"),
             parameters: null,
@@ -140,5 +142,22 @@ public class ClassServiceTest
         result.Methods[0].InnerMethods[0].MethodName.Should().Be("InnerMethod");
         result.Methods[0].InnerMethods[0].Source.Should().Be("source");
         _classRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void GetClass_WhenClassDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+        var classId = 999;
+
+        _classRepositoryMock.Setup(repo => repo.GetById(classId))
+            .Returns((Class?)null).Verifiable();
+
+        // Act
+        var act = () => _classService.GetClass(classId);
+        
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage($"Class with ID {classId} not found.");
     }
 }
