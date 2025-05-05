@@ -161,7 +161,68 @@ public class ClassRepositoryTest
         // Assert
         using var anotherContext = DbContextBuilder.BuildTestDbContext();
         var result = anotherContext.SimulatedTypes.ToList();
-        
+
         result.Should().NotContain(c => c.Id == classToAdd.Id);
+    }
+
+    [TestMethod]
+    public void Update_ShouldUpdateClass()
+    {
+        // Arrange
+        var classToAdd = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null
+        );
+
+        var baseClass = new Class(
+            name: "BaseClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null
+        );
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(classToAdd);
+        otherContext.SaveChanges();
+
+        var simulatedAttribute = new SimulatedAttribute(
+            name: "SimulatedAttribute",
+            simulatedType: new SimulatedType("int"),
+            accessType: new Access("public"));
+
+        var method = new CompositeMethod(
+            name: "TestMethod",
+            isAbstract: false,
+            isSealed: false,
+            declaringSimulatedType: classToAdd,
+            returnSimulatedType: classToAdd,
+            accessType: new Access("public")
+        );
+
+        classToAdd.Name = "UpdatedClass";
+        classToAdd.IsAbstract = true;
+        classToAdd.BaseClass = baseClass;
+        classToAdd.Attributes.Add(simulatedAttribute);
+        classToAdd.Methods.Add(method);
+
+        // Act
+        _classRepository.Update(classToAdd);
+        _context.SaveChanges();
+
+        // Assert
+        using var anotherContext = DbContextBuilder.BuildTestDbContext();
+        var result = anotherContext.SimulatedTypes.ToList()
+            .First(c => c.Id == classToAdd.Id) as Class;
+
+        result.Should().NotBeNull();
+        result.Name.Should().Be("UpdatedClass");
+        result.IsAbstract.Should().BeTrue();
+        result.IsSealed.Should().BeFalse();
+        result.BaseClass.Should().NotBeNull();
+        result.BaseClass!.Name.Should().Be("BaseClass");
+        result.Attributes.Should().ContainSingle(a => a.Name == simulatedAttribute.Name);
+        result.Methods.Should().ContainSingle(m => m.Id == method.Id);
     }
 }
