@@ -1,4 +1,4 @@
-namespace ObjectSimulator.Domain.ClassServiceDTOs;
+namespace ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
 
 public record ClassAttributeDto
 {

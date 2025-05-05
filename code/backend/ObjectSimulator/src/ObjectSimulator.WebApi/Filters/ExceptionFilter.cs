@@ -44,7 +44,7 @@ public class ExceptionFilter(ILogger<ExceptionFilter> logger) : IExceptionFilter
             else
             {
                 logger.LogCritical(e, "Error desconocido");
-                context.Result = new JsonResult("Error desconocido") { StatusCode = 500 };
+                context.Result = new JsonResult(new { Message = "Error desconocido" }) { StatusCode = 500 };
             }
         }
     }

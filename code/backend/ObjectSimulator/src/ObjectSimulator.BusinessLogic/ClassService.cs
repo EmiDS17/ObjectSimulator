@@ -1,8 +1,9 @@
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
-using ObjectSimulator.Domain.ClassServiceDTOs;
 using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
 using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.BusinessLogic;
 
@@ -12,19 +13,29 @@ public class ClassService(
     IAccessTypeRepository accessTypeRepository,
     IMethodRepository methodRepository) : IClassService
 {
+    public ClassDto CreateClass(ClassDto classDto) => ConverClassClassDto(
+    CreateClass(ConverToClassDtoToClassDataDto(classDto),
+        classDto.Attributes.ConvertAll(x => new ClassAttributeDto(x.Name, x.SimulatedType.Name, (int)x.AccessType, x.Id == null ? 0 : x.Id.Value)),
+        classDto.Methods.ConvertAll(x => new ClassMethodDto(x.Name, x.ReturnType.Name, (int)x.AccessType, x.IsAbstract, x.IsSealed,
+        x.Parameters.ConvertAll(x => new MethodParameterDto(x.Name, x.SimulatedType.Name)),
+        x.LocalVariables.ConvertAll(x => new MethodLocalVariableDto(x.Name, x.SimulatedType.Name)),
+        x.InnerMethods.ConvertAll(x => new Domain.Dtos.ClassServiceDTOs.InnerMethodLinkDto { Source = x.Source, innerMethodId = x.Id == null ? 0 : x.Id.Value })
+        )))
+);
+
     public Class CreateClass(ClassDataDto classData, List<ClassAttributeDto> attributes, List<ClassMethodDto> methods)
     {
         classBuilder.Reset();
 
         classBuilder.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, null);
 
-        foreach(var attribute in attributes)
+        foreach(ClassAttributeDto attribute in attributes)
         {
             classBuilder.AddAttribute(attribute.Name!, classRepository.GetByName(attribute.SimulatedType)!,
                 accessTypeRepository.GetAccessById(attribute.AccessType)!);
         }
 
-        foreach(var method in methods)
+        foreach(ClassMethodDto method in methods)
         {
             var parameters = method.Parameters
                 .Select(parameterDto => new Parameter
@@ -50,7 +61,7 @@ public class ClassService(
                 parameters, localVariables, innerMethodLinks);
         }
 
-        var retorno = classBuilder.GetClass();
+        Class retorno = classBuilder.GetClass();
 
         classRepository.Add(retorno);
 
@@ -59,7 +70,7 @@ public class ClassService(
 
     public ClassListDto GetAllClasses()
     {
-        var classes = classRepository.GetAll();
+        List<Class> classes = classRepository.GetAll();
 
         var classDtos = classes.Select(c => new ClassBasicInfoDto { ClassId = c.Id, ClassName = c.Name }).ToList();
 
@@ -68,28 +79,28 @@ public class ClassService(
 
     public ClassDto GetClass(int classId)
     {
-        var classEntity = classRepository.GetById(classId);
+        Class? classEntity = classRepository.GetById(classId);
         if(classEntity == null)
         {
-            throw new ArgumentException($"Class with ID {classId} not found.");
+            throw new ResourceNotFoundException($"Class with ID {classId} not found.");
         }
 
-        var classDto = Class.ToDto(classEntity);
+        ClassDto classDto = Class.ToDto(classEntity);
 
         return classDto;
     }
 
     public void DeleteClass(int id)
     {
-        var classToDelete = classRepository.GetById(id);
+        Class? classToDelete = classRepository.GetById(id);
         if(classToDelete == null)
         {
-            throw new NullReferenceException("Class not found.");
+            throw new ResourceNotFoundException("Class not found.");
         }
 
         if(classRepository.IsBeingUsed(id))
         {
-            throw new InvalidOperationException("Cannot delete a class that is being used by other class.");
+            throw new BusinessException("Cannot delete a class that is being used by other class.");
         }
 
         classRepository.Delete(classToDelete);
@@ -97,20 +108,35 @@ public class ClassService(
 
     public void ModifyClass(int id, ClassDataDto newData)
     {
-        var classEntity = classRepository.GetById(id);
+        Class? classEntity = classRepository.GetById(id);
         if(classEntity == null)
         {
-            throw new NullReferenceException("Class not found.");
+            throw new ResourceNotFoundException("Class not found.");
         }
 
         if(classRepository.IsBeingUsed(id))
         {
-            throw new InvalidOperationException("Cannot modify a class that is being use by other class.");
+            throw new BusinessException("Cannot modify a class that is being use by other class.");
         }
 
         classEntity.Name = newData.Name ?? classEntity.Name;
         classEntity.IsAbstract = newData.IsAbstract;
         classEntity.IsSealed = newData.IsSealed;
         classRepository.Update(classEntity);
+    }
+
+    private ClassDataDto ConverToClassDtoToClassDataDto(ClassDto classDto)
+    {
+        return classDto.BaseClass == null ?
+            new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed) :
+            new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed, ConverToClassDtoToClassDataDto(classDto.BaseClass));
+    }
+
+    private ClassDto ConverClassClassDto(Class classInstance)
+    {
+        return classInstance.BaseClass == null ?
+            new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed, null, null, null) :
+            new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed,
+            ConverClassClassDto(classInstance.BaseClass), null, null);
     }
 }

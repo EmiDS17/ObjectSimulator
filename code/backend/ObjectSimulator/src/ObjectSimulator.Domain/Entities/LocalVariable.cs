@@ -1,9 +1,10 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Interfaces;
 
 namespace ObjectSimulator.Domain.Entities;
 
-public class LocalVariable() : IEquatable<LocalVariable>
+public class LocalVariable() : IEquatable<LocalVariable>, IIdentifiable
 {
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }

@@ -2,9 +2,10 @@ using FluentAssertions;
 using Moq;
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
-using ObjectSimulator.Domain.ClassServiceDTOs;
 using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
 using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.BusinessLogic.Test;
 
@@ -137,7 +138,7 @@ public class ClassServiceTest
         Action act = () => _classService.DeleteClass(Class.Id);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<BusinessException>()
             .WithMessage("Cannot delete a class that is being used by other class.");
     }
 
@@ -152,7 +153,7 @@ public class ClassServiceTest
         Action act = () => _classService.DeleteClass(classId);
 
         // Assert
-        act.Should().Throw<NullReferenceException>().WithMessage("Class not found.");
+        act.Should().Throw<ResourceNotFoundException>().WithMessage("Class not found.");
     }
 
     #endregion
@@ -209,7 +210,7 @@ public class ClassServiceTest
         Action act = () => _classService.ModifyClass(Class.Id, classData);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<BusinessException>()
             .WithMessage("Cannot modify a class that is being use by other class.");
     }
 
@@ -225,7 +226,8 @@ public class ClassServiceTest
         Action act = () => _classService.ModifyClass(classId, classData);
 
         // Assert
-        act.Should().Throw<NullReferenceException>().WithMessage("Class not found.");
+        act.Should().Throw<ResourceNotFoundException>().WithMessage("Class not found.");
+
     }
 
     #endregion
@@ -243,7 +245,7 @@ public class ClassServiceTest
             .Returns([_testClass, anotherClass]).Verifiable();
 
         // Act
-        var result = _classService.GetAllClasses();
+        ClassListDto result = _classService.GetAllClasses();
 
         // Assert
         result.Classes.Should().HaveCount(2);
@@ -257,13 +259,13 @@ public class ClassServiceTest
     {
         // Arrange
         var classId = _testClass.Id;
-        var expectedDto = Class.ToDto(_testClass);
+        ClassDto? expectedDto = Class.ToDto(_testClass);
 
         _classRepositoryMock.Setup(repo => repo.GetById(classId))
             .Returns(_testClass).Verifiable();
 
         // Act
-        var result = _classService.GetClass(classId);
+        ClassDto result = _classService.GetClass(classId);
 
         // Assert
         result.Should().BeEquivalentTo(expectedDto);
@@ -276,13 +278,13 @@ public class ClassServiceTest
         // Arrange
         var classId = _testClass.Id;
         _testMethod.AddLocalVariable(new LocalVariable("localVar", new SimulatedType("int")));
-        var expectedDto = Class.ToDto(_testClass);
+        ClassDto? expectedDto = Class.ToDto(_testClass);
 
         _classRepositoryMock.Setup(repo => repo.GetById(classId))
             .Returns(_testClass).Verifiable();
 
         // Act
-        var result = _classService.GetClass(classId);
+        ClassDto result = _classService.GetClass(classId);
 
         // Assert
         result.Should().BeEquivalentTo(expectedDto);
@@ -310,13 +312,13 @@ public class ClassServiceTest
         );
 
         _testMethod.AddInnerMethod("source", innerMethod);
-        var expectedDto = Class.ToDto(_testClass);
+        ClassDto? expectedDto = Class.ToDto(_testClass);
 
         _classRepositoryMock.Setup(repo => repo.GetById(classId))
             .Returns(_testClass).Verifiable();
 
         // Act
-        var result = _classService.GetClass(classId);
+        ClassDto result = _classService.GetClass(classId);
 
         // Assert
         result.Should().BeEquivalentTo(expectedDto);
@@ -336,10 +338,10 @@ public class ClassServiceTest
             .Returns((Class?)null).Verifiable();
 
         // Act
-        var act = () => _classService.GetClass(classId);
+        Func<ClassDto> act = () => _classService.GetClass(classId);
 
         // Assert
-        act.Should().Throw<ArgumentException>()
+        act.Should().Throw<ResourceNotFoundException>()
             .WithMessage($"Class with ID {classId} not found.");
     }
 }
