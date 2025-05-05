@@ -8,7 +8,7 @@ public class SimulatedType(string name)
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
 
-    public string Name { get; init; } = name;
+    public string Name { get; set; } = name;
 
     public virtual List<Method> Methods { get; init; } = [];
 

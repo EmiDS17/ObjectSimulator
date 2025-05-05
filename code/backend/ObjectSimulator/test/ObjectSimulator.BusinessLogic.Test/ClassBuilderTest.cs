@@ -11,33 +11,32 @@ public class ClassBuilderTest
     private string _name = "";
     private bool _isAbstract;
     private bool _isSealed;
-
+    
     [TestInitialize]
-
     public void Setup()
     {
         _classBuilder = new ClassBuilder();
-        _baseClass = new Class("Object", false, false, null);
-        _name = "TestClass";
-        _isAbstract = false;
-        _isSealed = false;
+         _baseClass = new Class("Object", false, false, null);
+         _name = "TestClass";
+         _isAbstract = false;
+         _isSealed = false;
     }
 
     #region SetInitialValues
 
     [TestMethod]
-
+    
     public void SetInitialValues_ShouldSetClassProperties()
     {
         // Arrange
         var name = "TestClass";
         var isAbstract = false;
         var isSealed = false;
-
+        
 
         // Act
         _classBuilder.setInitialValues(name, isAbstract, isSealed, _baseClass);
-
+        
         // Assert
         var simulatedClass = _classBuilder.getClass();
         simulatedClass.Name.Should().Be(name);
@@ -55,20 +54,20 @@ public class ClassBuilderTest
         // Arrange
         var isAbstract = false;
         var isSealed = false;
-
+        
         // Act
-        var result = () => _classBuilder.setInitialValues(name, isAbstract, isSealed, _baseClass);
-
+        var result = () => _classBuilder.setInitialValues(name,isAbstract,isSealed,_baseClass);
+        
         // Assert
         result.Should().Throw<ArgumentException>();
     }
 
     #endregion
-
+    
     #region AddAttribute
-
+    
     [TestMethod]
-
+    
     public void AddAttribute_ShouldAddAttribute()
     {
         // Arrange
@@ -76,10 +75,10 @@ public class ClassBuilderTest
         var name = "TestAttribute";
         var simulatedType = new SimulatedType("int");
         var accessType = new Access("public");
-
+        
         // Act
         _classBuilder.addAttribute(name, simulatedType, accessType);
-
+        
         // Assert
         var simulatedClass = _classBuilder.getClass();
         simulatedClass.Attributes.Should().HaveCount(1);
@@ -87,7 +86,7 @@ public class ClassBuilderTest
         simulatedClass.Attributes[0].SimulatedType.Should().Be(simulatedType);
         simulatedClass.Attributes[0].AccessType.Should().Be(accessType);
     }
-
+    
     [TestMethod]
     [DataRow(null)]
     [DataRow("")]
@@ -98,15 +97,15 @@ public class ClassBuilderTest
         _classBuilder.setInitialValues(_name, _isAbstract, _isSealed, _baseClass);
         var simulatedType = new SimulatedType("int");
         var accessType = new Access("public");
-
+        
         // Act
         var result = () => _classBuilder.addAttribute(name, simulatedType, accessType);
-
+        
         // Assert
         result.Should().Throw<ArgumentException>();
     }
-
-
+    
+    
     [TestMethod]
     public void AddAttribute_ShouldThrowExceptionIfSimulatedTypeIsNull()
     {
@@ -114,52 +113,52 @@ public class ClassBuilderTest
         _classBuilder.setInitialValues(_name, _isAbstract, _isSealed, _baseClass);
         var name = "TestAttribute";
         var accessType = new Access("public");
-
+        
         // Act
         var result = () => _classBuilder.addAttribute(name, null, accessType);
-
+        
         // Assert
         result.Should().Throw<ArgumentException>();
     }
-
+    
     [TestMethod]
-
-    public void AddAttribute_ShouldThrowExceptionIfAccessTypeIsNull()
+    
+    public void AddAttribute_ShouldThrowExceptionIfAccessTypeIsNull() 
     {
         // Arrange
         _classBuilder.setInitialValues(_name, _isAbstract, _isSealed, _baseClass);
         var name = "TestAttribute";
         var simulatedType = new SimulatedType("int");
-
+        
         // Act
         var result = () => _classBuilder.addAttribute(name, simulatedType, null);
-
+        
         // Assert
         result.Should().Throw<ArgumentException>();
     }
-
+    
     [TestMethod]
-
+    
     public void AddAttribute_ShouldThrowExceptionIfClassNotInitialized()
     {
         // Arrange
         var name = "TestAttribute";
         var simulatedType = new SimulatedType("int");
         var accessType = new Access("public");
-
+        
         // Act
         var result = () => _classBuilder.addAttribute(name, simulatedType, accessType);
-
+        
         // Assert
         result.Should().Throw<NullReferenceException>().WithMessage("Class not initialized. Please call setInitialValues first.");
     }
-
+    
     #endregion
 
     #region AddMethod
-
+    
     [TestMethod]
-
+    
     public void AddMethod_ShouldAddMethod()
     {
         // Arrange
@@ -177,16 +176,16 @@ public class ClassBuilderTest
             isSealed: isSealed,
             returnSimulatedType: returnType,
             accessType: accessType,
-            parameters: [parameter],
-            localVariables: [localVariable],
+            parameters: new List<Parameter> { parameter },
+            localVariables: new List<LocalVariable> { localVariable },
             innerMethods: null
         );
-
-
+        
+        
         // Act
-        _classBuilder.addMethod(name, isAbstract, isSealed, returnType, accessType, [parameter],
-            [localVariable], [new InnerMethodLink("test", innerMethod)]);
-
+        _classBuilder.addMethod(name, isAbstract, isSealed, returnType, accessType, new List<Parameter> { parameter },
+            new List<LocalVariable> { localVariable }, [new InnerMethodLink("test",innerMethod)]);
+        
         // Assert
         var simulatedClass = _classBuilder.getClass();
         simulatedClass.Methods.Should().HaveCount(1);
@@ -197,7 +196,7 @@ public class ClassBuilderTest
         simulatedClass.Methods[0].AccessType.Should().Be(accessType);
         simulatedClass.Methods[0].InnerMethods[0].InnerMethod.Should().Be(innerMethod);
     }
-
+    
     [TestMethod]
     [DataRow(null)]
     [DataRow("")]
@@ -212,15 +211,15 @@ public class ClassBuilderTest
         var accessType = new Access("public");
         var parameter = new Parameter("param1", returnType);
         var localVariable = new LocalVariable("var1", returnType);
-
+        
         // Act
         var result = () => _classBuilder.addMethod(name, isAbstract, isSealed, returnType, accessType,
-            [parameter], [localVariable], null);
-
+            new List<Parameter> { parameter }, new List<LocalVariable> { localVariable }, null);
+        
         // Assert
         result.Should().Throw<ArgumentException>();
     }
-
+    
     [TestMethod]
     public void AddMethod_ShouldThrowExceptionIfReturnTypeIsNull()
     {
@@ -232,16 +231,16 @@ public class ClassBuilderTest
         var accessType = new Access("public");
         var parameter = new Parameter("param1", null);
         var localVariable = new LocalVariable("var1", null);
-
+        
         // Act
         var result = () => _classBuilder.addMethod(name, isAbstract, isSealed, null, accessType,
-            [parameter], [localVariable], null);
-
+            new List<Parameter> { parameter }, new List<LocalVariable> { localVariable }, null);
+        
         // Assert
         result.Should().Throw<ArgumentException>();
     }
 
-
+    
     [TestMethod]
     public void AddMethod_ShouldThrowExceptionIfAccessTypeIsNull()
     {
@@ -253,15 +252,15 @@ public class ClassBuilderTest
         var returnType = new SimulatedType("int");
         var parameter = new Parameter("param1", returnType);
         var localVariable = new LocalVariable("var1", returnType);
-
+        
         // Act
         var result = () => _classBuilder.addMethod(name, isAbstract, isSealed, returnType, null,
-            [parameter], [localVariable], null);
-
+            new List<Parameter> { parameter }, new List<LocalVariable> { localVariable }, null);
+        
         // Assert
         result.Should().Throw<ArgumentException>();
     }
-
+    
     [TestMethod]
     public void AddMethod_ShouldThrowExceptionIfClassNotInitialized()
     {
@@ -273,66 +272,66 @@ public class ClassBuilderTest
         var accessType = new Access("public");
         var parameter = new Parameter("param1", returnType);
         var localVariable = new LocalVariable("var1", returnType);
-
+        
         // Act
         var result = () => _classBuilder.addMethod(name, isAbstract, isSealed, returnType, accessType,
-            [parameter], [localVariable], null);
-
+            new List<Parameter> { parameter }, new List<LocalVariable> { localVariable }, null);
+        
         // Assert
         result.Should().Throw<NullReferenceException>().WithMessage("Class not initialized. Please call setInitialValues first.");
     }
     #endregion
-
+    
     #region getClass
-
-
-    [TestMethod]
+    
+    
+    [TestMethod] 
     public void GetClass_ShouldReturnClass()
     {
         // Arrange
         _classBuilder.setInitialValues(_name, _isAbstract, _isSealed, _baseClass);
-
+        
         // Act
         var simulatedClass = _classBuilder.getClass();
-
+        
         // Assert
         simulatedClass.Should().NotBeNull();
         simulatedClass.Name.Should().Be(_name);
         simulatedClass.IsAbstract.Should().Be(_isAbstract);
         simulatedClass.IsSealed.Should().Be(_isSealed);
     }
-
+    
     [TestMethod]
     public void GetClass_ShouldThrowExceptionIfClassNotInitialized()
     {
         // Arrange
         // No initialization
-
+        
         // Act
-        var result = _classBuilder.getClass;
-
+        var result = () => _classBuilder.getClass();
+        
         // Assert
         result.Should().Throw<NullReferenceException>().WithMessage("Class not initialized. Please call setInitialValues first.");
     }
-
-
-
+    
+    
+    
     #endregion
-
+    
     #region Reset
     [TestMethod]
     public void Reset_ShouldResetClassBuilder()
     {
         // Arrange
         _classBuilder.setInitialValues(_name, _isAbstract, _isSealed, _baseClass);
-
+        
         // Act
         _classBuilder.reset();
-
+        
         // Assert
-        var result = _classBuilder.getClass;
+        var result = ()=> _classBuilder.getClass();
         result.Should().Throw<NullReferenceException>().WithMessage("Class not initialized. Please call setInitialValues first.");
-    }
-
+    }   
+    
     #endregion
 }
