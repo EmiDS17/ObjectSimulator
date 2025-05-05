@@ -43,4 +43,22 @@ public class AccessTypeRepositoryTest
         result.Should().NotBeNull();
         result.Name.Should().Be(access.Name);
     }
+    
+    [TestMethod]
+    public void GetAccessById_ShouldReturnAccess_WhenAccessExists()
+    {
+        // Arrange
+        var access = new Access("public");
+        
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Accesses.Add(access);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _accessTypeRepository.GetAccessById(access.Id);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.Name.Should().Be(access.Name);
+    }
 }
