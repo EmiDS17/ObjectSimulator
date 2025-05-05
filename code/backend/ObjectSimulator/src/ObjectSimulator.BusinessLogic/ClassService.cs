@@ -21,7 +21,7 @@ public class ClassService(
         foreach(var attribute in attributes)
         {
             classBuilder.AddAttribute(attribute.Name!, classRepository.GetByName(attribute.SimulatedType)!,
-                accessTypeRepository.GetAccessById(attribute.AccessType));
+                accessTypeRepository.GetAccessById(attribute.AccessType)!);
         }
 
         foreach(var method in methods)
@@ -45,7 +45,7 @@ public class ClassService(
             }).ToList();
 
             classBuilder.AddMethod(method.Name!, method.IsAbstract, method.IsSealed,
-                classRepository.GetByName(method.SimulatedType)!, accessTypeRepository.GetAccessById(method.AccessType),
+                classRepository.GetByName(method.SimulatedType)!, accessTypeRepository.GetAccessById(method.AccessType)!,
                 parameters, localVariables, innerMethodLinks);
         }
 
