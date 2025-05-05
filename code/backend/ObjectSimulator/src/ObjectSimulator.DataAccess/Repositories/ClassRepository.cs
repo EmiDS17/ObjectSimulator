@@ -16,20 +16,24 @@ public class ClassRepository(DbContext context) : IClassRepository
     {
         var isBaseClass = context.Set<Class>()
             .Any(c => c.BaseClass != null && c.BaseClass.Id == id);
-        
+
         var isAttributeType = context.Set<SimulatedAttribute>()
-            .Any( a => a.SimulatedTypeId == id);
-        
+            .Any(a => a.SimulatedTypeId == id);
+
         var isParameterType = context.Set<Parameter>()
             .Any(p => p.SimulatedTypeId == id);
-        
+
         var isLocalVariableType = context.Set<LocalVariable>()
             .Any(lv => lv.SimulatedTypeId == id);
-        
+
+        var isMethodReturnType = context.Set<Method>()
+            .Any(m => m.ReturnTypeId == id);
+
         var isAnyMethodBeingUsed = context.Set<InnerMethodLink>()
             .Any(iml => iml.InnerMethodId == id);
 
-        return isBaseClass || isAttributeType || isParameterType || isLocalVariableType || isAnyMethodBeingUsed;
+        return isBaseClass || isAttributeType || isParameterType || isLocalVariableType || isMethodReturnType ||
+               isAnyMethodBeingUsed;
     }
 
     public Class? GetByName(string name)
