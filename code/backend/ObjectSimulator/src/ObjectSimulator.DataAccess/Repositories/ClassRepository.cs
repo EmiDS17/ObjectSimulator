@@ -40,7 +40,8 @@ public class ClassRepository(DbContext context) : IClassRepository
 
     public void Update(Class simulatedClass)
     {
-        throw new NotImplementedException();
+        context.Update(simulatedClass);
+        context.SaveChanges();
     }
 
     public void Delete(Class simulatedClass)
