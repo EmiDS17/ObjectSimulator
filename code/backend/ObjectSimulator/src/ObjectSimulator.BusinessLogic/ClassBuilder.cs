@@ -63,6 +63,8 @@ public class ClassBuilder : IClassBuilder
             simulatedType: simulatedType,
             accessType: accessType
         );
+        
+        
 
         _class.AddAttribute(simulatedAttribute);
     }
@@ -105,10 +107,23 @@ public class ClassBuilder : IClassBuilder
             declaringSimulatedType: null,
             returnSimulatedType: returnSimulatedType,
             accessType: accessType,
-            parameters: parameters,
-            localVariables: localVariables,
-            innerMethods: innerMethods
+            parameters: [],
+            localVariables: [],
+            innerMethods: []
         );
+        
+        foreach(var parameter in parameters)
+        {
+            method.AddParameter(parameter);
+        }
+        foreach(var localVariable in localVariables)
+        {
+            method.AddLocalVariable(localVariable);
+        }
+        foreach(var innerMethod in innerMethods)
+        {
+            method.AddInnerMethod(innerMethod.Source,innerMethod.InnerMethod);
+        }
 
         _class.AddMethod(method);
     }
