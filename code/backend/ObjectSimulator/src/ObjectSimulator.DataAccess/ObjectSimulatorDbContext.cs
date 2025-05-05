@@ -14,7 +14,7 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
     public DbSet<Parameter> Parameters { get; set; }
     public DbSet<LocalVariable> LocalVariables { get; set; }
     public DbSet<CompositeMethod> CompositeMethods { get; set; }
-    public DbSet<InnerMethodLink> InnerMethodLinks { get; set; }
+    public DbSet<InnerMethodLink> InnerMethodLink { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -31,7 +31,7 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
         modelBuilder.Entity<Parameter>().ToTable("Parameters");
         modelBuilder.Entity<LocalVariable>().ToTable("LocalVariables");
         modelBuilder.Entity<CompositeMethod>().ToTable("CompositeMethods");
-        modelBuilder.Entity<InnerMethodLink>().ToTable("InnerMethodLinks");
+        modelBuilder.Entity<InnerMethodLink>().ToTable("InnerMethodLink");
 
         modelBuilder.Entity<SimulatedType>()
             .ToTable("SimulatedTypes")

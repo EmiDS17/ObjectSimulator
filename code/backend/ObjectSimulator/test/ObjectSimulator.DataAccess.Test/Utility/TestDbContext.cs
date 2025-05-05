@@ -14,7 +14,7 @@ internal sealed class TestDbContext(DbContextOptions options)
     public DbSet<LocalVariable> LocalVariables { get; set; }
     public DbSet<CompositeMethod> CompositeMethods { get; set; }
     
-    public DbSet<InnerMethodLink> InnerMethodLinks { get; set; }
+    public DbSet<InnerMethodLink> InnerMethodLink { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
