@@ -56,7 +56,7 @@ public class AttributeService : IAttributeService
     
     public void DeleteAttribute(int attributeId)
     {
-        throw new NotImplementedException();
+        _attributeRepository.Delete(attributeId);
     }
     
     public void ModifyAttribute(ClassAttributeDto attribute)
