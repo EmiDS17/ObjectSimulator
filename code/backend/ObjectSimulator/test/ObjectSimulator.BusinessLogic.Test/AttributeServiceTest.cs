@@ -105,6 +105,26 @@ public class AttributeServiceTest
         // Assert
         act.Should().Throw<ArgumentException>().WithMessage("Attribute name cannot be null or empty.");
     }
+    
+    [TestMethod]
+    public void CreateAttribute_ShouldThrowException_WhenAttributeClassNotFound()
+    {
+        // Arrange
+        var className = "Clase";
+        var attribute = new ClassAttributeDto("atributo", "string", 0);
+        var clase = new Class(className, false, false, null);
+
+        _classRepositoryMock.Setup(x => x.GetByName(className)).Returns(clase);
+        _classRepositoryMock.Setup(x => x.Update(clase));
+        _classRepositoryMock.Setup(x => x.GetByName("string")).Returns((Class?)null);
+        _accessTypeRepositoryMock.Setup(x => x.GetAccessType(It.IsAny<int>())).Returns(new Access("Public"));
+
+        // Act
+        Action act = () => _attributeService.CreateAttribute(className, attribute);
+
+        // Assert
+        act.Should().Throw<NullReferenceException>().WithMessage("Class not found.");
+    }
 
     #endregion
     
