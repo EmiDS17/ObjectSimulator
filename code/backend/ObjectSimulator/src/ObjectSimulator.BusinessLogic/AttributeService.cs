@@ -76,6 +76,11 @@ public class AttributeService : IAttributeService
         {
             throw new NullReferenceException("Attribute not found.");
         }
+        var clase =_classRepository.GetByAttributeId(attribute.Id);
+        if(_classRepository.IsBeingUsed(clase.Name))
+        {
+            throw new Exception("Cannot Modify an attribute if its class is being used.");
+        }
         oldAttribute.Name = attribute.Name;
         var newSimulatedType = _classRepository.GetByName(attribute.SimulatedType);
         var newAccessType = _accessTypeRepository.GetAccessType(attribute.AccessType);
