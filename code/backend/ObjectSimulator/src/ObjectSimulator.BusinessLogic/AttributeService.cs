@@ -20,6 +20,10 @@ public class AttributeService
     public void CreateAttribute(string className, ClassAttributeDto attribute)
     {
         var clase = _classRepository.GetByName(className);
+        if (clase == null)
+        {
+            throw new NullReferenceException("Class not found.");
+        }
 
         var accessType = _accessTypeRepository.GetAccessType(attribute.AccessType);
         
