@@ -20,6 +20,7 @@ public class ClassService(
 
         foreach(var attribute in attributes)
         {
+            
             classBuilder.AddAttribute(attribute.Name!, classRepository.GetByName(attribute.SimulatedType)!,
                 accessTypeRepository.GetAccessById(attribute.AccessType)!);
         }
@@ -44,6 +45,57 @@ public class ClassService(
                 InnerMethod = methodRepository.GetById(innerMethodLinkDto.innerMethodId)!,
                 InnerMethodId = innerMethodLinkDto.innerMethodId
             }).ToList();
+
+            var isValid = true;
+            foreach(var inner in innerMethodLinks)
+            {
+                foreach(var local in inner.InnerMethod.LocalVariables)
+                {
+                    if(local.Name == inner.Source)
+                    {
+                        if(local.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod)) {isValid = true;}
+                    }
+                    
+                }
+
+                foreach(var parameter in inner.InnerMethod.Parameters)
+                {
+                    if(parameter.Name == inner.Source)
+                    {
+                        if(parameter.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod)) {isValid = true;}
+                    }
+                    
+                }
+
+                foreach(var attribute in classBuilder.GetClass().Attributes)
+                {
+                    if(attribute.Name == inner.Source)
+                    {
+                        if(attribute.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod)) {
+                            isValid = true;
+                        }
+                    }
+                    
+                }
+                
+                foreach(var met in classBuilder.GetClass().Methods)
+                {
+                        if(met.Id==inner.InnerMethodId) {isValid = true;}
+                    
+                }
+
+                if(classBuilder.GetClass().GetPublicOrProtectedMethods().Contains(inner.InnerMethod))
+                {
+                    isValid= true;
+                }
+                
+            }
+            
+            if(!isValid)
+            {
+                throw new ArgumentException($"Inner method {innerMethodLinks} is not valid.");
+            }
+            
 
             classBuilder.AddMethod(method.Name!, method.IsAbstract, method.IsSealed,
                 classRepository.GetByName(method.SimulatedType)!, accessTypeRepository.GetAccessById(method.AccessType)!,
