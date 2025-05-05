@@ -14,9 +14,9 @@ public class ClassBuilder : IClassBuilder
 
     public void SetInitialValues(
         string name,
-        bool isAbstract,
-        bool isSealed,
-        Class? baseClass
+        bool isAbstract = false,
+        bool isSealed = false,
+        Class? baseClass = null
     )
     {
         if(string.IsNullOrWhiteSpace(name))
