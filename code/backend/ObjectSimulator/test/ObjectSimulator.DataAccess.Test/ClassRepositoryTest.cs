@@ -317,4 +317,38 @@ public class ClassRepositoryTest
         // Assert
         result.Should().BeTrue();
     }
+    
+    [TestMethod]
+    public void IsBeingUsed_ShouldReturnTrue_WhenClassIsLocalVariableType()
+    {
+        // Arrange
+        var classToAdd = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null
+        );
+
+        var method = new CompositeMethod(
+            name: "TestMethod",
+            isAbstract: false,
+            isSealed: false,
+            declaringSimulatedType: classToAdd,
+            returnSimulatedType: classToAdd,
+            accessType: new Access("public")
+        );
+
+        method.LocalVariables.Add(new LocalVariable("localVar", classToAdd));
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(classToAdd);
+        otherContext.Methods.Add(method);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _classRepository.IsBeingUsed(classToAdd.Id);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 }
