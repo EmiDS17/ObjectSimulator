@@ -94,26 +94,22 @@ public class ClassService(
         classRepository.Delete(classToDelete.Id);
     }
 
-    public void ModifyClass(string name, ClassDataDto newData)
+    public void ModifyClass(int id, ClassDataDto newData)
     {
-        var Class = classRepository.GetByName(name);
-
-        if(Class != null && !classRepository.IsBeingUsed(Class.Id))
-        {
-            Class.Name = newData.Name;
-            Class.IsAbstract = newData.IsAbstract;
-            Class.IsSealed = newData.IsSealed;
-            classRepository.Update(Class);
-
-            return;
-        }
-        else if(Class == null)
+        var classEntity = classRepository.GetById(id);
+        if(classEntity == null)
         {
             throw new NullReferenceException("Class not found.");
         }
-        else
+
+        if(classRepository.IsBeingUsed(id))
         {
-            throw new Exception("Cannot modify a class that is being use by other class.");
+            throw new InvalidOperationException("Cannot modify a class that is being use by other class.");
         }
+
+        classEntity.Name = newData.Name ?? classEntity.Name;
+        classEntity.IsAbstract = newData.IsAbstract;
+        classEntity.IsSealed = newData.IsSealed;
+        classRepository.Update(classEntity);
     }
 }

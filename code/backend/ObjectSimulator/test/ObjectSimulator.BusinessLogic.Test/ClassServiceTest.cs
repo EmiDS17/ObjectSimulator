@@ -54,12 +54,9 @@ public class ClassServiceTest
     }
 
 
-
-
     #region CreateClass
 
     [TestMethod]
-
     public void CreateClass_ShouldWork_WithCorrectCall()
     {
         // Arrange
@@ -120,7 +117,6 @@ public class ClassServiceTest
     }
 
     [TestMethod]
-
     public void DeleteClass_ShouldThrowException_WhenClassIsBeingUsed()
     {
         // Arrange
@@ -145,7 +141,6 @@ public class ClassServiceTest
     }
 
     [TestMethod]
-
     public void DeleteClass_ShouldThrowException_WhenClassDoesNotExist()
     {
         // Arrange
@@ -176,13 +171,11 @@ public class ClassServiceTest
             BaseClass = null
         };
         var classData = new ClassDataDto("Clase2", false, false, null);
-        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns(Class);
+        _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
         _classRepositoryMock.Setup(x => x.Update(It.IsAny<Class>())).Verifiable();
-        _classService.ModifyClass("Clase", classData);
+        _classService.ModifyClass(Class.Id, classData);
 
         _classRepositoryMock.Verify(x => x.Update(It.IsAny<Class>()), Times.Once);
-
-
     }
 
 
@@ -207,34 +200,32 @@ public class ClassServiceTest
             BaseClass = Class
         };
         var classData = new ClassDataDto("Clase2", false, false, null);
-        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns(Class);
+        _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
         _classRepositoryMock.Setup(x => x.Update(It.IsAny<Class>())).Verifiable();
         _classRepositoryMock.Setup(x => x.IsBeingUsed(Class.Id)).Returns(true);
 
         // Act
-        Action act = () => _classService.ModifyClass("Clase", classData);
+        Action act = () => _classService.ModifyClass(Class.Id, classData);
 
         // Assert
-        act.Should().Throw<Exception>().WithMessage("Cannot modify a class that is being use by other class.");
-
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("Cannot modify a class that is being use by other class.");
     }
 
     [TestMethod]
-
     public void ModifyClass_ThrowsException_IfClassDoesNotExist()
     {
         // Arrange
+        var classId = 999;
         var classData = new ClassDataDto("Clase2", false, false, null);
-        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns((Class?)null);
+        _classRepositoryMock.Setup(x => x.GetById(classId)).Returns((Class?)null);
 
         // Act
-        Action act = () => _classService.ModifyClass("Clase", classData);
+        Action act = () => _classService.ModifyClass(classId, classData);
 
         // Assert
         act.Should().Throw<NullReferenceException>().WithMessage("Class not found.");
-
     }
-
 
     #endregion
 

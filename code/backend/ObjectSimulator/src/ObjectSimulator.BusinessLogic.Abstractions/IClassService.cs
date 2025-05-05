@@ -15,7 +15,7 @@ public interface IClassService
     public void DeleteClass(int id);
 
     public void ModifyClass(
-        string name,
+        int id,
         ClassDataDto newData
     );
 
