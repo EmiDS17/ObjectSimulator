@@ -12,12 +12,14 @@ public class CompositeMethodTest
     public void Setup()
     {
         var simulatedType = new SimulatedType("int");
+        var declaringType = new SimulatedType("Integer");
         var accessType = new Access("public");
 
         _compositeMethod = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
             isSealed: false,
+            declaringSimulatedType: declaringType,
             returnSimulatedType: simulatedType,
             accessType: accessType,
             parameters: null,
@@ -30,10 +32,13 @@ public class CompositeMethodTest
     public void AddInnerMethod_ShouldAddInnerMethod()
     {
         // Arrange
+        var declaringType = new SimulatedType("String");
+        
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
             isSealed: false,
+            declaringSimulatedType: declaringType,
             returnSimulatedType: new SimulatedType("void"),
             accessType: new Access("private"),
             parameters: null,
