@@ -25,8 +25,11 @@ public class ClassRepository(DbContext context) : IClassRepository
         
         var isLocalVariableType = context.Set<LocalVariable>()
             .Any(lv => lv.SimulatedTypeId == id);
+        
+        var isAnyMethodBeingUsed = context.Set<InnerMethodLink>()
+            .Any(iml => iml.InnerMethodId == id);
 
-        return isBaseClass || isAttributeType || isParameterType || isLocalVariableType;
+        return isBaseClass || isAttributeType || isParameterType || isLocalVariableType || isAnyMethodBeingUsed;
     }
 
     public Class? GetByName(string name)
