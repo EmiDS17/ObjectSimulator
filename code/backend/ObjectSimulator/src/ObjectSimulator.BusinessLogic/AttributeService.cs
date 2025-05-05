@@ -49,7 +49,8 @@ public class AttributeService(
 
     public void DeleteAttribute(int attributeId)
     {
-        if(!attributeRepository.Exists(attributeId))
+        var attribute = attributeRepository.GetById(attributeId);
+        if(attribute == null)
         {
             throw new NullReferenceException("Attribute not found.");
         }
@@ -60,7 +61,7 @@ public class AttributeService(
             throw new Exception("Cannot delete an attribute if its class is being used.");
         }
 
-        attributeRepository.Delete(attributeId);
+        attributeRepository.Delete(attribute);
     }
 
     public void ModifyAttribute(ClassAttributeDto attribute)

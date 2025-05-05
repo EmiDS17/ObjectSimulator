@@ -140,16 +140,16 @@ public class AttributeServiceTest
         var attribute =
             new SimulatedAttribute("atributo", new Class("string", false, false, null), new Access("Public"));
 
-        _attributeRepositoryMock.Setup(x => x.Exists(attributeId)).Returns(true);
+        _attributeRepositoryMock.Setup(x => x.GetById(attributeId)).Returns(attribute);
         _classRepositoryMock.Setup(x => x.GetByAttributeId(attributeId))
             .Returns(new Class("string", false, false, null));
-        _attributeRepositoryMock.Setup(x => x.Delete(attributeId));
+        _attributeRepositoryMock.Setup(x => x.Delete(attribute));
 
         // Act
         _attributeService.DeleteAttribute(attributeId);
 
         // Assert
-        _attributeRepositoryMock.Verify(x => x.Delete(attributeId), Times.Once);
+        _attributeRepositoryMock.Verify(x => x.Delete(attribute), Times.Once);
     }
 
     [TestMethod]
@@ -158,9 +158,7 @@ public class AttributeServiceTest
         // Arrange
         var attributeId = 1;
 
-        _attributeRepositoryMock.Setup(x => x.Delete(attributeId));
-
-        _attributeRepositoryMock.Setup(x => x.Exists(attributeId)).Returns(false);
+        _attributeRepositoryMock.Setup(x => x.GetById(attributeId)).Returns((SimulatedAttribute?)null);
 
         // Act
         Action act = () => _attributeService.DeleteAttribute(attributeId);
@@ -179,7 +177,7 @@ public class AttributeServiceTest
         classEntity.Attributes.Add(attribute);
         var classTwo = new Class("ClaseDos", false, false, classEntity);
 
-        _attributeRepositoryMock.Setup(x => x.Exists(attributeId)).Returns(true);
+        _attributeRepositoryMock.Setup(x => x.GetById(attributeId)).Returns(attribute);
         _classRepositoryMock.Setup(x => x.GetByAttributeId(attributeId)).Returns(classEntity);
         _classRepositoryMock.Setup(x => x.IsBeingUsed(classEntity.Id)).Returns(true);
 
