@@ -79,7 +79,7 @@ public class ClassRepositoryTest
         result.Id.Should().Be(classToAdd.Id);
         result.Name.Should().Be(classToAdd.Name);
     }
-    
+
     [TestMethod]
     public void GetById_ShouldReturnClass_WhenClassExists()
     {
@@ -102,5 +102,40 @@ public class ClassRepositoryTest
         result.Should().NotBeNull();
         result.Id.Should().Be(classToAdd.Id);
         result.Name.Should().Be(classToAdd.Name);
+    }
+
+    [TestMethod]
+    public void GetAll_ShouldReturnAllClasses()
+    {
+        // Arrange
+        var simulatedType = new SimulatedType("TestType");
+        
+        var class1 = new Class(
+            name: "TestClass1",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null
+        );
+        var class2 = new Class(
+            name: "TestClass2",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null
+        );
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(simulatedType);
+        otherContext.SimulatedTypes.Add(class1);
+        otherContext.SimulatedTypes.Add(class2);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _classRepository.GetAll();
+
+        // Assert
+        result.Should().HaveCount(2);
+        result.Should().ContainSingle(c => c.Name == class1.Name);
+        result.Should().ContainSingle(c => c.Name == class2.Name);
+        result.Should().NotContain(c => c.Name == simulatedType.Name);
     }
 }
