@@ -4,18 +4,12 @@ using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.DataAccess.Repositories;
 
-public class ClassRepository : IClassRepository
+public class ClassRepository(DbContext context) : IClassRepository
 {
-    private readonly DbContext _context;
-    
-    public ClassRepository(DbContext context)
-    {
-        _context = context;
-    }
-    
     public void Add(Class simulatedClass)
     {
-        throw new NotImplementedException();
+        context.Add(simulatedClass);
+        context.SaveChanges();
     }
 
     public bool Exists(string name)
