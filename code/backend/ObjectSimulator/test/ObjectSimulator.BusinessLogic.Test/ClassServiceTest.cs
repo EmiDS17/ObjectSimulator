@@ -89,6 +89,31 @@ public class ClassServiceTest
         _classService.DeleteClass(className);
         _classRepositoryMock.Verify(x => x.Delete(It.IsAny<int>()), Times.Once);
     }
+    
+    [TestMethod]
+    
+    public void DeleteClass_ShouldThrowException_WhenClassIsBeingUsed()
+    {
+        // Arrange
+        var className = "Clase";
+        var Class = new Class
+        {
+            Id = 1,
+            Name = className,
+            IsAbstract = false,
+            IsSealed = false,
+            BaseClass = null
+        };
+        
+        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns(Class);
+        _classRepositoryMock.Setup(x => x.IsBeingUsed("Clase")).Returns(true);
+        
+        // Act
+        Action act = () => _classService.DeleteClass(className);
+
+        // Assert
+        act.Should().Throw<Exception>().WithMessage("Cannot delete a class that is being used by other class.");
+    }
 
     #endregion
 

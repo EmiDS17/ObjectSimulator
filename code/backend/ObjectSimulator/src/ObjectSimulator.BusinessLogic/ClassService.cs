@@ -72,6 +72,10 @@ public class ClassService : IClassService
         var classToDelete = _classRepository.GetByName(name).Id;
         if (classToDelete != null)
         {
+            if (_classRepository.IsBeingUsed(name))
+            {
+                throw new Exception("Cannot delete a class that is being used by other class.");
+            }
             _classRepository.Delete(classToDelete);
         }
     }
