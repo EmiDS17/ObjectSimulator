@@ -16,8 +16,11 @@ public class ClassRepository(DbContext context) : IClassRepository
     {
         var isBaseClass = context.Set<Class>()
             .Any(c => c.BaseClass != null && c.BaseClass.Id == id);
+        
+        var isAttributeType = context.Set<SimulatedAttribute>()
+            .Any( a => a.SimulatedTypeId == id);
 
-        return isBaseClass;
+        return isBaseClass || isAttributeType;
     }
 
     public Class? GetByName(string name)
