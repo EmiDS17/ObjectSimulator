@@ -79,4 +79,28 @@ public class ClassRepositoryTest
         result.Id.Should().Be(classToAdd.Id);
         result.Name.Should().Be(classToAdd.Name);
     }
+    
+    [TestMethod]
+    public void GetById_ShouldReturnClass_WhenClassExists()
+    {
+        // Arrange
+        var classToAdd = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null
+        );
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(classToAdd);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _classRepository.GetById(classToAdd.Id);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.Id.Should().Be(classToAdd.Id);
+        result.Name.Should().Be(classToAdd.Name);
+    }
 }
