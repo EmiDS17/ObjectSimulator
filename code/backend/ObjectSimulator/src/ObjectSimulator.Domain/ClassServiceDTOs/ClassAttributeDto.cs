@@ -1,6 +1,4 @@
-using ObjectSimulator.Domain.Entities;
-
-namespace ObjectSimulator.BusinessLogic.Abstractions.DTOS;
+namespace ObjectSimulator.Domain.ClassServiceDTOs;
 
 public record ClassAttributeDto
 {
@@ -8,13 +6,12 @@ public record ClassAttributeDto
     public string Name { get; set; } = null!;
     public string SimulatedType { get; set; } = null!;
     public int AccessType { get; set; } = default!;
-    
-    public ClassAttributeDto(string name, string simulatedType, int accessType, int id = default!) 
+
+    public ClassAttributeDto(string name, string simulatedType, int accessType, int id = default!)
     {
         Id = id;
         Name = name;
         SimulatedType = simulatedType;
         AccessType = accessType;
     }
-    
 }

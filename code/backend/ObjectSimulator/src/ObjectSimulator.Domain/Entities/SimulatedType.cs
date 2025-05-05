@@ -16,6 +16,7 @@ public class SimulatedType(string name)
     {
         CheckForDuplicateMethod(method);
 
+        method.DeclaringType = this;
         Methods.Add(method);
     }
 

@@ -20,7 +20,7 @@ public class MethodService(
 
         Access accessType = GetAccessType(args.AccessTypeName);
 
-        var method = new CompositeMethod(args.MethodName, args.IsAbstract, args.IsSealed, returnType, accessType);
+        var method = new CompositeMethod(args.MethodName, args.IsAbstract, args.IsSealed, null, returnType, accessType);
         classEntity.AddMethod(method);
 
         AddParametersToMethod(method, args.Parameters);
@@ -258,7 +258,8 @@ public class MethodService(
         methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd);
     }
 
-    private void ValidateAndAddInnerMethodCalls(List<AddInnerMethodCallArgs> args, Class classEntity, CompositeMethod method)
+    private void ValidateAndAddInnerMethodCalls(List<AddInnerMethodCallArgs> args, Class classEntity,
+        CompositeMethod method)
     {
         foreach(var innerMethodCall in args)
         {

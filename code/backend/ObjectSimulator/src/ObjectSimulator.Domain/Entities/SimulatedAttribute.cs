@@ -13,8 +13,10 @@ public class SimulatedAttribute() : IEquatable<SimulatedAttribute>
     public string Name { get; set; } = null!;
 
     public virtual SimulatedType SimulatedType { get; set; } = null!;
+    public int SimulatedTypeId { get; set; }
 
     public virtual Access AccessType { get; set; } = null!;
+    public int AccessTypeId { get; set; }
 
     public SimulatedAttribute(string name, SimulatedType simulatedType, Access accessType) : this()
     {
