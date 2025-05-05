@@ -1,4 +1,4 @@
-using ObjectSimulator.BusinessLogic.Abstractions.DTOS;
+using ObjectSimulator.Domain.ClassServiceDTOs;
 
 namespace ObjectSimulator.BusinessLogic.Abstractions;
 
