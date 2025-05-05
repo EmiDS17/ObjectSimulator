@@ -60,7 +60,11 @@ public class AttributeService : IAttributeService
         {
             throw new NullReferenceException("Attribute not found.");
         }
-
+        var clase =_classRepository.GetByAttributeId(attributeId);
+        if(_classRepository.IsBeingUsed(clase.Name))
+        {
+            throw new Exception("Cannot delete an attribute if its class is being used.");
+        }
         
         _attributeRepository.Delete(attributeId);
     }

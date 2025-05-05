@@ -173,13 +173,16 @@ public class AttributeServiceTest
         classEntity.Attributes.Add(attribute);
         var classTwo = new Class("ClaseDos", false, false, classEntity);
         
+        _attributeRepositoryMock.Setup(x => x.Exists(attributeId)).Returns(true);
+        _classRepositoryMock.Setup(x => x.GetByAttributeId(attributeId)).Returns(classEntity);
+        _classRepositoryMock.Setup(x => x.IsBeingUsed(classEntity.Name)).Returns(true);
         
         
         // Act
         Action act = () => _attributeService.DeleteAttribute(attributeId);
 
         // Assert
-        act.Should().Throw<Exception>().WithMessage("Cannot delete an attribute if its class is being used by another class.");
+        act.Should().Throw<Exception>().WithMessage("Cannot delete an attribute if its class is being used.");
     }
     
     #endregion
