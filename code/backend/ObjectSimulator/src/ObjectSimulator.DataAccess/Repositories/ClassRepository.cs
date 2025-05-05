@@ -14,7 +14,8 @@ public class ClassRepository(DbContext context) : IClassRepository
 
     public bool IsBeingUsed(int id)
     {
-        throw new NotImplementedException();
+        return context.Set<Class>()
+            .Any(c => c.BaseClass != null && c.BaseClass.Id == id);
     }
 
     public Class? GetByName(string name)
