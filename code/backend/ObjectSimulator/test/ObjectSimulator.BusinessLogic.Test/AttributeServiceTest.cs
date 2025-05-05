@@ -1,3 +1,4 @@
+using System.Data;
 using FluentAssertions;
 using Moq;
 using ObjectSimulator.BusinessLogic.Abstractions.DTOS;
@@ -84,7 +85,28 @@ public class AttributeServiceTest
         // Assert
         act.Should().Throw<NullReferenceException>().WithMessage("Access type not found.");
     }
+    
+    [TestMethod]
+    public void CreateAttribute_ShouldThrowException_WhenAttributeNameEmpty()
+    {
+        // Arrange
+        var className = "Clase";
+        var attribute = new ClassAttributeDto("", "string", 0);
+        var clase = new Class(className, false, false, null);
+
+        _classRepositoryMock.Setup(x => x.GetByName(className)).Returns(clase);
+        _classRepositoryMock.Setup(x => x.Update(clase));
+        _classRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null));
+        _accessTypeRepositoryMock.Setup(x => x.GetAccessType(It.IsAny<int>())).Returns(new Access("Public"));
+
+        // Act
+        Action act = () => _attributeService.CreateAttribute(className, attribute);
+
+        // Assert
+        act.Should().Throw<ArgumentException>().WithMessage("Name cannot be null or empty");
+    }
 
     #endregion
+    
     
 }
