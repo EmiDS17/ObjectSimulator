@@ -249,6 +249,23 @@ public class AttributeServiceTest
         act.Should().Throw<Exception>().WithMessage("Cannot modify an attribute if its class is being used.");
     }
     
+    [TestMethod]
+    public void ModifyAttribute_ShouldThrowException_WhenClassNotFound()
+    {
+        // Arrange
+        var attribute = new ClassAttributeDto("atributo", "string", 0, 0);
+        var attributeEntity = new SimulatedAttribute("oldatributo", new SimulatedType("string"), new Access("Public"));
+        
+        _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity);
+        _classRepositoryMock.Setup(x => x.GetByName("string")).Returns((Class?)null);
+        
+        // Act
+        Action act = () => _attributeService.ModifyAttribute(attribute);
+
+        // Assert
+        act.Should().Throw<NullReferenceException>().WithMessage("Class not found.");
+    }
+    
     
     #endregion
     
