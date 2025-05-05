@@ -12,26 +12,26 @@ public class AccessTypeRepositoryTest
 {
     private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
     private IAccessTypeRepository _accessTypeRepository = null!;
-    
+
     [TestInitialize]
     public void Setup()
     {
         _accessTypeRepository = new AccessTypeRepository(_context);
         _context.Database.EnsureCreated();
     }
-    
+
     [TestCleanup]
     public void Cleanup()
     {
         _context.Database.EnsureDeleted();
     }
-    
+
     [TestMethod]
     public void GetAccessByName_ShouldReturnAccess_WhenAccessExists()
     {
         // Arrange
         var access = new Access("public");
-        
+
         var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.Accesses.Add(access);
         otherContext.SaveChanges();
@@ -43,13 +43,13 @@ public class AccessTypeRepositoryTest
         result.Should().NotBeNull();
         result.Name.Should().Be(access.Name);
     }
-    
+
     [TestMethod]
     public void GetAccessById_ShouldReturnAccess_WhenAccessExists()
     {
         // Arrange
         var access = new Access("public");
-        
+
         var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.Accesses.Add(access);
         otherContext.SaveChanges();

@@ -225,7 +225,7 @@ public class ClassRepositoryTest
         result.Attributes.Should().ContainSingle(a => a.Name == simulatedAttribute.Name);
         result.Methods.Should().ContainSingle(m => m.Id == method.Id);
     }
-    
+
     [TestMethod]
     public void IsBeingUsed_ShouldReturnTrue_WhenClassIsBaseClass()
     {
@@ -255,7 +255,7 @@ public class ClassRepositoryTest
         // Assert
         result.Should().BeTrue();
     }
-    
+
     [TestMethod]
     public void IsBeingUsed_ShouldReturnTRue_WhenClassIsAttributeType()
     {
@@ -283,7 +283,7 @@ public class ClassRepositoryTest
         // Assert
         result.Should().BeTrue();
     }
-    
+
     [TestMethod]
     public void IsBeingUsed_ShouldReturnTrue_WhenClassIsParameterType()
     {
@@ -317,7 +317,7 @@ public class ClassRepositoryTest
         // Assert
         result.Should().BeTrue();
     }
-    
+
     [TestMethod]
     public void IsBeingUsed_ShouldReturnTrue_WhenClassIsLocalVariableType()
     {
@@ -362,7 +362,7 @@ public class ClassRepositoryTest
             isSealed: false,
             baseClass: null
         );
-        
+
         var otherClass = new Class(
             name: "OtherClass",
             isAbstract: false,
@@ -378,7 +378,7 @@ public class ClassRepositoryTest
             returnSimulatedType: classToAdd,
             accessType: new Access("public")
         );
-        
+
         otherClass.Methods.Add(method);
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -392,7 +392,7 @@ public class ClassRepositoryTest
         // Assert
         result.Should().BeTrue();
     }
-    
+
     [TestMethod]
     public void IsBeingUsed_ShouldReturnTrue_WhenClassIsUsedInInnerMethodCall()
     {
@@ -403,7 +403,7 @@ public class ClassRepositoryTest
             isSealed: false,
             baseClass: null
         );
-        
+
         var otherClass = new Class(
             name: "OtherClass",
             isAbstract: false,
@@ -419,7 +419,7 @@ public class ClassRepositoryTest
             returnSimulatedType: otherClass,
             accessType: new Access("public")
         );
-        
+
         otherClass.Methods.Add(method);
 
         var innerMethod = new CompositeMethod(
