@@ -88,10 +88,10 @@ public class ClassService(
 
         if(classRepository.IsBeingUsed(id))
         {
-            throw new Exception("Cannot delete a class that is being used by other class.");
+            throw new InvalidOperationException("Cannot delete a class that is being used by other class.");
         }
 
-        classRepository.Delete(classToDelete.Id);
+        classRepository.Delete(classToDelete);
     }
 
     public void ModifyClass(int id, ClassDataDto newData)

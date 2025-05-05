@@ -10,5 +10,5 @@ public interface IClassRepository
     public Class? GetById(int id);
     public List<Class> GetAll();
     public void Update(Class simulatedClass);
-    public void Delete(int id);
+    public void Delete(Class simulatedClass);
 }

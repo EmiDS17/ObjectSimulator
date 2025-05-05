@@ -43,7 +43,7 @@ public class ClassRepository(DbContext context) : IClassRepository
         throw new NotImplementedException();
     }
 
-    public void Delete(int id)
+    public void Delete(Class simulatedClass)
     {
         throw new NotImplementedException();
     }

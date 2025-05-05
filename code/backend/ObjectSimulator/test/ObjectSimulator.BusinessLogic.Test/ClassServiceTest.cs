@@ -106,14 +106,14 @@ public class ClassServiceTest
             BaseClass = null
         };
 
+        _classRepositoryMock.Setup(x => x.Delete(It.IsAny<Class>()));
+        _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
 
         // Act
+        _classService.DeleteClass(Class.Id);
 
         // Assert
-        _classRepositoryMock.Setup(x => x.Delete(It.IsAny<int>()));
-        _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
-        _classService.DeleteClass(Class.Id);
-        _classRepositoryMock.Verify(x => x.Delete(It.IsAny<int>()), Times.Once);
+        _classRepositoryMock.Verify(x => x.Delete(It.IsAny<Class>()), Times.Once);
     }
 
     [TestMethod]
@@ -137,7 +137,8 @@ public class ClassServiceTest
         Action act = () => _classService.DeleteClass(Class.Id);
 
         // Assert
-        act.Should().Throw<Exception>().WithMessage("Cannot delete a class that is being used by other class.");
+        act.Should().Throw<InvalidOperationException>()
+            .WithMessage("Cannot delete a class that is being used by other class.");
     }
 
     [TestMethod]
