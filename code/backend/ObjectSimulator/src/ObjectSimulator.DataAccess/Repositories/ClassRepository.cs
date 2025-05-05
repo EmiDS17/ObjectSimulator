@@ -12,17 +12,7 @@ public class ClassRepository(DbContext context) : IClassRepository
         context.SaveChanges();
     }
 
-    public bool Exists(string name)
-    {
-        throw new NotImplementedException();
-    }
-
-    public bool IsFather(string name)
-    {
-        throw new NotImplementedException();
-    }
-
-    public bool IsBeingUsed(string name)
+    public bool IsBeingUsed(int id)
     {
         throw new NotImplementedException();
     }

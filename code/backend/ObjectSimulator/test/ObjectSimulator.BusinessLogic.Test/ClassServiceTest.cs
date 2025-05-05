@@ -114,8 +114,8 @@ public class ClassServiceTest
 
         // Assert
         _classRepositoryMock.Setup(x => x.Delete(It.IsAny<int>()));
-        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns(Class);
-        _classService.DeleteClass(className);
+        _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
+        _classService.DeleteClass(Class.Id);
         _classRepositoryMock.Verify(x => x.Delete(It.IsAny<int>()), Times.Once);
     }
 
@@ -134,11 +134,11 @@ public class ClassServiceTest
             BaseClass = null
         };
 
-        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns(Class);
-        _classRepositoryMock.Setup(x => x.IsBeingUsed("Clase")).Returns(true);
+        _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
+        _classRepositoryMock.Setup(x => x.IsBeingUsed(Class.Id)).Returns(true);
 
         // Act
-        Action act = () => _classService.DeleteClass(className);
+        Action act = () => _classService.DeleteClass(Class.Id);
 
         // Assert
         act.Should().Throw<Exception>().WithMessage("Cannot delete a class that is being used by other class.");
@@ -149,11 +149,11 @@ public class ClassServiceTest
     public void DeleteClass_ShouldThrowException_WhenClassDoesNotExist()
     {
         // Arrange
-        var className = "Clase";
-        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns((Class?)null);
+        var classId = 999;
+        _classRepositoryMock.Setup(x => x.GetById(classId)).Returns((Class?)null);
 
         // Act
-        Action act = () => _classService.DeleteClass(className);
+        Action act = () => _classService.DeleteClass(classId);
 
         // Assert
         act.Should().Throw<NullReferenceException>().WithMessage("Class not found.");
@@ -209,7 +209,7 @@ public class ClassServiceTest
         var classData = new ClassDataDto("Clase2", false, false, null);
         _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns(Class);
         _classRepositoryMock.Setup(x => x.Update(It.IsAny<Class>())).Verifiable();
-        _classRepositoryMock.Setup(x => x.IsBeingUsed("Clase")).Returns(true);
+        _classRepositoryMock.Setup(x => x.IsBeingUsed(Class.Id)).Returns(true);
 
         // Act
         Action act = () => _classService.ModifyClass("Clase", classData);
