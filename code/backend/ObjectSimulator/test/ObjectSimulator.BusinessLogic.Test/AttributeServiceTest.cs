@@ -123,7 +123,7 @@ public class AttributeServiceTest
         Action act = () => _attributeService.CreateAttribute(className, attribute);
 
         // Assert
-        act.Should().Throw<NullReferenceException>().WithMessage("Class not found.");
+        act.Should().Throw<NullReferenceException>().WithMessage("Attribute type not found.");
     }
 
     #endregion

@@ -36,7 +36,14 @@ public class AttributeService
             throw new ArgumentException("Attribute name cannot be null or empty.");
         }
         
-        var simulatedAttribute = new SimulatedAttribute(attribute.Name!, _classRepository.GetByName(attribute.SimulatedType), accessType);
+        var simulatedType = _classRepository.GetByName(attribute.SimulatedType);
+        
+        if (simulatedType == null)
+        {
+            throw new NullReferenceException("Attribute type not found.");
+        }
+        
+        var simulatedAttribute = new SimulatedAttribute(attribute.Name!, simulatedType, accessType);
         
         _attributeRepository.Add(simulatedAttribute);
         
