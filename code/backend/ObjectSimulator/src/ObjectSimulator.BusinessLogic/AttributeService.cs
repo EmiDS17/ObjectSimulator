@@ -72,6 +72,7 @@ public class AttributeService : IAttributeService
     public void ModifyAttribute(ClassAttributeDto attribute)
     {
         var oldAttribute =_attributeRepository.GetById(attribute.Id);
+        
         oldAttribute.Name = attribute.Name;
         var newSimulatedType = _classRepository.GetByName(attribute.SimulatedType);
         var newAccessType = _accessTypeRepository.GetAccessType(attribute.AccessType);

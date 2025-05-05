@@ -210,6 +210,23 @@ public class AttributeServiceTest
         attributeEntity.Name.Should().Be("atributo");
     }
     
+    [TestMethod]
+    
+    public void ModifyAttribute_ShouldThrowException_WhenAttributeNotFound()
+    {
+        // Arrange
+        var attribute = new ClassAttributeDto("atributo", "string", 0, 0);
+        var classEntity = new Class("Clase", false, false, null);
+        
+        _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns((SimulatedAttribute?)null);
+        
+        // Act
+        Action act = () => _attributeService.ModifyAttribute(attribute);
+
+        // Assert
+        act.Should().Throw<NullReferenceException>().WithMessage("Attribute not found.");
+    }
+    
     
     #endregion
     
