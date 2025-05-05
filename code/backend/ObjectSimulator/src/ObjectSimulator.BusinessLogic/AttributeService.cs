@@ -26,6 +26,10 @@ public class AttributeService
         }
 
         var accessType = _accessTypeRepository.GetAccessType(attribute.AccessType);
+        if (accessType == null)
+        {
+            throw new NullReferenceException("Access type not found.");
+        }
         
         var simulatedAttribute = new SimulatedAttribute(attribute.Name!, _classRepository.GetByName(attribute.SimulatedType), accessType);
         
