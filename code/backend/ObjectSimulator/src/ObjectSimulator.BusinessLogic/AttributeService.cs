@@ -71,7 +71,14 @@ public class AttributeService : IAttributeService
     
     public void ModifyAttribute(ClassAttributeDto attribute)
     {
-        throw new NotImplementedException();
+        var oldAttribute =_attributeRepository.GetById(attribute.Id);
+        oldAttribute.Name = attribute.Name;
+        var newSimulatedType = _classRepository.GetByName(attribute.SimulatedType);
+        var newAccessType = _accessTypeRepository.GetAccessType(attribute.AccessType);
+        oldAttribute.SimulatedType = newSimulatedType;
+        oldAttribute.AccessType = newAccessType;
+        
+        _attributeRepository.Update(oldAttribute);
     }
     
 }
