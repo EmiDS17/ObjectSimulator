@@ -1,0 +1,52 @@
+using FluentAssertions;
+using Moq;
+using ObjectSimulator.BusinessLogic.Abstractions.DTOS;
+using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.Domain.Entities;
+
+namespace ObjectSimulator.BusinessLogic.Test;
+
+[TestClass]
+public class AttributeServiceTest
+{
+    private  Mock<IAttributeRepository> _attributeRepositoryMock = null!;
+    private  Mock<IClassRepository> _classRepositoryMock = null!;
+    private  Mock<IAccessTypeRepository> _accessTypeRepositoryMock = null!;
+    private AttributeService _attributeService = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _attributeRepositoryMock = new Mock<IAttributeRepository>();
+        _classRepositoryMock = new Mock<IClassRepository>();
+        _accessTypeRepositoryMock = new Mock<IAccessTypeRepository>();
+        _attributeService = new AttributeService(_attributeRepositoryMock.Object, _classRepositoryMock.Object, _accessTypeRepositoryMock.Object);
+    }
+
+    #region CreateAttribute
+
+    [TestMethod]
+    public void CreateAttribute_ShouldWork_WithCorrectCall()
+    {
+        // Arrange
+        var className = "Clase";
+        var attribute = new ClassAttributeDto("atributo", "string", 0);
+        var clase = new Class(className, false, false, null);
+
+        _classRepositoryMock.Setup(x => x.GetByName(It.IsAny<string>())).Returns(clase);
+        _accessTypeRepositoryMock.Setup(x => x.GetAccessType(It.IsAny<int>())).Returns(new Access("Public"));
+
+        // Act
+        _attributeService.CreateAttribute(className, attribute);
+
+        // Assert
+        _attributeRepositoryMock.Verify(x => x.Add(It.IsAny<SimulatedAttribute>()), Times.Once);
+        clase.Attributes[0].Name.Should().Be("atributo");
+        clase.Attributes[0].SimulatedType.Name.Should().Be("string");
+        clase.Attributes[0].AccessType.Name.Should().Be("Public");
+    }
+    
+
+    #endregion
+    
+}
