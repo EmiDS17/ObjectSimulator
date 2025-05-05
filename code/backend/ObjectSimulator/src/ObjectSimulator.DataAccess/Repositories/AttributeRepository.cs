@@ -20,7 +20,8 @@ public class AttributeRepository : IAttributeRepository
 
     public void Add(SimulatedAttribute attribute)
     {
-        throw new NotImplementedException();
+        _context.Add(attribute);
+        _context.SaveChanges();
     }
 
     public void Delete(int attributeId)
