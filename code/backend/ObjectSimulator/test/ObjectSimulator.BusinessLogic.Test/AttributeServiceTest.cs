@@ -187,5 +187,30 @@ public class AttributeServiceTest
     
     #endregion
     
+    #region ModifyAttribute
+    
+    [TestMethod]
+    public void ModifyAttribute_ShouldWork_WithCorrectCall()
+    {
+        // Arrange
+        var attribute = new ClassAttributeDto("atributo", "string", 0, 0);
+        var classEntity = new Class("Clase", false, false, null);
+        var attributeEntity = new SimulatedAttribute("atributo", new SimulatedType("string"), new Access("Public"));
+        
+        _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity);
+        _classRepositoryMock.Setup(x => x.GetByName(classEntity.Name)).Returns(classEntity);
+        _classRepositoryMock.Setup(x => x.IsBeingUsed(classEntity.Name)).Returns(false);
+        _attributeRepositoryMock.Setup(x => x.Update(attributeEntity));
+        
+        // Act
+        Action act = () => _attributeService.ModifyAttribute(attribute);
+
+        // Assert
+        act.Should().NotThrow();
+    }
+    
+    
+    #endregion
+    
     
 }
