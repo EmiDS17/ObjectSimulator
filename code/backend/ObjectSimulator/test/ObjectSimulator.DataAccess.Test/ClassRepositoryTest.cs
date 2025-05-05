@@ -351,6 +351,47 @@ public class ClassRepositoryTest
         // Assert
         result.Should().BeTrue();
     }
+
+    [TestMethod]
+    public void IsBeingUsed_ShouldReturnTrue_WhenClassIsReturnType()
+    {
+        // Arrange
+        var classToAdd = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null
+        );
+        
+        var otherClass = new Class(
+            name: "OtherClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null
+        );
+
+        var method = new CompositeMethod(
+            name: "TestMethod",
+            isAbstract: false,
+            isSealed: false,
+            declaringSimulatedType: otherClass,
+            returnSimulatedType: classToAdd,
+            accessType: new Access("public")
+        );
+        
+        otherClass.Methods.Add(method);
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(classToAdd);
+        otherContext.SimulatedTypes.Add(otherClass);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _classRepository.IsBeingUsed(classToAdd.Id);
+
+        // Assert
+        result.Should().BeTrue();
+    }
     
     [TestMethod]
     public void IsBeingUsed_ShouldReturnTrue_WhenClassIsUsedInInnerMethodCall()
