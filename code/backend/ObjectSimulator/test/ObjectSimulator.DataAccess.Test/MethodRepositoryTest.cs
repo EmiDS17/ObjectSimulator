@@ -36,11 +36,11 @@ public class MethodRepositoryTest
         var declaringType = new Class("SimulatedType", false, false, null);
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
-        
+
         otherContext.SimulatedTypes.AddRange(returnType, paramType, declaringType);
         otherContext.Accesses.Add(accessType);
         otherContext.SaveChanges();
-        
+
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
@@ -52,7 +52,7 @@ public class MethodRepositoryTest
             localVariables: [],
             innerMethods: []
         );
-        
+
         otherContext.Methods.Add(method);
         otherContext.SaveChanges();
 
@@ -78,7 +78,7 @@ public class MethodRepositoryTest
         result.LocalVariables.Should().BeEmpty();
         result.InnerMethods.Should().BeEmpty();
     }
-    
+
     [TestMethod]
     public void Update_ShouldUpdateMethod_WhenMethodExists()
     {
@@ -89,26 +89,27 @@ public class MethodRepositoryTest
         var variableType = new Class("VariableType", false, false, null);
         var innerMethodType = new Class("InnerMethodType", false, false, null);
         var accessType = new Access("public");
-        
+
         var otherContext = DbContextBuilder.BuildTestDbContext();
-        
-        otherContext.SimulatedTypes.AddRange(returnType, paramType, declaringType, variableType, innerMethodType);;
+
+        otherContext.SimulatedTypes.AddRange(returnType, paramType, declaringType, variableType, innerMethodType);
+        ;
         otherContext.Accesses.Add(accessType);
         otherContext.SaveChanges();
-        
+
         var parameter = new Parameter(
             name: "param",
             simulatedType: paramType
         );
-        
+
         var localVariable = new LocalVariable(
             name: "localVar",
             simulatedType: variableType
         );
-        
+
         otherContext.Parameters.Add(parameter);
         otherContext.LocalVariables.Add(localVariable);
-        
+
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
@@ -120,7 +121,7 @@ public class MethodRepositoryTest
             localVariables: [],
             innerMethods: []
         );
-        
+
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
@@ -132,7 +133,7 @@ public class MethodRepositoryTest
             localVariables: [],
             innerMethods: []
         );
-        
+
         otherContext.Methods.Add(method);
         otherContext.Methods.Add(innerMethod);
         otherContext.SaveChanges();
@@ -146,20 +147,71 @@ public class MethodRepositoryTest
 
         // Assert
         var updatedMethod = otherContext.Methods.First(m => m.Id == method.Id);
-        
+
         updatedMethod.Parameters.Should().HaveCount(1);
         updatedMethod.Parameters[0].Name.Should().Be("param");
         updatedMethod.Parameters[0].SimulatedType.Id.Should().Be(paramType.Id);
         updatedMethod.Parameters[0].SimulatedType.Name.Should().Be("ParamType");
-        
+
         updatedMethod.LocalVariables.Should().HaveCount(1);
         updatedMethod.LocalVariables[0].Name.Should().Be("localVar");
         updatedMethod.LocalVariables[0].SimulatedType.Id.Should().Be(variableType.Id);
         updatedMethod.LocalVariables[0].SimulatedType.Name.Should().Be("VariableType");
-        
+
         updatedMethod.InnerMethods.Should().HaveCount(1);
         updatedMethod.InnerMethods[0].Source.Should().Be("base");
         updatedMethod.InnerMethods[0].InnerMethod.Should().NotBeNull();
         updatedMethod.InnerMethods[0].InnerMethod.Id.Should().Be(innerMethod.Id);
+    }
+
+    [TestMethod]
+    public void CheckIfIsUsed_ShouldReturnTrue_WhenMethodIsUsedInAnotherMethod()
+    {
+        // Arrange
+        var returnType = new Class("ReturnType", false, false, null);
+        var declaringType = new Class("SimulatedType", false, false, null);
+        var accessType = new Access("public");
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+
+        otherContext.SimulatedTypes.AddRange(returnType, declaringType);
+        otherContext.Accesses.Add(accessType);
+        otherContext.SaveChanges();
+
+        var method = new CompositeMethod(
+            name: "TestMethod",
+            isAbstract: false,
+            isSealed: false,
+            declaringSimulatedType: declaringType,
+            returnSimulatedType: returnType,
+            accessType: accessType,
+            parameters: [],
+            localVariables: [],
+            innerMethods: []
+        );
+
+        var innerMethod = new CompositeMethod(
+            name: "InnerMethod",
+            isAbstract: false,
+            isSealed: false,
+            declaringSimulatedType: declaringType,
+            returnSimulatedType: returnType,
+            accessType: accessType,
+            parameters: [],
+            localVariables: [],
+            innerMethods: []
+        );
+
+        method.AddInnerMethod("this", innerMethod);
+
+        otherContext.Methods.Add(method);
+        otherContext.Methods.Add(innerMethod);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _methodRepository.CheckIfIsUsed(innerMethod.Id);
+
+        // Assert
+        result.Should().BeTrue();
     }
 }
