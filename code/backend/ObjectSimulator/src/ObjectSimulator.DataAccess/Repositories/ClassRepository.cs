@@ -33,7 +33,9 @@ public class ClassRepository(DbContext context) : IClassRepository
 
     public List<Class> GetAll()
     {
-        throw new NotImplementedException();
+        return context
+            .Set<Class>()
+            .ToList();
     }
 
     public void Update(Class simulatedClass)
