@@ -33,6 +33,7 @@ public class AttributeRepository : IAttributeRepository
 
     public SimulatedAttribute? GetById(int attributeId)
     {
-        throw new NotImplementedException();
+        return _context.Set<SimulatedAttribute>()
+            .FirstOrDefault(a => a.Id == attributeId);
     }
 }
