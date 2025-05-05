@@ -55,4 +55,29 @@ public class AttributeRepositoryTest
         addedAttribute.AccessType.Should().NotBeNull();
         addedAttribute.AccessType.Name.Should().Be(attribute.AccessType.Name);
     }
+    
+    [TestMethod]
+    public void DeleteAttribute_ShouldRemoveAttributeFromDatabase()
+    {
+        // Arrange
+        var attribute = new SimulatedAttribute(
+            name: "TestAttribute",
+            simulatedType: new SimulatedType("int"),
+            accessType: new Access("public"));
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedAttributes.Add(attribute);
+        otherContext.SaveChanges();
+        
+        // Act
+        _attributeRepository.Delete(attribute);
+        _context.SaveChanges();
+        
+        // Assert
+        using var anotherContext = DbContextBuilder.BuildTestDbContext();
+        
+        var attributes = anotherContext.SimulatedAttributes.ToList();
+
+        attributes.Should().NotContain(a => a.Id == attribute.Id);
+    }
 }
