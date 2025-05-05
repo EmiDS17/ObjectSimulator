@@ -45,6 +45,7 @@ public class ClassRepository(DbContext context) : IClassRepository
 
     public void Delete(Class simulatedClass)
     {
-        throw new NotImplementedException();
+        context.Remove(simulatedClass);
+        context.SaveChanges();
     }
 }
