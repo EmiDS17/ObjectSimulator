@@ -117,4 +117,25 @@ public class AttributeRepositoryTest
         updatedAttribute.AccessType.Should().NotBeNull();
         updatedAttribute.AccessType.Name.Should().Be(newAccessType.Name);
     }
+    
+    [TestMethod]
+    public void GetById_ShouldReturnAttribute_WhenAttributeExists()
+    {
+        // Arrange
+        var attribute = new SimulatedAttribute(
+            name: "TestAttribute",
+            simulatedType: new SimulatedType("int"),
+            accessType: new Access("public"));
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedAttributes.Add(attribute);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _attributeRepository.GetById(attribute.Id);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.Name.Should().Be(attribute.Name);
+    }
 }
