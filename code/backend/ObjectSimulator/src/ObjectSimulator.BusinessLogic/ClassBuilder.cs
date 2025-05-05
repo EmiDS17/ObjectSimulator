@@ -98,12 +98,11 @@ public class ClassBuilder : IClassBuilder
             throw new ArgumentException(nameof(accessType), "Access type cannot be null.");
         }
 
-
-
         var method = new CompositeMethod(
             name: name,
             isAbstract: isAbstract,
             isSealed: isSealed,
+            declaringSimulatedType: null,
             returnSimulatedType: returnSimulatedType,
             accessType: accessType,
             parameters: parameters,
@@ -120,7 +119,7 @@ public class ClassBuilder : IClassBuilder
         {
             throw new NullReferenceException("Class not initialized. Please call setInitialValues first.");
         }
-        return _class;
 
+        return _class;
     }
 }

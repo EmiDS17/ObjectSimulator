@@ -175,6 +175,7 @@ public class ClassBuilderTest
             name: name,
             isAbstract: isAbstract,
             isSealed: isSealed,
+            declaringSimulatedType: null,
             returnSimulatedType: returnType,
             accessType: accessType,
             parameters: [parameter],
@@ -230,8 +231,9 @@ public class ClassBuilderTest
         var isAbstract = false;
         var isSealed = false;
         var accessType = new Access("public");
-        var parameter = new Parameter("param1", null);
-        var localVariable = new LocalVariable("var1", null);
+        var simulatedType = new SimulatedType("int");
+        var parameter = new Parameter("param1", simulatedType);
+        var localVariable = new LocalVariable("var1", simulatedType);
 
         // Act
         var result = () => _classBuilder.addMethod(name, isAbstract, isSealed, null, accessType,
