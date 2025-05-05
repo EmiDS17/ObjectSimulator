@@ -80,7 +80,7 @@ public class ClassServiceTest
             classData.IsSealed,
             null
         ));
-        _accessTypeRepositoryMock.Setup(x => x.GetAccessType(It.IsAny<int>())).Returns(new Access("Public"));
+        _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns(new Access("Public"));
 
         Class retorno = _classService.CreateClass(classData, attributes, methods);
 
