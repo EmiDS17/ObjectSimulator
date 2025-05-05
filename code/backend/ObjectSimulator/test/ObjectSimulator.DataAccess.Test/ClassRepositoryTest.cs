@@ -109,7 +109,7 @@ public class ClassRepositoryTest
     {
         // Arrange
         var simulatedType = new SimulatedType("TestType");
-        
+
         var class1 = new Class(
             name: "TestClass1",
             isAbstract: false,
@@ -137,5 +137,31 @@ public class ClassRepositoryTest
         result.Should().ContainSingle(c => c.Name == class1.Name);
         result.Should().ContainSingle(c => c.Name == class2.Name);
         result.Should().NotContain(c => c.Name == simulatedType.Name);
+    }
+
+    [TestMethod]
+    public void Delete_ShouldDeleteClass()
+    {
+        // Arrange
+        var classToAdd = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null
+        );
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(classToAdd);
+        otherContext.SaveChanges();
+
+        // Act
+        _classRepository.Delete(classToAdd);
+        _context.SaveChanges();
+
+        // Assert
+        using var anotherContext = DbContextBuilder.BuildTestDbContext();
+        var result = anotherContext.SimulatedTypes.ToList();
+        
+        result.Should().NotContain(c => c.Id == classToAdd.Id);
     }
 }
