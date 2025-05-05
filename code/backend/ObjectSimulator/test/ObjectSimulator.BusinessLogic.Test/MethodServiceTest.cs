@@ -14,7 +14,7 @@ public class MethodServiceTest
     private Mock<IClassRepository> _classRepositoryMock = null!;
     private Mock<IMethodRepository> _methodRepositoryMock = null!;
     private Mock<ISimulatedTypeRepository> _simulatedTypeRepositoryMock = null!;
-    private Mock<IAccessRepository> _accessRepositoryMock = null!;
+    private Mock<IAccessTypeRepository> _accessRepositoryMock = null!;
 
     private Class _testClass = null!;
     private Method _testMethod = null!;
@@ -28,7 +28,7 @@ public class MethodServiceTest
         _classRepositoryMock = new Mock<IClassRepository>(MockBehavior.Strict);
         _methodRepositoryMock = new Mock<IMethodRepository>(MockBehavior.Strict);
         _simulatedTypeRepositoryMock = new Mock<ISimulatedTypeRepository>(MockBehavior.Strict);
-        _accessRepositoryMock = new Mock<IAccessRepository>(MockBehavior.Strict);
+        _accessRepositoryMock = new Mock<IAccessTypeRepository>(MockBehavior.Strict);
         _methodService = new MethodService(_classRepositoryMock.Object, _methodRepositoryMock.Object,
             _simulatedTypeRepositoryMock.Object, _accessRepositoryMock.Object);
 

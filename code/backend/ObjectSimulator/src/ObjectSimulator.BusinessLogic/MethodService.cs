@@ -9,7 +9,7 @@ public class MethodService(
     IClassRepository classRepository,
     IMethodRepository methodRepository,
     ISimulatedTypeRepository simulatedTypeRepository,
-    IAccessRepository accessRepository)
+    IAccessTypeRepository accessTypeRepository)
     : IMethodService
 {
     public void AddMethod(int classId, AddMethodArgs args)
@@ -106,7 +106,7 @@ public class MethodService(
 
     private Access GetAccessType(string accessTypeName)
     {
-        var accessType = accessRepository.GetAccessByName(accessTypeName) ??
+        var accessType = accessTypeRepository.GetAccessByName(accessTypeName) ??
                          throw new ArgumentException($"Access type '{accessTypeName}' not found.");
 
         return accessType;
