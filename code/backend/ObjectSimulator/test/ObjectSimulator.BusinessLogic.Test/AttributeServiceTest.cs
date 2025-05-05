@@ -126,6 +126,26 @@ public class AttributeServiceTest
         act.Should().Throw<NullReferenceException>().WithMessage("Attribute type not found.");
     }
 
+
+    #endregion
+    
+    #region DeleteAttribute
+    [TestMethod]
+    public void DeleteAttribute_ShouldWork_WithCorrectCall()
+    {
+        // Arrange
+        var attributeId = 1;
+        var attribute = new SimulatedAttribute("atributo", new Class("string", false, false, null), new Access("Public"));
+
+        _attributeRepositoryMock.Setup(x => x.Delete(attributeId));
+
+        // Act
+        _attributeService.DeleteAttribute(attributeId);
+
+        // Assert
+        _attributeRepositoryMock.Verify(x => x.Delete(attributeId), Times.Once);
+    }
+    
     #endregion
     
     

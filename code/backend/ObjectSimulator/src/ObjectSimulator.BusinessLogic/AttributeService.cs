@@ -1,10 +1,11 @@
+using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.BusinessLogic.Abstractions.DTOS;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.BusinessLogic;
 
-public class AttributeService
+public class AttributeService : IAttributeService
 {
     private readonly IAttributeRepository _attributeRepository;
     private readonly IClassRepository _classRepository;
@@ -52,4 +53,15 @@ public class AttributeService
         _classRepository.Update(clase);
         
     }
+    
+    public void DeleteAttribute(int attributeId)
+    {
+        throw new NotImplementedException();
+    }
+    
+    public void ModifyAttribute(ClassAttributeDto attribute)
+    {
+        throw new NotImplementedException();
+    }
+    
 }
