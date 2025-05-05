@@ -47,7 +47,23 @@ public class AttributeServiceTest
         clase.Attributes[0].SimulatedType.Name.Should().Be("string");
         clase.Attributes[0].AccessType.Name.Should().Be("Public");
     }
+
     
+    [TestMethod]
+    public void CreateAttribute_ShouldThrowException_WhenClassNotFound()
+    {
+        // Arrange
+        var className = "Clase";
+        var attribute = new ClassAttributeDto("atributo", "string", 0);
+
+        _classRepositoryMock.Setup(x => x.GetByName(className)).Returns((Class?)null);
+
+        // Act
+        Action act = () => _attributeService.CreateAttribute(className, attribute);
+
+        // Assert
+        act.Should().Throw<NullReferenceException>().WithMessage("Class not found.");
+    }
 
     #endregion
     
