@@ -56,6 +56,10 @@ public class AttributeService : IAttributeService
     
     public void DeleteAttribute(int attributeId)
     {
+        if(!_attributeRepository.Exists(attributeId))
+        {
+            throw new NullReferenceException("Attribute not found.");
+        }
         _attributeRepository.Delete(attributeId);
     }
     

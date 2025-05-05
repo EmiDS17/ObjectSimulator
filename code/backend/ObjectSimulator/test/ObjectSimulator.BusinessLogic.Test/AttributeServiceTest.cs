@@ -154,11 +154,13 @@ public class AttributeServiceTest
 
         _attributeRepositoryMock.Setup(x => x.Delete(attributeId));
 
+        _attributeRepositoryMock.Setup(x => x.Exists(attributeId)).Returns(false);
+        
         // Act
         Action act = () => _attributeService.DeleteAttribute(attributeId);
 
         // Assert
-        act.Should().Throw<DataException>().WithMessage("Attribute not found.");
+        act.Should().Throw<NullReferenceException>().WithMessage("Attribute not found.");
     }
     
     #endregion
