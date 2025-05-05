@@ -5,7 +5,7 @@ public record ClassDto(
     string Name,
     bool IsAbstract,
     bool IsSealed,
-    SimulatedTypeDto? BaseClass,
+    ClassDto? BaseClass,
     List<AttributeDto> Attributes,
     List<MethodDto> Methods
-);
+) : SimulatedTypeDto(Id, Name);

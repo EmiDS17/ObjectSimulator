@@ -1,8 +1,9 @@
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
-using ObjectSimulator.Domain.ClassServiceDTOs;
 using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
 using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.BusinessLogic;
 
@@ -15,12 +16,12 @@ public class ClassService(IClassRepository classRepository, IClassBuilder classB
 
         classBuilder.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, null);
 
-        foreach(var attribute in attributes)
+        foreach(ClassAttributeDto attribute in attributes)
         {
             classBuilder.AddAttribute(attribute.Name!, classRepository.GetByName(attribute.SimulatedType), accessTypeRepository.GetAccessType(attribute.AccessType));
         }
 
-        foreach(var method in methods)
+        foreach(ClassMethodDto method in methods)
         {
             var parameters = method.Parameters
                 .Select(parameterDto => new Parameter
@@ -46,55 +47,56 @@ public class ClassService(IClassRepository classRepository, IClassBuilder classB
             classBuilder.AddMethod(method.Name!, method.IsAbstract, method.IsSealed, classRepository.GetByName(method.SimulatedType), accessTypeRepository.GetAccessType(method.AccessType), parameters, localVariables, innerMethodLinks);
         }
 
-        var retorno = classBuilder.GetClass();
+        Class retorno = classBuilder.GetClass();
 
         classRepository.Add(retorno);
 
         return retorno;
 
     }
-    public ClassListDto GetAllClasses()
+
+    public ClassListDto GetAll()
     {
-        var classes = classRepository.GetAll();
+        List<Class> classes = classRepository.GetAll();
 
         var classDtos = classes.Select(c => new ClassBasicInfoDto { ClassId = c.Id, ClassName = c.Name }).ToList();
 
         return new ClassListDto(classDtos);
     }
 
-    public ClassDto GetClass(int classId)
+    public ClassDto Get(int classId)
     {
-        var classEntity = classRepository.GetById(classId);
+        Class? classEntity = classRepository.GetById(classId);
         if(classEntity == null)
         {
-            throw new ArgumentException($"Class with ID {classId} not found.");
+            throw new ResourceNotFoundException($"Class with ID {classId} not found.");
         }
 
-        var classDto = Class.ToDto(classEntity);
+        ClassDto classDto = Class.ToDto(classEntity);
 
         return classDto;
     }
 
     public void DeleteClass(string name)
     {
-        var classToDelete = classRepository.GetByName(name);
+        Class classToDelete = classRepository.GetByName(name);
         if(classToDelete != null)
         {
             if(classRepository.IsBeingUsed(name))
             {
-                throw new Exception("Cannot delete a class that is being used by other class.");
+                throw new BusinessException("Cannot delete a class that is being used by other class.");
             }
             classRepository.Delete(classToDelete.Id);
         }
         else
         {
-            throw new NullReferenceException("Class not found.");
+            throw new ResourceNotFoundException("Class not found.");
         }
     }
 
     public void ModifyClass(string name, ClassDataDto newData)
     {
-        var Class = classRepository.GetByName(name);
+        Class? Class = classRepository.GetByName(name);
 
         if(Class != null && !classRepository.IsBeingUsed(Class.Name))
         {
@@ -107,11 +109,14 @@ public class ClassService(IClassRepository classRepository, IClassBuilder classB
         }
         else if(Class == null)
         {
-            throw new NullReferenceException("Class not found.");
+            throw new ResourceNotFoundException("Class not found.");
         }
         else
         {
-            throw new Exception("Cannot modify a class that is being use by other class.");
+            throw new BusinessException("Cannot modify a class that is being use by other class.");
+
+        }
+    }
 
         }
     }

@@ -1,11 +1,13 @@
-using ObjectSimulator.Domain.ClassServiceDTOs;
 using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
 using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.BusinessLogic.Abstractions;
 
 public interface IClassService
 {
+    public ClassDto CreateClass(ClassDto classDto);
+
     public Class CreateClass(
         ClassDataDto classData,
         List<ClassAttributeDto> attributes,
@@ -19,7 +21,7 @@ public interface IClassService
         ClassDataDto newData
     );
 
-    public ClassListDto GetAllClasses();
+    public ClassListDto GetAll();
 
-    public ClassDto GetClass(int classId);
+    public ClassDto Get(int classId);
 }

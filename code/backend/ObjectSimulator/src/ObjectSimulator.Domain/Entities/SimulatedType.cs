@@ -1,9 +1,10 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Interfaces;
 
 namespace ObjectSimulator.Domain.Entities;
 
-public class SimulatedType(string name)
+public class SimulatedType(string name) : IIdentifiable
 {
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
@@ -63,5 +64,17 @@ public class SimulatedType(string name)
             simulatedType.Id,
             simulatedType.Name
         );
+    }
+
+    public static SimulatedType FromDto(SimulatedTypeDto simulatedTypeDto)
+    {
+        ArgumentNullException.ThrowIfNull(simulatedTypeDto);
+        if(string.IsNullOrWhiteSpace(simulatedTypeDto.Name))
+        {
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(simulatedTypeDto));
+        }
+        return simulatedTypeDto.Id == null ?
+            new SimulatedType(simulatedTypeDto.Name) :
+            new SimulatedType(simulatedTypeDto.Name) { Id = simulatedTypeDto.Id.Value };
     }
 }

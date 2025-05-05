@@ -1,6 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 
-namespace ObjectSimulator.Domain.ClassServiceDTOs;
+namespace ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
 
 [ExcludeFromCodeCoverage]
 public record MethodLocalVariableDto

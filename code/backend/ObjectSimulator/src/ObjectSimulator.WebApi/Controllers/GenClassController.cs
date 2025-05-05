@@ -3,7 +3,7 @@ using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.WebApi.Controllers;
 
-public class ParameterController(IBaseService<ParameterDto> logic) : BaseController<ParameterDto>(logic)
+public class GenClassController(IBaseService<ClassDto> logic) : BaseGenController<ClassDto>(logic)
 {
 
 }

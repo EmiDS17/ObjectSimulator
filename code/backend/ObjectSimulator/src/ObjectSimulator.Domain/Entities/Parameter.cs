@@ -1,11 +1,12 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Diagnostics.CodeAnalysis;
 using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Interfaces;
 
 namespace ObjectSimulator.Domain.Entities;
 
 [ExcludeFromCodeCoverage]
-public class Parameter() : IEquatable<Parameter>
+public class Parameter() : IEquatable<Parameter>, IIdentifiable
 {
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }

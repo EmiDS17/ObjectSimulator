@@ -1,7 +1,7 @@
 using FluentAssertions;
 using Moq;
 using ObjectSimulator.DataAccess.Abstractions;
-using ObjectSimulator.Domain.ClassServiceDTOs;
+using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
 using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.BusinessLogic.Test;
@@ -9,9 +9,9 @@ namespace ObjectSimulator.BusinessLogic.Test;
 [TestClass]
 public class AttributeServiceTest
 {
-    private  Mock<IAttributeRepository> _attributeRepositoryMock = null!;
-    private  Mock<IClassRepository> _classRepositoryMock = null!;
-    private  Mock<IAccessTypeRepository> _accessTypeRepositoryMock = null!;
+    private Mock<IAttributeRepository> _attributeRepositoryMock = null!;
+    private Mock<IClassRepository> _classRepositoryMock = null!;
+    private Mock<IAccessTypeRepository> _accessTypeRepositoryMock = null!;
     private AttributeService _attributeService = null!;
 
     [TestInitialize]
@@ -48,7 +48,7 @@ public class AttributeServiceTest
         clase.Attributes[0].AccessType.Name.Should().Be("Public");
     }
 
-    
+
     [TestMethod]
     public void CreateAttribute_ShouldThrowException_WhenClassNotFound()
     {
@@ -64,7 +64,7 @@ public class AttributeServiceTest
         // Assert
         act.Should().Throw<NullReferenceException>().WithMessage("Class not found.");
     }
-    
+
     [TestMethod]
     public void CreateAttribute_ShouldThrowException_WhenAccessTypeNotFound()
     {
@@ -84,7 +84,7 @@ public class AttributeServiceTest
         // Assert
         act.Should().Throw<NullReferenceException>().WithMessage("Access type not found.");
     }
-    
+
     [TestMethod]
     public void CreateAttribute_ShouldThrowException_WhenAttributeNameEmpty()
     {
@@ -104,7 +104,7 @@ public class AttributeServiceTest
         // Assert
         act.Should().Throw<ArgumentException>().WithMessage("Attribute name cannot be null or empty.");
     }
-    
+
     [TestMethod]
     public void CreateAttribute_ShouldThrowException_WhenAttributeClassNotFound()
     {
@@ -127,7 +127,7 @@ public class AttributeServiceTest
 
 
     #endregion
-    
+
     #region DeleteAttribute
     [TestMethod]
     public void DeleteAttribute_ShouldWork_WithCorrectCall()
@@ -146,7 +146,7 @@ public class AttributeServiceTest
         // Assert
         _attributeRepositoryMock.Verify(x => x.Delete(attributeId), Times.Once);
     }
-    
+
     [TestMethod]
     public void DeleteAttribute_ShouldThrowException_WhenAttributeNotFound()
     {
@@ -156,14 +156,14 @@ public class AttributeServiceTest
         _attributeRepositoryMock.Setup(x => x.Delete(attributeId));
 
         _attributeRepositoryMock.Setup(x => x.Exists(attributeId)).Returns(false);
-        
+
         // Act
         Action act = () => _attributeService.DeleteAttribute(attributeId);
 
         // Assert
         act.Should().Throw<NullReferenceException>().WithMessage("Attribute not found.");
     }
-    
+
     [TestMethod]
     public void DeleteAttribute_ShouldThrowException_WhenClassIsBeingUsed()
     {
@@ -173,23 +173,23 @@ public class AttributeServiceTest
         var attribute = new SimulatedAttribute("atributo", new SimulatedType("string"), new Access("Public"));
         classEntity.Attributes.Add(attribute);
         var classTwo = new Class("ClaseDos", false, false, classEntity);
-        
+
         _attributeRepositoryMock.Setup(x => x.Exists(attributeId)).Returns(true);
         _classRepositoryMock.Setup(x => x.GetByAttributeId(attributeId)).Returns(classEntity);
         _classRepositoryMock.Setup(x => x.IsBeingUsed(classEntity.Name)).Returns(true);
-        
-        
+
+
         // Act
         Action act = () => _attributeService.DeleteAttribute(attributeId);
 
         // Assert
         act.Should().Throw<Exception>().WithMessage("Cannot delete an attribute if its class is being used.");
     }
-    
+
     #endregion
-    
+
     #region ModifyAttribute
-    
+
     [TestMethod]
     public void ModifyAttribute_ShouldWork_WithCorrectCall()
     {
@@ -198,7 +198,7 @@ public class AttributeServiceTest
         var classEntity = new Class("Clase", false, false, null);
         var attributeEntity = new SimulatedAttribute("oldatributo", new SimulatedType("string"), new Access("Public"));
         classEntity.Attributes.Add(attributeEntity);
-        
+
         _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(classEntity);
         _classRepositoryMock.Setup(x => x.IsBeingUsed(classEntity.Name)).Returns(false);
         _classRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class());
@@ -206,7 +206,7 @@ public class AttributeServiceTest
         _classRepositoryMock.Setup(x => x.GetByName(classEntity.Name)).Returns(new Class("string", false, false, null));
         _accessTypeRepositoryMock.Setup(x => x.GetAccessType(attribute.AccessType)).Returns(new Access("Public"));
         _attributeRepositoryMock.Setup(x => x.Update(attributeEntity));
-        
+
         // Act
         Action act = () => _attributeService.ModifyAttribute(attribute);
 
@@ -214,25 +214,25 @@ public class AttributeServiceTest
         act.Should().NotThrow();
         attributeEntity.Name.Should().Be("atributo");
     }
-    
-    
+
+
     [TestMethod]
-    
+
     public void ModifyAttribute_ShouldThrowException_WhenAttributeNotFound()
     {
         // Arrange
         var attribute = new ClassAttributeDto("atributo", "string", 0, 0);
         var classEntity = new Class("Clase", false, false, null);
-        
+
         _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns((SimulatedAttribute?)null);
-        
+
         // Act
         Action act = () => _attributeService.ModifyAttribute(attribute);
 
         // Assert
         act.Should().Throw<NullReferenceException>().WithMessage("Attribute not found.");
     }
-    
+
     [TestMethod]
     public void ModifyAttribute_ShouldThrowException_WhenClassIsBeingUsed()
     {
@@ -242,79 +242,79 @@ public class AttributeServiceTest
         var attributeEntity = new SimulatedAttribute("oldatributo", new SimulatedType("string"), new Access("Public"));
         classEntity.Attributes.Add(attributeEntity);
         var classTwo = new Class("ClaseDos", false, false, classEntity);
-        
+
         _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity);
         _classRepositoryMock.Setup(x => x.GetByName(classEntity.Name)).Returns(new Class("string", false, false, null));
         _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(classEntity);
         _classRepositoryMock.Setup(x => x.IsBeingUsed(classEntity.Name)).Returns(true);
-        
+
         // Act
         Action act = () => _attributeService.ModifyAttribute(attribute);
 
         // Assert
         act.Should().Throw<Exception>().WithMessage("Cannot modify an attribute if its class is being used.");
     }
-    
+
     [TestMethod]
     public void ModifyAttribute_ShouldThrowException_WhenClassNotFound()
     {
         // Arrange
         var attribute = new ClassAttributeDto("atributo", "string", 0, 0);
         var attributeEntity = new SimulatedAttribute("oldatributo", new SimulatedType("string"), new Access("Public"));
-        
+
         _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(new Class());
         _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity);
         _classRepositoryMock.Setup(x => x.GetByName("string")).Returns((Class?)null);
-        
+
         // Act
         Action act = () => _attributeService.ModifyAttribute(attribute);
 
         // Assert
         act.Should().Throw<NullReferenceException>().WithMessage("Attribute type not found.");
     }
-    
+
     [TestMethod]
     public void ModifyAttribute_ShouldThrowException_WhenAccessTypeNotFound()
     {
         // Arrange
         var attribute = new ClassAttributeDto("atributo", "string", 0, 0);
         var attributeEntity = new SimulatedAttribute("oldatributo", new SimulatedType("string"), new Access("Public"));
-        
+
         _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(new Class());
         _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity);
         _classRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class());
         _accessTypeRepositoryMock.Setup(x => x.GetAccessType(attribute.AccessType)).Returns((Access?)null);
-        
+
         // Act
         Action act = () => _attributeService.ModifyAttribute(attribute);
 
         // Assert
         act.Should().Throw<NullReferenceException>().WithMessage("Access type not found.");
     }
-    
-    
+
+
     [TestMethod]
     public void ModifyAttribute_ShouldThrowException_WhenAttributeNameEmpty()
     {
         // Arrange
         var attribute = new ClassAttributeDto("", "string", 0, 0);
         var attributeEntity = new SimulatedAttribute("oldatributo", new SimulatedType("string"), new Access("Public"));
-        
+
         _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(new Class());
         _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity);
         _classRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class());
         _accessTypeRepositoryMock.Setup(x => x.GetAccessType(attribute.AccessType)).Returns(new Access("Public"));
-        
+
         // Act
         Action act = () => _attributeService.ModifyAttribute(attribute);
 
         // Assert
         act.Should().Throw<ArgumentException>().WithMessage("Attribute name cannot be null or empty.");
     }
-    
-    
-    
+
+
+
     #endregion
-    
-    
+
+
 }

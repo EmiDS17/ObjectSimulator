@@ -1,10 +1,11 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Diagnostics.CodeAnalysis;
 using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Interfaces;
 
 namespace ObjectSimulator.Domain.Entities;
 
-public abstract class Method() : IEquatable<Method>
+public abstract class Method() : IEquatable<Method>, IIdentifiable
 {
     [ExcludeFromCodeCoverage]
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]

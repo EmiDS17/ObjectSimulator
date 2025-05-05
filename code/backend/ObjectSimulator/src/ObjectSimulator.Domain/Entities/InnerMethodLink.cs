@@ -1,12 +1,13 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Interfaces;
 
 namespace ObjectSimulator.Domain.Entities;
 
-public class InnerMethodLink()
+public class InnerMethodLink() : IIdentifiable
 {
     [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
-    public int Id { get; set; }
+    public int Id { get; init; }
 
     public string Source { get; set; } = null!;
 

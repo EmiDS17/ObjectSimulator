@@ -76,9 +76,9 @@ public class Class : SimulatedType
 
     public override IReadOnlyList<Method> GetPublicOrProtectedMethods()
     {
-        var ownMethods = Methods;
+        List<Method> ownMethods = Methods;
 
-        var baseMethods = BaseClass?.GetPublicOrProtectedMethods() ?? [];
+        IReadOnlyList<Method> baseMethods = BaseClass?.GetPublicOrProtectedMethods() ?? [];
 
         var methodsFromBaseNotOverridden = baseMethods
             .Where(bm => !ownMethods.Any(om => om.Equals(bm)))
@@ -100,9 +100,12 @@ public class Class : SimulatedType
             .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase)).ToList();
     }
 
-    public static ClassDto ToDto(Class? cls)
+    public static ClassDto? ToDto(Class? cls)
     {
-        ArgumentNullException.ThrowIfNull(cls);
+        if(cls == null)
+        {
+            return null;
+        }
 
         if(string.IsNullOrWhiteSpace(cls.Name))
         {
@@ -114,17 +117,36 @@ public class Class : SimulatedType
             cls.Name,
             cls.IsAbstract,
             cls.IsSealed,
-            cls.BaseClass != null ? ToDto(cls.BaseClass).BaseClass : new SimulatedTypeDto(null, "object"),
+            ToDto(cls.BaseClass)?.BaseClass ?? new ClassDto(1, "object", false, false, null, [], []),
             cls.Attributes.ConvertAll(SimulatedAttribute.ToDto),
             cls.Methods.ConvertAll(Method.ToDto)
         );
+    }
+
+    public static Class FromDto(ClassDto dto)
+    {
+        ArgumentNullException.ThrowIfNull(dto);
+        if(string.IsNullOrWhiteSpace(dto.Name))
+        {
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(dto));
+        }
+
+        Class? baseClass = null;
+        if(dto.BaseClass != null)
+        {
+            baseClass = new Class(dto.BaseClass.Name, false, false, null);
+        }
+
+        return dto.Id == null
+            ? new Class(dto.Name, dto.IsAbstract, dto.IsSealed, baseClass)
+            : new Class(dto.Name, dto.IsAbstract, dto.IsSealed, baseClass) { Id = dto.Id.Value };
     }
 
     #region Auxiliary Methods
 
     private void ValidateSealedMethodOverride(Method method)
     {
-        var baseClassMethod = BaseClass?.GetPublicOrProtectedMethods().FirstOrDefault(m => m.Equals(method));
+        Method? baseClassMethod = BaseClass?.GetPublicOrProtectedMethods().FirstOrDefault(m => m.Equals(method));
 
         if(method.IsSealed && baseClassMethod is null)
         {
