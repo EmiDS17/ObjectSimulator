@@ -68,4 +68,9 @@ public class ClassRepository(DbContext context) : IClassRepository
         context.Remove(simulatedClass);
         context.SaveChanges();
     }
+
+    public Class GetByAttributeId(int attributeId)
+    {
+        throw new NotImplementedException();
+    }
 }
