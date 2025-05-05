@@ -287,6 +287,26 @@ public class AttributeServiceTest
     }
     
     
+    [TestMethod]
+    public void ModifyAttribute_ShouldThrowException_WhenAttributeNameEmpty()
+    {
+        // Arrange
+        var attribute = new ClassAttributeDto("", "string", 0, 0);
+        var attributeEntity = new SimulatedAttribute("oldatributo", new SimulatedType("string"), new Access("Public"));
+        
+        _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(new Class());
+        _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity);
+        _classRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class());
+        _accessTypeRepositoryMock.Setup(x => x.GetAccessType(attribute.AccessType)).Returns(new Access("Public"));
+        
+        // Act
+        Action act = () => _attributeService.ModifyAttribute(attribute);
+
+        // Assert
+        act.Should().Throw<ArgumentException>().WithMessage("Attribute name cannot be null or empty.");
+    }
+    
+    
     
     #endregion
     

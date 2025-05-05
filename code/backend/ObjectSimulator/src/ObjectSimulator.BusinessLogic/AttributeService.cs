@@ -99,6 +99,7 @@ public class AttributeService : IAttributeService
         }
         
         
+        
         oldAttribute.Name = attribute.Name;
         oldAttribute.SimulatedType = newSimulatedType;
         oldAttribute.AccessType = newAccessType;
