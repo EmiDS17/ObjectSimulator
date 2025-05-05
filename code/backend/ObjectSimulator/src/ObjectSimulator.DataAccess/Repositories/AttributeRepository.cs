@@ -27,7 +27,8 @@ public class AttributeRepository : IAttributeRepository
 
     public void Update(SimulatedAttribute attribute)
     {
-        throw new NotImplementedException();
+        _context.Update(attribute);
+        _context.SaveChanges();
     }
 
     public SimulatedAttribute? GetById(int attributeId)
