@@ -103,7 +103,7 @@ public class AttributeServiceTest
         Action act = () => _attributeService.CreateAttribute(className, attribute);
 
         // Assert
-        act.Should().Throw<ArgumentException>().WithMessage("Name cannot be null or empty");
+        act.Should().Throw<ArgumentException>().WithMessage("Attribute name cannot be null or empty.");
     }
 
     #endregion
