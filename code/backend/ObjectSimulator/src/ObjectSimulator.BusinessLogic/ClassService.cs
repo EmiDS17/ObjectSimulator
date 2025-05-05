@@ -88,7 +88,7 @@ public class ClassService : IClassService
     {
         var Class =_classRepository.GetByName(name);
 
-        if(Class != null && !_classRepository.IsFather(Class.Name))
+        if(Class != null && !_classRepository.IsBeingUsed(Class.Name))
         {
             Class.Name = newData.Name;
             Class.IsAbstract = newData.IsAbstract;
@@ -97,9 +97,12 @@ public class ClassService : IClassService
 
             return;
         }
-        else
+        else if(Class == null)
         {
-            throw new Exception("Cannot modify a class that is a father of another class.");
+            throw new NullReferenceException("Class not found.");
+        }else
+        {
+            throw new Exception("Cannot modify a class that is being use by other class.");
             
         }
 

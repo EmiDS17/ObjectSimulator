@@ -180,13 +180,29 @@ public class ClassServiceTest
         var classData = new ClassDataDto("Clase2", false, false, null);
         _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns(Class);
         _classRepositoryMock.Setup(x => x.Update(It.IsAny<Class>())).Verifiable();
-        _classRepositoryMock.Setup(x => x.IsFather("Clase")).Returns(true);
+        _classRepositoryMock.Setup(x => x.IsBeingUsed("Clase")).Returns(true);
         
         // Act
         Action act = () => _classService.ModifyClass("Clase", classData);
 
         // Assert
-        act.Should().Throw<Exception>().WithMessage("Cannot modify a class that is a father of another class.");
+        act.Should().Throw<Exception>().WithMessage("Cannot modify a class that is being use by other class.");
+        
+    }
+    
+    [TestMethod]
+    
+    public void ModifyClass_ThrowsException_IfClassDoesNotExist()
+    {
+        // Arrange
+        var classData = new ClassDataDto("Clase2", false, false, null);
+        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns((Class?)null);
+        
+        // Act
+        Action act = () => _classService.ModifyClass("Clase", classData);
+
+        // Assert
+        act.Should().Throw<NullReferenceException>().WithMessage("Class not found.");
         
     }
     
