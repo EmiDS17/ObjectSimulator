@@ -55,12 +55,9 @@ public class ClassServiceTest
     }
 
 
-
-
     #region CreateClass
 
     [TestMethod]
-
     public void CreateClass_ShouldWork_WithCorrectCall()
     {
         // Arrange
@@ -84,7 +81,7 @@ public class ClassServiceTest
             classData.IsSealed,
             null
         ));
-        _accessTypeRepositoryMock.Setup(x => x.GetAccessType(It.IsAny<int>())).Returns(new Access("Public"));
+        _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns(new Access("Public"));
 
         Class retorno = _classService.CreateClass(classData, attributes, methods);
 
@@ -110,18 +107,17 @@ public class ClassServiceTest
             BaseClass = null
         };
 
+        _classRepositoryMock.Setup(x => x.Delete(It.IsAny<Class>()));
+        _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
 
         // Act
+        _classService.DeleteClass(Class.Id);
 
         // Assert
-        _classRepositoryMock.Setup(x => x.Delete(It.IsAny<int>()));
-        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns(Class);
-        _classService.DeleteClass(className);
-        _classRepositoryMock.Verify(x => x.Delete(It.IsAny<int>()), Times.Once);
+        _classRepositoryMock.Verify(x => x.Delete(It.IsAny<Class>()), Times.Once);
     }
 
     [TestMethod]
-
     public void DeleteClass_ShouldThrowException_WhenClassIsBeingUsed()
     {
         // Arrange
@@ -135,26 +131,26 @@ public class ClassServiceTest
             BaseClass = null
         };
 
-        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns(Class);
-        _classRepositoryMock.Setup(x => x.IsBeingUsed("Clase")).Returns(true);
+        _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
+        _classRepositoryMock.Setup(x => x.IsBeingUsed(Class.Id)).Returns(true);
 
         // Act
-        Action act = () => _classService.DeleteClass(className);
+        Action act = () => _classService.DeleteClass(Class.Id);
 
         // Assert
-        act.Should().Throw<Exception>().WithMessage("Cannot delete a class that is being used by other class.");
+        act.Should().Throw<BusinessException>()
+            .WithMessage("Cannot delete a class that is being used by other class.");
     }
 
     [TestMethod]
-
     public void DeleteClass_ShouldThrowException_WhenClassDoesNotExist()
     {
         // Arrange
-        var className = "Clase";
-        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns((Class?)null);
+        var classId = 999;
+        _classRepositoryMock.Setup(x => x.GetById(classId)).Returns((Class?)null);
 
         // Act
-        Action act = () => _classService.DeleteClass(className);
+        Action act = () => _classService.DeleteClass(classId);
 
         // Assert
         act.Should().Throw<ResourceNotFoundException>().WithMessage("Class not found.");
@@ -177,13 +173,11 @@ public class ClassServiceTest
             BaseClass = null
         };
         var classData = new ClassDataDto("Clase2", false, false, null);
-        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns(Class);
+        _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
         _classRepositoryMock.Setup(x => x.Update(It.IsAny<Class>())).Verifiable();
-        _classService.ModifyClass("Clase", classData);
+        _classService.ModifyClass(Class.Id, classData);
 
         _classRepositoryMock.Verify(x => x.Update(It.IsAny<Class>()), Times.Once);
-
-
     }
 
 
@@ -208,34 +202,33 @@ public class ClassServiceTest
             BaseClass = Class
         };
         var classData = new ClassDataDto("Clase2", false, false, null);
-        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns(Class);
+        _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
         _classRepositoryMock.Setup(x => x.Update(It.IsAny<Class>())).Verifiable();
-        _classRepositoryMock.Setup(x => x.IsBeingUsed("Clase")).Returns(true);
+        _classRepositoryMock.Setup(x => x.IsBeingUsed(Class.Id)).Returns(true);
 
         // Act
-        Action act = () => _classService.ModifyClass("Clase", classData);
+        Action act = () => _classService.ModifyClass(Class.Id, classData);
 
         // Assert
-        act.Should().Throw<Exception>().WithMessage("Cannot modify a class that is being use by other class.");
-
+        act.Should().Throw<BusinessException>()
+            .WithMessage("Cannot modify a class that is being use by other class.");
     }
 
     [TestMethod]
-
     public void ModifyClass_ThrowsException_IfClassDoesNotExist()
     {
         // Arrange
+        var classId = 999;
         var classData = new ClassDataDto("Clase2", false, false, null);
-        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns((Class?)null);
+        _classRepositoryMock.Setup(x => x.GetById(classId)).Returns((Class?)null);
 
         // Act
-        Action act = () => _classService.ModifyClass("Clase", classData);
+        Action act = () => _classService.ModifyClass(classId, classData);
 
         // Assert
         act.Should().Throw<ResourceNotFoundException>().WithMessage("Class not found.");
 
     }
-
 
     #endregion
 
@@ -252,7 +245,7 @@ public class ClassServiceTest
             .Returns([_testClass, anotherClass]).Verifiable();
 
         // Act
-        ClassListDto result = _classService.GetAll();
+        ClassListDto result = _classService.GetAllClasses();
 
         // Assert
         result.Classes.Should().HaveCount(2);
@@ -272,7 +265,7 @@ public class ClassServiceTest
             .Returns(_testClass).Verifiable();
 
         // Act
-        ClassDto result = _classService.Get(classId);
+        ClassDto result = _classService.GetClass(classId);
 
         // Assert
         result.Should().BeEquivalentTo(expectedDto);
@@ -291,7 +284,7 @@ public class ClassServiceTest
             .Returns(_testClass).Verifiable();
 
         // Act
-        ClassDto result = _classService.Get(classId);
+        ClassDto result = _classService.GetClass(classId);
 
         // Assert
         result.Should().BeEquivalentTo(expectedDto);
@@ -325,7 +318,7 @@ public class ClassServiceTest
             .Returns(_testClass).Verifiable();
 
         // Act
-        ClassDto result = _classService.Get(classId);
+        ClassDto result = _classService.GetClass(classId);
 
         // Assert
         result.Should().BeEquivalentTo(expectedDto);
@@ -345,7 +338,7 @@ public class ClassServiceTest
             .Returns((Class?)null).Verifiable();
 
         // Act
-        Func<ClassDto> act = () => _classService.Get(classId);
+        Func<ClassDto> act = () => _classService.GetClass(classId);
 
         // Assert
         act.Should().Throw<ResourceNotFoundException>()

@@ -14,14 +14,14 @@ public interface IClassService
         List<ClassMethodDto> methods
     );
 
-    public void DeleteClass(string Name);
+    public void DeleteClass(int id);
 
     public void ModifyClass(
-        string name,
+        int id,
         ClassDataDto newData
     );
 
-    public ClassListDto GetAll();
+    public ClassListDto GetAllClasses();
 
-    public ClassDto Get(int classId);
+    public ClassDto GetClass(int classId);
 }

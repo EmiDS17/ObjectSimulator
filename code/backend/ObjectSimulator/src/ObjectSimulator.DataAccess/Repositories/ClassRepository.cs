@@ -1,0 +1,78 @@
+using Microsoft.EntityFrameworkCore;
+using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.Domain.Entities;
+
+namespace ObjectSimulator.DataAccess.Repositories;
+
+public class ClassRepository(DbContext context) : IClassRepository
+{
+    public void Add(Class simulatedClass)
+    {
+        context.Add(simulatedClass);
+        context.SaveChanges();
+    }
+
+    public bool IsBeingUsed(int id)
+    {
+        var isBaseClass = context.Set<Class>()
+            .Any(c => c.BaseClass != null && c.BaseClass.Id == id);
+
+        var isAttributeType = context.Set<SimulatedAttribute>()
+            .Any(a => a.SimulatedTypeId == id);
+
+        var isParameterType = context.Set<Parameter>()
+            .Any(p => p.SimulatedTypeId == id);
+
+        var isLocalVariableType = context.Set<LocalVariable>()
+            .Any(lv => lv.SimulatedTypeId == id);
+
+        var isMethodReturnType = context.Set<Method>()
+            .Any(m => m.ReturnTypeId == id);
+
+        var isAnyMethodBeingUsed = context.Set<InnerMethodLink>()
+            .Any(iml => iml.InnerMethodId == id);
+
+        return isBaseClass || isAttributeType || isParameterType || isLocalVariableType || isMethodReturnType ||
+               isAnyMethodBeingUsed;
+    }
+
+    public Class? GetByName(string name)
+    {
+        return context
+            .Set<Class>()
+            .FirstOrDefault(c => c.Name == name);
+    }
+
+    public Class? GetById(int id)
+    {
+        return context
+            .Set<Class>()
+            .FirstOrDefault(c => c.Id == id);
+    }
+
+    public List<Class> GetAll()
+    {
+        return context
+            .Set<Class>()
+            .ToList();
+    }
+
+    public void Update(Class simulatedClass)
+    {
+        context.Update(simulatedClass);
+        context.SaveChanges();
+    }
+
+    public void Delete(Class simulatedClass)
+    {
+        context.Remove(simulatedClass);
+        context.SaveChanges();
+    }
+
+    public Class? GetByAttributeId(int attributeId)
+    {
+        return context.Set<Class>()
+            .Include(c => c.Attributes)
+            .FirstOrDefault(c => c.Attributes.Any(a => a.Id == attributeId));
+    }
+}

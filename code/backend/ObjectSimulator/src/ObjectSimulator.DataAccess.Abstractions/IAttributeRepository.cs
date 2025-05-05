@@ -4,15 +4,11 @@ namespace ObjectSimulator.DataAccess.Abstractions;
 
 public interface IAttributeRepository
 {
-    
-    bool Exists(int id);
     void Add(SimulatedAttribute attribute);
-    
-    void Delete(int attributeId);
+
+    void Delete(SimulatedAttribute attribute);
 
     void Update(SimulatedAttribute attribute);
-    
+
     SimulatedAttribute? GetById(int attributeId);
-    
-    
 }

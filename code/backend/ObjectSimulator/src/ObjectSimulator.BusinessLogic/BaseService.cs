@@ -6,18 +6,11 @@ using ObjectSimulator.Domain.Interfaces;
 namespace ObjectSimulator.BusinessLogic;
 
 [ExcludeFromCodeCoverage]
-public class BaseService<Dto, E> : IBaseService<Dto> where E : class, IIdentifiable
+public class BaseService<Dto, E>(IGenericRepository<E> repositorio, Func<E, Dto?> mapDomainToDto, Func<Dto, E?> mapDtoToDomain) : IBaseService<Dto> where E : class, IIdentifiable
 {
-    protected IGenericRepository<E> _repositorio;
-    protected Func<E?, Dto?> _mapDomainToDto;
-    protected Func<Dto, E> _mapDtoToDomain;
-
-    public BaseService(IGenericRepository<E> repositorio, Func<E, Dto?> mapDomainToDto, Func<Dto, E?> mapDtoToDomain)
-    {
-        _repositorio = repositorio;
-        _mapDomainToDto = mapDomainToDto;
-        _mapDtoToDomain = mapDtoToDomain;
-    }
+    protected IGenericRepository<E> _repositorio = repositorio;
+    protected Func<E?, Dto?> _mapDomainToDto = mapDomainToDto;
+    protected Func<Dto, E> _mapDtoToDomain = mapDtoToDomain;
 
     public virtual Dto? Create(Dto dto)
     {
