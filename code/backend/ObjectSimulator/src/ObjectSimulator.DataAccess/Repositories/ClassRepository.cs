@@ -26,7 +26,9 @@ public class ClassRepository(DbContext context) : IClassRepository
 
     public Class? GetById(int id)
     {
-        throw new NotImplementedException();
+        return context
+            .Set<Class>()
+            .FirstOrDefault(c => c.Id == id);
     }
 
     public List<Class> GetAll()
