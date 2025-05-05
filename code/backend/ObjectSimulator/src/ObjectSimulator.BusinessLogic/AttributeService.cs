@@ -72,7 +72,10 @@ public class AttributeService : IAttributeService
     public void ModifyAttribute(ClassAttributeDto attribute)
     {
         var oldAttribute =_attributeRepository.GetById(attribute.Id);
-        
+        if(oldAttribute == null)
+        {
+            throw new NullReferenceException("Attribute not found.");
+        }
         oldAttribute.Name = attribute.Name;
         var newSimulatedType = _classRepository.GetByName(attribute.SimulatedType);
         var newAccessType = _accessTypeRepository.GetAccessType(attribute.AccessType);
