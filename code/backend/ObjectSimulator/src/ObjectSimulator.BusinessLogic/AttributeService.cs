@@ -12,9 +12,9 @@ public class AttributeService(
     ISimulatedTypeRepository simulatedTypeRepository)
     : IAttributeService
 {
-    public void CreateAttribute(string className, ClassAttributeDto attribute)
+    public void CreateAttribute(int classId, ClassAttributeDto attribute)
     {
-        var clase = classRepository.GetByName(className);
+        var clase = classRepository.GetById(classId);
         if(clase == null)
         {
             throw new NullReferenceException("Class not found.");

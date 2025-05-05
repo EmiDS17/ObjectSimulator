@@ -36,13 +36,13 @@ public class AttributeServiceTest
         var attribute = new ClassAttributeDto("atributo", "string", 0);
         var clase = new Class(className, false, false, null);
 
-        _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns(clase);
+        _classRepositoryMock.Setup(x => x.GetById(clase.Id)).Returns(clase);
         _classRepositoryMock.Setup(x => x.Update(clase));
         _classRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null));
         _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns(new Access("Public"));
 
         // Act
-        _attributeService.CreateAttribute(className, attribute);
+        _attributeService.CreateAttribute(clase.Id, attribute);
 
         // Assert
         _attributeRepositoryMock.Verify(x => x.Add(It.IsAny<SimulatedAttribute>()), Times.Once);
@@ -56,13 +56,13 @@ public class AttributeServiceTest
     public void CreateAttribute_ShouldThrowException_WhenClassNotFound()
     {
         // Arrange
-        var className = "Clase";
+        var classId = 999;
         var attribute = new ClassAttributeDto("atributo", "string", 0);
 
-        _classRepositoryMock.Setup(x => x.GetByName(className)).Returns((Class?)null);
+        _classRepositoryMock.Setup(x => x.GetById(classId)).Returns((Class?)null);
 
         // Act
-        Action act = () => _attributeService.CreateAttribute(className, attribute);
+        Action act = () => _attributeService.CreateAttribute(classId, attribute);
 
         // Assert
         act.Should().Throw<NullReferenceException>().WithMessage("Class not found.");
@@ -76,13 +76,13 @@ public class AttributeServiceTest
         var attribute = new ClassAttributeDto("atributo", "string", 0);
         var clase = new Class(className, false, false, null);
 
-        _classRepositoryMock.Setup(x => x.GetByName(className)).Returns(clase);
+        _classRepositoryMock.Setup(x => x.GetById(clase.Id)).Returns(clase);
         _classRepositoryMock.Setup(x => x.Update(clase));
         _classRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null));
         _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns((Access?)null);
 
         // Act
-        Action act = () => _attributeService.CreateAttribute(className, attribute);
+        Action act = () => _attributeService.CreateAttribute(clase.Id, attribute);
 
         // Assert
         act.Should().Throw<NullReferenceException>().WithMessage("Access type not found.");
@@ -96,13 +96,13 @@ public class AttributeServiceTest
         var attribute = new ClassAttributeDto("", "string", 0);
         var clase = new Class(className, false, false, null);
 
-        _classRepositoryMock.Setup(x => x.GetByName(className)).Returns(clase);
+        _classRepositoryMock.Setup(x => x.GetById(clase.Id)).Returns(clase);
         _classRepositoryMock.Setup(x => x.Update(clase));
         _classRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null));
         _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns(new Access("Public"));
 
         // Act
-        Action act = () => _attributeService.CreateAttribute(className, attribute);
+        Action act = () => _attributeService.CreateAttribute(clase.Id, attribute);
 
         // Assert
         act.Should().Throw<ArgumentException>().WithMessage("Attribute name cannot be null or empty.");
@@ -116,13 +116,13 @@ public class AttributeServiceTest
         var attribute = new ClassAttributeDto("atributo", "string", 0);
         var clase = new Class(className, false, false, null);
 
-        _classRepositoryMock.Setup(x => x.GetByName(className)).Returns(clase);
+        _classRepositoryMock.Setup(x => x.GetById(clase.Id)).Returns(clase);
         _classRepositoryMock.Setup(x => x.Update(clase));
         _classRepositoryMock.Setup(x => x.GetByName("string")).Returns((Class?)null);
         _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns(new Access("Public"));
 
         // Act
-        Action act = () => _attributeService.CreateAttribute(className, attribute);
+        Action act = () => _attributeService.CreateAttribute(clase.Id, attribute);
 
         // Assert
         act.Should().Throw<NullReferenceException>().WithMessage("Attribute type not found.");
