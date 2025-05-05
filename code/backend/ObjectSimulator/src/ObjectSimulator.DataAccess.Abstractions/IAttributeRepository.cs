@@ -13,6 +13,4 @@ public interface IAttributeRepository
     void Update(SimulatedAttribute attribute);
     
     SimulatedAttribute? GetById(int attributeId);
-    
-    
 }
