@@ -35,6 +35,7 @@ internal sealed class TestDbContext(DbContextOptions options)
         modelBuilder.Entity<SimulatedType>()
             .HasMany(st => st.Methods)
             .WithOne()
+            .HasForeignKey(m => m.DeclaringTypeId)
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Class>()
@@ -53,27 +54,38 @@ internal sealed class TestDbContext(DbContextOptions options)
             .WithOne();
 
         modelBuilder.Entity<Method>()
-            .HasOne<Access>(m => m.AccessType);
+            .HasOne(m => m.AccessType)
+            .WithMany()
+            .HasForeignKey(m => m.AccessTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Method>()
             .HasOne<SimulatedType>(m => m.ReturnType)
             .WithMany()
-            .HasForeignKey("ReturnTypeId")
+            .HasForeignKey(m => m.ReturnTypeId)
             .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Method>()
             .HasMany(m => m.InnerMethods);
 
         modelBuilder.Entity<SimulatedAttribute>()
-            .HasOne<SimulatedType>(st => st.SimulatedType);
+            .HasOne<SimulatedType>(st => st.SimulatedType)
+            .WithMany()
+            .HasForeignKey(st => st.SimulatedTypeId);
 
         modelBuilder.Entity<SimulatedAttribute>()
-            .HasOne<Access>(st => st.AccessType);
+            .HasOne<Access>(st => st.AccessType)
+            .WithMany()
+            .HasForeignKey(st => st.AccessTypeId);
 
         modelBuilder.Entity<Parameter>()
-            .HasOne<SimulatedType>(p => p.SimulatedType);
+            .HasOne<SimulatedType>(p => p.SimulatedType)
+            .WithMany()
+            .HasForeignKey(p => p.SimulatedTypeId);
 
         modelBuilder.Entity<LocalVariable>()
-            .HasOne<SimulatedType>(lv => lv.SimulatedType);
+            .HasOne<SimulatedType>(lv => lv.SimulatedType)
+            .WithMany()
+            .HasForeignKey(lv => lv.SimulatedTypeId);
     }
 }
