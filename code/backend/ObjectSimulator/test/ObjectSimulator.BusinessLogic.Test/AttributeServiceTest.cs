@@ -136,6 +136,8 @@ public class AttributeServiceTest
         var attributeId = 1;
         var attribute = new SimulatedAttribute("atributo", new Class("string", false, false, null), new Access("Public"));
 
+        _attributeRepositoryMock.Setup(x => x.Exists(attributeId)).Returns(true);
+        _classRepositoryMock.Setup(x => x.GetByAttributeId(attributeId)).Returns(new Class("string", false, false, null));
         _attributeRepositoryMock.Setup(x => x.Delete(attributeId));
 
         // Act
@@ -195,7 +197,11 @@ public class AttributeServiceTest
         var attribute = new ClassAttributeDto("atributo", "string", 0, 0);
         var classEntity = new Class("Clase", false, false, null);
         var attributeEntity = new SimulatedAttribute("oldatributo", new SimulatedType("string"), new Access("Public"));
+        classEntity.Attributes.Add(attributeEntity);
         
+        _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(classEntity);
+        _classRepositoryMock.Setup(x => x.IsBeingUsed(classEntity.Name)).Returns(false);
+        _classRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class());
         _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity);
         _classRepositoryMock.Setup(x => x.GetByName(classEntity.Name)).Returns(new Class("string", false, false, null));
         _accessTypeRepositoryMock.Setup(x => x.GetAccessType(attribute.AccessType)).Returns(new Access("Public"));
