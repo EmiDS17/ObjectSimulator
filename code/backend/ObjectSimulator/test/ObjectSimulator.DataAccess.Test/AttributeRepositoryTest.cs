@@ -12,20 +12,20 @@ public class AttributeRepositoryTest
 {
     private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
     private IAttributeRepository _attributeRepository = null!;
-    
+
     [TestInitialize]
     public void Setup()
     {
         _attributeRepository = new AttributeRepository(_context);
         _context.Database.EnsureCreated();
     }
-    
+
     [TestCleanup]
     public void Cleanup()
     {
         _context.Database.EnsureDeleted();
     }
-    
+
     [TestMethod]
     public void AddAttribute_ShouldAddAttributeToDatabase()
     {
@@ -38,14 +38,14 @@ public class AttributeRepositoryTest
         // Act
         _attributeRepository.Add(attribute);
         _context.SaveChanges();
-        
+
         // Assert
         using var otherContext = DbContextBuilder.BuildTestDbContext();
-        
+
         var attributes = otherContext.SimulatedAttributes.ToList();
 
         attributes.Should().HaveCount(1);
-        
+
         var addedAttribute = attributes.First();
         addedAttribute.Should().NotBeNull();
         addedAttribute.Id.Should().Be(attribute.Id);
@@ -55,7 +55,7 @@ public class AttributeRepositoryTest
         addedAttribute.AccessType.Should().NotBeNull();
         addedAttribute.AccessType.Name.Should().Be(attribute.AccessType.Name);
     }
-    
+
     [TestMethod]
     public void DeleteAttribute_ShouldRemoveAttributeFromDatabase()
     {
@@ -68,16 +68,53 @@ public class AttributeRepositoryTest
         using var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.SimulatedAttributes.Add(attribute);
         otherContext.SaveChanges();
-        
+
         // Act
         _attributeRepository.Delete(attribute);
         _context.SaveChanges();
-        
+
         // Assert
         using var anotherContext = DbContextBuilder.BuildTestDbContext();
-        
+
         var attributes = anotherContext.SimulatedAttributes.ToList();
 
         attributes.Should().NotContain(a => a.Id == attribute.Id);
+    }
+
+    [TestMethod]
+    public void UpdateAttribute_ShouldUpdateAttributeInDatabase()
+    {
+        // Arrange
+        var attribute = new SimulatedAttribute(
+            name: "TestAttribute",
+            simulatedType: new SimulatedType("int"),
+            accessType: new Access("public"));
+
+        var newSimulatedType = new Class("NewType", false, false, null);
+        var newAccessType = new Access("private");
+        
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedAttributes.Add(attribute);
+        otherContext.SaveChanges();
+
+        attribute.Name = "UpdatedAttribute";
+        attribute.SimulatedType = newSimulatedType;
+        attribute.AccessType = newAccessType;
+
+        // Act
+        _attributeRepository.Update(attribute);
+        _context.SaveChanges();
+
+        // Assert
+        using var anotherContext = DbContextBuilder.BuildTestDbContext();
+
+        var updatedAttribute = anotherContext.SimulatedAttributes.FirstOrDefault(a => a.Id == attribute.Id);
+
+        updatedAttribute.Should().NotBeNull();
+        updatedAttribute.Name.Should().Be("UpdatedAttribute");
+        updatedAttribute.SimulatedType.Should().NotBeNull();
+        updatedAttribute.SimulatedType.Name.Should().Be(newSimulatedType.Name);
+        updatedAttribute.AccessType.Should().NotBeNull();
+        updatedAttribute.AccessType.Name.Should().Be(newAccessType.Name);
     }
 }

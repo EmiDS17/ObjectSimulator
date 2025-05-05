@@ -13,11 +13,6 @@ public class AttributeRepository : IAttributeRepository
         _context = context;
     }
 
-    public bool Exists(int id)
-    {
-        throw new NotImplementedException();
-    }
-
     public void Add(SimulatedAttribute attribute)
     {
         _context.Add(attribute);
