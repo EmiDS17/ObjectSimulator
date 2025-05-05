@@ -13,6 +13,8 @@ internal sealed class TestDbContext(DbContextOptions options)
     public DbSet<Parameter> Parameters { get; set; }
     public DbSet<LocalVariable> LocalVariables { get; set; }
     public DbSet<CompositeMethod> CompositeMethods { get; set; }
+    
+    public DbSet<InnerMethodLink> InnerMethodLinks { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -28,10 +30,22 @@ internal sealed class TestDbContext(DbContextOptions options)
         modelBuilder.Entity<Access>().HasKey(a => a.Id);
         modelBuilder.Entity<Parameter>().HasKey(p => p.Id);
         modelBuilder.Entity<LocalVariable>().HasKey(lv => lv.Id);
+        modelBuilder.Entity<InnerMethodLink>().HasKey(im => im.Id);
     }
 
     private static void NavigationConfigs(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<Method>()
+            .HasMany(m => m.InnerMethods)
+            .WithOne()
+            .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<InnerMethodLink>()
+            .HasOne(im => im.InnerMethod)
+            .WithMany()
+            .HasForeignKey(im => im.InnerMethodId)
+            .OnDelete(DeleteBehavior.Restrict);
+        
         modelBuilder.Entity<SimulatedType>()
             .HasMany(st => st.Methods)
             .WithOne()
