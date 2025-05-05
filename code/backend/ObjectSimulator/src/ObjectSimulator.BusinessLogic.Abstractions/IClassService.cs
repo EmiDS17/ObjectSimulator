@@ -1,4 +1,4 @@
-using ObjectSimulator.BusinessLogic.Abstractions.DTOS;
+using ObjectSimulator.Domain.ClassServiceDTOs;
 using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Entities;
 
@@ -11,17 +11,15 @@ public interface IClassService
         List<ClassAttributeDto> attributes,
         List<ClassMethodDto> methods
     );
-    
+
     public void DeleteClass(string Name);
-    
+
     public void ModifyClass(
         string name,
         ClassDataDto newData
     );
-    
+
     public ClassListDto GetAllClasses();
 
     public ClassDto GetClass(int classId);
-    
-
 }

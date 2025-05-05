@@ -1,8 +1,8 @@
 using FluentAssertions;
 using Moq;
 using ObjectSimulator.BusinessLogic.Abstractions;
-using ObjectSimulator.BusinessLogic.Abstractions.DTOS;
 using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.Domain.ClassServiceDTOs;
 using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Entities;
 
@@ -42,6 +42,7 @@ public class ClassServiceTest
             name: "TestMethod",
             isAbstract: false,
             isSealed: false,
+            declaringSimulatedType: null,
             returnSimulatedType: new SimulatedType("void"),
             accessType: new Access("public"),
             parameters: null,
@@ -52,7 +53,7 @@ public class ClassServiceTest
         _testClass.AddMethod(_testMethod);
     }
 
-    
+
 
 
     #region CreateClass
@@ -70,13 +71,13 @@ public class ClassServiceTest
 
         // Assert
         _classBuilderMock.Setup(x =>
-            x.setInitialValues(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<Class?>()));
-        _classBuilderMock.Setup(x => x.addAttribute(It.IsAny<string>(), It.IsAny<SimulatedType>(), It.IsAny<Access>()));
-        _classBuilderMock.Setup(x => x.addMethod(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(),
+            x.SetInitialValues(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<Class?>()));
+        _classBuilderMock.Setup(x => x.AddAttribute(It.IsAny<string>(), It.IsAny<SimulatedType>(), It.IsAny<Access>()));
+        _classBuilderMock.Setup(x => x.AddMethod(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(),
             It.IsAny<SimulatedType>(), It.IsAny<Access>(), It.IsAny<List<Parameter>>(), It.IsAny<List<LocalVariable>>(),
             It.IsAny<List<InnerMethodLink>>()));
-        _classBuilderMock.Setup(x => x.reset());
-        _classBuilderMock.Setup(x => x.getClass()).Returns(new Class(
+        _classBuilderMock.Setup(x => x.Reset());
+        _classBuilderMock.Setup(x => x.GetClass()).Returns(new Class(
             classData.Name!,
             classData.IsAbstract,
             classData.IsSealed,
@@ -107,7 +108,7 @@ public class ClassServiceTest
             IsSealed = false,
             BaseClass = null
         };
-        
+
 
         // Act
 
@@ -117,9 +118,9 @@ public class ClassServiceTest
         _classService.DeleteClass(className);
         _classRepositoryMock.Verify(x => x.Delete(It.IsAny<int>()), Times.Once);
     }
-    
+
     [TestMethod]
-    
+
     public void DeleteClass_ShouldThrowException_WhenClassIsBeingUsed()
     {
         // Arrange
@@ -132,25 +133,25 @@ public class ClassServiceTest
             IsSealed = false,
             BaseClass = null
         };
-        
+
         _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns(Class);
         _classRepositoryMock.Setup(x => x.IsBeingUsed("Clase")).Returns(true);
-        
+
         // Act
         Action act = () => _classService.DeleteClass(className);
 
         // Assert
         act.Should().Throw<Exception>().WithMessage("Cannot delete a class that is being used by other class.");
     }
-    
+
     [TestMethod]
-    
+
     public void DeleteClass_ShouldThrowException_WhenClassDoesNotExist()
     {
         // Arrange
         var className = "Clase";
         _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns((Class?)null);
-        
+
         // Act
         Action act = () => _classService.DeleteClass(className);
 
@@ -180,11 +181,11 @@ public class ClassServiceTest
         _classService.ModifyClass("Clase", classData);
 
         _classRepositoryMock.Verify(x => x.Update(It.IsAny<Class>()), Times.Once);
-        
+
 
     }
-    
-    
+
+
     [TestMethod]
     public void ModifyClass_ThrowsException_IfClassIsFatherAndAffectsChildrens()
     {
@@ -209,34 +210,34 @@ public class ClassServiceTest
         _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns(Class);
         _classRepositoryMock.Setup(x => x.Update(It.IsAny<Class>())).Verifiable();
         _classRepositoryMock.Setup(x => x.IsBeingUsed("Clase")).Returns(true);
-        
+
         // Act
         Action act = () => _classService.ModifyClass("Clase", classData);
 
         // Assert
         act.Should().Throw<Exception>().WithMessage("Cannot modify a class that is being use by other class.");
-        
+
     }
-    
+
     [TestMethod]
-    
+
     public void ModifyClass_ThrowsException_IfClassDoesNotExist()
     {
         // Arrange
         var classData = new ClassDataDto("Clase2", false, false, null);
         _classRepositoryMock.Setup(x => x.GetByName("Clase")).Returns((Class?)null);
-        
+
         // Act
         Action act = () => _classService.ModifyClass("Clase", classData);
 
         // Assert
         act.Should().Throw<NullReferenceException>().WithMessage("Class not found.");
-        
+
     }
-    
-    
+
+
     #endregion
-    
+
     [TestMethod]
     public void GetAllClasses_ShouldReturnAllClasses()
     {
@@ -308,6 +309,7 @@ public class ClassServiceTest
             name: "InnerMethod",
             isAbstract: false,
             isSealed: false,
+            declaringSimulatedType: _testClass,
             returnSimulatedType: new SimulatedType("void"),
             accessType: new Access("public"),
             parameters: null,
@@ -330,5 +332,22 @@ public class ClassServiceTest
         result.Methods[0].InnerMethods[0].MethodName.Should().Be("InnerMethod");
         result.Methods[0].InnerMethods[0].Source.Should().Be("source");
         _classRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void GetClass_WhenClassDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+        var classId = 999;
+
+        _classRepositoryMock.Setup(repo => repo.GetById(classId))
+            .Returns((Class?)null).Verifiable();
+
+        // Act
+        var act = () => _classService.GetClass(classId);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage($"Class with ID {classId} not found.");
     }
 }

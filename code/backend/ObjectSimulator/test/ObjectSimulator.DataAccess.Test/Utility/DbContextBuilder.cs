@@ -11,6 +11,7 @@ internal sealed class DbContextBuilder
     {
         var options = new DbContextOptionsBuilder<TestDbContext>()
             .UseSqlite(Connection)
+            .UseLazyLoadingProxies()
             .Options;
 
         Connection.Open();
