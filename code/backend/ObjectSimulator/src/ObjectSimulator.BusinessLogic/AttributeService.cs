@@ -93,6 +93,11 @@ public class AttributeService : IAttributeService
         }
         var newAccessType = _accessTypeRepository.GetAccessType(attribute.AccessType);
         
+        if (newAccessType == null)
+        {
+            throw new NullReferenceException("Access type not found.");
+        }
+        
         
         oldAttribute.Name = attribute.Name;
         oldAttribute.SimulatedType = newSimulatedType;
