@@ -20,6 +20,7 @@ public class MethodRepository(DbContext context) : IMethodRepository
 
     public bool CheckIfIsUsed(int id)
     {
-        throw new NotImplementedException();
+        return context.Set<InnerMethodLink>()
+            .Any(ml => ml.InnerMethodId == id);
     }
 }
