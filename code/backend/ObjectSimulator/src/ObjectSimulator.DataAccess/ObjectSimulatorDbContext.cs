@@ -68,7 +68,7 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
             .HasMany(st => st.Methods)
             .WithOne(m => m.DeclaringType)
             .HasForeignKey(m => m.DeclaringTypeId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<Class>()
             .HasOne<Class>(c => c.BaseClass);
