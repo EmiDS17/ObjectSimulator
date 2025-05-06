@@ -113,17 +113,17 @@ public class ClassServiceTest
         );
         testClass.AddMethod(method);
 
-    // Act
-    _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns(new Access("public"));
-    _classRepositoryMock.Setup(x=>x.GetByName("string")).Returns(new Class("string", false, false, null));
-    _classRepositoryMock.Setup(x => x.GetByName("TestClass")).Returns(testClass);
-    _methodRepositoryMock.Setup(x => x.GetById(0)).Returns(method);
-    _classBuilderMock.Setup(x => x.GetClass()).Returns(new Class(
-        classData.Name!,
-        classData.IsAbstract,
-        classData.IsSealed,
-        null
-    ));
+        // Act
+        _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns(new Access("public"));
+        _classRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null));
+        _classRepositoryMock.Setup(x => x.GetByName("TestClass")).Returns(testClass);
+        _methodRepositoryMock.Setup(x => x.GetById(0)).Returns(method);
+        _classBuilderMock.Setup(x => x.GetClass()).Returns(new Class(
+            classData.Name!,
+            classData.IsAbstract,
+            classData.IsSealed,
+            null
+        ));
         Action act = () => _classService.CreateClass(classData, attributes, methods);
 
         // Assert

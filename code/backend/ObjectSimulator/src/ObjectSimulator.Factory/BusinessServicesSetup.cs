@@ -1,6 +1,8 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using ObjectSimulator.BusinessLogic;
+using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Entities;
 
@@ -13,6 +15,9 @@ public static class BusinessServicesSetup
     {
         services.TryAddSingleton<Func<Class, ClassDto>>(Class.ToDto);
         services.TryAddSingleton<Func<ClassDto, Class>>(Class.FromDto);
+
+        services.TryAddScoped<IClassService, ClassService>();
+        services.TryAddScoped<IClassBuilder, ClassBuilder>();
         return services;
     }
 }

@@ -109,7 +109,7 @@ public class ClassBuilder : IClassBuilder
             localVariables: [],
             innerMethods: []
         );
-        
+
         foreach(var parameter in parameters)
         {
             method.AddParameter(parameter);
@@ -120,7 +120,7 @@ public class ClassBuilder : IClassBuilder
         }
         foreach(var innerMethod in innerMethods)
         {
-            method.AddInnerMethod(innerMethod.Source,innerMethod.InnerMethod);
+            method.AddInnerMethod(innerMethod.Source, innerMethod.InnerMethod);
         }
 
         _class.AddMethod(method);
