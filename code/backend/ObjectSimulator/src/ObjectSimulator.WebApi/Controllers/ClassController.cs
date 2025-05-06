@@ -7,7 +7,7 @@ namespace ObjectSimulator.WebApi.Controllers;
 public class ClassController(IClassService ClassService) : BaseController
 {
     [HttpGet()]
-    public IActionResult GetAll() => Ok();
+    public IActionResult GetAll() => Ok(ClassService.GetAllClasses());
 
     [HttpPost]
     [Consumes(typeof(ClassDto), "application/json")]
