@@ -19,7 +19,7 @@ public class ClassService(
         classDto.Methods.ConvertAll(x => new ClassMethodDto(x.Name, x.ReturnType.Name, (int)x.AccessType, x.IsAbstract, x.IsSealed,
         x.Parameters.ConvertAll(x => new MethodParameterDto(x.Name, x.SimulatedType.Name)),
         x.LocalVariables.ConvertAll(x => new MethodLocalVariableDto(x.Name, x.SimulatedType.Name)),
-        x.InnerMethods.ConvertAll(x => new Domain.Dtos.ClassServiceDTOs.InnerMethodLinkDto { Source = x.Source, innerMethodId = x.Id == null ? 0 : x.Id.Value })
+        x.InnerMethods.ConvertAll(x => new Domain.Dtos.ClassServiceDTOs.InnerMethodLinkDto (  x.Source, x.Id == null ? 0 : x.Id.Value ))
         )))
 );
 
