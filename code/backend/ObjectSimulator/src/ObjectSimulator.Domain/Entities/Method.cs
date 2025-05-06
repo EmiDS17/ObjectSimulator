@@ -86,4 +86,7 @@ public abstract class Method() : IEquatable<Method>
             method.InnerMethods.ConvertAll(InnerMethodLink.ToDto)
         );
     }
+
+    public abstract string executeMethod(List<int>stack,int Tabs);
+
 }

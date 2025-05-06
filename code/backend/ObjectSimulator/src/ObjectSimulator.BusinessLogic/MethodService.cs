@@ -12,7 +12,7 @@ public class MethodService(
     IAccessTypeRepository accessTypeRepository)
     : IMethodService
 {
-    public void AddMethod(int classId, AddMethodArgs args)
+    public int AddMethod(int classId, AddMethodArgs args)
     {
         Class classEntity = GetClass(classId);
 
@@ -30,6 +30,8 @@ public class MethodService(
         ValidateAndAddInnerMethodCalls(args.InnerMethodCalls, classEntity, method);
 
         classRepository.Update(classEntity);
+
+        return method.Id;
     }
 
     public void AddParameter(int methodId, AddParameterArgs args)

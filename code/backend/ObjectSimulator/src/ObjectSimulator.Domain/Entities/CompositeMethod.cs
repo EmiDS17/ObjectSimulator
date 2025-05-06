@@ -40,4 +40,42 @@ public class CompositeMethod : Method
 
         LocalVariables.Add(localVariable);
     }
+    
+    public override string executeMethod(List<int>llamadas, int Tabs)
+    {
+        // if(llamadas.Contains(Id))
+        // {
+        //     return "";
+        //     //throw new InvalidOperationException("No papi");
+        // }
+        if(Tabs > 10)
+        {
+            return "";
+        }
+        
+        
+        var retorno = Name + "(";
+        
+        foreach(var parameter in Parameters)
+        {
+            retorno += parameter.Name + ",";
+        }
+        
+        retorno += ")";
+        
+        retorno += "\n";
+        Tabs++;
+        for(var i = 0; i < Tabs; i++)
+        {
+            retorno += "\t";
+        }
+        llamadas.Add(Id);
+        foreach(var inner in InnerMethods)
+        {
+            retorno += inner.Source+".";
+            retorno += inner.InnerMethod.executeMethod(llamadas,Tabs);
+        }
+
+        return retorno;
+    }
 }

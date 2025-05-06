@@ -15,8 +15,12 @@ public class ClassService(
     public Class CreateClass(ClassDataDto classData, List<ClassAttributeDto> attributes, List<ClassMethodDto> methods)
     {
         classBuilder.Reset();
+        
+        
 
-        classBuilder.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, null);
+        var baseClass = classRepository.GetById(classData.BaseClass);
+
+        classBuilder.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, baseClass);
 
         foreach(var attribute in attributes)
         {
@@ -89,6 +93,7 @@ public class ClassService(
                     isValid= true;
                 }
                 
+
             }
             
             if(!isValid)
