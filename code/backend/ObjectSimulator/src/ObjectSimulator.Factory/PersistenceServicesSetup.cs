@@ -1,7 +1,10 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using ObjectSimulator.DataAccess;
+using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.DataAccess.Repositories;
 
 namespace ObjectSimulator.Factory;
 
@@ -19,6 +22,10 @@ public static class ContextSetup
                  .EnableDetailedErrors()
                  .EnableSensitiveDataLogging();
         });
+
+        services.TryAddScoped<IClassRepository, ClassRepository>();
+        services.TryAddScoped<IAccessTypeRepository, AccessTypeRepository>();
+        services.TryAddScoped<IMethodRepository, MethodRepository>();
 
         return services;
     }
