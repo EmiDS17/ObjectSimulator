@@ -6,6 +6,9 @@ namespace ObjectSimulator.WebApi.Controllers;
 
 public class ClassController(IClassService ClassService) : BaseController
 {
+    [HttpGet()]
+    public IActionResult GetAll() => Ok();
+
     [HttpPost]
     [Consumes(typeof(ClassDto), "application/json")]
     [ProducesResponseType(typeof(ClassDto), StatusCodes.Status201Created)]

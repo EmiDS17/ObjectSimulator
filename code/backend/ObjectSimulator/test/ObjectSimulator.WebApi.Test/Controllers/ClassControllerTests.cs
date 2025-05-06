@@ -39,4 +39,20 @@ public class ClassControllerTests
         classDto.Should().BeEquivalentTo<ClassDto>(expectedClassDto!);
         _serviceMock.Verify(x => x.CreateClass(It.IsAny<ClassDto>()), Times.Once);
     }
+
+    [TestMethod()]
+    public void GetAllTest_Ok_ReturnsData()
+    {
+        // Arrange
+        _serviceMock!.Setup(x => x.GetAllClasses())
+            .Returns(ClassTestData.GetClassListDto());
+
+        // Act
+        var result = _controller!.GetAll() as OkObjectResult;
+
+        // Assert
+        var classDto = result.Value as ClassListDto;
+        classDto.Should().BeEquivalentTo<ClassListDto>(ClassTestData.GetClassListDto());
+        _serviceMock.Verify(x => x.GetAllClasses(), Times.Once);
+    }
 }
