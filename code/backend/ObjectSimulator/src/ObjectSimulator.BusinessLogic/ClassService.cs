@@ -27,7 +27,9 @@ public class ClassService(
     {
         classBuilder.Reset();
 
-        classBuilder.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, null);
+        var baseClass = classRepository.GetByName(classData.BaseClass);
+ 
+        classBuilder.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, baseClass);
 
         foreach(ClassAttributeDto attribute in attributes)
         {
@@ -56,9 +58,10 @@ public class ClassService(
                 InnerMethodId = innerMethodLinkDto.innerMethodId
             }).ToList();
             
-            var isValid = false;
             foreach(var inner in innerMethodLinks)
             {
+            var isValid = false;
+            
                 foreach(var local in inner.InnerMethod.LocalVariables)
                 {
                     if(local.Name == inner.Source)
@@ -92,7 +95,7 @@ public class ClassService(
                     }
                  }
 
-            foreach(var met in classBuilder.GetClass().Methods)
+                foreach(var met in classBuilder.GetClass().Methods)
                 {
                     if(met.Id==inner.InnerMethodId) {isValid = true;}
                      
@@ -103,12 +106,12 @@ public class ClassService(
                     isValid= true;
                 }
                  
-            }
-             
             if(!isValid)
             {
                 throw new ArgumentException("A inner method is unreachable.");
             }
+            }
+             
 
 
             
@@ -186,7 +189,7 @@ public class ClassService(
     {
         return classDto.BaseClass == null ?
             new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed) :
-            new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed, ConverToClassDtoToClassDataDto(classDto.BaseClass));
+            new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed, classDto.BaseClass.Name);
     }
 
     private ClassDto ConverClassClassDto(Class classInstance)
