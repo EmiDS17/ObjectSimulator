@@ -6,6 +6,7 @@ using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
 using ObjectSimulator.Domain.Entities;
 using ObjectSimulator.Domain.Exceptions;
+using InnerMethodLinkDto = ObjectSimulator.Domain.Dtos.ClassServiceDTOs.InnerMethodLinkDto;
 
 namespace ObjectSimulator.BusinessLogic.Test;
 
@@ -87,6 +88,47 @@ public class ClassServiceTest
 
 
         retorno.Name.Should().BeSameAs(classData.Name);
+    }
+
+    [TestMethod]
+    public void CreateClass_ShouldThrowExceptionIfAMethodIsUnreachable()
+    {
+        // Arrange
+        var classData = new ClassDataDto("Clase");
+        var attributes = new List<ClassAttributeDto> { new ClassAttributeDto("atributo", "string", 0), };
+        var innerMethods = new List<InnerMethodLinkDto> { new InnerMethodLinkDto("param", 0) };
+        var testClass = new Class("TestClass", false, false, null);
+        //var parameters = new List<MethodParameterDto> { new MethodParameterDto("param", "TestClass") };
+        var methods = new List<ClassMethodDto> { new ClassMethodDto("metodo", "string", 0, false, false, [], [], innerMethods) };
+        var method = new CompositeMethod(
+            name: "metodo",
+            isAbstract: false,
+            isSealed: false,
+            declaringSimulatedType: testClass,
+            returnSimulatedType: new SimulatedType("string"),
+            accessType: new Access("public"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        );
+        testClass.AddMethod(method);
+
+    // Act
+    _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns(new Access("public"));
+    _classRepositoryMock.Setup(x=>x.GetByName("string")).Returns(new Class("string", false, false, null));
+    _classRepositoryMock.Setup(x => x.GetByName("TestClass")).Returns(testClass);
+    _methodRepositoryMock.Setup(x => x.GetById(0)).Returns(method);
+    _classBuilderMock.Setup(x => x.GetClass()).Returns(new Class(
+        classData.Name!,
+        classData.IsAbstract,
+        classData.IsSealed,
+        null
+    ));
+        Action act = () => _classService.CreateClass(classData, attributes, methods);
+
+        // Assert
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("A inner method is unreachable.");
     }
 
     #endregion

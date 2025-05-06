@@ -19,7 +19,7 @@ public class ClassService(
         classDto.Methods.ConvertAll(x => new ClassMethodDto(x.Name, x.ReturnType.Name, (int)x.AccessType, x.IsAbstract, x.IsSealed,
         x.Parameters.ConvertAll(x => new MethodParameterDto(x.Name, x.SimulatedType.Name)),
         x.LocalVariables.ConvertAll(x => new MethodLocalVariableDto(x.Name, x.SimulatedType.Name)),
-        x.InnerMethods.ConvertAll(x => new Domain.Dtos.ClassServiceDTOs.InnerMethodLinkDto { Source = x.Source, innerMethodId = x.Id == null ? 0 : x.Id.Value })
+        x.InnerMethods.ConvertAll(x => new Domain.Dtos.ClassServiceDTOs.InnerMethodLinkDto (  x.Source, x.Id == null ? 0 : x.Id.Value ))
         )))
 );
 
@@ -27,7 +27,9 @@ public class ClassService(
     {
         classBuilder.Reset();
 
-        classBuilder.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, null);
+        var baseClass = classRepository.GetByName(classData.BaseClass);
+ 
+        classBuilder.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, baseClass);
 
         foreach(ClassAttributeDto attribute in attributes)
         {
@@ -55,6 +57,64 @@ public class ClassService(
                 InnerMethod = methodRepository.GetById(innerMethodLinkDto.innerMethodId)!,
                 InnerMethodId = innerMethodLinkDto.innerMethodId
             }).ToList();
+            
+            foreach(var inner in innerMethodLinks)
+            {
+            var isValid = false;
+            
+                foreach(var local in inner.InnerMethod.LocalVariables)
+                {
+                    if(local.Name == inner.Source)
+                    {
+                        if(local.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod)) { isValid = true; }
+                    }
+
+                }
+
+                foreach(var parameter in inner.InnerMethod.Parameters)
+                {
+                    if(parameter.Name == inner.Source)
+                    {
+                        if(parameter.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod)) { isValid = true; }
+                    }
+
+                }
+
+                if(classBuilder.GetClass().Attributes.Count>0) { 
+
+                    foreach(var attribute in classBuilder.GetClass().Attributes)
+                    {
+                        if(attribute.Name == inner.Source)
+                        {
+                            if(attribute.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod))
+                            {
+                                isValid = true;
+                            }
+                        }
+
+                    }
+                 }
+
+                foreach(var met in classBuilder.GetClass().Methods)
+                {
+                    if(met.Id==inner.InnerMethodId) {isValid = true;}
+                     
+                }
+ 
+                if(classBuilder.GetClass().GetPublicOrProtectedMethods().Contains(inner.InnerMethod))
+                {
+                    isValid= true;
+                }
+                 
+            if(!isValid)
+            {
+                throw new ArgumentException("A inner method is unreachable.");
+            }
+            }
+             
+
+
+            
 
             classBuilder.AddMethod(method.Name!, method.IsAbstract, method.IsSealed,
                 classRepository.GetByName(method.SimulatedType)!, accessTypeRepository.GetAccessById(method.AccessType)!,
@@ -129,7 +189,7 @@ public class ClassService(
     {
         return classDto.BaseClass == null ?
             new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed) :
-            new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed, ConverToClassDtoToClassDataDto(classDto.BaseClass));
+            new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed, classDto.BaseClass.Name);
     }
 
     private ClassDto ConverClassClassDto(Class classInstance)
