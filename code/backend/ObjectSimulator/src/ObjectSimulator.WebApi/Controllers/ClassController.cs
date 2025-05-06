@@ -6,7 +6,8 @@ namespace ObjectSimulator.WebApi.Controllers;
 
 public class ClassController(IClassService ClassService) : BaseController
 {
-    [HttpGet()]
+    [HttpGet]
+    [ProducesResponseType(typeof(ClassListDto), StatusCodes.Status200OK)]
     public IActionResult GetAll() => Ok(ClassService.GetAllClasses());
 
     [HttpPost]
