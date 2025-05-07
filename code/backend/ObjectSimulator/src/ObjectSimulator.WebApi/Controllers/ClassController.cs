@@ -52,6 +52,8 @@ public class ClassController(IClassService ClassService,
         return CreatedAtAction(nameof(Get), classId, new { Id = methodId });
     }
 
+    [HttpDelete("{id}/methods/{methodId}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public IActionResult Delete(int id, int methodId)
     {
         MethodService.RemoveMethod(id, methodId);
