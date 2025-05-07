@@ -118,4 +118,18 @@ public class CompositeMethodTest
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("Local variable with same name already exists.");
     }
+    
+    [TestMethod]
+    public void Execute_ShouldAddMethodIdToCallStack()
+    {
+        // Arrange
+        var callStack = new List<int>();
+        var expectedMethodId = _compositeMethod.Id;
+
+        // Act
+        _compositeMethod.Execute(callStack);
+
+        // Assert
+        callStack.Should().Contain(expectedMethodId);
+    }
 }

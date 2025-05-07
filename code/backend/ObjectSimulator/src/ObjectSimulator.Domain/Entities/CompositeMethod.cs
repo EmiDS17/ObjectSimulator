@@ -40,4 +40,9 @@ public class CompositeMethod : Method
 
         LocalVariables.Add(localVariable);
     }
+    
+    public override string Execute(List<int>? callStack = null, int indentationLevel = 0)
+    {
+        throw new NotImplementedException();
+    }
 }

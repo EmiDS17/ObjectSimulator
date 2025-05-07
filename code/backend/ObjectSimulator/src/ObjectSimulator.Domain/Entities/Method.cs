@@ -32,10 +32,6 @@ public abstract class Method() : IEquatable<Method>, IIdentifiable
 
     public virtual List<InnerMethodLink> InnerMethods { get; set; } = null!;
 
-    public abstract void AddInnerMethod(string source, Method innerMethod);
-    public abstract void AddParameter(Parameter parameter);
-    public abstract void AddLocalVariable(LocalVariable localVariable);
-
     protected Method(string name, bool isAbstract, bool isSealed, SimulatedType? declaringType,
         SimulatedType returnType, Access accessType, List<Parameter>? parameters = null,
         List<LocalVariable>? localVariables = null, List<InnerMethodLink>? innerMethods = null)
@@ -54,6 +50,11 @@ public abstract class Method() : IEquatable<Method>, IIdentifiable
         LocalVariables = localVariables ?? [];
         InnerMethods = innerMethods ?? [];
     }
+
+    public abstract void AddInnerMethod(string source, Method innerMethod);
+    public abstract void AddParameter(Parameter parameter);
+    public abstract void AddLocalVariable(LocalVariable localVariable);
+    public abstract string Execute(List<int>? callStack = null, int indentationLevel = 0);
 
     public bool Equals(Method? other)
     {
