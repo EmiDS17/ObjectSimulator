@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace ObjectSimulator.Domain.Entities;
 
 public class CompositeMethod : Method
@@ -46,28 +48,29 @@ public class CompositeMethod : Method
         callStack ??= [];
         callStack.Add(Id);
 
-        var returnValue = Name + "(";
+        var sb = new StringBuilder();
 
-        returnValue += string.Join(", ", Parameters.Select(p => p.SimulatedType.Name));
+        sb.Append(Name);
+        sb.Append('(');
+        sb.Append(string.Join(", ", Parameters.Select(p => p.SimulatedType.Name)));
+        sb.Append(')');
 
-        returnValue += ")";
-
-        if(InnerMethods.Count > 0)
+        if(InnerMethods.Count <= 0)
         {
-            var nl = Environment.NewLine;
-            indentationLevel++;
-            returnValue += nl;
-            foreach(var innerMethodLink in InnerMethods)
-            {
-                returnValue += new string(' ', indentationLevel * 4) + innerMethodLink.Source + ".";
-                returnValue += innerMethodLink.InnerMethod.Execute(callStack, indentationLevel + 1);
-                returnValue += nl;
-            }
-
-            returnValue = returnValue.TrimEnd();
+            return sb.ToString();
         }
 
+        indentationLevel++;
+        sb.AppendLine();
+        foreach (var innerMethodLink in InnerMethods)
+        {
+            sb.Append(new string(' ', indentationLevel * 4));
+            sb.Append(innerMethodLink.Source);
+            sb.Append('.');
+            sb.Append(innerMethodLink.InnerMethod.Execute(callStack, indentationLevel + 1));
+            sb.AppendLine();
+        }
 
-        return returnValue;
+        return sb.ToString().TrimEnd();
     }
 }
