@@ -43,6 +43,9 @@ public class ClassController(IClassService ClassService,
         return NoContent();
     }
 
+    [HttpPost("{classId}/methods")]
+    [ProducesResponseType(typeof(AddMethodArgs), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public IActionResult CreateMethod(int classId, [FromBody] AddMethodArgs methodsArgs)
     {
         var methodId = MethodService.AddMethod(classId, methodsArgs);

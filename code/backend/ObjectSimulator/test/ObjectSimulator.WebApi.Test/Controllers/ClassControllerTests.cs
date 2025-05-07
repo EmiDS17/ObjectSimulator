@@ -113,7 +113,7 @@ public class ClassControllerTests
     }
 
     [TestMethod()]
-    public void CreateMethodTest_Ok_ReturnsData()
+    public void AddMethodTest_Ok_ReturnsData()
     {
         // Arrange
         var classId = 1;
