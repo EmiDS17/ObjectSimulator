@@ -157,4 +157,22 @@ public class CompositeMethodTest
         // Assert
         result.Should().Be(expectedMethodName);
     }
+    
+    [TestMethod]
+    public void Execute_WhenMethodHasParameters_ShouldIncludeTheirTypes()
+    {
+        // Arrange
+        var parameter1 = new Parameter("param1", new SimulatedType("int"));
+        var parameter2 = new Parameter("param2", new SimulatedType("string"));
+        _compositeMethod.Parameters.Add(parameter1);
+        _compositeMethod.Parameters.Add(parameter2);
+        
+        var expectedString = $"{_compositeMethod.Name}({parameter1.SimulatedType.Name}, {parameter2.SimulatedType.Name})";
+
+        // Act
+        var result = _compositeMethod.Execute();
+
+        // Assert
+        result.Should().Be(expectedString);
+    }
 }
