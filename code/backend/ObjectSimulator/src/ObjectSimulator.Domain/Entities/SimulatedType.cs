@@ -53,6 +53,11 @@ public class SimulatedType(string name) : IIdentifiable, IEquatable<SimulatedTyp
 
     public bool Equals(SimulatedType? other)
     {
+        if(other is null)
+        {
+            return false;
+        }
+
         throw new NotImplementedException();
     }
 
