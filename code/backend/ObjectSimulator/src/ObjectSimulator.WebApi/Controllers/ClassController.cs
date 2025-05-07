@@ -54,6 +54,7 @@ public class ClassController(IClassService ClassService,
 
     public IActionResult Delete(int id, int methodId)
     {
+        MethodService.RemoveMethod(id, methodId);
         return NoContent();
     }
 }
