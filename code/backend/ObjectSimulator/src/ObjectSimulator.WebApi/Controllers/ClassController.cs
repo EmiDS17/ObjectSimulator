@@ -13,7 +13,7 @@ public class ClassController(IClassService ClassService) : BaseController
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(ClassDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public IActionResult Get(int id) => Ok();
+    public IActionResult Get(int id) => Ok(ClassService.GetClass(id));
 
     [HttpPost]
     [Consumes(typeof(ClassDto), "application/json")]
