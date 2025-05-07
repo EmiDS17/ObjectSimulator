@@ -46,6 +46,7 @@ public class CompositeMethod : Method
         callStack ??= [];
         callStack.Add(Id);
         
-        return string.Empty;
+        var returnValue = Name + "()";
+        return returnValue;
     }
 }
