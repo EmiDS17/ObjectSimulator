@@ -53,12 +53,7 @@ public class SimulatedType(string name) : IIdentifiable, IEquatable<SimulatedTyp
 
     public bool Equals(SimulatedType? other)
     {
-        if(other is null)
-        {
-            return false;
-        }
-
-        return string.Equals(Name, other.Name);
+        return other is not null && string.Equals(Name, other.Name);
     }
 
     public static SimulatedTypeDto ToDto(SimulatedType? simulatedType)
