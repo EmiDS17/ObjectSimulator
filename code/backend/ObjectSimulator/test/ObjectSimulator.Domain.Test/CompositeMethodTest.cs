@@ -144,4 +144,17 @@ public class CompositeMethodTest
         // Assert
         act.Should().NotThrow<NullReferenceException>();
     }
+    
+    [TestMethod]
+    public void Execute_ShouldReturnMethodNamePlusBraces()
+    {
+        // Arrange
+        var expectedMethodName = _compositeMethod.Name + "()";
+
+        // Act
+        var result = _compositeMethod.Execute();
+
+        // Assert
+        result.Should().Be(expectedMethodName);
+    }
 }
