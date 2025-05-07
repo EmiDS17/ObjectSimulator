@@ -48,15 +48,7 @@ public class CompositeMethod : Method
 
         var returnValue = Name + "(";
 
-        foreach(var parameter in Parameters)
-        {
-            returnValue += parameter.SimulatedType.Name + ", ";
-        }
-        
-        if(Parameters.Count > 0)
-        {
-            returnValue = returnValue.Remove(returnValue.Length - 2);
-        }
+        returnValue += string.Join(", ", Parameters.Select(p => p.SimulatedType.Name));
         
         returnValue += ")";
         
