@@ -43,7 +43,7 @@ public class CompositeMethod : Method
     
     public override string Execute(List<int>? callStack = null, int indentationLevel = 0)
     {
-        if(callStack is null) { callStack = []; }
+        callStack ??= [];
         callStack.Add(Id);
         
         return string.Empty;
