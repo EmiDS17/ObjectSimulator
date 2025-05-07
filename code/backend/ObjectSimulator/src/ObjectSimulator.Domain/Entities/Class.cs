@@ -102,6 +102,10 @@ public class Class : SimulatedType
 
     public bool CanBeInstantiatedBy(Class cls)
     {
+        if(Equals(cls))
+        {
+            return true;
+        }
         throw new NotImplementedException();
     }
 
