@@ -51,4 +51,9 @@ public class ClassController(IClassService ClassService,
         var methodId = MethodService.AddMethod(classId, methodsArgs);
         return CreatedAtAction(nameof(Get), classId, new { Id = methodId });
     }
+
+    public IActionResult Delete(int id, int methodId)
+    {
+        return NoContent();
+    }
 }
