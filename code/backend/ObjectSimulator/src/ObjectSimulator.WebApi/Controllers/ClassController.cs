@@ -17,7 +17,6 @@ public class ClassController(IClassService ClassService) : BaseController
     public IActionResult Get(int id) => Ok(ClassService.GetClass(id));
 
     [HttpPost]
-    [Consumes(typeof(ClassDto), "application/json")]
     [ProducesResponseType(typeof(ClassDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public IActionResult Create([FromBody] ClassDto classData)

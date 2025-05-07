@@ -48,7 +48,7 @@ public class ClassControllerTests
             .Returns(expectedResult);
 
         // Act
-        var result = _controller!.GetAll() as OkObjectResult;
+        var result = _controller.GetAll() as OkObjectResult;
 
         // Assert
         result.Should().NotBeNull();
@@ -68,7 +68,7 @@ public class ClassControllerTests
             .Returns(expectedResult);
 
         // Act
-        var result = _controller!.Get(classId) as OkObjectResult;
+        var result = _controller.Get(classId) as OkObjectResult;
 
         // Assert
         result.Should().NotBeNull();
@@ -87,7 +87,7 @@ public class ClassControllerTests
         _serviceMock!.Setup(x => x.ModifyClass(classId, expectedResult));
 
         // Act
-        var result = _controller!.Update(classId, expectedResult) as NoContentResult;
+        var result = _controller.Update(classId, expectedResult) as NoContentResult;
 
         // Assert
         result.Should().NotBeNull();
