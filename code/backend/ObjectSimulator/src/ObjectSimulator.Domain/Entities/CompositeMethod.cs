@@ -43,6 +43,8 @@ public class CompositeMethod : Method
     
     public override string Execute(List<int>? callStack = null, int indentationLevel = 0)
     {
-        throw new NotImplementedException();
+        callStack.Add(Id);
+        
+        return string.Empty;
     }
 }
