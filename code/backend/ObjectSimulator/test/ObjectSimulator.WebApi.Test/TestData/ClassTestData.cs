@@ -68,4 +68,20 @@ public static class ClassTestData
         ]);
 
     public static ClassDataDto GetClassDataDto() => new("TestClass1", false, false, null);
+
+    public static AddMethodArgs GetAddMethodArgs()
+        => new("Method1", false, false, "string", "public",
+            [
+                new AddParameterArgs("param1", "string"),
+                new AddParameterArgs("param2", "int")
+            ],
+            [
+                new AddLocalVariableArgs("localVar1", "int"),
+                new AddLocalVariableArgs("localVar2", "string")
+            ],
+            [
+                new AddInnerMethodCallArgs(1, "innerMethod1"),
+                new AddInnerMethodCallArgs(2, "innerMethod2")
+            ]
+        );
 }
