@@ -127,9 +127,21 @@ public class CompositeMethodTest
         var expectedMethodId = _compositeMethod.Id;
 
         // Act
-        _compositeMethod.Execute(callStack);
+        _ = _compositeMethod.Execute(callStack);
 
         // Assert
         callStack.Should().Contain(expectedMethodId);
+    }
+    
+    [TestMethod]
+    public void Execute_ShouldInitializeCallStack()
+    {
+        // Arrange
+
+        // Act
+        var act = () => _compositeMethod.Execute();
+
+        // Assert
+        act.Should().NotThrow<NullReferenceException>();
     }
 }
