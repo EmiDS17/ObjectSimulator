@@ -26,6 +26,9 @@ public class ClassController(IClassService ClassService) : BaseController
         return CreatedAtAction(nameof(Get), new { id = createdClass.Id }, createdClass);
     }
 
+    [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public IActionResult Update(int id, [FromBody] ClassDataDto classData)
     {
         ClassService.ModifyClass(id, classData);
