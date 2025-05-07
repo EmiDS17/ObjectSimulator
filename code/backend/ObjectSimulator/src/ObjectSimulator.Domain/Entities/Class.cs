@@ -112,6 +112,11 @@ public class Class : SimulatedType
             return false;
         }
         
+        if(BaseClass.Equals(cls))
+        {
+            return true;
+        }
+        
         throw new NotImplementedException();
     }
 
