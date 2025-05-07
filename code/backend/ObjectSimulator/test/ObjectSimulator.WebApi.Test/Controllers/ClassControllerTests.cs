@@ -55,4 +55,22 @@ public class ClassControllerTests
         classDto.Should().BeEquivalentTo<ClassListDto>(ClassTestData.GetClassListDto());
         _serviceMock.Verify(x => x.GetAllClasses(), Times.Once);
     }
+
+    [TestMethod()]
+    public void GetByIdTest_Ok_ReturnsData()
+    {
+        // Arrange
+        var classId = 1;
+        ClassDto expectedClassDto = ClassTestData.GetClassDto();
+        _serviceMock!.Setup(x => x.GetClass(classId))
+            .Returns(expectedClassDto);
+
+        // Act
+        var result = _controller!.Get(classId) as OkObjectResult;
+
+        // Assert
+        var classDto = result.Value as ClassDto;
+        classDto.Should().BeEquivalentTo<ClassDto>(expectedClassDto!);
+        _serviceMock.Verify(x => x.GetClass(classId), Times.Once);
+    }
 }

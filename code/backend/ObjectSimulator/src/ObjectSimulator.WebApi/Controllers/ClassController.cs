@@ -10,6 +10,11 @@ public class ClassController(IClassService ClassService) : BaseController
     [ProducesResponseType(typeof(ClassListDto), StatusCodes.Status200OK)]
     public IActionResult GetAll() => Ok(ClassService.GetAllClasses());
 
+    [HttpGet("{id}")]
+    [ProducesResponseType(typeof(ClassDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public IActionResult Get(int id) => Ok();
+
     [HttpPost]
     [Consumes(typeof(ClassDto), "application/json")]
     [ProducesResponseType(typeof(ClassDto), StatusCodes.Status201Created)]
