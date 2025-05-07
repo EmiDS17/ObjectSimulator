@@ -58,7 +58,7 @@ public class SimulatedType(string name) : IIdentifiable, IEquatable<SimulatedTyp
             return false;
         }
 
-        throw new NotImplementedException();
+        return string.Equals(Name, other.Name);
     }
 
     public static SimulatedTypeDto ToDto(SimulatedType? simulatedType)
