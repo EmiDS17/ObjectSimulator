@@ -22,6 +22,6 @@ public class ClassController(IClassService ClassService) : BaseController
     public IActionResult Create([FromBody] ClassDto classData)
     {
         ClassDto createdClass = ClassService.CreateClass(classData);
-        return CreatedAtAction("Get", new { id = createdClass.Id }, createdClass);
+        return CreatedAtAction(nameof(Get), new { id = createdClass.Id }, createdClass);
     }
 }
