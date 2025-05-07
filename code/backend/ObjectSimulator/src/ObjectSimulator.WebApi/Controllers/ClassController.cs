@@ -10,6 +10,11 @@ public class ClassController(IClassService ClassService) : BaseController
     [ProducesResponseType(typeof(ClassListDto), StatusCodes.Status200OK)]
     public IActionResult GetAll() => Ok(ClassService.GetAllClasses());
 
+    [HttpGet("{id}")]
+    [ProducesResponseType(typeof(ClassDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public IActionResult Get(int id) => Ok(ClassService.GetClass(id));
+
     [HttpPost]
     [Consumes(typeof(ClassDto), "application/json")]
     [ProducesResponseType(typeof(ClassDto), StatusCodes.Status201Created)]
@@ -17,6 +22,6 @@ public class ClassController(IClassService ClassService) : BaseController
     public IActionResult Create([FromBody] ClassDto classData)
     {
         ClassDto createdClass = ClassService.CreateClass(classData);
-        return CreatedAtAction("Get", new { id = createdClass.Id }, createdClass);
+        return CreatedAtAction(nameof(Get), new { id = createdClass.Id }, createdClass);
     }
 }
