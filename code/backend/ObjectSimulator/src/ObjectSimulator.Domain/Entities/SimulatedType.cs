@@ -4,7 +4,7 @@ using ObjectSimulator.Domain.Interfaces;
 
 namespace ObjectSimulator.Domain.Entities;
 
-public class SimulatedType(string name) : IIdentifiable
+public class SimulatedType(string name) : IIdentifiable, IEquatable<SimulatedType>
 {
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
@@ -51,6 +51,11 @@ public class SimulatedType(string name) : IIdentifiable
         }
     }
 
+    public bool Equals(SimulatedType? other)
+    {
+        throw new NotImplementedException();
+    }
+
     public static SimulatedTypeDto ToDto(SimulatedType? simulatedType)
     {
         ArgumentNullException.ThrowIfNull(simulatedType);
@@ -73,8 +78,9 @@ public class SimulatedType(string name) : IIdentifiable
         {
             throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(simulatedTypeDto));
         }
-        return simulatedTypeDto.Id == null ?
-            new SimulatedType(simulatedTypeDto.Name) :
-            new SimulatedType(simulatedTypeDto.Name) { Id = simulatedTypeDto.Id.Value };
+
+        return simulatedTypeDto.Id == null
+            ? new SimulatedType(simulatedTypeDto.Name)
+            : new SimulatedType(simulatedTypeDto.Name) { Id = simulatedTypeDto.Id.Value };
     }
 }

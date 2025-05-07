@@ -166,4 +166,17 @@ public class SimulatedTypeTest
         result.Should().NotContain(protectedMethod);
         result.Should().NotContain(privateMethod);
     }
+    
+    [TestMethod]
+    public void Equals_WhenOtherIsNull_ShouldReturnFalse()
+    {
+        // Arrange
+        SimulatedType? other = null;
+
+        // Act
+        var result = _simulatedType.Equals(other);
+
+        // Assert
+        result.Should().BeFalse();
+    }
 }
