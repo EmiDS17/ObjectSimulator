@@ -28,6 +28,7 @@ public class ClassController(IClassService ClassService) : BaseController
 
     public IActionResult Update(int id, [FromBody] ClassDataDto classData)
     {
+        ClassService.ModifyClass(id, classData);
         return NoContent();
     }
 }
