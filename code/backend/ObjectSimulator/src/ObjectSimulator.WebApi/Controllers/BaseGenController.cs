@@ -1,8 +1,10 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using System.Diagnostics.CodeAnalysis;
+using Microsoft.AspNetCore.Mvc;
 using ObjectSimulator.BusinessLogic.Abstractions;
 
 namespace ObjectSimulator.WebApi.Controllers;
 
+[ExcludeFromCodeCoverage]
 public abstract class BaseGenController<Dto>(IBaseService<Dto> logic) : BaseController where Dto : class
 {
     [HttpGet]

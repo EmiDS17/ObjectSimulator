@@ -1,9 +1,9 @@
 ﻿using FluentAssertions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.Domain.Dtos;
-using ObjectSimulator.Domain.Entities;
 using ObjectSimulator.WebApi.Controllers;
 using ObjectSimulator.WebApi.Test.TestData;
 
@@ -12,13 +12,11 @@ namespace ObjectSimulator.WebApi.Test.Controllers;
 [TestClass()]
 public class ClassControllerTests
 {
-    private Mock<IClassService>? _serviceMock;
-    private ClassController? _controller;
+    private readonly Mock<IClassService> _serviceMock = new Mock<IClassService>(MockBehavior.Strict);
+    private readonly ClassController _controller = null;
 
-    [TestInitialize]
-    public void SetUp()
+    public ClassControllerTests()
     {
-        _serviceMock = new Mock<IClassService>(MockBehavior.Strict);
         _controller = new ClassController(_serviceMock.Object);
     }
 
@@ -26,17 +24,18 @@ public class ClassControllerTests
     public void CreateTest_Ok_ReturnsCreatedClass()
     {
         // Arrange
-        Class classInstance = ClassTestData.GetClass();
-        ClassDto expectedClassDto = ClassTestData.GetClassDto();
+        var expectedResult = ClassTestData.GetClassDto();
         _serviceMock!.Setup(x => x.CreateClass(It.IsAny<ClassDto>()))
-            .Returns(expectedClassDto);
+            .Returns(expectedResult);
 
         // Act
-        var result = _controller!.Create(expectedClassDto) as CreatedAtActionResult;
+        var result = _controller.Create(expectedResult) as CreatedAtActionResult;
 
         // Assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(StatusCodes.Status201Created);
         var classDto = result.Value as ClassDto;
-        classDto.Should().BeEquivalentTo<ClassDto>(expectedClassDto!);
+        classDto.Should().BeEquivalentTo<ClassDto>(expectedResult);
         _serviceMock.Verify(x => x.CreateClass(It.IsAny<ClassDto>()), Times.Once);
     }
 
@@ -44,15 +43,18 @@ public class ClassControllerTests
     public void GetAllTest_Ok_ReturnsData()
     {
         // Arrange
+        var expectedResult = ClassTestData.GetClassListDto();
         _serviceMock!.Setup(x => x.GetAllClasses())
-            .Returns(ClassTestData.GetClassListDto());
+            .Returns(expectedResult);
 
         // Act
         var result = _controller!.GetAll() as OkObjectResult;
 
         // Assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(StatusCodes.Status200OK);
         var classDto = result.Value as ClassListDto;
-        classDto.Should().BeEquivalentTo<ClassListDto>(ClassTestData.GetClassListDto());
+        classDto.Should().BeEquivalentTo<ClassListDto>(expectedResult);
         _serviceMock.Verify(x => x.GetAllClasses(), Times.Once);
     }
 
@@ -61,16 +63,18 @@ public class ClassControllerTests
     {
         // Arrange
         var classId = 1;
-        ClassDto expectedClassDto = ClassTestData.GetClassDto();
+        var expectedResult = ClassTestData.GetClassDto();
         _serviceMock!.Setup(x => x.GetClass(classId))
-            .Returns(expectedClassDto);
+            .Returns(expectedResult);
 
         // Act
         var result = _controller!.Get(classId) as OkObjectResult;
 
         // Assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(StatusCodes.Status200OK);
         var classDto = result.Value as ClassDto;
-        classDto.Should().BeEquivalentTo<ClassDto>(expectedClassDto!);
+        classDto.Should().BeEquivalentTo<ClassDto>(expectedResult);
         _serviceMock.Verify(x => x.GetClass(classId), Times.Once);
     }
 }
