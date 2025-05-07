@@ -131,4 +131,21 @@ public class ClassControllerTests
         Assert.IsNotNull(methodId);
         _methodServiceMock.Verify(x => x.AddMethod(classId, inputArgs), Times.Once);
     }
+
+    [TestMethod()]
+    public void DeleteMethodTest_Ok_ReturnsData()
+    {
+        // Arrange
+        var classId = 1;
+        var methodId = 2;
+        _methodServiceMock.Setup(x => x.RemoveMethod(classId, methodId));
+
+        // Act
+        var result = _controller.Delete(classId, methodId) as NoContentResult;
+
+        // Assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(StatusCodes.Status204NoContent);
+        _methodServiceMock.Verify(x => x.RemoveMethod(classId, methodId), Times.Once);
+    }
 }
