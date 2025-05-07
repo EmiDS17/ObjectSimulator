@@ -94,4 +94,20 @@ public class ClassControllerTests
         result.StatusCode.Should().Be(StatusCodes.Status204NoContent);
         _serviceMock.Verify(x => x.ModifyClass(classId, expectedResult), Times.Once);
     }
+
+    [TestMethod()]
+    public void DeleteByIdTest_Ok_ReturnsData()
+    {
+        // Arrange
+        var classId = 1;
+        _serviceMock!.Setup(x => x.DeleteClass(classId));
+
+        // Act
+        var result = _controller.Delete(classId) as NoContentResult;
+
+        // Assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(StatusCodes.Status204NoContent);
+        _serviceMock.Verify(x => x.DeleteClass(classId), Times.Once);
+    }
 }
