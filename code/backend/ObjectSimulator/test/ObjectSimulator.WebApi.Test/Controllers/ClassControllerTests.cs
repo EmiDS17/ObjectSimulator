@@ -14,11 +14,11 @@ public class ClassControllerTests
 {
     private readonly Mock<IClassService> _serviceMock = new Mock<IClassService>(MockBehavior.Strict);
     private readonly Mock<IMethodService> _methodServiceMock = new Mock<IMethodService>(MockBehavior.Strict);
-    private readonly ClassController _controller = null;
+    private readonly ClassesController _controller = null;
 
     public ClassControllerTests()
     {
-        _controller = new ClassController(_serviceMock.Object, _methodServiceMock.Object);
+        _controller = new ClassesController(_serviceMock.Object, _methodServiceMock.Object);
     }
 
     [TestMethod()]

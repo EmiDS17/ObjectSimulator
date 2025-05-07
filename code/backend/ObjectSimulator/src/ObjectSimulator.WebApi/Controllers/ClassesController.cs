@@ -5,7 +5,7 @@ using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
 
 namespace ObjectSimulator.WebApi.Controllers;
 
-public class ClassController(IClassService ClassService,
+public class ClassesController(IClassService ClassService,
     IMethodService MethodService) : BaseController
 {
     [HttpGet]
@@ -46,6 +46,8 @@ public class ClassController(IClassService ClassService,
     [HttpPost("{classId}/methods")]
     [ProducesResponseType(typeof(AddMethodArgs), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public IActionResult CreateMethod(int classId, [FromBody] AddMethodArgs methodsArgs)
     {
         var methodId = MethodService.AddMethod(classId, methodsArgs);
