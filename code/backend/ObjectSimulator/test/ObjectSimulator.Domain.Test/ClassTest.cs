@@ -369,4 +369,18 @@ public class ClassTest
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("Method cannot be sealed because it is not an override.");
     }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenAreTheSameClass_ShouldReturnTrue()
+    {
+        // Arrange
+        var name = _class.Name;
+        var testClass = new Class(name, false, false, null);
+
+        // Act
+        var result = _class.CanBeInstantiatedBy(testClass);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 }

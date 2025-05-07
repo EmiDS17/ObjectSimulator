@@ -100,6 +100,11 @@ public class Class : SimulatedType
             .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase)).ToList();
     }
 
+    public bool CanBeInstantiatedBy(Class cls)
+    {
+        throw new NotImplementedException();
+    }
+
     public static ClassDto? ToDto(Class? cls)
     {
         if(cls == null)
