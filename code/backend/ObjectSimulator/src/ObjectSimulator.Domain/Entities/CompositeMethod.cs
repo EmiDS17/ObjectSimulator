@@ -45,8 +45,21 @@ public class CompositeMethod : Method
     {
         callStack ??= [];
         callStack.Add(Id);
+
+        var returnValue = Name + "(";
+
+        foreach(var parameter in Parameters)
+        {
+            returnValue += parameter.SimulatedType.Name + ", ";
+        }
         
-        var returnValue = Name + "()";
+        if(Parameters.Count > 0)
+        {
+            returnValue = returnValue.Remove(returnValue.Length - 2);
+        }
+        
+        returnValue += ")";
+        
         return returnValue;
     }
 }
