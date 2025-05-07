@@ -49,9 +49,25 @@ public class CompositeMethod : Method
         var returnValue = Name + "(";
 
         returnValue += string.Join(", ", Parameters.Select(p => p.SimulatedType.Name));
-        
+
         returnValue += ")";
-        
+
+        if(InnerMethods.Count > 0)
+        {
+            var nl = Environment.NewLine;
+            indentationLevel++;
+            returnValue += nl;
+            foreach(var innerMethodLink in InnerMethods)
+            {
+                returnValue += new string(' ', indentationLevel * 4) + innerMethodLink.Source + ".";
+                returnValue += innerMethodLink.InnerMethod.Execute(callStack, indentationLevel + 1);
+                returnValue += nl;
+            }
+
+            returnValue = returnValue.TrimEnd();
+        }
+
+
         return returnValue;
     }
 }
