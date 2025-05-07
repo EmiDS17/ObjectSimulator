@@ -13,11 +13,12 @@ namespace ObjectSimulator.WebApi.Test.Controllers;
 public class ClassControllerTests
 {
     private readonly Mock<IClassService> _serviceMock = new Mock<IClassService>(MockBehavior.Strict);
+    private readonly Mock<IMethodService> _methodServiceMock = new Mock<IMethodService>(MockBehavior.Strict);
     private readonly ClassController _controller = null;
 
     public ClassControllerTests()
     {
-        _controller = new ClassController(_serviceMock.Object);
+        _controller = new ClassController(_serviceMock.Object, _methodServiceMock.Object);
     }
 
     [TestMethod()]
@@ -109,5 +110,25 @@ public class ClassControllerTests
         result.Should().NotBeNull();
         result.StatusCode.Should().Be(StatusCodes.Status204NoContent);
         _serviceMock.Verify(x => x.DeleteClass(classId), Times.Once);
+    }
+
+    [TestMethod()]
+    public void AddMethodTest_Ok_ReturnsData()
+    {
+        // Arrange
+        var classId = 1;
+        var inputArgs = ClassTestData.GetAddMethodArgs();
+        _methodServiceMock.Setup(x => x.AddMethod(classId, inputArgs))
+            .Returns(2);
+
+        // Act
+        var result = _controller.CreateMethod(classId, inputArgs) as CreatedAtActionResult;
+
+        // Assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(StatusCodes.Status201Created);
+        var methodId = result.Value as dynamic;
+        Assert.IsNotNull(methodId);
+        _methodServiceMock.Verify(x => x.AddMethod(classId, inputArgs), Times.Once);
     }
 }

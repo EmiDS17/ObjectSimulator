@@ -5,7 +5,8 @@ using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
 
 namespace ObjectSimulator.WebApi.Controllers;
 
-public class ClassController(IClassService ClassService) : BaseController
+public class ClassController(IClassService ClassService,
+    IMethodService MethodService) : BaseController
 {
     [HttpGet]
     [ProducesResponseType(typeof(ClassListDto), StatusCodes.Status200OK)]
@@ -40,5 +41,14 @@ public class ClassController(IClassService ClassService) : BaseController
     {
         ClassService.DeleteClass(id);
         return NoContent();
+    }
+
+    [HttpPost("{classId}/methods")]
+    [ProducesResponseType(typeof(AddMethodArgs), StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public IActionResult CreateMethod(int classId, [FromBody] AddMethodArgs methodsArgs)
+    {
+        var methodId = MethodService.AddMethod(classId, methodsArgs);
+        return CreatedAtAction(nameof(Get), classId, new { Id = methodId });
     }
 }
