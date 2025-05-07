@@ -25,7 +25,7 @@ public class ClassControllerTests
     {
         // Arrange
         var expectedResult = ClassTestData.GetClassDto();
-        _serviceMock!.Setup(x => x.CreateClass(It.IsAny<ClassDto>()))
+        _serviceMock.Setup(x => x.CreateClass(It.IsAny<ClassDto>()))
             .Returns(expectedResult);
 
         // Act
@@ -44,7 +44,7 @@ public class ClassControllerTests
     {
         // Arrange
         var expectedResult = ClassTestData.GetClassListDto();
-        _serviceMock!.Setup(x => x.GetAllClasses())
+        _serviceMock.Setup(x => x.GetAllClasses())
             .Returns(expectedResult);
 
         // Act
@@ -64,7 +64,7 @@ public class ClassControllerTests
         // Arrange
         var classId = 1;
         var expectedResult = ClassTestData.GetClassDto();
-        _serviceMock!.Setup(x => x.GetClass(classId))
+        _serviceMock.Setup(x => x.GetClass(classId))
             .Returns(expectedResult);
 
         // Act
@@ -84,7 +84,7 @@ public class ClassControllerTests
         // Arrange
         var classId = 1;
         var expectedResult = ClassTestData.GetClassDataDto();
-        _serviceMock!.Setup(x => x.ModifyClass(classId, expectedResult));
+        _serviceMock.Setup(x => x.ModifyClass(classId, expectedResult));
 
         // Act
         var result = _controller.Update(classId, expectedResult) as NoContentResult;
@@ -93,5 +93,21 @@ public class ClassControllerTests
         result.Should().NotBeNull();
         result.StatusCode.Should().Be(StatusCodes.Status204NoContent);
         _serviceMock.Verify(x => x.ModifyClass(classId, expectedResult), Times.Once);
+    }
+
+    [TestMethod()]
+    public void DeleteByIdTest_Ok_ReturnsData()
+    {
+        // Arrange
+        var classId = 1;
+        _serviceMock.Setup(x => x.DeleteClass(classId));
+
+        // Act
+        var result = _controller.Delete(classId) as NoContentResult;
+
+        // Assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(StatusCodes.Status204NoContent);
+        _serviceMock.Verify(x => x.DeleteClass(classId), Times.Once);
     }
 }
