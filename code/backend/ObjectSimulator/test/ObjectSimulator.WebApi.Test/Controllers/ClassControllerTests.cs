@@ -77,4 +77,21 @@ public class ClassControllerTests
         classDto.Should().BeEquivalentTo<ClassDto>(expectedResult);
         _serviceMock.Verify(x => x.GetClass(classId), Times.Once);
     }
+
+    [TestMethod()]
+    public void PutByIdTest_Ok_ReturnsData()
+    {
+        // Arrange
+        var classId = 1;
+        var expectedResult = ClassTestData.GetClassDataDto();
+        _serviceMock!.Setup(x => x.ModifyClass(classId, expectedResult));
+
+        // Act
+        var result = _controller!.Update(classId, expectedResult) as NoContentResult;
+
+        // Assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(StatusCodes.Status204NoContent);
+        _serviceMock.Verify(x => x.ModifyClass(classId, expectedResult), Times.Once);
+    }
 }
