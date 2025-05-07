@@ -175,4 +175,48 @@ public class CompositeMethodTest
         // Assert
         result.Should().Be(expectedString);
     }
+    
+    [TestMethod]
+    public void Execute_WhenMethodHasInnerMethods_ShouldIncludeThemWithIndentation()
+    {
+        // Arrange
+        var innerMethod = new CompositeMethod(
+            name: "InnerMethod",
+            isAbstract: false,
+            isSealed: false,
+            declaringSimulatedType: new SimulatedType("String"),
+            returnSimulatedType: new SimulatedType("void"),
+            accessType: new Access("private"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        );
+        
+        var parameter1 = new Parameter("param1", new SimulatedType("bool"));
+        var parameter2 = new Parameter("param2", new SimulatedType("int"));
+        
+        innerMethod.AddParameter(parameter1);
+        innerMethod.AddParameter(parameter2);
+        
+        _compositeMethod.AddParameter(parameter1);
+        
+        _compositeMethod.AddInnerMethod("this", innerMethod);
+        _compositeMethod.AddInnerMethod("this", innerMethod);
+        
+        var source1 = _compositeMethod.InnerMethods[0].Source;
+        var source2 = _compositeMethod.InnerMethods[1].Source;
+        
+        var nl = Environment.NewLine;
+        
+        
+        var expectedString = $"{_compositeMethod.Name}({parameter1.SimulatedType.Name}){nl}" +
+                             $"{new string(' ', 4)}{source1}.{innerMethod.Name}({parameter1.SimulatedType.Name}, {parameter2.SimulatedType.Name}){nl}" +
+                             $"{new string(' ', 4)}{source2}.{innerMethod.Name}({parameter1.SimulatedType.Name}, {parameter2.SimulatedType.Name})";
+
+        // Act
+        var result = _compositeMethod.Execute();
+
+        // Assert
+        result.Should().Be(expectedString);
+    }
 }
