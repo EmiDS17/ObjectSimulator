@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
 
 namespace ObjectSimulator.WebApi.Controllers;
 
@@ -16,12 +17,20 @@ public class ClassController(IClassService ClassService) : BaseController
     public IActionResult Get(int id) => Ok(ClassService.GetClass(id));
 
     [HttpPost]
-    [Consumes(typeof(ClassDto), "application/json")]
     [ProducesResponseType(typeof(ClassDto), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public IActionResult Create([FromBody] ClassDto classData)
     {
         ClassDto createdClass = ClassService.CreateClass(classData);
         return CreatedAtAction(nameof(Get), new { id = createdClass.Id }, createdClass);
+    }
+
+    [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public IActionResult Update(int id, [FromBody] ClassDataDto classData)
+    {
+        ClassService.ModifyClass(id, classData);
+        return NoContent();
     }
 }
