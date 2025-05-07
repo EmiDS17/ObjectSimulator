@@ -100,7 +100,7 @@ public class ClassControllerTests
     {
         // Arrange
         var classId = 1;
-        _serviceMock!.Setup(x => x.DeleteClass(classId));
+        _serviceMock.Setup(x => x.DeleteClass(classId));
 
         // Act
         var result = _controller.Delete(classId) as NoContentResult;

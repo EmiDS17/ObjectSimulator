@@ -38,6 +38,7 @@ public class ClassController(IClassService ClassService) : BaseController
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public IActionResult Delete(int id)
     {
+        ClassService.DeleteClass(id);
         return NoContent();
     }
 }
