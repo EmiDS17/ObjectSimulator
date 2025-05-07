@@ -179,4 +179,18 @@ public class SimulatedTypeTest
         // Assert
         result.Should().BeFalse();
     }
+    
+    [TestMethod]
+    public void Equals_WhenOtherHasSameName_ShouldReturnTrue()
+    {
+        // Arrange
+        var name = _simulatedType.Name;
+        var other = new SimulatedType(name);
+
+        // Act
+        var result = _simulatedType.Equals(other);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 }
