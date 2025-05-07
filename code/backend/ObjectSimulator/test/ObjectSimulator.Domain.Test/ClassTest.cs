@@ -383,4 +383,18 @@ public class ClassTest
         // Assert
         result.Should().BeTrue();
     }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenAreNotTheSame_AndBaseClassIsNull_ShouldReturnFalse()
+    {
+        // Arrange
+        var testClass = new Class("OtherClass", false, false, null);
+        _class.BaseClass = null;
+        
+        // Act
+        var result = _class.CanBeInstantiatedBy(testClass);
+
+        // Assert
+        result.Should().BeFalse();
+    }
 }
