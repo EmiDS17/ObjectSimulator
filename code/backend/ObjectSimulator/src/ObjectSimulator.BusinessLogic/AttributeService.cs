@@ -2,6 +2,7 @@ using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
 using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.BusinessLogic;
 
@@ -17,13 +18,13 @@ public class AttributeService(
         var clase = classRepository.GetById(classId);
         if(clase == null)
         {
-            throw new NullReferenceException("Class not found.");
+            throw new ResourceNotFoundException("Class not found.");
         }
 
         var accessType = accessTypeRepository.GetAccessById(attribute.AccessType);
         if(accessType == null)
         {
-            throw new NullReferenceException("Access type not found.");
+            throw new ResourceNotFoundException("Access type not found.");
         }
 
         if(string.IsNullOrEmpty(attribute.Name))
@@ -31,11 +32,11 @@ public class AttributeService(
             throw new ArgumentException("Attribute name cannot be null or empty.");
         }
 
-        var simulatedType = classRepository.GetByName(attribute.SimulatedType);
+        var simulatedType = simulatedTypeRepository.GetByName(attribute.SimulatedType);
 
         if(simulatedType == null)
         {
-            throw new NullReferenceException("Attribute type not found.");
+            throw new ResourceNotFoundException("Attribute type not found.");
         }
 
         var simulatedAttribute = new SimulatedAttribute(attribute.Name!, simulatedType, accessType);
@@ -52,13 +53,13 @@ public class AttributeService(
         var attribute = attributeRepository.GetById(attributeId);
         if(attribute == null)
         {
-            throw new NullReferenceException("Attribute not found.");
+            throw new ResourceNotFoundException("Attribute not found.");
         }
 
         var clase = classRepository.GetByAttributeId(attributeId);
         if(classRepository.IsBeingUsed(clase!.Id))
         {
-            throw new Exception("Cannot delete an attribute if its class is being used.");
+            throw new BusinessException("Cannot delete an attribute if its class is being used.");
         }
 
         attributeRepository.Delete(attribute);
@@ -69,14 +70,14 @@ public class AttributeService(
         var oldAttribute = attributeRepository.GetById(attribute.Id);
         if(oldAttribute == null)
         {
-            throw new NullReferenceException("Attribute not found.");
+            throw new ResourceNotFoundException("Attribute not found.");
         }
 
         var clase = classRepository.GetByAttributeId(attribute.Id);
 
         if(classRepository.IsBeingUsed(clase!.Id))
         {
-            throw new Exception("Cannot Modify an attribute if its class is being used.");
+            throw new BusinessException("Cannot Modify an attribute if its class is being used.");
         }
 
 
@@ -84,14 +85,14 @@ public class AttributeService(
 
         if(newSimulatedType == null)
         {
-            throw new NullReferenceException("Attribute type not found.");
+            throw new ResourceNotFoundException("Attribute type not found.");
         }
 
         var newAccessType = accessTypeRepository.GetAccessById(attribute.AccessType);
 
         if(newAccessType == null)
         {
-            throw new NullReferenceException("Access type not found.");
+            throw new ResourceNotFoundException("Access type not found.");
         }
 
         if(string.IsNullOrEmpty(attribute.Name))
