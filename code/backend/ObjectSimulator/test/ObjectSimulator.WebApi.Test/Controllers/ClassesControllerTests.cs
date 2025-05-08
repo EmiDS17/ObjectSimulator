@@ -199,4 +199,25 @@ public class ClassesControllerTests
         result.Should().NotBeNull();
         _methodServiceMock.Verify(x => x.AddInnerMethodCall(classId, methodId, inputArgs), Times.Once);
     }
+
+    [TestMethod()]
+    public void ExecuteMethodTest_Ok_Returns_String_OkObjectResult()
+    {
+        // Arrange
+        var classId = 1;
+        var inputArgs = ClassTestData.GetExecuteMethodDto();
+        _serviceMock.Setup(x => x.ExecuteMethod(classId, inputArgs))
+            .Returns(ClassTestData.GetExecutedMethodResultDto());
+
+        // Act
+        var result = _controller.ExecuteMethod(classId, inputArgs) as OkObjectResult;
+
+        // Assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(StatusCodes.Status200OK);
+        var dyna = (result.Value as dynamic) as ExecutedMethodResultDto;
+        Assert.IsNotNull(dyna);
+        dyna.Result.Should().Be(ClassTestData.GetExecutedMethodResultDto().Result);
+        _serviceMock.Verify(x => x.ExecuteMethod(classId, inputArgs), Times.Once);
+    }
 }

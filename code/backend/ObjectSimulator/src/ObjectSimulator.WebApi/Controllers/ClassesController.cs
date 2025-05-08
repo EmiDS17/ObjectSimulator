@@ -95,4 +95,9 @@ public class ClassesController(IClassService ClassService,
         MethodService.AddInnerMethodCall(id, methodId, args);
         return Created();
     }
+
+    public IActionResult ExecuteMethod(int id, [FromBody] ExecuteMethodDto args)
+    {
+        return Ok();
+    }
 }
