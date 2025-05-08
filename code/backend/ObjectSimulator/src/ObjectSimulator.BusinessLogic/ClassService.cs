@@ -196,12 +196,17 @@ public class ClassService(
         
         Method method = GetMethod(args);
 
+        EnsureMethodIsAccessibleFromReferenceType(referenceType, method);
+
+        throw new NotImplementedException();
+    }
+
+    private static void EnsureMethodIsAccessibleFromReferenceType(Class referenceType, Method method)
+    {
         if(!referenceType.GetPublicMethods().Contains(method))
         {
             throw new BusinessException($"This method is not accessible from {referenceType.Name}.");
         }
-
-        throw new NotImplementedException();
     }
 
     private Method GetMethod(ExecuteMethodDto args)
