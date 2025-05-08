@@ -67,17 +67,17 @@ public class ClassService(
 
                 foreach(var local in inner.InnerMethod.LocalVariables)
                 {
-                    if(local.Name == inner.Source)
+                    if(local.Name == inner.Source && local.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod))
                     {
-                        if(local.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod)) { isValid = true; }
+                        isValid = true;
                     }
                 }
 
                 foreach(var parameter in inner.InnerMethod.Parameters)
                 {
-                    if(parameter.Name == inner.Source)
+                    if(parameter.Name == inner.Source && parameter.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod))
                     {
-                        if(parameter.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod)) { isValid = true; }
+                        isValid = true;
                     }
                 }
 
@@ -85,12 +85,9 @@ public class ClassService(
                 {
                     foreach(var attribute in classBuilder.GetClass().Attributes)
                     {
-                        if(attribute.Name == inner.Source)
+                        if(attribute.Name == inner.Source && attribute.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod))
                         {
-                            if(attribute.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod))
-                            {
-                                isValid = true;
-                            }
+                            isValid = true;
                         }
                     }
                 }
@@ -127,7 +124,7 @@ public class ClassService(
 
     public ClassListDto GetAllClasses()
     {
-        List<SimulatedType> classes = classRepository.GetAll();
+        var classes = classRepository.GetAll();
 
         var classDtos = classes.Select(c => new ClassBasicInfoDto { ClassId = c.Id, ClassName = c.Name }).ToList();
 
@@ -254,7 +251,7 @@ public class ClassService(
         return referenceType;
     }
 
-    private ClassDataDto ConverToClassDtoToClassDataDto(ClassDto classDto)
+    private static ClassDataDto ConverToClassDtoToClassDataDto(ClassDto classDto)
     {
         return classDto.BaseClass == null
             ? new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed)

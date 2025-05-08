@@ -39,7 +39,7 @@ public class Class : SimulatedType
 
     public virtual List<SimulatedAttribute> Attributes { get; set; } = [];
 
-    public Class()
+    public Class(string name) : base(name)
     {
     }
 
@@ -120,7 +120,7 @@ public class Class : SimulatedType
 
         if(string.IsNullOrWhiteSpace(cls.Name))
         {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(cls.Name));
+            throw new BusinessException("The 'Name' property cannot be null or empty.");
         }
 
         return new ClassDto(
