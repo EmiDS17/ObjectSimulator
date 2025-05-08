@@ -190,16 +190,23 @@ public class ClassService(
     {
         Class? referenceType = GetReferenceType(referenceId);
 
-        var objectType = classRepository.GetById(args.ObjectId);
-        if(objectType == null)
-        {
-            throw new ResourceNotFoundException($"Object type with ID {args.ObjectId} not found.");
-        }
+        Class? objectType = GetObjectType(args.ObjectId);
 
         throw new NotImplementedException();
     }
 
-    private Class? GetReferenceType(int referenceId)
+    private Class GetObjectType(int objectId)
+    {
+        var objectType = classRepository.GetById(objectId);
+        if(objectType == null)
+        {
+            throw new ResourceNotFoundException($"Object type with ID {objectId} not found.");
+        }
+
+        return objectType;
+    }
+
+    private Class GetReferenceType(int referenceId)
     {
         var referenceType = classRepository.GetById(referenceId);
         if(referenceType == null)
