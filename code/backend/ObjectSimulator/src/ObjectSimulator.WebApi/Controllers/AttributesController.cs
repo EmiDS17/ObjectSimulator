@@ -27,9 +27,9 @@ public class AttributesController(IAttributeService AttributeService) : BaseCont
     [HttpPut("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public IActionResult ModifyAttribute(ClassAttributeDto attribute)
+    public IActionResult ModifyAttribute(ClassAttributeDto id)
     {
-        AttributeService.ModifyAttribute(attribute);
+        AttributeService.ModifyAttribute(id);
         return NoContent();
     }
 }
