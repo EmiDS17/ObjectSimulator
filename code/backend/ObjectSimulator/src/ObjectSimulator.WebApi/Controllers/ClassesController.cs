@@ -86,6 +86,11 @@ public class ClassesController(IClassService ClassService,
         return Created();
     }
 
+    [HttpPost("{id}/methods/{methodId}/inner-methods")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public IActionResult AddInnerMethodCall(int id, int methodId, [FromBody] AddInnerMethodCallArgs args)
     {
         MethodService.AddInnerMethodCall(id, methodId, args);
