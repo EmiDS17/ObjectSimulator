@@ -520,4 +520,46 @@ public class ClassServiceTest
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
     }
+
+    [TestMethod]
+    public void ExecuteMethod_WhenMethodCannotBeCalledFromReferenceType_ShouldThrowException()
+    {
+        // Arrange
+        var referenceId = 1;
+        var objectId = 2;
+        var methodId = 1;
+
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
+
+        var referenceClass = new Class("ReferenceClass", false, false, null);
+        var objectClass = new Class("ObjectClass", false, false, referenceClass);
+        var method = new CompositeMethod(
+            name: "Method",
+            isAbstract: false,
+            isSealed: false,
+            declaringSimulatedType: null,
+            returnSimulatedType: new SimulatedType("void"),
+            accessType: new Access("public"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        );
+        objectClass.AddMethod(method);
+
+        _classRepositoryMock.Setup(repo => repo.GetById(referenceId))
+            .Returns(referenceClass).Verifiable();
+        _classRepositoryMock.Setup(repo => repo.GetById(objectId))
+            .Returns(objectClass).Verifiable();
+        _methodRepositoryMock.Setup(repo => repo.GetById(methodId))
+            .Returns(method).Verifiable();
+
+        // Act
+        var act = () => _classService.ExecuteMethod(referenceId, executeMethodDto);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage($"This method is not accessible from {referenceClass.Name}.");
+        _classRepositoryMock.VerifyAll();
+        _methodRepositoryMock.VerifyAll();
+    }
 }
