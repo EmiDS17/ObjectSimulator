@@ -44,14 +44,14 @@ public class ClassesController(IClassService ClassService,
     }
 
     [HttpPost("{id}/methods")]
-    [ProducesResponseType(typeof(AddMethodArgs), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(int), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public IActionResult CreateMethod(int id, [FromBody] AddMethodArgs methodsArgs)
     {
         var methodId = MethodService.AddMethod(id, methodsArgs);
-        return CreatedAtAction(nameof(Get), id, new { Id = methodId });
+        return CreatedAtAction(nameof(Get), new { Id = id }, methodId );
     }
 
     [HttpDelete("{id}/methods/{methodId}")]
