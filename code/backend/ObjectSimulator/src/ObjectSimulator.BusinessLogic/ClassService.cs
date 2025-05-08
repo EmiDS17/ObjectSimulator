@@ -29,7 +29,7 @@ public class ClassService(
     public Class CreateClass(ClassDataDto classData, List<ClassAttributeDto> attributes, List<ClassMethodDto> methods)
     {
         classBuilder.Reset();
-        
+
         if(classRepository.GetByName(classData.Name!) != null)
         {
             throw new BusinessException($"Class already exists, use other name.");
@@ -52,14 +52,16 @@ public class ClassService(
                 {
                     Name = parameterDto.Name,
                     SimulatedType = classRepository.GetByName(parameterDto.SimulatedType) ??
-                                        throw new ResourceNotFoundException($"Could not find {parameterDto.SimulatedType} SimulatedType."),
+                                    throw new ResourceNotFoundException(
+                                        $"Could not find {parameterDto.SimulatedType} SimulatedType."),
                 })
                 .ToList();
             var localVariables = method.LocalVariables.Select(localvariableDto => new LocalVariable
             {
                 Name = localvariableDto.Name,
                 SimulatedType = classRepository.GetByName(localvariableDto.SimulatedType) ??
-                                        throw new ResourceNotFoundException($"Could not find {localvariableDto.SimulatedType} SimulatedType."),
+                                throw new ResourceNotFoundException(
+                                    $"Could not find {localvariableDto.SimulatedType} SimulatedType."),
             }).ToList();
             var innerMethodLinks = method.InnerMethods!.Select(innerMethodLinkDto => new InnerMethodLink
             {
@@ -72,7 +74,7 @@ public class ClassService(
             {
                 var isValid = false;
 
-                foreach(var local in inner.InnerMethod.LocalVariables)
+                foreach(var local in localVariables)
                 {
                     if(local.Name == inner.Source && local.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod))
                     {
@@ -80,9 +82,10 @@ public class ClassService(
                     }
                 }
 
-                foreach(var parameter in inner.InnerMethod.Parameters)
+                foreach(var parameter in parameters)
                 {
-                    if(parameter.Name == inner.Source && parameter.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod))
+                    if(parameter.Name == inner.Source &&
+                       parameter.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod))
                     {
                         isValid = true;
                     }
@@ -92,21 +95,25 @@ public class ClassService(
                 {
                     foreach(var attribute in classBuilder.GetClass().Attributes)
                     {
-                        if(attribute.Name == inner.Source && attribute.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod))
+                        if(attribute.Name == inner.Source &&
+                           attribute.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod))
                         {
                             isValid = true;
                         }
                     }
                 }
 
-                foreach(var met in classBuilder.GetClass().Methods)
+                if(inner.Source == "this")
                 {
-                    if(met.Id == inner.InnerMethodId) { isValid = true; }
-                }
+                    foreach(var met in classBuilder.GetClass().Methods)
+                    {
+                        if(met.Id == inner.InnerMethodId) { isValid = true; }
+                    }
 
-                if(classBuilder.GetClass().GetPublicOrProtectedMethods().Contains(inner.InnerMethod))
-                {
-                    isValid = true;
+                    if(classBuilder.GetClass().GetPublicOrProtectedMethods().Contains(inner.InnerMethod))
+                    {
+                        isValid = true;
+                    }
                 }
 
                 if(!isValid)
@@ -259,11 +266,12 @@ public class ClassService(
     }
 
     private static ClassDataDto ConverToClassDtoToClassDataDto(ClassDto classDto) => classDto.BaseClass == null
-            ? new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed)
-            : new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed, classDto.BaseClass.Name);
+        ? new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed)
+        : new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed, classDto.BaseClass.Name);
 
     private static ClassDto ConverClassClassDto(Class classInstance) => classInstance.BaseClass == null
-            ? new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed, null, [], [])
-            : new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed,
-                ConverClassClassDto(classInstance.BaseClass), [], []);
+        ? new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed, null, [],
+            [])
+        : new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed,
+            ConverClassClassDto(classInstance.BaseClass), [], []);
 }
