@@ -62,7 +62,7 @@ public class MethodService(
 
         RemoveMethodFromClass(classEntity, methodEntity);
 
-        classRepository.Update(classEntity);
+        methodRepository.Delete(methodEntity);
     }
 
     public void AddInnerMethodCall(int classId, int methodId, AddInnerMethodCallArgs args)

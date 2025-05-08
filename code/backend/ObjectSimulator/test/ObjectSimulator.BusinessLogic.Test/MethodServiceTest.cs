@@ -489,7 +489,7 @@ public class MethodServiceTest
         _methodRepositoryMock.Setup(m => m.CheckIfIsUsed(methodId))
             .Returns(false).Verifiable();
 
-        _classRepositoryMock.Setup(c => c.Update(_testClass)).Verifiable();
+        _methodRepositoryMock.Setup(m => m.Delete(_testMethod)).Verifiable();
 
         // Act
         var act = () => _methodService.RemoveMethod(classId, methodId);
