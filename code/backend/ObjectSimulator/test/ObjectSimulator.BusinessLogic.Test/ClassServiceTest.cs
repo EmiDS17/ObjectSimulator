@@ -89,6 +89,24 @@ public class ClassServiceTest
 
         retorno.Name.Should().BeSameAs(classData.Name);
     }
+    
+    [TestMethod]
+    
+    public void CreateClass_ShouldThrowExceptionIfClassAlreadyExists()
+    {
+        // Arrange
+        var classData = new ClassDataDto("Clase");
+
+        // Assert
+        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns(new Class(classData.Name!));
+
+        // Act
+        Action act = () => _classService.CreateClass(classData, [], []);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("Class already exists, use other name.");
+    }
 
     [TestMethod]
     public void CreateClass_ShouldThrowExceptionIfAMethodIsUnreachable()
