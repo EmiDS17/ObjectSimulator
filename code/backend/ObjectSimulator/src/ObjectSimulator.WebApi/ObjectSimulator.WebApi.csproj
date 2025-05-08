@@ -17,6 +17,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\ObjectSimulator.BusinessLogic.Abstractions\ObjectSimulator.BusinessLogic.Abstractions.csproj" />
+    <ProjectReference Include="..\ObjectSimulator.DataAccess.Migrations\ObjectSimulator.DataAccess.Migrations.csproj" />
     <ProjectReference Include="..\ObjectSimulator.Factory\ObjectSimulator.Factory.csproj" />
   </ItemGroup>
 

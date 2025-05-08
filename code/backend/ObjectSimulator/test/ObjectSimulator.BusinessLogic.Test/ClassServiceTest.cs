@@ -18,6 +18,7 @@ public class ClassServiceTest
     private ClassService _classService = null!;
     private Mock<IAccessTypeRepository> _accessTypeRepositoryMock = null!;
     private Mock<IMethodRepository> _methodRepositoryMock = null!;
+    private Mock<ISimulatedTypeRepository> _simulatedTypeRepositoryMock = null!;
 
     private Class _testClass = null!;
     private Method _testMethod = null!;
@@ -29,8 +30,9 @@ public class ClassServiceTest
         _classBuilderMock = new Mock<IClassBuilder>();
         _accessTypeRepositoryMock = new Mock<IAccessTypeRepository>();
         _methodRepositoryMock = new Mock<IMethodRepository>();
+        _simulatedTypeRepositoryMock = new Mock<ISimulatedTypeRepository>();
         _classService = new ClassService(_classRepositoryMock.Object, _classBuilderMock.Object,
-            _accessTypeRepositoryMock.Object, _methodRepositoryMock.Object);
+            _accessTypeRepositoryMock.Object, _methodRepositoryMock.Object, _simulatedTypeRepositoryMock.Object);
         var objectClass = new Class("Object", false, false, null);
 
         _testClass = new Class(
