@@ -196,6 +196,11 @@ public class ClassService(
         
         Method method = GetMethod(args);
 
+        if(!referenceType.GetPublicMethods().Contains(method))
+        {
+            throw new BusinessException($"This method is not accessible from {referenceType.Name}.");
+        }
+
         throw new NotImplementedException();
     }
 
