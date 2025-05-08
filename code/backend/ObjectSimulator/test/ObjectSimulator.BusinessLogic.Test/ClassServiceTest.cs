@@ -386,4 +386,26 @@ public class ClassServiceTest
         act.Should().Throw<ResourceNotFoundException>()
             .WithMessage($"Class with ID {classId} not found.");
     }
+    
+    [TestMethod]
+    public void ExecuteMethod_When_ReferenceTypeDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+        var referenceId = 999;
+        var objectId = 1;
+        var methodId = 1;
+        
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
+
+        _classRepositoryMock.Setup(repo => repo.GetById(referenceId))
+            .Returns((Class?)null).Verifiable();
+
+        // Act
+        var act = () => _classService.ExecuteMethod(referenceId, executeMethodDto);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Reference type with ID {referenceId} not found.");
+        _classRepositoryMock.VerifyAll();
+    }
 }

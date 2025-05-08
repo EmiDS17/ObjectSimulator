@@ -186,6 +186,11 @@ public class ClassService(
         classRepository.Update(classEntity);
     }
 
+    public ExecutedMethodResultDto ExecuteMethod(int referenceId, ExecuteMethodDto args)
+    {
+        throw new NotImplementedException();
+    }
+
     private ClassDataDto ConverToClassDtoToClassDataDto(ClassDto classDto)
     {
         return classDto.BaseClass == null ?
