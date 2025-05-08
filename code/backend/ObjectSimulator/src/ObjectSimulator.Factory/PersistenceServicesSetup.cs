@@ -25,6 +25,8 @@ public static class ContextSetup
 
         services.TryAddScoped<IClassRepository, ClassRepository>();
         services.TryAddScoped<IAccessTypeRepository, AccessTypeRepository>();
+        services.TryAddScoped<ISimulatedTypeRepository, SimulatedTypeRepository>();
+        services.TryAddScoped<IAttributeRepository, AttributeRepository>();
         services.TryAddScoped<IMethodRepository, MethodRepository>();
 
         return services;
