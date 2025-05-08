@@ -28,7 +28,7 @@ public class CompositeMethod : Method
     {
         if(Parameters.Contains(parameter))
         {
-            throw new InvalidOperationException("Parameter with same name already exists.");
+            throw new InvalidResourceException("Parameter with same name already exists.");
         }
 
         Parameters.Add(parameter);
@@ -38,7 +38,7 @@ public class CompositeMethod : Method
     {
         if(LocalVariables.Contains(localVariable))
         {
-            throw new InvalidOperationException("Local variable with same name already exists.");
+            throw new InvalidResourceException("Local variable with same name already exists.");
         }
 
         LocalVariables.Add(localVariable);

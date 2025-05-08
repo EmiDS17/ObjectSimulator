@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Exceptions;
 using ObjectSimulator.Domain.Interfaces;
 
 namespace ObjectSimulator.Domain.Entities;
@@ -31,7 +32,7 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
     {
         if(!Methods.Remove(method))
         {
-            throw new InvalidOperationException("Method not found.");
+            throw new ResourceNotFoundException("Method not found.");
         }
     }
 
@@ -53,7 +54,7 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
     {
         if(Methods.Contains(method))
         {
-            throw new InvalidOperationException("Method with the same signature already exists.");
+            throw new InvalidResourceException("Method with the same signature already exists.");
         }
     }
 

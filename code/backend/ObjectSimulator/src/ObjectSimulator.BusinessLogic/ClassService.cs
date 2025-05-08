@@ -107,7 +107,7 @@ public class ClassService(
 
                 if(!isValid)
                 {
-                    throw new ArgumentException("A inner method is unreachable.");
+                    throw new BusinessException("A inner method is unreachable.");
                 }
             }
 

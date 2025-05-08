@@ -209,7 +209,7 @@ public class MethodService(
         {
             classEntity.RemoveMethod(methodEntity);
         }
-        catch(BusinessException e)
+        catch(ResourceNotFoundException e)
         {
             throw new BusinessException("This method does not belong to this class.", e);
         }
