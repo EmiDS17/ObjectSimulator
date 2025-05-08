@@ -26,6 +26,7 @@ public class AttributesController(IAttributeService AttributeService) : BaseCont
 
     public IActionResult ModifyAttribute(ClassAttributeDto attribute)
     {
+        AttributeService.ModifyAttribute(attribute);
         return NoContent();
     }
 }

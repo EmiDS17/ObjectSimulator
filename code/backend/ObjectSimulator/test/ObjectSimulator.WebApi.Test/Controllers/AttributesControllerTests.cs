@@ -60,11 +60,11 @@ public class AttributesControllerTests
         _serviceMock.Setup(x => x.ModifyAttribute(It.IsAny<ClassAttributeDto>()));
 
         // Act
-        var result = _controller.ModifyAttribute(expectedResult) as OkResult;
+        var result = _controller.ModifyAttribute(expectedResult) as NoContentResult;
 
         // Assert
         result.Should().NotBeNull();
-        result.StatusCode.Should().Be(StatusCodes.Status200OK);
+        result.StatusCode.Should().Be(StatusCodes.Status204NoContent);
         _serviceMock.Verify(x => x.ModifyAttribute(It.IsAny<ClassAttributeDto>()), Times.Once);
     }
 }
