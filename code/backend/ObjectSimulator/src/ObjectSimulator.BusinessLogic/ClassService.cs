@@ -188,13 +188,20 @@ public class ClassService(
 
     public ExecutedMethodResultDto ExecuteMethod(int referenceId, ExecuteMethodDto args)
     {
+        Class? referenceType = GetReferenceType(referenceId);
+
+        throw new NotImplementedException();
+    }
+
+    private Class? GetReferenceType(int referenceId)
+    {
         var referenceType = classRepository.GetById(referenceId);
         if(referenceType == null)
         {
             throw new ResourceNotFoundException($"Reference type with ID {referenceId} not found.");
         }
-        
-        throw new NotImplementedException();
+
+        return referenceType;
     }
 
     private ClassDataDto ConverToClassDtoToClassDataDto(ClassDto classDto)
