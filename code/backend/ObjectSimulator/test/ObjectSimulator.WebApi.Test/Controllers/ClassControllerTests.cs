@@ -159,11 +159,10 @@ public class ClassControllerTests
         _methodServiceMock.Setup(x => x.AddParameter(methodId, inputArgs));
 
         // Act
-        var result = _controller.AddParameter(classId, methodId, inputArgs) as NoContentResult;
+        var result = _controller.AddParameter(classId, methodId, inputArgs) as CreatedResult;
 
         // Assert
         result.Should().NotBeNull();
-        result.StatusCode.Should().Be(StatusCodes.Status204NoContent);
         _methodServiceMock.Verify(x => x.AddParameter(methodId, inputArgs), Times.Once);
     }
 }

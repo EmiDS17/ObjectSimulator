@@ -64,6 +64,7 @@ public class ClassesController(IClassService ClassService,
 
     public IActionResult AddParameter(int id, int methodId, [FromBody] AddParameterArgs args)
     {
-        return NoContent();
+        MethodService.AddParameter(methodId, args);
+        return Created();
     }
 }
