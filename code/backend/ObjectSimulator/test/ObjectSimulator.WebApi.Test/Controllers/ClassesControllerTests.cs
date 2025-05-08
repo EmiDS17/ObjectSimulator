@@ -201,7 +201,7 @@ public class ClassesControllerTests
     }
 
     [TestMethod()]
-    public void ExecuteMethodTest_Ok_Returns_String_OkObjectResult()
+    public void ExecuteMethodTest_Ok_Returns_String_ContentResult()
     {
         // Arrange
         var classId = 1;
@@ -210,14 +210,11 @@ public class ClassesControllerTests
             .Returns(ClassTestData.GetExecutedMethodResultDto());
 
         // Act
-        var result = _controller.ExecuteMethod(classId, inputArgs) as OkObjectResult;
+        var result = _controller.ExecuteMethod(classId, inputArgs) as ContentResult;
 
         // Assert
         result.Should().NotBeNull();
-        result.StatusCode.Should().Be(StatusCodes.Status200OK);
-        var dyna = (result.Value as dynamic) as ExecutedMethodResultDto;
-        Assert.IsNotNull(dyna);
-        dyna.Result.Should().Be(ClassTestData.GetExecutedMethodResultDto().Result);
+        result.Content.Should().Be(ClassTestData.GetExecutedMethodResultDto().Result);
         _serviceMock.Verify(x => x.ExecuteMethod(classId, inputArgs), Times.Once);
     }
 }
