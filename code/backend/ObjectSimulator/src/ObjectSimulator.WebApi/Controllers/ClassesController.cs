@@ -85,4 +85,9 @@ public class ClassesController(IClassService ClassService,
         MethodService.AddLocalVariable(methodId, args);
         return Created();
     }
+
+    public IActionResult AddInnerMethodCall(int id, int methodId, [FromBody] AddInnerMethodCallArgs args)
+    {
+        return Created();
+    }
 }
