@@ -188,9 +188,14 @@ public class ClassService(
 
     public ExecutedMethodResultDto ExecuteMethod(int referenceId, ExecuteMethodDto args)
     {
-        Class? referenceType = GetReferenceType(referenceId);
+        Class referenceType = GetReferenceType(referenceId);
 
-        Class? objectType = GetObjectType(args.ObjectId);
+        Class objectType = GetObjectType(args.ObjectId);
+
+        if(objectType.IsAbstract)
+        {
+            throw new BusinessException("Cannot create an instance of an abstract class.");
+        }
 
         throw new NotImplementedException();
     }
