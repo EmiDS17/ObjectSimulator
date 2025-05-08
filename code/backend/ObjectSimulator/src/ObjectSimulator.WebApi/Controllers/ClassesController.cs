@@ -88,6 +88,7 @@ public class ClassesController(IClassService ClassService,
 
     public IActionResult AddInnerMethodCall(int id, int methodId, [FromBody] AddInnerMethodCallArgs args)
     {
+        MethodService.AddInnerMethodCall(id, methodId, args);
         return Created();
     }
 }
