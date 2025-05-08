@@ -2,6 +2,7 @@ using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.BusinessLogic;
 
@@ -85,14 +86,14 @@ public class MethodService(
     private SimulatedType GetSimulatedType(string simulatedTypeName)
     {
         var simulatedType = simulatedTypeRepository.GetByName(simulatedTypeName) ??
-                            throw new ArgumentException($"Type '{simulatedTypeName}' not found.");
+                            throw new ResourceNotFoundException($"Type '{simulatedTypeName}' not found.");
         return simulatedType;
     }
 
     private Method GetMethod(int methodId, string exceptionMessage = "Method not found.")
     {
         var methodEntity = methodRepository.GetById(methodId) ??
-                           throw new ArgumentException(exceptionMessage);
+                           throw new ResourceNotFoundException(exceptionMessage);
 
 
         return methodEntity;
@@ -101,7 +102,7 @@ public class MethodService(
     private Class GetClass(int classId)
     {
         var classEntity = classRepository.GetById(classId) ??
-                          throw new ArgumentException("Class not found.");
+                          throw new ResourceNotFoundException("Class not found.");
 
         return classEntity;
     }
@@ -109,7 +110,7 @@ public class MethodService(
     private Access GetAccessType(string accessTypeName)
     {
         var accessType = accessTypeRepository.GetAccessByName(accessTypeName) ??
-                         throw new ArgumentException($"Access type '{accessTypeName}' not found.");
+                         throw new ResourceNotFoundException($"Access type '{accessTypeName}' not found.");
 
         return accessType;
     }
@@ -190,7 +191,7 @@ public class MethodService(
     {
         if(methodRepository.CheckIfIsUsed(methodId))
         {
-            throw new InvalidOperationException("Method is being used and cannot be removed.");
+            throw new BusinessException("Method is being used and cannot be removed.");
         }
     }
 
@@ -198,7 +199,7 @@ public class MethodService(
     {
         if(!classEntity.Methods.Contains(methodEntity))
         {
-            throw new InvalidOperationException("This method does not belong to this class.");
+            throw new BusinessException("This method does not belong to this class.");
         }
     }
 
@@ -208,9 +209,9 @@ public class MethodService(
         {
             classEntity.RemoveMethod(methodEntity);
         }
-        catch(InvalidOperationException e)
+        catch(BusinessException e)
         {
-            throw new InvalidOperationException("This method does not belong to this class.", e);
+            throw new BusinessException("This method does not belong to this class.", e);
         }
     }
 
@@ -254,7 +255,7 @@ public class MethodService(
 
         if(!IsReachableMethod(classEntity, methodEntity, innerMethodToAdd))
         {
-            throw new InvalidOperationException("This method call is not reachable from the current method.");
+            throw new BusinessException("This method call is not reachable from the current method.");
         }
 
         methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd);
