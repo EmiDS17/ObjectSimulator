@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="IBaseService.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ObjectSimulator.Domain\ObjectSimulator.Domain.csproj" />
   </ItemGroup>
 
