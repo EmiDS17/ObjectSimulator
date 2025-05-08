@@ -43,15 +43,15 @@ public class ClassesController(IClassService ClassService,
         return NoContent();
     }
 
-    [HttpPost("{classId}/methods")]
+    [HttpPost("{id}/methods")]
     [ProducesResponseType(typeof(AddMethodArgs), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
-    public IActionResult CreateMethod(int classId, [FromBody] AddMethodArgs methodsArgs)
+    public IActionResult CreateMethod(int id, [FromBody] AddMethodArgs methodsArgs)
     {
-        var methodId = MethodService.AddMethod(classId, methodsArgs);
-        return CreatedAtAction(nameof(Get), classId, new { Id = methodId });
+        var methodId = MethodService.AddMethod(id, methodsArgs);
+        return CreatedAtAction(nameof(Get), id, new { Id = methodId });
     }
 
     [HttpDelete("{id}/methods/{methodId}")]
@@ -63,6 +63,10 @@ public class ClassesController(IClassService ClassService,
     }
 
     [HttpPost("{id}/methods/{methodId}/parameters")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public IActionResult AddParameter(int id, int methodId, [FromBody] AddParameterArgs args)
     {
         _ = id;
