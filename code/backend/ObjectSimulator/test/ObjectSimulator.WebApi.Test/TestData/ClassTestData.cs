@@ -87,4 +87,7 @@ public static class ClassTestData
 
     public static AddParameterArgs GetAddParameterArgs()
         => new("param1", "string");
+
+    public static AddLocalVariableArgs GetAddLocalVariableArgs()
+        => new("localVar1", "int");
 }

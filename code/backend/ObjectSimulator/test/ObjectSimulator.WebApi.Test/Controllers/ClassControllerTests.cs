@@ -165,4 +165,21 @@ public class ClassControllerTests
         result.Should().NotBeNull();
         _methodServiceMock.Verify(x => x.AddParameter(methodId, inputArgs), Times.Once);
     }
+
+    [TestMethod()]
+    public void AddLocalVariableTest_Ok_ReturnsData()
+    {
+        // Arrange
+        var classId = 1;
+        var methodId = 2;
+        var inputArgs = ClassTestData.GetAddLocalVariableArgs();
+        _methodServiceMock.Setup(x => x.AddLocalVariable(methodId, inputArgs));
+
+        // Act
+        var result = _controller.AddLocalVariable(classId, methodId, inputArgs) as CreatedResult;
+
+        // Assert
+        result.Should().NotBeNull();
+        _methodServiceMock.Verify(x => x.AddLocalVariable(methodId, inputArgs), Times.Once);
+    }
 }
