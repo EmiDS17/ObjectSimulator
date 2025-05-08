@@ -14,7 +14,7 @@ public class ClassRepository(DbContext context) : IClassRepository
 
     public bool IsBeingUsed(int id)
     {
-        var isBaseClass = context.Set<Class>()
+        var isBaseClass = context.Set<SimulatedType>().OfType<Class>()
             .Any(c => c.BaseClass != null && c.BaseClass.Id == id);
 
         var isAttributeType = context.Set<SimulatedAttribute>()
@@ -39,21 +39,21 @@ public class ClassRepository(DbContext context) : IClassRepository
     public Class? GetByName(string name)
     {
         return context
-            .Set<Class>()
+            .Set<SimulatedType>().OfType<Class>()
             .FirstOrDefault(c => c.Name == name);
     }
 
     public Class? GetById(int id)
     {
         return context
-            .Set<Class>()
+            .Set<SimulatedType>().OfType<Class>()
             .FirstOrDefault(c => c.Id == id);
     }
 
     public List<Class> GetAll()
     {
         return context
-            .Set<Class>()
+            .Set<SimulatedType>().OfType<Class>()
             .ToList();
     }
 
@@ -71,7 +71,7 @@ public class ClassRepository(DbContext context) : IClassRepository
 
     public Class? GetByAttributeId(int attributeId)
     {
-        return context.Set<Class>()
+        return context.Set<SimulatedType>().OfType<Class>()
             .Include(c => c.Attributes)
             .FirstOrDefault(c => c.Attributes.Any(a => a.Id == attributeId));
     }
