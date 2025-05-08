@@ -107,7 +107,7 @@ public class ClassService(
 
                 if(!isValid)
                 {
-                    throw new ArgumentException("A inner method is unreachable.");
+                    throw new BusinessException("A inner method is unreachable.");
                 }
             }
 
@@ -127,7 +127,7 @@ public class ClassService(
 
     public ClassListDto GetAllClasses()
     {
-        List<Class> classes = classRepository.GetAll();
+        List<SimulatedType> classes = classRepository.GetAll();
 
         var classDtos = classes.Select(c => new ClassBasicInfoDto { ClassId = c.Id, ClassName = c.Name }).ToList();
 

@@ -1,4 +1,5 @@
 using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.Domain.Entities;
 
@@ -38,7 +39,7 @@ public class Class : SimulatedType
 
     public virtual List<SimulatedAttribute> Attributes { get; set; } = [];
 
-    public Class() : base("ClassName")
+    public Class()
     {
     }
 
@@ -62,7 +63,7 @@ public class Class : SimulatedType
     {
         if(!Attributes.Remove(simulatedAttribute))
         {
-            throw new InvalidOperationException("Attribute not found.");
+            throw new ResourceNotFoundException("Attribute not found.");
         }
     }
 
@@ -160,12 +161,12 @@ public class Class : SimulatedType
 
         if(method.IsSealed && baseClassMethod is null)
         {
-            throw new InvalidOperationException("Method cannot be sealed because it is not an override.");
+            throw new BusinessException("Method cannot be sealed because it is not an override.");
         }
 
         if(baseClassMethod is { IsSealed: true })
         {
-            throw new InvalidOperationException("Cannot override a sealed method.");
+            throw new BusinessException("Cannot override a sealed method.");
         }
     }
 
@@ -173,7 +174,7 @@ public class Class : SimulatedType
     {
         if(baseClass is { IsSealed: true })
         {
-            throw new InvalidOperationException("Cannot inherit from a sealed class.");
+            throw new BusinessException("Cannot inherit from a sealed class.");
         }
 
         return baseClass;
@@ -183,7 +184,7 @@ public class Class : SimulatedType
     {
         if(isAbstract && isSealed)
         {
-            throw new InvalidOperationException("A class cannot be both abstract and sealed.");
+            throw new BusinessException("A class cannot be both abstract and sealed.");
         }
     }
 
@@ -191,7 +192,7 @@ public class Class : SimulatedType
     {
         if(Attributes.Contains(simulatedAttribute))
         {
-            throw new InvalidOperationException("Attribute with the same name already exists.");
+            throw new InvalidResourceException("Attribute with the same name already exists.");
         }
     }
 

@@ -3,6 +3,7 @@ using Moq;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
 using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.BusinessLogic.Test;
 
@@ -38,7 +39,7 @@ public class AttributeServiceTest
 
         _classRepositoryMock.Setup(x => x.GetById(clase.Id)).Returns(clase);
         _classRepositoryMock.Setup(x => x.Update(clase));
-        _classRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null));
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null));
         _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns(new Access("Public"));
 
         // Act
@@ -65,7 +66,7 @@ public class AttributeServiceTest
         Action act = () => _attributeService.CreateAttribute(classId, attribute);
 
         // Assert
-        act.Should().Throw<NullReferenceException>().WithMessage("Class not found.");
+        act.Should().Throw<ResourceNotFoundException>().WithMessage("Class not found.");
     }
 
     [TestMethod]
@@ -78,14 +79,14 @@ public class AttributeServiceTest
 
         _classRepositoryMock.Setup(x => x.GetById(clase.Id)).Returns(clase);
         _classRepositoryMock.Setup(x => x.Update(clase));
-        _classRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null));
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null));
         _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns((Access?)null);
 
         // Act
         Action act = () => _attributeService.CreateAttribute(clase.Id, attribute);
 
         // Assert
-        act.Should().Throw<NullReferenceException>().WithMessage("Access type not found.");
+        act.Should().Throw<ResourceNotFoundException>().WithMessage("Access type not found.");
     }
 
     [TestMethod]
@@ -98,7 +99,7 @@ public class AttributeServiceTest
 
         _classRepositoryMock.Setup(x => x.GetById(clase.Id)).Returns(clase);
         _classRepositoryMock.Setup(x => x.Update(clase));
-        _classRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null));
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null));
         _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns(new Access("Public"));
 
         // Act
@@ -118,14 +119,14 @@ public class AttributeServiceTest
 
         _classRepositoryMock.Setup(x => x.GetById(clase.Id)).Returns(clase);
         _classRepositoryMock.Setup(x => x.Update(clase));
-        _classRepositoryMock.Setup(x => x.GetByName("string")).Returns((Class?)null);
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string")).Returns((Class?)null);
         _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns(new Access("Public"));
 
         // Act
         Action act = () => _attributeService.CreateAttribute(clase.Id, attribute);
 
         // Assert
-        act.Should().Throw<NullReferenceException>().WithMessage("Attribute type not found.");
+        act.Should().Throw<ResourceNotFoundException>().WithMessage("Attribute type not found.");
     }
 
     #endregion
@@ -164,7 +165,7 @@ public class AttributeServiceTest
         Action act = () => _attributeService.DeleteAttribute(attributeId);
 
         // Assert
-        act.Should().Throw<NullReferenceException>().WithMessage("Attribute not found.");
+        act.Should().Throw<ResourceNotFoundException>().WithMessage("Attribute not found.");
     }
 
     [TestMethod]
@@ -186,7 +187,7 @@ public class AttributeServiceTest
         Action act = () => _attributeService.DeleteAttribute(attributeId);
 
         // Assert
-        act.Should().Throw<Exception>().WithMessage("Cannot delete an attribute if its class is being used.");
+        act.Should().Throw<BusinessException>().WithMessage("Cannot delete an attribute if its class is being used.");
     }
 
     #endregion
@@ -233,7 +234,7 @@ public class AttributeServiceTest
         Action act = () => _attributeService.ModifyAttribute(attribute);
 
         // Assert
-        act.Should().Throw<NullReferenceException>().WithMessage("Attribute not found.");
+        act.Should().Throw<ResourceNotFoundException>().WithMessage("Attribute not found.");
     }
 
     [TestMethod]
@@ -255,7 +256,7 @@ public class AttributeServiceTest
         Action act = () => _attributeService.ModifyAttribute(attribute);
 
         // Assert
-        act.Should().Throw<Exception>().WithMessage("Cannot modify an attribute if its class is being used.");
+        act.Should().Throw<BusinessException>().WithMessage("Cannot modify an attribute if its class is being used.");
     }
 
     [TestMethod]
@@ -273,7 +274,7 @@ public class AttributeServiceTest
         Action act = () => _attributeService.ModifyAttribute(attribute);
 
         // Assert
-        act.Should().Throw<NullReferenceException>().WithMessage("Attribute type not found.");
+        act.Should().Throw<ResourceNotFoundException>().WithMessage("Attribute type not found.");
     }
 
     [TestMethod]
@@ -292,7 +293,7 @@ public class AttributeServiceTest
         Action act = () => _attributeService.ModifyAttribute(attribute);
 
         // Assert
-        act.Should().Throw<NullReferenceException>().WithMessage("Access type not found.");
+        act.Should().Throw<ResourceNotFoundException>().WithMessage("Access type not found.");
     }
 
 

@@ -102,7 +102,7 @@ public class CompositeMethodTest
         Action act = () => _compositeMethod.AddParameter(parameter);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<InvalidResourceException>()
             .WithMessage("Parameter with same name already exists.");
     }
 
@@ -117,7 +117,7 @@ public class CompositeMethodTest
         Action act = () => _compositeMethod.AddLocalVariable(localVariable);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<InvalidResourceException>()
             .WithMessage("Local variable with same name already exists.");
     }
 

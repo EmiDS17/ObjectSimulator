@@ -4,6 +4,7 @@ using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.BusinessLogic.Test;
 
@@ -86,7 +87,7 @@ public class MethodServiceTest
         var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
 
         // Assert
-        act.Should().Throw<ArgumentException>()
+        act.Should().Throw<ResourceNotFoundException>()
             .WithMessage("Class not found.");
         _classRepositoryMock.VerifyAll();
     }
@@ -107,7 +108,7 @@ public class MethodServiceTest
         var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
 
         // Assert
-        act.Should().Throw<ArgumentException>()
+        act.Should().Throw<ResourceNotFoundException>()
             .WithMessage($"Type '{_testAddMethodArgs.ReturnTypeName}' not found.");
         _classRepositoryMock.VerifyAll();
         _simulatedTypeRepositoryMock.VerifyAll();
@@ -132,7 +133,7 @@ public class MethodServiceTest
         var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
 
         // Assert
-        act.Should().Throw<ArgumentException>()
+        act.Should().Throw<ResourceNotFoundException>()
             .WithMessage($"Access type '{_testAddMethodArgs.AccessTypeName}' not found.");
         _classRepositoryMock.VerifyAll();
         _simulatedTypeRepositoryMock.VerifyAll();
@@ -361,7 +362,7 @@ public class MethodServiceTest
         var act = () => _methodService.AddParameter(methodId, addParameterArgs);
 
         // Assert
-        act.Should().Throw<ArgumentException>()
+        act.Should().Throw<ResourceNotFoundException>()
             .WithMessage("Method not found.");
         _methodRepositoryMock.VerifyAll();
     }
@@ -384,7 +385,7 @@ public class MethodServiceTest
         var act = () => _methodService.AddParameter(methodId, addParameterArgs);
 
         // Assert
-        act.Should().Throw<ArgumentException>()
+        act.Should().Throw<ResourceNotFoundException>()
             .WithMessage($"Type '{simulatedTypeName}' not found.");
         _methodRepositoryMock.VerifyAll();
         _simulatedTypeRepositoryMock.VerifyAll();
@@ -440,7 +441,7 @@ public class MethodServiceTest
         var act = () => _methodService.AddLocalVariable(methodId, addLocalVariableArgs);
 
         // Assert
-        act.Should().Throw<ArgumentException>()
+        act.Should().Throw<ResourceNotFoundException>()
             .WithMessage("Method not found.");
         _methodRepositoryMock.VerifyAll();
     }
@@ -463,7 +464,7 @@ public class MethodServiceTest
         var act = () => _methodService.AddLocalVariable(methodId, addLocalVariableArgs);
 
         // Assert
-        act.Should().Throw<ArgumentException>()
+        act.Should().Throw<ResourceNotFoundException>()
             .WithMessage($"Type '{simulatedTypeName}' not found.");
         _methodRepositoryMock.VerifyAll();
         _simulatedTypeRepositoryMock.VerifyAll();
@@ -489,7 +490,7 @@ public class MethodServiceTest
         _methodRepositoryMock.Setup(m => m.CheckIfIsUsed(methodId))
             .Returns(false).Verifiable();
 
-        _classRepositoryMock.Setup(c => c.Update(_testClass)).Verifiable();
+        _methodRepositoryMock.Setup(m => m.Delete(_testMethod)).Verifiable();
 
         // Act
         var act = () => _methodService.RemoveMethod(classId, methodId);
@@ -515,7 +516,7 @@ public class MethodServiceTest
         var act = () => _methodService.RemoveMethod(classId, methodId);
 
         // Assert
-        act.Should().Throw<ArgumentException>()
+        act.Should().Throw<ResourceNotFoundException>()
             .WithMessage("Class not found.");
         _classRepositoryMock.VerifyAll();
     }
@@ -537,7 +538,7 @@ public class MethodServiceTest
         var act = () => _methodService.RemoveMethod(classId, methodId);
 
         // Assert
-        act.Should().Throw<ArgumentException>()
+        act.Should().Throw<ResourceNotFoundException>()
             .WithMessage("Method not found.");
         _classRepositoryMock.VerifyAll();
     }
@@ -561,7 +562,7 @@ public class MethodServiceTest
         var act = () => _methodService.RemoveMethod(classId, methodId);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<BusinessException>()
             .WithMessage("Method is being used and cannot be removed.");
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
@@ -587,7 +588,7 @@ public class MethodServiceTest
         var act = () => _methodService.RemoveMethod(classId, methodId);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<BusinessException>()
             .WithMessage("This method does not belong to this class.");
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
@@ -614,7 +615,7 @@ public class MethodServiceTest
         var act = () => _methodService.AddInnerMethodCall(classId, methodId, args);
 
         // Assert
-        act.Should().Throw<ArgumentException>()
+        act.Should().Throw<ResourceNotFoundException>()
             .WithMessage("Class not found.");
         _classRepositoryMock.VerifyAll();
     }
@@ -643,7 +644,7 @@ public class MethodServiceTest
         var act = () => _methodService.AddInnerMethodCall(classId, methodId, args);
 
         // Assert
-        act.Should().Throw<ArgumentException>()
+        act.Should().Throw<ResourceNotFoundException>()
             .WithMessage("Method not found.");
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
@@ -675,7 +676,7 @@ public class MethodServiceTest
         var act = () => _methodService.AddInnerMethodCall(classId, methodId, args);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<BusinessException>()
             .WithMessage("This method does not belong to this class.");
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
@@ -708,7 +709,7 @@ public class MethodServiceTest
         var act = () => _methodService.AddInnerMethodCall(classId, methodId, args);
 
         // Assert
-        act.Should().Throw<ArgumentException>()
+        act.Should().Throw<ResourceNotFoundException>()
             .WithMessage("Inner method not found.");
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
@@ -1100,7 +1101,7 @@ public class MethodServiceTest
         var act = () => _methodService.AddInnerMethodCall(classId, methodId, args);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<BusinessException>()
             .WithMessage("This method call is not reachable from the current method.");
     }
 
