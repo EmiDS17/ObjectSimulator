@@ -420,7 +420,7 @@ public class ClassServiceTest
         var methodId = 1;
 
         var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
-        
+
         var referenceClass = new Class("ReferenceClass", false, false, null);
 
         _classRepositoryMock.Setup(repo => repo.GetById(referenceId))
@@ -434,6 +434,33 @@ public class ClassServiceTest
         // Assert
         act.Should().Throw<ResourceNotFoundException>()
             .WithMessage($"Object type with ID {objectId} not found.");
+        _classRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void ExecuteMethod_WhenObjectTypeIsAbstract_ShouldThrowException()
+    {
+        // Arrange
+        var referenceId = 1;
+        var objectId = 2;
+        var methodId = 1;
+
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
+
+        var referenceClass = new Class("ReferenceClass", false, false, null);
+        var objectClass = new Class("ObjectClass", true, false, referenceClass);
+
+        _classRepositoryMock.Setup(repo => repo.GetById(referenceId))
+            .Returns(referenceClass).Verifiable();
+        _classRepositoryMock.Setup(repo => repo.GetById(objectId))
+            .Returns(objectClass).Verifiable();
+
+        // Act
+        var act = () => _classService.ExecuteMethod(referenceId, executeMethodDto);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("Cannot create an instance of an abstract class.");
         _classRepositoryMock.VerifyAll();
     }
 }
