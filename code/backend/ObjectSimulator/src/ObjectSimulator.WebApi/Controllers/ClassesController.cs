@@ -95,4 +95,14 @@ public class ClassesController(IClassService ClassService,
         MethodService.AddInnerMethodCall(id, methodId, args);
         return Created();
     }
+
+    [HttpPost("{id}/execute")]
+    [ProducesResponseType(typeof(ExecutedMethodResultDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public IActionResult ExecuteMethod(int id, [FromBody] ExecuteMethodDto args)
+    {
+        var result = ClassService.ExecuteMethod(id, args);
+        return Ok(result);
+    }
 }

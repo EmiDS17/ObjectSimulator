@@ -18,6 +18,7 @@ public class AttributesController(IAttributeService AttributeService) : BaseCont
 
     [HttpDelete("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public IActionResult DeleteAttribute(int id)
     {
         AttributeService.DeleteAttribute(id);

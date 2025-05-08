@@ -93,4 +93,10 @@ public static class ClassTestData
 
     public static AddInnerMethodCallArgs GetAddInnerMethodCallArgs()
         => new(1, "innerMethod1");
+
+    public static ExecuteMethodDto GetExecuteMethodDto()
+        => new(1, 1);
+
+    public static ExecutedMethodResultDto GetExecutedMethodResultDto()
+        => new ExecutedMethodResultDto("TestClass1.metodo1(Clase2 obj)");
 }
