@@ -50,10 +50,10 @@ public class ClassRepository(DbContext context) : IClassRepository
             .FirstOrDefault(c => c.Id == id);
     }
 
-    public List<Class> GetAll()
+    public List<SimulatedType> GetAll()
     {
         return context
-            .Set<SimulatedType>().OfType<Class>()
+            .Set<SimulatedType>()
             .ToList();
     }
 
@@ -65,6 +65,31 @@ public class ClassRepository(DbContext context) : IClassRepository
 
     public void Delete(Class simulatedClass)
     {
+        foreach(var attribute in simulatedClass.Attributes)
+        {
+            context.Remove(attribute);
+        }
+
+        foreach(Method simulatedClassMethod in simulatedClass.Methods)
+        {
+            foreach(Parameter parameter in simulatedClassMethod.Parameters)
+            {
+                context.Remove(parameter);
+            }
+
+            foreach(InnerMethodLink innerMethodLink in simulatedClassMethod.InnerMethods)
+            {
+                context.Remove(innerMethodLink);
+            }
+
+            foreach(LocalVariable localVariable in simulatedClassMethod.LocalVariables)
+            {
+                context.Remove(localVariable);
+            }
+
+            context.Remove(simulatedClassMethod);
+        }
+
         context.Remove(simulatedClass);
         context.SaveChanges();
     }

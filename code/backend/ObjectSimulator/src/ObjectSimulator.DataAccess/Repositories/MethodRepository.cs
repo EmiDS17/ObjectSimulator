@@ -18,6 +18,27 @@ public class MethodRepository(DbContext context) : IMethodRepository
         context.SaveChanges();
     }
 
+    public void Delete(Method method)
+    {
+        foreach(var parameter in method.Parameters)
+        {
+            context.Remove(parameter);
+        }
+
+        foreach(var lv in method.LocalVariables)
+        {
+            context.Remove(lv);
+        }
+        
+        foreach(var innerMethod in method.InnerMethods)
+        {
+            context.Remove(innerMethod);
+        }
+        
+        context.Remove(method);
+        context.SaveChanges();
+    }
+
     public bool CheckIfIsUsed(int id)
     {
         return context.Set<InnerMethodLink>()
