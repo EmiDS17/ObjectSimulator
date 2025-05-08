@@ -369,4 +369,61 @@ public class ClassTest
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("Method cannot be sealed because it is not an override.");
     }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenAreTheSameClass_ShouldReturnTrue()
+    {
+        // Arrange
+        var name = _class.Name;
+        var testClass = new Class(name, false, false, null);
+
+        // Act
+        var result = _class.CanBeInstantiatedBy(testClass);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenAreNotTheSame_AndBaseClassIsNull_ShouldReturnFalse()
+    {
+        // Arrange
+        var testClass = new Class("OtherClass", false, false, null);
+        _class.BaseClass = null;
+
+        // Act
+        var result = _class.CanBeInstantiatedBy(testClass);
+
+        // Assert
+        result.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenClassIsMyBaseClass_ShouldReturnTrue()
+    {
+        // Arrange
+        var testClass = new Class("OtherClass", false, false, null);
+        _class.BaseClass = testClass;
+
+        // Act
+        var result = _class.CanBeInstantiatedBy(testClass);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenClassIsInheritedByOtherClassInTheSameHierarchy_ShouldReturnTrue()
+    {
+        // Arrange
+        var upperClass = new Class("UpperClass", false, false, null);
+        var testClass = new Class("OtherClass", false, false, upperClass);
+        var inheritedClass = new Class("InheritedClass", false, false, testClass);
+        _class.BaseClass = inheritedClass;
+        // Act
+        var result = _class.CanBeInstantiatedBy(upperClass);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 }

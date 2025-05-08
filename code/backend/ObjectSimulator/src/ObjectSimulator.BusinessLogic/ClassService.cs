@@ -14,14 +14,17 @@ public class ClassService(
     IMethodRepository methodRepository) : IClassService
 {
     public ClassDto CreateClass(ClassDto classDto) => ConverClassClassDto(
-    CreateClass(ConverToClassDtoToClassDataDto(classDto),
-        classDto.Attributes.ConvertAll(x => new ClassAttributeDto(x.Name, x.SimulatedType.Name, (int)x.AccessType, x.Id == null ? 0 : x.Id.Value)),
-        classDto.Methods.ConvertAll(x => new ClassMethodDto(x.Name, x.ReturnType.Name, (int)x.AccessType, x.IsAbstract, x.IsSealed,
-        x.Parameters.ConvertAll(x => new MethodParameterDto(x.Name, x.SimulatedType.Name)),
-        x.LocalVariables.ConvertAll(x => new MethodLocalVariableDto(x.Name, x.SimulatedType.Name)),
-        x.InnerMethods.ConvertAll(x => new Domain.Dtos.ClassServiceDTOs.InnerMethodLinkDto(x.Source, x.Id == null ? 0 : x.Id.Value))
-        )))
-);
+        CreateClass(ConverToClassDtoToClassDataDto(classDto),
+            classDto.Attributes.ConvertAll(x =>
+                new ClassAttributeDto(x.Name, x.SimulatedType.Name, (int)x.AccessType, x.Id == null ? 0 : x.Id.Value)),
+            classDto.Methods.ConvertAll(x => new ClassMethodDto(x.Name, x.ReturnType.Name, (int)x.AccessType,
+                x.IsAbstract, x.IsSealed,
+                x.Parameters.ConvertAll(x => new MethodParameterDto(x.Name, x.SimulatedType.Name)),
+                x.LocalVariables.ConvertAll(x => new MethodLocalVariableDto(x.Name, x.SimulatedType.Name)),
+                x.InnerMethods.ConvertAll(x =>
+                    new Domain.Dtos.ClassServiceDTOs.InnerMethodLinkDto(x.Source, x.Id == null ? 0 : x.Id.Value))
+            )))
+    );
 
     public Class CreateClass(ClassDataDto classData, List<ClassAttributeDto> attributes, List<ClassMethodDto> methods)
     {
@@ -68,7 +71,6 @@ public class ClassService(
                     {
                         if(local.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod)) { isValid = true; }
                     }
-
                 }
 
                 foreach(var parameter in inner.InnerMethod.Parameters)
@@ -77,12 +79,10 @@ public class ClassService(
                     {
                         if(parameter.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod)) { isValid = true; }
                     }
-
                 }
 
                 if(classBuilder.GetClass().Attributes.Count > 0)
                 {
-
                     foreach(var attribute in classBuilder.GetClass().Attributes)
                     {
                         if(attribute.Name == inner.Source)
@@ -92,14 +92,12 @@ public class ClassService(
                                 isValid = true;
                             }
                         }
-
                     }
                 }
 
                 foreach(var met in classBuilder.GetClass().Methods)
                 {
                     if(met.Id == inner.InnerMethodId) { isValid = true; }
-
                 }
 
                 if(classBuilder.GetClass().GetPublicOrProtectedMethods().Contains(inner.InnerMethod))
@@ -114,11 +112,9 @@ public class ClassService(
             }
 
 
-
-
-
             classBuilder.AddMethod(method.Name!, method.IsAbstract, method.IsSealed,
-                classRepository.GetByName(method.SimulatedType)!, accessTypeRepository.GetAccessById(method.AccessType)!,
+                classRepository.GetByName(method.SimulatedType)!,
+                accessTypeRepository.GetAccessById(method.AccessType)!,
                 parameters, localVariables, innerMethodLinks);
         }
 
@@ -186,18 +182,91 @@ public class ClassService(
         classRepository.Update(classEntity);
     }
 
+    public ExecutedMethodResultDto ExecuteMethod(int referenceId, ExecuteMethodDto args)
+    {
+        Class referenceType = GetReferenceType(referenceId);
+
+        Class objectType = GetObjectType(args.ObjectId);
+
+        ValidateObjectInstantiation(objectType, referenceType);
+
+        Method method = GetMethod(args);
+
+        EnsureMethodIsAccessibleFromReferenceType(referenceType, method);
+
+        var result = $"{referenceType.Name}.{method.Execute()}";
+
+        return new ExecutedMethodResultDto(result);
+    }
+
+    private static void EnsureMethodIsAccessibleFromReferenceType(Class referenceType, Method method)
+    {
+        if(!referenceType.GetPublicMethods().Contains(method))
+        {
+            throw new BusinessException($"This method is not accessible from {referenceType.Name}.");
+        }
+    }
+
+    private Method GetMethod(ExecuteMethodDto args)
+    {
+        var method = methodRepository.GetById(args.MethodId);
+        if(method == null)
+        {
+            throw new ResourceNotFoundException($"Method with ID {args.MethodId} not found.");
+        }
+
+        return method;
+    }
+
+    private static void ValidateObjectInstantiation(Class objectType, Class referenceType)
+    {
+        if(objectType.IsAbstract)
+        {
+            throw new BusinessException("Cannot create an instance of an abstract class.");
+        }
+
+        if(!objectType.CanBeInstantiatedBy(referenceType))
+        {
+            throw new BusinessException(
+                $"Cannot initialize an object of type {objectType.Name} from {referenceType.Name}.");
+        }
+    }
+
+    private Class GetObjectType(int objectId)
+    {
+        var objectType = classRepository.GetById(objectId);
+        if(objectType == null)
+        {
+            throw new ResourceNotFoundException($"Object type with ID {objectId} not found.");
+        }
+
+        return objectType;
+    }
+
+    private Class GetReferenceType(int referenceId)
+    {
+        var referenceType = classRepository.GetById(referenceId);
+        if(referenceType == null)
+        {
+            throw new ResourceNotFoundException($"Reference type with ID {referenceId} not found.");
+        }
+
+        return referenceType;
+    }
+
     private ClassDataDto ConverToClassDtoToClassDataDto(ClassDto classDto)
     {
-        return classDto.BaseClass == null ?
-            new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed) :
-            new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed, classDto.BaseClass.Name);
+        return classDto.BaseClass == null
+            ? new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed)
+            : new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed, classDto.BaseClass.Name);
     }
 
     private ClassDto ConverClassClassDto(Class classInstance)
     {
-        return classInstance.BaseClass == null ?
-            new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed, null, null, null) :
-            new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed,
-            ConverClassClassDto(classInstance.BaseClass), null, null);
+        return classInstance.BaseClass == null
+            ? new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed, null,
+                null, null)
+            : new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed,
+                ConverClassClassDto(classInstance.BaseClass), null, null);
     }
 }
