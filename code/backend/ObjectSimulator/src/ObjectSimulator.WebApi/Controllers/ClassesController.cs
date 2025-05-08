@@ -73,4 +73,16 @@ public class ClassesController(IClassService ClassService,
         MethodService.AddParameter(methodId, args);
         return Created();
     }
+
+    [HttpPost("{id}/methods/{methodId}/local-variables")]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public IActionResult AddLocalVariable(int id, int methodId, [FromBody] AddLocalVariableArgs args)
+    {
+        _ = id;
+        MethodService.AddLocalVariable(methodId, args);
+        return Created();
+    }
 }
