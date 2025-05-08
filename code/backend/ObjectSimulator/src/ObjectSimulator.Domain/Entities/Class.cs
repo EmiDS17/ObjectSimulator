@@ -107,17 +107,7 @@ public class Class : SimulatedType
             return true;
         }
 
-        if(BaseClass is null)
-        {
-            return false;
-        }
-        
-        if(BaseClass.Equals(cls))
-        {
-            return true;
-        }
-        
-        return BaseClass.CanBeInstantiatedBy(cls);
+        return BaseClass?.CanBeInstantiatedBy(cls) ?? false;
     }
 
     public static ClassDto? ToDto(Class? cls)
