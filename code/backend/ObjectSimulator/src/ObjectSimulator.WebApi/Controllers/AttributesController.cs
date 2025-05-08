@@ -15,4 +15,21 @@ public class AttributesController(IAttributeService AttributeService) : BaseCont
         AttributeService.CreateAttribute(classId, attribute);
         return Created();
     }
+
+    [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public IActionResult DeleteAttribute(int id)
+    {
+        AttributeService.DeleteAttribute(id);
+        return NoContent();
+    }
+
+    [HttpPut]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public IActionResult ModifyAttribute([FromBody] ClassAttributeDto attribute)
+    {
+        AttributeService.ModifyAttribute(attribute);
+        return NoContent();
+    }
 }
