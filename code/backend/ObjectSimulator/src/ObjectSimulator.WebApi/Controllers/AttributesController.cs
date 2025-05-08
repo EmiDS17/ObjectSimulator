@@ -8,6 +8,7 @@ public class AttributesController(IAttributeService AttributeService) : BaseCont
 {
     public IActionResult CreateAttribute([FromQuery] int classId, [FromBody] ClassAttributeDto attribute)
     {
+        AttributeService.CreateAttribute(classId, attribute);
         return Created();
     }
 }
