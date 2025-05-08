@@ -15,4 +15,10 @@ public class AttributesController(IAttributeService AttributeService) : BaseCont
         AttributeService.CreateAttribute(classId, attribute);
         return Created();
     }
+
+    [HttpDelete("{id}")]
+    public IActionResult DeleteAttribute(int id)
+    {
+        return NoContent();
+    }
 }

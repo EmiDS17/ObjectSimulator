@@ -1,4 +1,5 @@
 ﻿using FluentAssertions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using ObjectSimulator.BusinessLogic.Abstractions;
@@ -33,5 +34,21 @@ public class AttributesControllerTests
         // Assert
         result.Should().NotBeNull();
         _serviceMock.Verify(x => x.CreateAttribute(classId, It.IsAny<ClassAttributeDto>()), Times.Once);
+    }
+
+    [TestMethod()]
+    public void DeleteAttributeTest_Ok_Returns_NoContent()
+    {
+        // Arrange
+        var attributeId = 1;
+        _serviceMock.Setup(x => x.DeleteAttribute(attributeId));
+
+        // Act
+        var result = _controller.DeleteAttribute(attributeId) as NoContentResult;
+
+        // Assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(StatusCodes.Status204NoContent);
+        _serviceMock.Verify(x => x.DeleteAttribute(attributeId), Times.Once);
     }
 }
