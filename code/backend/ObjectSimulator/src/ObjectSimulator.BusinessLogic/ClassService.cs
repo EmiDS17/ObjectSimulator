@@ -194,13 +194,20 @@ public class ClassService(
 
         ValidateObjectInstantiation(objectType, referenceType);
         
+        Method method = GetMethod(args);
+
+        throw new NotImplementedException();
+    }
+
+    private Method GetMethod(ExecuteMethodDto args)
+    {
         var method = methodRepository.GetById(args.MethodId);
         if(method == null)
         {
             throw new ResourceNotFoundException($"Method with ID {args.MethodId} not found.");
         }
 
-        throw new NotImplementedException();
+        return method;
     }
 
     private static void ValidateObjectInstantiation(Class objectType, Class referenceType)
