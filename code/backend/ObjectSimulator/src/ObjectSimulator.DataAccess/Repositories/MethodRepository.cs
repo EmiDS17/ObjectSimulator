@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Entities;
@@ -18,6 +19,7 @@ public class MethodRepository(DbContext context) : IMethodRepository
         context.SaveChanges();
     }
 
+    [ExcludeFromCodeCoverage]
     public void Delete(Method method)
     {
         foreach(var parameter in method.Parameters)

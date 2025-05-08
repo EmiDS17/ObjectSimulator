@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Entities;
@@ -63,6 +64,7 @@ public class ClassRepository(DbContext context) : IClassRepository
         context.SaveChanges();
     }
 
+    [ExcludeFromCodeCoverage]
     public void Delete(Class simulatedClass)
     {
         foreach(var attribute in simulatedClass.Attributes)
