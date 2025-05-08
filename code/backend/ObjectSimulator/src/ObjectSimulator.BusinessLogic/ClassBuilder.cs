@@ -1,5 +1,6 @@
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.BusinessLogic;
 
@@ -40,17 +41,17 @@ public class ClassBuilder : IClassBuilder
     {
         if(string.IsNullOrWhiteSpace(name))
         {
-            throw new ArgumentException("Attribute name cannot be null or whitespace.");
+            throw new BusinessException("Attribute name cannot be null or whitespace.");
         }
 
         if(simulatedType == null)
         {
-            throw new ArgumentException(nameof(simulatedType), "Simulated type cannot be null.");
+            throw new ResourceNotFoundException( "Simulated type cannot be null.");
         }
 
         if(accessType == null)
         {
-            throw new ArgumentException(nameof(accessType), "Access type cannot be null.");
+            throw new ResourceNotFoundException( "Access type cannot be null.");
         }
 
         if(_class == null)
@@ -85,17 +86,17 @@ public class ClassBuilder : IClassBuilder
 
         if(string.IsNullOrWhiteSpace(name))
         {
-            throw new ArgumentException("Method name cannot be null or whitespace.");
+            throw new BusinessException("Method name cannot be null or whitespace.");
         }
 
         if(returnSimulatedType == null)
         {
-            throw new ArgumentException(nameof(returnSimulatedType), "Return type cannot be null.");
+            throw new ResourceNotFoundException( "Return type cannot be null.");
         }
 
         if(accessType == null)
         {
-            throw new ArgumentException(nameof(accessType), "Access type cannot be null.");
+            throw new ResourceNotFoundException("Access type cannot be null.");
         }
 
         var method = new CompositeMethod(

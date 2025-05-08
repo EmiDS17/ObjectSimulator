@@ -1,6 +1,7 @@
 using FluentAssertions;
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.BusinessLogic.Test;
 
@@ -104,7 +105,7 @@ public class ClassBuilderTest
         var result = () => _classBuilder.AddAttribute(name, simulatedType, accessType);
 
         // Assert
-        result.Should().Throw<ArgumentException>();
+        result.Should().Throw<BusinessException>();
     }
 
 
@@ -120,7 +121,7 @@ public class ClassBuilderTest
         var result = () => _classBuilder.AddAttribute(name, null, accessType);
 
         // Assert
-        result.Should().Throw<ArgumentException>();
+        result.Should().Throw<ResourceNotFoundException>();
     }
 
     [TestMethod]
@@ -136,7 +137,7 @@ public class ClassBuilderTest
         var result = () => _classBuilder.AddAttribute(name, simulatedType, null);
 
         // Assert
-        result.Should().Throw<ArgumentException>();
+        result.Should().Throw<ResourceNotFoundException>();
     }
 
     [TestMethod]
@@ -220,7 +221,7 @@ public class ClassBuilderTest
             [parameter], [localVariable], null);
 
         // Assert
-        result.Should().Throw<ArgumentException>();
+        result.Should().Throw<BusinessException>();
     }
 
     [TestMethod]
@@ -241,7 +242,7 @@ public class ClassBuilderTest
             [parameter], [localVariable], null);
 
         // Assert
-        result.Should().Throw<ArgumentException>();
+        result.Should().Throw<ResourceNotFoundException>();
     }
 
 
@@ -262,7 +263,7 @@ public class ClassBuilderTest
             [parameter], [localVariable], null);
 
         // Assert
-        result.Should().Throw<ArgumentException>();
+        result.Should().Throw<ResourceNotFoundException>();
     }
 
     [TestMethod]
