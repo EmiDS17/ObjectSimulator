@@ -98,6 +98,7 @@ public class ClassesController(IClassService ClassService,
 
     public IActionResult ExecuteMethod(int id, [FromBody] ExecuteMethodDto args)
     {
-        return Ok();
+        var result = ClassService.ExecuteMethod(id, args);
+        return Ok(result);
     }
 }
