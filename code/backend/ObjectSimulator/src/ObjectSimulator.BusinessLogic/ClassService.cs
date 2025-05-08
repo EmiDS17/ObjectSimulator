@@ -188,6 +188,12 @@ public class ClassService(
 
     public ExecutedMethodResultDto ExecuteMethod(int referenceId, ExecuteMethodDto args)
     {
+        var referenceType = classRepository.GetById(referenceId);
+        if(referenceType == null)
+        {
+            throw new ResourceNotFoundException($"Reference type with ID {referenceId} not found.");
+        }
+        
         throw new NotImplementedException();
     }
 
