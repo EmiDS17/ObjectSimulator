@@ -18,6 +18,7 @@ public static class BusinessServicesSetup
 
         services.TryAddScoped<IClassService, ClassService>();
         services.TryAddScoped<IClassBuilder, ClassBuilder>();
+        services.TryAddScoped<IAttributeService, AttributeService>();
         return services;
     }
 }
