@@ -192,6 +192,13 @@ public class ClassService(
 
         Class objectType = GetObjectType(args.ObjectId);
 
+        ValidateObjectInstantiation(objectType, referenceType);
+
+        throw new NotImplementedException();
+    }
+
+    private static void ValidateObjectInstantiation(Class objectType, Class referenceType)
+    {
         if(objectType.IsAbstract)
         {
             throw new BusinessException("Cannot create an instance of an abstract class.");
@@ -201,8 +208,6 @@ public class ClassService(
         {
             throw new BusinessException($"Cannot initialize an object of type {objectType.Name} from {referenceType.Name}.");
         }
-
-        throw new NotImplementedException();
     }
 
     private Class GetObjectType(int objectId)
