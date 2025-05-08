@@ -1,5 +1,6 @@
 using FluentAssertions;
 using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.Domain.Test;
 
@@ -54,7 +55,7 @@ public class ClassTest
         );
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<BusinessException>()
             .WithMessage("Cannot inherit from a sealed class.");
     }
 
@@ -69,7 +70,7 @@ public class ClassTest
         var act = () => testClass.BaseClass = objectClass;
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<BusinessException>()
             .WithMessage("Cannot inherit from a sealed class.");
     }
 
@@ -85,7 +86,7 @@ public class ClassTest
         );
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<BusinessException>()
             .WithMessage("A class cannot be both abstract and sealed.");
     }
 
@@ -99,7 +100,7 @@ public class ClassTest
         var act = () => testClass.IsAbstract = true;
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<BusinessException>()
             .WithMessage("A class cannot be both abstract and sealed.");
     }
 
@@ -113,7 +114,7 @@ public class ClassTest
         var act = () => testClass.IsSealed = true;
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<BusinessException>()
             .WithMessage("A class cannot be both abstract and sealed.");
     }
 
@@ -155,7 +156,7 @@ public class ClassTest
         var act = () => _class.AddMethod(method);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<BusinessException>()
             .WithMessage("A class cannot be both abstract and sealed.");
     }
 
@@ -182,7 +183,7 @@ public class ClassTest
         var act = () => _class.AddMethod(method);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<BusinessException>()
             .WithMessage("Cannot override a sealed method.");
     }
 
@@ -316,7 +317,7 @@ public class ClassTest
         var act = () => _class.AddAttribute(simulatedAttribute);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<InvalidResourceException>()
             .WithMessage("Attribute with the same name already exists.");
     }
 
@@ -348,7 +349,7 @@ public class ClassTest
         Action act = () => _class.RemoveAttribute(simulatedAttribute);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<ResourceNotFoundException>()
             .WithMessage("Attribute not found.");
     }
 
@@ -366,7 +367,7 @@ public class ClassTest
         var act = () => _class.AddMethod(method);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<BusinessException>()
             .WithMessage("Method cannot be sealed because it is not an override.");
     }
 

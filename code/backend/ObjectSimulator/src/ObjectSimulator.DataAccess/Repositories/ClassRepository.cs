@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Entities;
@@ -14,7 +15,7 @@ public class ClassRepository(DbContext context) : IClassRepository
 
     public bool IsBeingUsed(int id)
     {
-        var isBaseClass = context.Set<Class>()
+        var isBaseClass = context.Set<SimulatedType>().OfType<Class>()
             .Any(c => c.BaseClass != null && c.BaseClass.Id == id);
 
         var isAttributeType = context.Set<SimulatedAttribute>()
@@ -39,21 +40,21 @@ public class ClassRepository(DbContext context) : IClassRepository
     public Class? GetByName(string name)
     {
         return context
-            .Set<Class>()
+            .Set<SimulatedType>().OfType<Class>()
             .FirstOrDefault(c => c.Name == name);
     }
 
     public Class? GetById(int id)
     {
         return context
-            .Set<Class>()
+            .Set<SimulatedType>().OfType<Class>()
             .FirstOrDefault(c => c.Id == id);
     }
 
-    public List<Class> GetAll()
+    public List<SimulatedType> GetAll()
     {
         return context
-            .Set<Class>()
+            .Set<SimulatedType>()
             .ToList();
     }
 
@@ -63,15 +64,41 @@ public class ClassRepository(DbContext context) : IClassRepository
         context.SaveChanges();
     }
 
+    [ExcludeFromCodeCoverage]
     public void Delete(Class simulatedClass)
     {
+        foreach(var attribute in simulatedClass.Attributes)
+        {
+            context.Remove(attribute);
+        }
+
+        foreach(Method simulatedClassMethod in simulatedClass.Methods)
+        {
+            foreach(Parameter parameter in simulatedClassMethod.Parameters)
+            {
+                context.Remove(parameter);
+            }
+
+            foreach(InnerMethodLink innerMethodLink in simulatedClassMethod.InnerMethods)
+            {
+                context.Remove(innerMethodLink);
+            }
+
+            foreach(LocalVariable localVariable in simulatedClassMethod.LocalVariables)
+            {
+                context.Remove(localVariable);
+            }
+
+            context.Remove(simulatedClassMethod);
+        }
+
         context.Remove(simulatedClass);
         context.SaveChanges();
     }
 
     public Class? GetByAttributeId(int attributeId)
     {
-        return context.Set<Class>()
+        return context.Set<SimulatedType>().OfType<Class>()
             .Include(c => c.Attributes)
             .FirstOrDefault(c => c.Attributes.Any(a => a.Id == attributeId));
     }

@@ -110,6 +110,11 @@ namespace ObjectSimulator.DataAccess.Migrations
                     b.Property<int>("DeclaringTypeId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Discriminator")
+                        .IsRequired()
+                        .HasMaxLength(21)
+                        .HasColumnType("nvarchar(21)");
+
                     b.Property<bool>("IsAbstract")
                         .HasColumnType("bit");
 
@@ -133,7 +138,9 @@ namespace ObjectSimulator.DataAccess.Migrations
 
                     b.ToTable("Methods", (string)null);
 
-                    b.UseTptMappingStrategy();
+                    b.HasDiscriminator().HasValue("Method");
+
+                    b.UseTphMappingStrategy();
                 });
 
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.Parameter", b =>
@@ -225,7 +232,7 @@ namespace ObjectSimulator.DataAccess.Migrations
                 {
                     b.HasBaseType("ObjectSimulator.Domain.Entities.Method");
 
-                    b.ToTable("CompositeMethods", (string)null);
+                    b.HasDiscriminator().HasValue("CompositeMethod");
                 });
 
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.Class", b =>
@@ -339,15 +346,6 @@ namespace ObjectSimulator.DataAccess.Migrations
                     b.Navigation("AccessType");
 
                     b.Navigation("SimulatedType");
-                });
-
-            modelBuilder.Entity("ObjectSimulator.Domain.Entities.CompositeMethod", b =>
-                {
-                    b.HasOne("ObjectSimulator.Domain.Entities.Method", null)
-                        .WithOne()
-                        .HasForeignKey("ObjectSimulator.Domain.Entities.CompositeMethod", "Id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.Class", b =>

@@ -17,6 +17,8 @@ public static class BusinessServicesSetup
         services.TryAddSingleton<Func<ClassDto, Class>>(Class.FromDto);
 
         services.TryAddScoped<IClassService, ClassService>();
+        services.TryAddScoped<IMethodService, MethodService>();
+        services.TryAddScoped<IAttributeService, AttributeService>();
         services.TryAddScoped<IClassBuilder, ClassBuilder>();
         services.TryAddScoped<IAttributeService, AttributeService>();
         return services;

@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using Microsoft.EntityFrameworkCore;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Entities;
@@ -15,6 +16,28 @@ public class MethodRepository(DbContext context) : IMethodRepository
     public void Update(Method method)
     {
         context.Update(method);
+        context.SaveChanges();
+    }
+
+    [ExcludeFromCodeCoverage]
+    public void Delete(Method method)
+    {
+        foreach(var parameter in method.Parameters)
+        {
+            context.Remove(parameter);
+        }
+
+        foreach(var lv in method.LocalVariables)
+        {
+            context.Remove(lv);
+        }
+
+        foreach(var innerMethod in method.InnerMethods)
+        {
+            context.Remove(innerMethod);
+        }
+
+        context.Remove(method);
         context.SaveChanges();
     }
 
