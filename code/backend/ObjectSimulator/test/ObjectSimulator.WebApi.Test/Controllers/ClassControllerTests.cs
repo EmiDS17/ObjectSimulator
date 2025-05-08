@@ -22,7 +22,7 @@ public class ClassControllerTests
     }
 
     [TestMethod()]
-    public void CreateTest_Ok_ReturnsCreatedClass()
+    public void CreateTest_Ok_ReturnsData_CreatedAtActionResult()
     {
         // Arrange
         var expectedResult = ClassTestData.GetClassDto();
@@ -41,7 +41,7 @@ public class ClassControllerTests
     }
 
     [TestMethod()]
-    public void GetAllTest_Ok_ReturnsData()
+    public void GetAllTest_Ok_ReturnsData_OkObjectResult()
     {
         // Arrange
         var expectedResult = ClassTestData.GetClassListDto();
@@ -60,7 +60,7 @@ public class ClassControllerTests
     }
 
     [TestMethod()]
-    public void GetByIdTest_Ok_ReturnsData()
+    public void GetByIdTest_Ok_ReturnsData_OkObjectResult()
     {
         // Arrange
         var classId = 1;
@@ -80,7 +80,7 @@ public class ClassControllerTests
     }
 
     [TestMethod()]
-    public void PutByIdTest_Ok_ReturnsData()
+    public void PutByIdTest_Ok_Returns_NoContentResult()
     {
         // Arrange
         var classId = 1;
@@ -97,7 +97,7 @@ public class ClassControllerTests
     }
 
     [TestMethod()]
-    public void DeleteByIdTest_Ok_ReturnsData()
+    public void DeleteByIdTest_Ok_Returns_NoContentResult()
     {
         // Arrange
         var classId = 1;
@@ -113,7 +113,7 @@ public class ClassControllerTests
     }
 
     [TestMethod()]
-    public void AddMethodTest_Ok_ReturnsData()
+    public void AddMethodTest_Ok_ReturnsData_CreatedAtActionResult()
     {
         // Arrange
         var classId = 1;
@@ -133,7 +133,7 @@ public class ClassControllerTests
     }
 
     [TestMethod()]
-    public void DeleteMethodTest_Ok_ReturnsData()
+    public void DeleteMethodTest_Ok_Returns_NoContentResult()
     {
         // Arrange
         var classId = 1;
@@ -150,7 +150,7 @@ public class ClassControllerTests
     }
 
     [TestMethod()]
-    public void CreateParameterTest_Ok_ReturnsData()
+    public void CreateParameterTest_Ok_Returns_OkCreated()
     {
         // Arrange
         var classId = 1;
@@ -167,7 +167,7 @@ public class ClassControllerTests
     }
 
     [TestMethod()]
-    public void AddLocalVariableTest_Ok_ReturnsData()
+    public void AddLocalVariableTest_Ok_Returns_OkCreated()
     {
         // Arrange
         var classId = 1;
