@@ -390,7 +390,7 @@ public class ClassTest
         // Arrange
         var testClass = new Class("OtherClass", false, false, null);
         _class.BaseClass = null;
-        
+
         // Act
         var result = _class.CanBeInstantiatedBy(testClass);
 

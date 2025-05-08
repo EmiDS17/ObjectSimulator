@@ -42,7 +42,7 @@ public class CompositeMethod : Method
 
         LocalVariables.Add(localVariable);
     }
-    
+
     public override string Execute(List<int>? callStack = null, int indentationLevel = 0)
     {
         callStack ??= [];
@@ -62,7 +62,7 @@ public class CompositeMethod : Method
 
         indentationLevel++;
         sb.AppendLine();
-        foreach (var innerMethodLink in InnerMethods)
+        foreach(var innerMethodLink in InnerMethods)
         {
             sb.Append(new string(' ', indentationLevel * 4));
             sb.Append(innerMethodLink.Source);

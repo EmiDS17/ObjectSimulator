@@ -510,10 +510,10 @@ public class ClassServiceTest
             .Returns(objectClass).Verifiable();
         _methodRepositoryMock.Setup(repo => repo.GetById(methodId))
             .Returns((Method?)null).Verifiable();
-        
+
         // Act
         var act = () => _classService.ExecuteMethod(referenceId, executeMethodDto);
-        
+
         // Assert
         act.Should().Throw<ResourceNotFoundException>()
             .WithMessage($"Method with ID {methodId} not found.");

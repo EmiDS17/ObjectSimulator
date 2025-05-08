@@ -118,7 +118,7 @@ public class CompositeMethodTest
         act.Should().Throw<InvalidOperationException>()
             .WithMessage("Local variable with same name already exists.");
     }
-    
+
     [TestMethod]
     public void Execute_ShouldAddMethodIdToCallStack()
     {
@@ -132,7 +132,7 @@ public class CompositeMethodTest
         // Assert
         callStack.Should().Contain(expectedMethodId);
     }
-    
+
     [TestMethod]
     public void Execute_ShouldInitializeCallStack()
     {
@@ -144,7 +144,7 @@ public class CompositeMethodTest
         // Assert
         act.Should().NotThrow<NullReferenceException>();
     }
-    
+
     [TestMethod]
     public void Execute_ShouldReturnMethodNamePlusBraces()
     {
@@ -157,7 +157,7 @@ public class CompositeMethodTest
         // Assert
         result.Should().Be(expectedMethodName);
     }
-    
+
     [TestMethod]
     public void Execute_WhenMethodHasParameters_ShouldIncludeTheirTypes()
     {
@@ -166,7 +166,7 @@ public class CompositeMethodTest
         var parameter2 = new Parameter("param2", new SimulatedType("string"));
         _compositeMethod.Parameters.Add(parameter1);
         _compositeMethod.Parameters.Add(parameter2);
-        
+
         var expectedString = $"{_compositeMethod.Name}({parameter1.SimulatedType.Name}, {parameter2.SimulatedType.Name})";
 
         // Act
@@ -175,7 +175,7 @@ public class CompositeMethodTest
         // Assert
         result.Should().Be(expectedString);
     }
-    
+
     [TestMethod]
     public void Execute_WhenMethodHasInnerMethods_ShouldIncludeThemWithIndentation()
     {
@@ -191,24 +191,24 @@ public class CompositeMethodTest
             localVariables: null,
             innerMethods: null
         );
-        
+
         var parameter1 = new Parameter("param1", new SimulatedType("bool"));
         var parameter2 = new Parameter("param2", new SimulatedType("int"));
-        
+
         innerMethod.AddParameter(parameter1);
         innerMethod.AddParameter(parameter2);
-        
+
         _compositeMethod.AddParameter(parameter1);
-        
+
         _compositeMethod.AddInnerMethod("this", innerMethod);
         _compositeMethod.AddInnerMethod("this", innerMethod);
-        
+
         var source1 = _compositeMethod.InnerMethods[0].Source;
         var source2 = _compositeMethod.InnerMethods[1].Source;
-        
+
         var nl = Environment.NewLine;
-        
-        
+
+
         var expectedString = $"{_compositeMethod.Name}({parameter1.SimulatedType.Name}){nl}" +
                              $"{new string(' ', 4)}{source1}.{innerMethod.Name}({parameter1.SimulatedType.Name}, {parameter2.SimulatedType.Name}){nl}" +
                              $"{new string(' ', 4)}{source2}.{innerMethod.Name}({parameter1.SimulatedType.Name}, {parameter2.SimulatedType.Name})";

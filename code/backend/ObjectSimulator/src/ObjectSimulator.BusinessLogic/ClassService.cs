@@ -45,7 +45,8 @@ public class ClassService(
             var parameters = method.Parameters
                 .Select(parameterDto => new Parameter
                 {
-                    Name = parameterDto.Name, SimulatedType = classRepository.GetByName(parameterDto.SimulatedType),
+                    Name = parameterDto.Name,
+                    SimulatedType = classRepository.GetByName(parameterDto.SimulatedType),
                 })
                 .ToList();
             var localVariables = method.LocalVariables.Select(localvariableDto => new LocalVariable
