@@ -148,4 +148,22 @@ public class ClassControllerTests
         result.StatusCode.Should().Be(StatusCodes.Status204NoContent);
         _methodServiceMock.Verify(x => x.RemoveMethod(classId, methodId), Times.Once);
     }
+
+    [TestMethod()]
+    public void CreateParameterTest_Ok_ReturnsData()
+    {
+        // Arrange
+        var classId = 1;
+        var methodId = 2;
+        var inputArgs = ClassTestData.GetAddParameterArgs();
+        _methodServiceMock.Setup(x => x.AddParameter(methodId, inputArgs));
+
+        // Act
+        var result = _controller.AddParameter(classId, methodId, inputArgs) as NoContentResult;
+
+        // Assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(StatusCodes.Status204NoContent);
+        _methodServiceMock.Verify(x => x.AddParameter(methodId, inputArgs), Times.Once);
+    }
 }

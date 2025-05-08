@@ -61,4 +61,9 @@ public class ClassesController(IClassService ClassService,
         MethodService.RemoveMethod(id, methodId);
         return NoContent();
     }
+
+    public IActionResult AddParameter(int id, int methodId, [FromBody] AddParameterArgs args)
+    {
+        return NoContent();
+    }
 }
