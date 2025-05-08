@@ -1,5 +1,6 @@
 using FluentAssertions;
 using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.Domain.Test;
 
@@ -25,7 +26,8 @@ public class CompositeMethodTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        );
+        )
+        { Id = 1 };
     }
 
     [TestMethod]
@@ -120,20 +122,6 @@ public class CompositeMethodTest
     }
 
     [TestMethod]
-    public void Execute_ShouldAddMethodIdToCallStack()
-    {
-        // Arrange
-        var callStack = new List<int>();
-        var expectedMethodId = _compositeMethod.Id;
-
-        // Act
-        _ = _compositeMethod.Execute(callStack);
-
-        // Assert
-        callStack.Should().Contain(expectedMethodId);
-    }
-
-    [TestMethod]
     public void Execute_ShouldInitializeCallStack()
     {
         // Arrange
@@ -143,6 +131,20 @@ public class CompositeMethodTest
 
         // Assert
         act.Should().NotThrow<NullReferenceException>();
+    }
+
+    [TestMethod]
+    public void Execute_WhenMethodIsInCallStack_ThrowsException()
+    {
+        // Arrange
+        _compositeMethod.AddInnerMethod("this", _compositeMethod);
+
+        // Act
+        var act = () => _compositeMethod.Execute();
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("Uncontrolled recursion can cause infinite execution or a stack overflow.");
     }
 
     [TestMethod]
@@ -167,7 +169,8 @@ public class CompositeMethodTest
         _compositeMethod.Parameters.Add(parameter1);
         _compositeMethod.Parameters.Add(parameter2);
 
-        var expectedString = $"{_compositeMethod.Name}({parameter1.SimulatedType.Name}, {parameter2.SimulatedType.Name})";
+        var expectedString =
+            $"{_compositeMethod.Name}({parameter1.SimulatedType.Name}, {parameter2.SimulatedType.Name})";
 
         // Act
         var result = _compositeMethod.Execute();

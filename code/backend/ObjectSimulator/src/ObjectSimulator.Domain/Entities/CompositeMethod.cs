@@ -1,4 +1,5 @@
 using System.Text;
+using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.Domain.Entities;
 
@@ -46,6 +47,11 @@ public class CompositeMethod : Method
     public override string Execute(List<int>? callStack = null, int indentationLevel = 0)
     {
         callStack ??= [];
+        if(callStack.Contains(Id))
+        {
+            throw new BusinessException("Uncontrolled recursion can cause infinite execution or a stack overflow.");
+        }
+
         callStack.Add(Id);
 
         var sb = new StringBuilder();
@@ -55,21 +61,21 @@ public class CompositeMethod : Method
         sb.Append(string.Join(", ", Parameters.Select(p => p.SimulatedType.Name)));
         sb.Append(')');
 
-        if(InnerMethods.Count <= 0)
+        if(InnerMethods.Count > 0)
         {
-            return sb.ToString();
+            indentationLevel++;
+            sb.AppendLine();
+            foreach(var innerMethodLink in InnerMethods)
+            {
+                sb.Append(new string(' ', indentationLevel * 4));
+                sb.Append(innerMethodLink.Source);
+                sb.Append('.');
+                sb.Append(innerMethodLink.InnerMethod.Execute(callStack, indentationLevel + 1));
+                sb.AppendLine();
+            }
         }
 
-        indentationLevel++;
-        sb.AppendLine();
-        foreach(var innerMethodLink in InnerMethods)
-        {
-            sb.Append(new string(' ', indentationLevel * 4));
-            sb.Append(innerMethodLink.Source);
-            sb.Append('.');
-            sb.Append(innerMethodLink.InnerMethod.Execute(callStack, indentationLevel + 1));
-            sb.AppendLine();
-        }
+        callStack.Remove(Id);
 
         return sb.ToString().TrimEnd();
     }
