@@ -11,7 +11,8 @@ public class ClassService(
     IClassRepository classRepository,
     IClassBuilder classBuilder,
     IAccessTypeRepository accessTypeRepository,
-    IMethodRepository methodRepository) : IClassService
+    IMethodRepository methodRepository,
+    ISimulatedTypeRepository simulatedTypeRepository) : IClassService
 {
     public ClassDto CreateClass(ClassDto classDto) => ConverClassClassDto(
         CreateClass(ConverToClassDtoToClassDataDto(classDto),
@@ -51,7 +52,7 @@ public class ClassService(
                 .Select(parameterDto => new Parameter
                 {
                     Name = parameterDto.Name,
-                    SimulatedType = classRepository.GetByName(parameterDto.SimulatedType) ??
+                    SimulatedType = simulatedTypeRepository.GetByName(parameterDto.SimulatedType) ??
                                     throw new ResourceNotFoundException(
                                         $"Could not find {parameterDto.SimulatedType} SimulatedType."),
                 })
@@ -59,7 +60,7 @@ public class ClassService(
             var localVariables = method.LocalVariables.Select(localvariableDto => new LocalVariable
             {
                 Name = localvariableDto.Name,
-                SimulatedType = classRepository.GetByName(localvariableDto.SimulatedType) ??
+                SimulatedType = simulatedTypeRepository.GetByName(localvariableDto.SimulatedType) ??
                                 throw new ResourceNotFoundException(
                                     $"Could not find {localvariableDto.SimulatedType} SimulatedType."),
             }).ToList();
@@ -124,7 +125,7 @@ public class ClassService(
 
 
             classBuilder.AddMethod(method.Name!, method.IsAbstract, method.IsSealed,
-                classRepository.GetByName(method.SimulatedType)!,
+                simulatedTypeRepository.GetByName(method.SimulatedType)!,
                 accessTypeRepository.GetAccessById(method.AccessType)!,
                 parameters, localVariables, innerMethodLinks);
         }
