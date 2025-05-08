@@ -182,4 +182,21 @@ public class ClassControllerTests
         result.Should().NotBeNull();
         _methodServiceMock.Verify(x => x.AddLocalVariable(methodId, inputArgs), Times.Once);
     }
+
+    [TestMethod()]
+    public void AddInnerMethodCallTest_Ok_Returns_OkCreated()
+    {
+        // Arrange
+        var classId = 1;
+        var methodId = 2;
+        var inputArgs = ClassTestData.GetAddInnerMethodCallArgs();
+        _methodServiceMock.Setup(x => x.AddInnerMethodCall(classId, methodId, inputArgs));
+
+        // Act
+        var result = _controller.AddInnerMethodCall(classId, methodId, inputArgs) as CreatedResult;
+
+        // Assert
+        result.Should().NotBeNull();
+        _methodServiceMock.Verify(x => x.AddInnerMethodCall(classId, methodId, inputArgs), Times.Once);
+    }
 }

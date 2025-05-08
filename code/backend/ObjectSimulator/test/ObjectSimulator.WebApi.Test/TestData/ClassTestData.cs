@@ -90,4 +90,7 @@ public static class ClassTestData
 
     public static AddLocalVariableArgs GetAddLocalVariableArgs()
         => new("localVar1", "int");
+
+    public static AddInnerMethodCallArgs GetAddInnerMethodCallArgs()
+        => new(1, "innerMethod1");
 }
