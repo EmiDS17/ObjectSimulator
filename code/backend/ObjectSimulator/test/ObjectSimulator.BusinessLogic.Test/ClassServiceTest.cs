@@ -98,7 +98,6 @@ public class ClassServiceTest
         var attributes = new List<ClassAttributeDto> { new ClassAttributeDto("atributo", "string", 0), };
         var innerMethods = new List<InnerMethodLinkDto> { new InnerMethodLinkDto("param", 0) };
         var testClass = new Class("TestClass", false, false, null);
-        //var parameters = new List<MethodParameterDto> { new MethodParameterDto("param", "TestClass") };
         var methods = new List<ClassMethodDto>
         {
             new ClassMethodDto("metodo", "string", 0, false, false, [], [], innerMethods)
@@ -143,10 +142,9 @@ public class ClassServiceTest
     {
         // Arrange
         var className = "Clase";
-        var Class = new Class
+        var Class = new Class(className)
         {
             Id = 1,
-            Name = className,
             IsAbstract = false,
             IsSealed = false,
             BaseClass = null
@@ -167,7 +165,7 @@ public class ClassServiceTest
     {
         // Arrange
         var className = "Clase";
-        var Class = new Class
+        var Class = new Class(className)
         {
             Id = 1,
             Name = className,
@@ -209,15 +207,14 @@ public class ClassServiceTest
     public void ModifyClass_ShouldWork_WithCorrectCall()
     {
         // Arrange
-        var Class = new Class
+        var Class = new Class("Clase")
         {
             Id = 1,
-            Name = "Clase",
             IsAbstract = false,
             IsSealed = false,
             BaseClass = null
         };
-        var classData = new ClassDataDto("Clase2", false, false, null);
+        var classData = new ClassDataDto("Clase2", false, false);
         _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
         _classRepositoryMock.Setup(x => x.Update(It.IsAny<Class>())).Verifiable();
         _classService.ModifyClass(Class.Id, classData);
@@ -230,23 +227,21 @@ public class ClassServiceTest
     public void ModifyClass_ThrowsException_IfClassIsFatherAndAffectsChildrens()
     {
         // Arrange
-        var Class = new Class
+        var Class = new Class("Clase")
         {
             Id = 1,
-            Name = "Clase",
             IsAbstract = false,
             IsSealed = false,
             BaseClass = null
         };
-        var Class2 = new Class
+        var Class2 = new Class("Clase2")
         {
             Id = 2,
-            Name = "Clase2",
             IsAbstract = false,
             IsSealed = false,
             BaseClass = Class
         };
-        var classData = new ClassDataDto("Clase2", false, false, null);
+        var classData = new ClassDataDto("Clase2", false, false);
         _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
         _classRepositoryMock.Setup(x => x.Update(It.IsAny<Class>())).Verifiable();
         _classRepositoryMock.Setup(x => x.IsBeingUsed(Class.Id)).Returns(true);
@@ -264,7 +259,7 @@ public class ClassServiceTest
     {
         // Arrange
         var classId = 999;
-        var classData = new ClassDataDto("Clase2", false, false, null);
+        var classData = new ClassDataDto("Clase2", false, false);
         _classRepositoryMock.Setup(x => x.GetById(classId)).Returns((Class?)null);
 
         // Act

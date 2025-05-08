@@ -7,6 +7,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="BaseService.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\ObjectSimulator.BusinessLogic.Abstractions\ObjectSimulator.BusinessLogic.Abstractions.csproj" />
     <ProjectReference Include="..\ObjectSimulator.DataAccess.Abstractions\ObjectSimulator.DataAccess.Abstractions.csproj" />
   </ItemGroup>

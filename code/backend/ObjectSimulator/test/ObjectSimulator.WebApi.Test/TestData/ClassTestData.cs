@@ -6,10 +6,9 @@ namespace ObjectSimulator.WebApi.Test.TestData;
 
 public static class ClassTestData
 {
-    public static Class GetClass() => new Class
+    public static Class GetClass() => new Class("TestClass1")
     {
         Id = 1,
-        Name = "TestClass1",
         Attributes = [
                 new() { Id = 1, Name = "Attribute1", SimulatedType = new SimulatedType("int") { Id = 1 } },
             new() { Id = 2, Name = "Attribute2", SimulatedType = new SimulatedType("string") { Id = 2 } }
@@ -67,7 +66,7 @@ public static class ClassTestData
             new ClassBasicInfoDto(2, "TestClass2")
         ]);
 
-    public static ClassDataDto GetClassDataDto() => new("TestClass1", false, false, null);
+    public static ClassDataDto GetClassDataDto() => new("TestClass1", false, false);
 
     public static AddMethodArgs GetAddMethodArgs()
         => new("Method1", false, false, "string", "public",

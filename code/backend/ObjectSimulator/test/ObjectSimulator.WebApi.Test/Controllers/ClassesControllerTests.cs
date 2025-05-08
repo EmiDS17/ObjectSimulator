@@ -14,7 +14,7 @@ public class ClassesControllerTests
 {
     private readonly Mock<IClassService> _serviceMock = new Mock<IClassService>(MockBehavior.Strict);
     private readonly Mock<IMethodService> _methodServiceMock = new Mock<IMethodService>(MockBehavior.Strict);
-    private readonly ClassesController _controller = null;
+    private readonly ClassesController _controller;
 
     public ClassesControllerTests()
     {
