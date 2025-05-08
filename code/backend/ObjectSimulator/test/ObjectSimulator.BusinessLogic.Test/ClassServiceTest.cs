@@ -99,7 +99,10 @@ public class ClassServiceTest
         var innerMethods = new List<InnerMethodLinkDto> { new InnerMethodLinkDto("param", 0) };
         var testClass = new Class("TestClass", false, false, null);
         //var parameters = new List<MethodParameterDto> { new MethodParameterDto("param", "TestClass") };
-        var methods = new List<ClassMethodDto> { new ClassMethodDto("metodo", "string", 0, false, false, [], [], innerMethods) };
+        var methods = new List<ClassMethodDto>
+        {
+            new ClassMethodDto("metodo", "string", 0, false, false, [], [], innerMethods)
+        };
         var method = new CompositeMethod(
             name: "metodo",
             isAbstract: false,
@@ -269,7 +272,6 @@ public class ClassServiceTest
 
         // Assert
         act.Should().Throw<ResourceNotFoundException>().WithMessage("Class not found.");
-
     }
 
     #endregion
@@ -386,7 +388,7 @@ public class ClassServiceTest
         act.Should().Throw<ResourceNotFoundException>()
             .WithMessage($"Class with ID {classId} not found.");
     }
-    
+
     [TestMethod]
     public void ExecuteMethod_When_ReferenceTypeDoesNotExist_ShouldThrowException()
     {
@@ -394,7 +396,7 @@ public class ClassServiceTest
         var referenceId = 999;
         var objectId = 1;
         var methodId = 1;
-        
+
         var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
 
         _classRepositoryMock.Setup(repo => repo.GetById(referenceId))
@@ -406,6 +408,32 @@ public class ClassServiceTest
         // Assert
         act.Should().Throw<ResourceNotFoundException>()
             .WithMessage($"Reference type with ID {referenceId} not found.");
+        _classRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void ExecuteMethod_WhenObjectTypeDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+        var referenceId = 1;
+        var objectId = 999;
+        var methodId = 1;
+
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
+        
+        var referenceClass = new Class("ReferenceClass", false, false, null);
+
+        _classRepositoryMock.Setup(repo => repo.GetById(referenceId))
+            .Returns(referenceClass).Verifiable();
+        _classRepositoryMock.Setup(repo => repo.GetById(objectId))
+            .Returns((Class?)null).Verifiable();
+
+        // Act
+        var act = () => _classService.ExecuteMethod(referenceId, executeMethodDto);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Object type with ID {objectId} not found.");
         _classRepositoryMock.VerifyAll();
     }
 }
