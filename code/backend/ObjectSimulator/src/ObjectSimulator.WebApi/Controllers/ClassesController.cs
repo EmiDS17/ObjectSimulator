@@ -62,8 +62,10 @@ public class ClassesController(IClassService ClassService,
         return NoContent();
     }
 
+    [HttpPost("{id}/methods/{methodId}/parameters")]
     public IActionResult AddParameter(int id, int methodId, [FromBody] AddParameterArgs args)
     {
+        _ = id;
         MethodService.AddParameter(methodId, args);
         return Created();
     }
