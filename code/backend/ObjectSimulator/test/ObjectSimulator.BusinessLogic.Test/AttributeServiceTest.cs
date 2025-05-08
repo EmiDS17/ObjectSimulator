@@ -226,7 +226,6 @@ public class AttributeServiceTest
     {
         // Arrange
         var attribute = new ClassAttributeDto("atributo", "string", 0, 0);
-        var classEntity = new Class("Clase", false, false, null);
 
         _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns((SimulatedAttribute?)null);
 

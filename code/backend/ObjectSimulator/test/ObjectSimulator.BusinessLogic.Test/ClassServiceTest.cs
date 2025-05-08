@@ -98,7 +98,6 @@ public class ClassServiceTest
         var attributes = new List<ClassAttributeDto> { new ClassAttributeDto("atributo", "string", 0), };
         var innerMethods = new List<InnerMethodLinkDto> { new InnerMethodLinkDto("param", 0) };
         var testClass = new Class("TestClass", false, false, null);
-        //var parameters = new List<MethodParameterDto> { new MethodParameterDto("param", "TestClass") };
         var methods = new List<ClassMethodDto>
         {
             new ClassMethodDto("metodo", "string", 0, false, false, [], [], innerMethods)
@@ -215,7 +214,7 @@ public class ClassServiceTest
             IsSealed = false,
             BaseClass = null
         };
-        var classData = new ClassDataDto("Clase2", false, false, null);
+        var classData = new ClassDataDto("Clase2", false, false);
         _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
         _classRepositoryMock.Setup(x => x.Update(It.IsAny<Class>())).Verifiable();
         _classService.ModifyClass(Class.Id, classData);
@@ -242,7 +241,7 @@ public class ClassServiceTest
             IsSealed = false,
             BaseClass = Class
         };
-        var classData = new ClassDataDto("Clase2", false, false, null);
+        var classData = new ClassDataDto("Clase2", false, false);
         _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
         _classRepositoryMock.Setup(x => x.Update(It.IsAny<Class>())).Verifiable();
         _classRepositoryMock.Setup(x => x.IsBeingUsed(Class.Id)).Returns(true);
@@ -260,7 +259,7 @@ public class ClassServiceTest
     {
         // Arrange
         var classId = 999;
-        var classData = new ClassDataDto("Clase2", false, false, null);
+        var classData = new ClassDataDto("Clase2", false, false);
         _classRepositoryMock.Setup(x => x.GetById(classId)).Returns((Class?)null);
 
         // Act
