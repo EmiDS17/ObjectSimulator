@@ -197,6 +197,11 @@ public class ClassService(
             throw new BusinessException("Cannot create an instance of an abstract class.");
         }
 
+        if(!objectType.CanBeInstantiatedBy(referenceType))
+        {
+            throw new BusinessException($"Cannot initialize an object of type {objectType.Name} from {referenceType.Name}.");
+        }
+
         throw new NotImplementedException();
     }
 
