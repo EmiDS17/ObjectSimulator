@@ -96,6 +96,10 @@ public class ClassesController(IClassService ClassService,
         return Created();
     }
 
+    [HttpPost("{id}/execute")]
+    [ProducesResponseType(typeof(ExecutedMethodResultDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
     public IActionResult ExecuteMethod(int id, [FromBody] ExecuteMethodDto args)
     {
         var result = ClassService.ExecuteMethod(id, args);
