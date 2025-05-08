@@ -463,4 +463,31 @@ public class ClassServiceTest
             .WithMessage("Cannot create an instance of an abstract class.");
         _classRepositoryMock.VerifyAll();
     }
+
+    [TestMethod]
+    public void ExecuteMethod_WhenCannotInstantiateObjectFromThatReferenceType_ShouldThrowException()
+    {
+        // Arrange
+        var referenceId = 1;
+        var objectId = 2;
+        var methodId = 1;
+
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
+
+        var referenceClass = new Class("ReferenceClass", false, false, null);
+        var objectClass = new Class("ObjectClass", false, false, null);
+
+        _classRepositoryMock.Setup(repo => repo.GetById(referenceId))
+            .Returns(referenceClass).Verifiable();
+        _classRepositoryMock.Setup(repo => repo.GetById(objectId))
+            .Returns(objectClass).Verifiable();
+
+        // Act
+        var act = () => _classService.ExecuteMethod(referenceId, executeMethodDto);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage($"Cannot initialize an object of type {objectClass.Name} from {referenceClass.Name}.");
+        _classRepositoryMock.VerifyAll();
+    }
 }
