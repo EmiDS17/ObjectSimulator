@@ -13,7 +13,6 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
     public DbSet<Access> Accesses { get; set; }
     public DbSet<Parameter> Parameters { get; set; }
     public DbSet<LocalVariable> LocalVariables { get; set; }
-    public DbSet<CompositeMethod> CompositeMethods { get; set; }
     public DbSet<InnerMethodLink> InnerMethodLink { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -25,12 +24,10 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
 
     private static void TableConfigs(ModelBuilder modelBuilder)
     {
-        modelBuilder.Entity<Method>().ToTable("Methods");
         modelBuilder.Entity<SimulatedAttribute>().ToTable("SimulatedAttributes");
         modelBuilder.Entity<Access>().ToTable("Accesses");
         modelBuilder.Entity<Parameter>().ToTable("Parameters");
         modelBuilder.Entity<LocalVariable>().ToTable("LocalVariables");
-        modelBuilder.Entity<CompositeMethod>().ToTable("CompositeMethods");
         modelBuilder.Entity<InnerMethodLink>().ToTable("InnerMethodLink");
 
         modelBuilder.Entity<SimulatedType>()
@@ -38,6 +35,11 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
             .HasDiscriminator<string>("Discriminator")
             .HasValue<SimulatedType>("SimulatedType")
             .HasValue<Class>("Class");
+        
+        modelBuilder.Entity<Method>().ToTable("Methods")
+            .HasDiscriminator<string>("Discriminator")
+            .HasValue<Method>("Method")
+            .HasValue<CompositeMethod>("CompositeMethod");
     }
 
     private static void PrimaryKeyConfigs(ModelBuilder modelBuilder)
