@@ -6,10 +6,9 @@ namespace ObjectSimulator.WebApi.Test.TestData;
 
 public static class ClassTestData
 {
-    public static Class GetClass() => new Class
+    public static Class GetClass() => new Class("TestClass1")
     {
         Id = 1,
-        Name = "TestClass1",
         Attributes = [
                 new() { Id = 1, Name = "Attribute1", SimulatedType = new SimulatedType("int") { Id = 1 } },
             new() { Id = 2, Name = "Attribute2", SimulatedType = new SimulatedType("string") { Id = 2 } }

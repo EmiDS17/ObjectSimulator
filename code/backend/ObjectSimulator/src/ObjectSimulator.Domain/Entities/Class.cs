@@ -39,7 +39,7 @@ public class Class : SimulatedType
 
     public virtual List<SimulatedAttribute> Attributes { get; set; } = [];
 
-    public Class()
+    public Class(string name) : base(name)
     {
     }
 

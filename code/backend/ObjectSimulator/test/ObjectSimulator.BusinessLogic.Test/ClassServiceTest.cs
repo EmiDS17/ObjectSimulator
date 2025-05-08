@@ -143,10 +143,9 @@ public class ClassServiceTest
     {
         // Arrange
         var className = "Clase";
-        var Class = new Class
+        var Class = new Class(className)
         {
             Id = 1,
-            Name = className,
             IsAbstract = false,
             IsSealed = false,
             BaseClass = null
@@ -167,7 +166,7 @@ public class ClassServiceTest
     {
         // Arrange
         var className = "Clase";
-        var Class = new Class
+        var Class = new Class(className)
         {
             Id = 1,
             Name = className,
@@ -209,10 +208,9 @@ public class ClassServiceTest
     public void ModifyClass_ShouldWork_WithCorrectCall()
     {
         // Arrange
-        var Class = new Class
+        var Class = new Class("Clase")
         {
             Id = 1,
-            Name = "Clase",
             IsAbstract = false,
             IsSealed = false,
             BaseClass = null
@@ -230,18 +228,16 @@ public class ClassServiceTest
     public void ModifyClass_ThrowsException_IfClassIsFatherAndAffectsChildrens()
     {
         // Arrange
-        var Class = new Class
+        var Class = new Class("Clase")
         {
             Id = 1,
-            Name = "Clase",
             IsAbstract = false,
             IsSealed = false,
             BaseClass = null
         };
-        var Class2 = new Class
+        var Class2 = new Class("Clase2")
         {
             Id = 2,
-            Name = "Clase2",
             IsAbstract = false,
             IsSealed = false,
             BaseClass = Class
