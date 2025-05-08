@@ -51,4 +51,20 @@ public class AttributesControllerTests
         result.StatusCode.Should().Be(StatusCodes.Status204NoContent);
         _serviceMock.Verify(x => x.DeleteAttribute(attributeId), Times.Once);
     }
+
+    [TestMethod()]
+    public void ModifyAttributeTest_Ok_Returns_NoContent()
+    {
+        // Arrange
+        var expectedResult = AttributeTestData.GetClassAttributeDto();
+        _serviceMock.Setup(x => x.ModifyAttribute(It.IsAny<ClassAttributeDto>()));
+
+        // Act
+        var result = _controller.ModifyAttribute(expectedResult) as OkResult;
+
+        // Assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(StatusCodes.Status200OK);
+        _serviceMock.Verify(x => x.ModifyAttribute(It.IsAny<ClassAttributeDto>()), Times.Once);
+    }
 }

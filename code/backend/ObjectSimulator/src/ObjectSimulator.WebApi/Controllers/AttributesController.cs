@@ -23,4 +23,9 @@ public class AttributesController(IAttributeService AttributeService) : BaseCont
         AttributeService.DeleteAttribute(id);
         return NoContent();
     }
+
+    public IActionResult ModifyAttribute(ClassAttributeDto attribute)
+    {
+        return NoContent();
+    }
 }
