@@ -411,4 +411,19 @@ public class ClassTest
         // Assert
         result.Should().BeTrue();
     }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenClassIsInheritedByOtherClassInTheSameHierarchy_ShouldReturnTrue()
+    {
+        // Arrange
+        var upperClass = new Class("UpperClass", false, false, null);
+        var testClass = new Class("OtherClass", false, false, upperClass);
+        var inheritedClass = new Class("InheritedClass", false, false, testClass);
+        _class.BaseClass = inheritedClass;
+        // Act
+        var result = _class.CanBeInstantiatedBy(upperClass);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 }
