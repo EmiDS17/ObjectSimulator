@@ -30,16 +30,20 @@ public class ExceptionFilter(ILogger<ExceptionFilter> logger) : IExceptionFilter
         {
             context.Result = new JsonResult(new { Message = e.Message }) { StatusCode = 500 };
 
+            #region added false to condition disable throwing in development
+
             var env = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
-            if(env != null && string.Equals(env, "Development", StringComparison.OrdinalIgnoreCase))
+            if(env != null && string.Equals(env, "Development", StringComparison.OrdinalIgnoreCase) && false)
             {
                 throw;
             }
 
+            #endregion
+
             if(e is BusinessException)
             {
                 logger.LogError(e, e.Message);
-                context.Result = new JsonResult(new { Message = e.Message }) { StatusCode = 500 };
+                context.Result = new JsonResult(new { Message = e.Message }) { StatusCode = 400 };
             }
             else
             {
