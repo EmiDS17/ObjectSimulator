@@ -76,6 +76,7 @@ public class ClassesController(IClassService ClassService,
 
     public IActionResult AddLocalVariable(int id, int methodId, [FromBody] AddLocalVariableArgs args)
     {
+        MethodService.AddLocalVariable(methodId, args);
         return Created();
     }
 }
