@@ -1,5 +1,6 @@
 using FluentAssertions;
 using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.Domain.Test;
 
@@ -105,7 +106,7 @@ public class SimulatedTypeTest
         var act = () => _simulatedType.AddMethod(method);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<InvalidResourceException>()
             .WithMessage("Method with the same signature already exists.");
     }
 
@@ -135,7 +136,7 @@ public class SimulatedTypeTest
         var act = () => _simulatedType.RemoveMethod(method);
 
         // Assert
-        act.Should().Throw<InvalidOperationException>()
+        act.Should().Throw<ResourceNotFoundException>()
             .WithMessage("Method not found.");
     }
 

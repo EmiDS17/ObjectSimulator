@@ -130,7 +130,7 @@ public class ClassServiceTest
         Action act = () => _classService.CreateClass(classData, attributes, methods);
 
         // Assert
-        act.Should().Throw<ArgumentException>()
+        act.Should().Throw<BusinessException>()
             .WithMessage("A inner method is unreachable.");
     }
 

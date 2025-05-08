@@ -192,7 +192,7 @@ public class Class : SimulatedType
     {
         if(Attributes.Contains(simulatedAttribute))
         {
-            throw new BusinessException("Attribute with the same name already exists.");
+            throw new InvalidResourceException("Attribute with the same name already exists.");
         }
     }
 
