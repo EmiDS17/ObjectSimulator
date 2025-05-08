@@ -10,13 +10,13 @@ using ObjectSimulator.WebApi.Test.TestData;
 namespace ObjectSimulator.WebApi.Test.Controllers;
 
 [TestClass()]
-public class ClassControllerTests
+public class ClassesControllerTests
 {
     private readonly Mock<IClassService> _serviceMock = new Mock<IClassService>(MockBehavior.Strict);
     private readonly Mock<IMethodService> _methodServiceMock = new Mock<IMethodService>(MockBehavior.Strict);
     private readonly ClassesController _controller = null;
 
-    public ClassControllerTests()
+    public ClassesControllerTests()
     {
         _controller = new ClassesController(_serviceMock.Object, _methodServiceMock.Object);
     }
