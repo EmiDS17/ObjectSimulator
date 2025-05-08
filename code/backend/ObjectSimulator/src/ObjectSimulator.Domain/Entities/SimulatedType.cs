@@ -4,14 +4,20 @@ using ObjectSimulator.Domain.Interfaces;
 
 namespace ObjectSimulator.Domain.Entities;
 
-public class SimulatedType(string name) : IIdentifiable, IEquatable<SimulatedType>
+public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
 {
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
 
-    public string Name { get; set; } = name;
+    public string Name { get; set; } = null!;
 
     public virtual List<Method> Methods { get; init; } = [];
+
+    public SimulatedType(string name)
+        : this()
+    {
+        Name = name;
+    }
 
     public virtual void AddMethod(Method method)
     {
