@@ -490,4 +490,34 @@ public class ClassServiceTest
             .WithMessage($"Cannot initialize an object of type {objectClass.Name} from {referenceClass.Name}.");
         _classRepositoryMock.VerifyAll();
     }
+
+    [TestMethod]
+    public void ExecuteMethod_WhenMethodDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+        var referenceId = 1;
+        var objectId = 2;
+        var methodId = 999;
+
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
+
+        var referenceClass = new Class("ReferenceClass", false, false, null);
+        var objectClass = new Class("ObjectClass", false, false, referenceClass);
+
+        _classRepositoryMock.Setup(repo => repo.GetById(referenceId))
+            .Returns(referenceClass).Verifiable();
+        _classRepositoryMock.Setup(repo => repo.GetById(objectId))
+            .Returns(objectClass).Verifiable();
+        _methodRepositoryMock.Setup(repo => repo.GetById(methodId))
+            .Returns((Method?)null).Verifiable();
+        
+        // Act
+        var act = () => _classService.ExecuteMethod(referenceId, executeMethodDto);
+        
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Method with ID {methodId} not found.");
+        _classRepositoryMock.VerifyAll();
+        _methodRepositoryMock.VerifyAll();
+    }
 }
