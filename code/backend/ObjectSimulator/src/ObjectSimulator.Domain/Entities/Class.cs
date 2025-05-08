@@ -117,7 +117,7 @@ public class Class : SimulatedType
             return true;
         }
         
-        throw new NotImplementedException();
+        return BaseClass.CanBeInstantiatedBy(cls);
     }
 
     public static ClassDto? ToDto(Class? cls)
