@@ -84,4 +84,7 @@ public static class ClassTestData
                 new AddInnerMethodCallArgs(2, "innerMethod2")
             ]
         );
+
+    public static AddParameterArgs GetAddParameterArgs()
+        => new("param1", "string");
 }
