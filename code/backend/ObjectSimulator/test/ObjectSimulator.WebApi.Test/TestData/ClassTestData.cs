@@ -12,11 +12,11 @@ public static class ClassTestData
         Name = "TestClass1",
         Attributes = [
                 new() { Id = 1, Name = "Attribute1", SimulatedType = new SimulatedType("int") { Id = 1 } },
-                new() { Id = 2, Name = "Attribute2", SimulatedType = new SimulatedType("string") { Id = 2 } }
+            new() { Id = 2, Name = "Attribute2", SimulatedType = new SimulatedType("string") { Id = 2 } }
             ],
         Methods = [
                 new CompositeMethod() { Id = 1, Name = "Method1", ReturnType = new SimulatedType("void") { Id = 3 } },
-                new CompositeMethod() { Id = 2, Name = "Method2", ReturnType = new SimulatedType("int") { Id = 1 } }
+            new CompositeMethod() { Id = 2, Name = "Method2", ReturnType = new SimulatedType("int") { Id = 1 } }
             ]
     };
 
@@ -42,7 +42,7 @@ public static class ClassTestData
                     ],
                     [
                         new Domain.Dtos.InnerMethodLinkDto(1, "source1", "innerMethod1"),
-                        new Domain.Dtos.InnerMethodLinkDto (2, "source2", "innerMethod2")
+                        new Domain.Dtos.InnerMethodLinkDto(2, "source2", "innerMethod2")
                     ]
                 ),
                 new MethodDto(2, "Method2", false, false, new(1, "int"), AccessDto.Public,
@@ -56,7 +56,7 @@ public static class ClassTestData
                     ],
                     [
                         new Domain.Dtos.InnerMethodLinkDto(1, "source1", "innerMethod1"),
-                        new Domain.Dtos.InnerMethodLinkDto (3, "source3", "innerMethod3")
+                        new Domain.Dtos.InnerMethodLinkDto(3, "source3", "innerMethod3")
                     ]
                 )
             ]);

@@ -99,7 +99,10 @@ public class ClassServiceTest
         var innerMethods = new List<InnerMethodLinkDto> { new InnerMethodLinkDto("param", 0) };
         var testClass = new Class("TestClass", false, false, null);
         //var parameters = new List<MethodParameterDto> { new MethodParameterDto("param", "TestClass") };
-        var methods = new List<ClassMethodDto> { new ClassMethodDto("metodo", "string", 0, false, false, [], [], innerMethods) };
+        var methods = new List<ClassMethodDto>
+        {
+            new ClassMethodDto("metodo", "string", 0, false, false, [], [], innerMethods)
+        };
         var method = new CompositeMethod(
             name: "metodo",
             isAbstract: false,
@@ -269,7 +272,6 @@ public class ClassServiceTest
 
         // Assert
         act.Should().Throw<ResourceNotFoundException>().WithMessage("Class not found.");
-
     }
 
     #endregion
@@ -385,5 +387,224 @@ public class ClassServiceTest
         // Assert
         act.Should().Throw<ResourceNotFoundException>()
             .WithMessage($"Class with ID {classId} not found.");
+    }
+
+    [TestMethod]
+    public void ExecuteMethod_When_ReferenceTypeDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+        var referenceId = 999;
+        var objectId = 1;
+        var methodId = 1;
+
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
+
+        _classRepositoryMock.Setup(repo => repo.GetById(referenceId))
+            .Returns((Class?)null).Verifiable();
+
+        // Act
+        var act = () => _classService.ExecuteMethod(referenceId, executeMethodDto);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Reference type with ID {referenceId} not found.");
+        _classRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void ExecuteMethod_WhenObjectTypeDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+        var referenceId = 1;
+        var objectId = 999;
+        var methodId = 1;
+
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
+
+        var referenceClass = new Class("ReferenceClass", false, false, null);
+
+        _classRepositoryMock.Setup(repo => repo.GetById(referenceId))
+            .Returns(referenceClass).Verifiable();
+        _classRepositoryMock.Setup(repo => repo.GetById(objectId))
+            .Returns((Class?)null).Verifiable();
+
+        // Act
+        var act = () => _classService.ExecuteMethod(referenceId, executeMethodDto);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Object type with ID {objectId} not found.");
+        _classRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void ExecuteMethod_WhenObjectTypeIsAbstract_ShouldThrowException()
+    {
+        // Arrange
+        var referenceId = 1;
+        var objectId = 2;
+        var methodId = 1;
+
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
+
+        var referenceClass = new Class("ReferenceClass", false, false, null);
+        var objectClass = new Class("ObjectClass", true, false, referenceClass);
+
+        _classRepositoryMock.Setup(repo => repo.GetById(referenceId))
+            .Returns(referenceClass).Verifiable();
+        _classRepositoryMock.Setup(repo => repo.GetById(objectId))
+            .Returns(objectClass).Verifiable();
+
+        // Act
+        var act = () => _classService.ExecuteMethod(referenceId, executeMethodDto);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("Cannot create an instance of an abstract class.");
+        _classRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void ExecuteMethod_WhenCannotInstantiateObjectFromThatReferenceType_ShouldThrowException()
+    {
+        // Arrange
+        var referenceId = 1;
+        var objectId = 2;
+        var methodId = 1;
+
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
+
+        var referenceClass = new Class("ReferenceClass", false, false, null);
+        var objectClass = new Class("ObjectClass", false, false, null);
+
+        _classRepositoryMock.Setup(repo => repo.GetById(referenceId))
+            .Returns(referenceClass).Verifiable();
+        _classRepositoryMock.Setup(repo => repo.GetById(objectId))
+            .Returns(objectClass).Verifiable();
+
+        // Act
+        var act = () => _classService.ExecuteMethod(referenceId, executeMethodDto);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage($"Cannot initialize an object of type {objectClass.Name} from {referenceClass.Name}.");
+        _classRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void ExecuteMethod_WhenMethodDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+        var referenceId = 1;
+        var objectId = 2;
+        var methodId = 999;
+
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
+
+        var referenceClass = new Class("ReferenceClass", false, false, null);
+        var objectClass = new Class("ObjectClass", false, false, referenceClass);
+
+        _classRepositoryMock.Setup(repo => repo.GetById(referenceId))
+            .Returns(referenceClass).Verifiable();
+        _classRepositoryMock.Setup(repo => repo.GetById(objectId))
+            .Returns(objectClass).Verifiable();
+        _methodRepositoryMock.Setup(repo => repo.GetById(methodId))
+            .Returns((Method?)null).Verifiable();
+
+        // Act
+        var act = () => _classService.ExecuteMethod(referenceId, executeMethodDto);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Method with ID {methodId} not found.");
+        _classRepositoryMock.VerifyAll();
+        _methodRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void ExecuteMethod_WhenMethodCannotBeCalledFromReferenceType_ShouldThrowException()
+    {
+        // Arrange
+        var referenceId = 1;
+        var objectId = 2;
+        var methodId = 1;
+
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
+
+        var referenceClass = new Class("ReferenceClass", false, false, null);
+        var objectClass = new Class("ObjectClass", false, false, referenceClass);
+        var method = new CompositeMethod(
+            name: "Method",
+            isAbstract: false,
+            isSealed: false,
+            declaringSimulatedType: null,
+            returnSimulatedType: new SimulatedType("void"),
+            accessType: new Access("public"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        );
+        objectClass.AddMethod(method);
+
+        _classRepositoryMock.Setup(repo => repo.GetById(referenceId))
+            .Returns(referenceClass).Verifiable();
+        _classRepositoryMock.Setup(repo => repo.GetById(objectId))
+            .Returns(objectClass).Verifiable();
+        _methodRepositoryMock.Setup(repo => repo.GetById(methodId))
+            .Returns(method).Verifiable();
+
+        // Act
+        var act = () => _classService.ExecuteMethod(referenceId, executeMethodDto);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage($"This method is not accessible from {referenceClass.Name}.");
+        _classRepositoryMock.VerifyAll();
+        _methodRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void ExecuteMethod_WhenDataIsValid_ShouldReturnExecutedMethodResultDto()
+    {
+        // Arrange
+        var referenceId = 1;
+        var objectId = 2;
+        var methodId = 1;
+
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
+
+        var referenceClass = new Class("ReferenceClass", false, false, null);
+        var objectClass = new Class("ObjectClass", false, false, referenceClass);
+        var method = new CompositeMethod(
+            name: "Method",
+            isAbstract: false,
+            isSealed: false,
+            declaringSimulatedType: null,
+            returnSimulatedType: new SimulatedType("void"),
+            accessType: new Access("public"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        );
+        referenceClass.AddMethod(method);
+
+        _classRepositoryMock.Setup(repo => repo.GetById(referenceId))
+            .Returns(referenceClass).Verifiable();
+        _classRepositoryMock.Setup(repo => repo.GetById(objectId))
+            .Returns(objectClass).Verifiable();
+        _methodRepositoryMock.Setup(repo => repo.GetById(methodId))
+            .Returns(method).Verifiable();
+
+        var referenceCall = referenceClass.Name + ".";
+        var expectedString = $"{referenceCall}{method.Execute()}";
+
+        // Act
+        var result = _classService.ExecuteMethod(referenceId, executeMethodDto);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.Result.Should().Be(expectedString);
+        _classRepositoryMock.VerifyAll();
+        _methodRepositoryMock.VerifyAll();
     }
 }
