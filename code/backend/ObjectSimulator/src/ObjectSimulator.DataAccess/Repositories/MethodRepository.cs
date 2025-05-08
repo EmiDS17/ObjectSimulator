@@ -29,12 +29,12 @@ public class MethodRepository(DbContext context) : IMethodRepository
         {
             context.Remove(lv);
         }
-        
+
         foreach(var innerMethod in method.InnerMethods)
         {
             context.Remove(innerMethod);
         }
-        
+
         context.Remove(method);
         context.SaveChanges();
     }

@@ -35,7 +35,7 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
             .HasDiscriminator<string>("Discriminator")
             .HasValue<SimulatedType>("SimulatedType")
             .HasValue<Class>("Class");
-        
+
         modelBuilder.Entity<Method>().ToTable("Methods")
             .HasDiscriminator<string>("Discriminator")
             .HasValue<Method>("Method")
