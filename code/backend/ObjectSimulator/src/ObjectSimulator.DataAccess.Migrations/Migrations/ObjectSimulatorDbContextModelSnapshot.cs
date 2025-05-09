@@ -3,20 +3,17 @@ using System;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using Microsoft.EntityFrameworkCore.Metadata;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 using ObjectSimulator.DataAccess;
 
 #nullable disable
 
-namespace ObjectSimulator.DataAccess.Migrations
+namespace ObjectSimulator.DataAccess.Migrations.Migrations
 {
     [DbContext(typeof(ObjectSimulatorDbContext))]
-    [Migration("20250508060125_MethodTPHConfig")]
-    partial class MethodTPHConfig
+    partial class ObjectSimulatorDbContextModelSnapshot : ModelSnapshot
     {
-        /// <inheritdoc />
-        protected override void BuildTargetModel(ModelBuilder modelBuilder)
+        protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
             modelBuilder
@@ -139,7 +136,7 @@ namespace ObjectSimulator.DataAccess.Migrations
 
                     b.HasIndex("ReturnTypeId");
 
-                    b.ToTable("Methods", (string)null);
+                    b.ToTable("Methods");
 
                     b.HasDiscriminator().HasValue("Method");
 
