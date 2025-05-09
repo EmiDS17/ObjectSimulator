@@ -1,0 +1,430 @@
+using FluentAssertions;
+using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
+
+namespace ObjectSimulator.Domain.Test;
+
+[TestClass]
+public class ClassTest
+{
+    private Class _class = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        var objectClass = new Class("Object", false, false, null);
+
+        _class = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: objectClass
+        );
+    }
+
+    [TestMethod]
+    public void AddAttribute_ShouldAddAttribute()
+    {
+        // Arrange
+        var simulatedType = new SimulatedType("int");
+        var accessType = new Access("public");
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", simulatedType, accessType);
+
+        // Act
+        _class.AddAttribute(simulatedAttribute);
+
+        // Assert
+        _class.Attributes.Should().HaveCount(1);
+        _class.Attributes[0].Name.Should().Be(simulatedAttribute.Name);
+        _class.Attributes[0].SimulatedType.Should().Be(simulatedAttribute.SimulatedType);
+        _class.Attributes[0].AccessType.Should().Be(simulatedAttribute.AccessType);
+    }
+
+    [TestMethod]
+    public void BaseClass_CannotBeSealed()
+    {
+        // Arrange
+        var objectClass = new Class("Object", false, true, null);
+
+        // Act
+        var act = () => new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: objectClass
+        );
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("Cannot inherit from a sealed class.");
+    }
+
+    [TestMethod]
+    public void SetBaseClass_CannotBeSealed()
+    {
+        // Arrange
+        var objectClass = new Class("Object", false, true, null);
+        var testClass = new Class("TestClass", false, false, null);
+
+        // Act
+        var act = () => testClass.BaseClass = objectClass;
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("Cannot inherit from a sealed class.");
+    }
+
+    [TestMethod]
+    public void Class_CannotBeAbstractAndSealed()
+    {
+        // Act
+        var act = () => new Class(
+            name: "TestClass",
+            isAbstract: true,
+            isSealed: true,
+            baseClass: null
+        );
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("A class cannot be both abstract and sealed.");
+    }
+
+    [TestMethod]
+    public void SetAbstractTrue_WhenSealed_ShouldThrowException()
+    {
+        // Arrange
+        var testClass = new Class("TestClass", false, true, null);
+
+        // Act
+        var act = () => testClass.IsAbstract = true;
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("A class cannot be both abstract and sealed.");
+    }
+
+    [TestMethod]
+    public void SetSealedTrue_WhenAbstract_ShouldThrowException()
+    {
+        // Arrange
+        var testClass = new Class("TestClass", true, false, null);
+
+        // Act
+        var act = () => testClass.IsSealed = true;
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("A class cannot be both abstract and sealed.");
+    }
+
+    [TestMethod]
+    public void AddAbstractMethod_ShouldSetIsAbstractTrue()
+    {
+        // Arrange
+        var method = new CompositeMethod(
+            "TestMethod",
+            true,
+            false,
+            new SimulatedType("Class"),
+            new SimulatedType("void"),
+            new Access("public"));
+
+        // Act
+        _class.AddMethod(method);
+
+        // Assert
+        _class.Methods.Should().HaveCount(1);
+        _class.IsAbstract.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void AddAbstractMethod_WhenClassIsSealed_ShouldThrowException()
+    {
+        // Arrange
+        var method = new CompositeMethod(
+            "TestMethod",
+            true,
+            false,
+            new SimulatedType("Class"),
+            new SimulatedType("void"),
+            new Access("public"));
+
+        _class.IsSealed = true;
+
+        // Act
+        var act = () => _class.AddMethod(method);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("A class cannot be both abstract and sealed.");
+    }
+
+    [TestMethod]
+    public void AddMethod_CannotOverrideSealedMethod()
+    {
+        // Arrange
+        var baseBaseClass = new Class("BaseClass", false, false, null);
+        var baseBaseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("Class"),
+            new SimulatedType("void"),
+            new Access("public"));
+        baseBaseClass.AddMethod(baseBaseMethod);
+
+        var baseClass = new Class("BaseClass", false, false, baseBaseClass);
+        var baseMethod = new CompositeMethod("BaseMethod", false, true, new SimulatedType("SomeClass"),
+            new SimulatedType("void"), new Access("public"));
+        baseClass.AddMethod(baseMethod);
+        _class.BaseClass = baseClass;
+
+        var method = new CompositeMethod("BaseMethod", false, false, new SimulatedType("Class2"),
+            new SimulatedType("void"), new Access("public"));
+
+        // Act
+        var act = () => _class.AddMethod(method);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("Cannot override a sealed method.");
+    }
+
+    [TestMethod]
+    public void GetPublicOrProtectedMethods_ShouldReturnOwnAndBaseClassMethods()
+    {
+        // Arrange
+        var baseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("SomeClass"),
+            new SimulatedType("void"),
+            new Access("public"));
+
+        var baseClass = new Class("BaseClass", false, false, null);
+        baseClass.AddMethod(baseMethod);
+        _class.BaseClass = baseClass;
+        var method = new CompositeMethod("TestMethod", false, false, new SimulatedType("Class2"),
+            new SimulatedType("void"), new Access("public"));
+        _class.AddMethod(method);
+
+        // Act
+        var methods = _class.GetPublicOrProtectedMethods();
+
+        // Assert
+        methods.Should().HaveCount(2);
+        methods.Should().Contain(m => m.Name == "BaseMethod");
+        methods.Should().Contain(m => m.Name == "TestMethod");
+    }
+
+    [TestMethod]
+    public void GetPublicOrProtectedMethods_ShouldReturnOwn_Overriden_AndBaseClassMethods()
+    {
+        // Arrange
+        var baseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("SomeClass"),
+            new SimulatedType("void"),
+            new Access("public"));
+
+        var baseNotOverridenMethod = new CompositeMethod("BaseMethod2", false, false, new SimulatedType("SomeClass"),
+            new SimulatedType("void"),
+            new Access("public"));
+
+        var baseClass = new Class("BaseClass", false, false, null);
+        baseClass.AddMethod(baseMethod);
+        baseClass.AddMethod(baseNotOverridenMethod);
+        _class.BaseClass = baseClass;
+
+        var ownMethod = new CompositeMethod("TestMethod", false, false, new SimulatedType("Class"),
+            new SimulatedType("void"), new Access("public"));
+
+        var overridenMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("Class"),
+            new SimulatedType("void"),
+            new Access("public"));
+
+        _class.AddMethod(ownMethod);
+        _class.AddMethod(overridenMethod);
+
+        // Act
+        var methods = _class.GetPublicOrProtectedMethods();
+
+        // Assert
+        methods.Should().HaveCount(3);
+        methods.Should().Contain(m => m.Name == "BaseMethod");
+        methods.Should().Contain(m => m.Name == "BaseMethod2");
+        methods.Should().Contain(m => m.Name == "TestMethod");
+    }
+
+    [TestMethod]
+    public void GetPublicOrProtectedMethods_ShouldReturnOnlyPublicAndProtectedMethods()
+    {
+        // Arrange
+        var publicMethod = new CompositeMethod("PublicMethod", false, false, new SimulatedType("SomeClass"),
+            new SimulatedType("void"),
+            new Access("public"));
+        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, new SimulatedType("SomeClass"),
+            new SimulatedType("void"),
+            new Access("protected"));
+        var privateMethod = new CompositeMethod("PrivateMethod", false, false, new SimulatedType("SomeClass"),
+            new SimulatedType("void"),
+            new Access("private"));
+
+        _class.AddMethod(publicMethod);
+        _class.AddMethod(protectedMethod);
+        _class.AddMethod(privateMethod);
+
+        // Act
+        var methods = _class.GetPublicOrProtectedMethods();
+
+        // Assert
+        methods.Should().HaveCount(2);
+        methods.Should().Contain(m => m.AccessType.Name.Equals("public"));
+        methods.Should().Contain(m => m.AccessType.Name.Equals("protected"));
+        methods.Should().NotContain(m => m.AccessType.Name.Equals("private"));
+    }
+
+    [TestMethod]
+    public void GetPublicMethods_ShouldReturnOnlyPublicMethods()
+    {
+        // Arrange
+        var publicMethod = new CompositeMethod("PublicMethod", false, false, new SimulatedType("SomeClass"),
+            new SimulatedType("void"),
+            new Access("public"));
+        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, new SimulatedType("SomeClass"),
+            new SimulatedType("void"),
+            new Access("protected"));
+        var privateMethod = new CompositeMethod("PrivateMethod", false, false, new SimulatedType("SomeClass"),
+            new SimulatedType("void"),
+            new Access("private"));
+
+        _class.AddMethod(publicMethod);
+        _class.AddMethod(protectedMethod);
+        _class.AddMethod(privateMethod);
+
+        // Act
+        var methods = _class.GetPublicMethods();
+
+        // Assert
+        methods.Should().HaveCount(1);
+        methods.Should().Contain(m => m.AccessType.Name.Equals("public"));
+        methods.Should().NotContain(m => m.AccessType.Name.Equals("protected"));
+        methods.Should().NotContain(m => m.AccessType.Name.Equals("private"));
+    }
+
+    [TestMethod]
+    public void AddAttribute_WhenAttributeAlreadyExists_ShouldThrowException()
+    {
+        // Arrange
+        var simulatedType = new SimulatedType("int");
+        var accessType = new Access("public");
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", simulatedType, accessType);
+        _class.AddAttribute(simulatedAttribute);
+
+        // Act
+        var act = () => _class.AddAttribute(simulatedAttribute);
+
+        // Assert
+        act.Should().Throw<InvalidResourceException>()
+            .WithMessage("Attribute with the same name already exists.");
+    }
+
+    [TestMethod]
+    public void RemoveAttribute_ShouldRemoveAttribute()
+    {
+        // Arrange
+        var simulatedType = new SimulatedType("int");
+        var accessType = new Access("public");
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", simulatedType, accessType);
+        _class.AddAttribute(simulatedAttribute);
+
+        // Act
+        _class.RemoveAttribute(simulatedAttribute);
+
+        // Assert
+        _class.Attributes.Should().HaveCount(0);
+    }
+
+    [TestMethod]
+    public void RemoveAttribute_WhenAttributeDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+        var simulatedType = new SimulatedType("int");
+        var accessType = new Access("public");
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", simulatedType, accessType);
+
+        // Act
+        Action act = () => _class.RemoveAttribute(simulatedAttribute);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage("Attribute not found.");
+    }
+
+    [TestMethod]
+    public void AddSealedMethod_WhenMethodDoesNotOverrideBaseClassMethod_ShouldThrowException()
+    {
+        // Arrange
+        var baseClass = new Class("BaseClass", false, false, null);
+        _class.BaseClass = baseClass;
+
+        var method = new CompositeMethod("TestMethod", false, true, new SimulatedType("SomeClass"),
+            new SimulatedType("void"), new Access("public"));
+
+        // Act
+        var act = () => _class.AddMethod(method);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("Method cannot be sealed because it is not an override.");
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenAreTheSameClass_ShouldReturnTrue()
+    {
+        // Arrange
+        var name = _class.Name;
+        var testClass = new Class(name, false, false, null);
+
+        // Act
+        var result = _class.CanBeInstantiatedBy(testClass);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenAreNotTheSame_AndBaseClassIsNull_ShouldReturnFalse()
+    {
+        // Arrange
+        var testClass = new Class("OtherClass", false, false, null);
+        _class.BaseClass = null;
+
+        // Act
+        var result = _class.CanBeInstantiatedBy(testClass);
+
+        // Assert
+        result.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenClassIsMyBaseClass_ShouldReturnTrue()
+    {
+        // Arrange
+        var testClass = new Class("OtherClass", false, false, null);
+        _class.BaseClass = testClass;
+
+        // Act
+        var result = _class.CanBeInstantiatedBy(testClass);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenClassIsInheritedByOtherClassInTheSameHierarchy_ShouldReturnTrue()
+    {
+        // Arrange
+        var upperClass = new Class("UpperClass", false, false, null);
+        var testClass = new Class("OtherClass", false, false, upperClass);
+        var inheritedClass = new Class("InheritedClass", false, false, testClass);
+        _class.BaseClass = inheritedClass;
+        // Act
+        var result = _class.CanBeInstantiatedBy(upperClass);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+}

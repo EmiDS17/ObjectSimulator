@@ -1,0 +1,15 @@
+﻿
+# Install tools
+dotnet tool install --global dotnet-ef --version 8.0.15
+
+# update database
+## Compile Migrations project
+## Run from the root of the solution without the --environment flag
+dotnet ef database update -p src/ObjectSimulator.DataAccess -s src/ObjectSimulator.WebApi -- --environment Production
+
+## Generate SQL script
+## You can take DB creation part from the console
+dotnet ef migrations script -p src/ObjectSimulator.DataAccess -s src/ObjectSimulator.WebApi
+
+## This commands adds table structure to a DB that is already created
+dotnet ef migrations script -p src/ObjectSimulator.DataAccess -s src/ObjectSimulator.WebApi -o src/ObjectSimulator.DataAccess.Migrations/LoadDB.sql

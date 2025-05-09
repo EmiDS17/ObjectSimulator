@@ -2,7 +2,7 @@
 <RunSettings>
 <RunConfiguration>
     <EnvironmentVariables>
-        <ASPNETCORE_ENVIRONMENT>Testing</ASPNETCORE_ENVIRONMENT>
+        <ASPNETCORE_ENVIRONMENT>Development</ASPNETCORE_ENVIRONMENT>
     </EnvironmentVariables>
 </RunConfiguration>
   <DataCollectionRunSettings>

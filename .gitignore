@@ -97,6 +97,10 @@ packages
 csx
 *.build.csdef
 
+# JetBrains Rider
+*.sln.iml
+.idea
+
 # Others
 [Bb]in
 [Oo]bj

@@ -1,0 +1,225 @@
+using FluentAssertions;
+using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
+
+namespace ObjectSimulator.Domain.Test;
+
+[TestClass]
+public class CompositeMethodTest
+{
+    private CompositeMethod _compositeMethod = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        var simulatedType = new SimulatedType("int");
+        var declaringType = new SimulatedType("Integer");
+        var accessType = new Access("public");
+
+        _compositeMethod = new CompositeMethod(
+            name: "TestMethod",
+            isAbstract: false,
+            isSealed: false,
+            declaringSimulatedType: declaringType,
+            returnSimulatedType: simulatedType,
+            accessType: accessType,
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        )
+        { Id = 1 };
+    }
+
+    [TestMethod]
+    public void AddInnerMethod_ShouldAddInnerMethod()
+    {
+        // Arrange
+        var declaringType = new SimulatedType("String");
+
+        var innerMethod = new CompositeMethod(
+            name: "InnerMethod",
+            isAbstract: false,
+            isSealed: false,
+            declaringSimulatedType: declaringType,
+            returnSimulatedType: new SimulatedType("void"),
+            accessType: new Access("private"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        );
+
+        var source = "source";
+
+        // Act
+        _compositeMethod.AddInnerMethod(source, innerMethod);
+
+        // Assert
+        _compositeMethod.InnerMethods.Should().HaveCount(1);
+        _compositeMethod.InnerMethods[0].Source.Should().Be(source);
+        _compositeMethod.InnerMethods[0].InnerMethod.Should().Be(innerMethod);
+    }
+
+    [TestMethod]
+    public void AddParameter_ShouldAddParameter()
+    {
+        // Arrange
+        var parameter = new Parameter("param1", new SimulatedType("int"));
+
+        // Act
+        _compositeMethod.AddParameter(parameter);
+
+        // Assert
+        _compositeMethod.Parameters.Should().HaveCount(1);
+        var addedParameter = _compositeMethod.Parameters[0];
+        addedParameter.Should().Be(parameter);
+        addedParameter.SimulatedType.Should().Be(parameter.SimulatedType);
+    }
+
+    [TestMethod]
+    public void AddLocalVariable_ShouldAddLocalVariable()
+    {
+        // Arrange
+        var localVariable = new LocalVariable("var1", new SimulatedType("int"));
+
+        // Act
+        _compositeMethod.AddLocalVariable(localVariable);
+
+        // Assert
+        _compositeMethod.LocalVariables.Should().HaveCount(1);
+        var addedLocalVariable = _compositeMethod.LocalVariables[0];
+        addedLocalVariable.Should().Be(localVariable);
+        addedLocalVariable.SimulatedType.Should().Be(localVariable.SimulatedType);
+    }
+
+    [TestMethod]
+    public void AddParameter_WhenParameterAlreadyExists_ShouldThrowException()
+    {
+        // Arrange
+        var parameter = new Parameter("param1", new SimulatedType("int"));
+        _compositeMethod.Parameters.Add(parameter);
+
+        // Act
+        Action act = () => _compositeMethod.AddParameter(parameter);
+
+        // Assert
+        act.Should().Throw<InvalidResourceException>()
+            .WithMessage("Parameter with same name already exists.");
+    }
+
+    [TestMethod]
+    public void AddLocalVariable_WhenVariableAlreadyExists_ShouldThrowException()
+    {
+        // Arrange
+        var localVariable = new LocalVariable("var1", new SimulatedType("int"));
+        _compositeMethod.LocalVariables.Add(localVariable);
+
+        // Act
+        Action act = () => _compositeMethod.AddLocalVariable(localVariable);
+
+        // Assert
+        act.Should().Throw<InvalidResourceException>()
+            .WithMessage("Local variable with same name already exists.");
+    }
+
+    [TestMethod]
+    public void Execute_ShouldInitializeCallStack()
+    {
+        // Arrange
+
+        // Act
+        var act = () => _compositeMethod.Execute();
+
+        // Assert
+        act.Should().NotThrow<NullReferenceException>();
+    }
+
+    [TestMethod]
+    public void Execute_WhenMethodIsInCallStack_ThrowsException()
+    {
+        // Arrange
+        _compositeMethod.AddInnerMethod("this", _compositeMethod);
+
+        // Act
+        var act = () => _compositeMethod.Execute();
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("Uncontrolled recursion can cause infinite execution or a stack overflow.");
+    }
+
+    [TestMethod]
+    public void Execute_ShouldReturnMethodNamePlusBraces()
+    {
+        // Arrange
+        var expectedMethodName = _compositeMethod.Name + "()";
+
+        // Act
+        var result = _compositeMethod.Execute();
+
+        // Assert
+        result.Should().Be(expectedMethodName);
+    }
+
+    [TestMethod]
+    public void Execute_WhenMethodHasParameters_ShouldIncludeTheirTypes()
+    {
+        // Arrange
+        var parameter1 = new Parameter("param1", new SimulatedType("int"));
+        var parameter2 = new Parameter("param2", new SimulatedType("string"));
+        _compositeMethod.Parameters.Add(parameter1);
+        _compositeMethod.Parameters.Add(parameter2);
+
+        var expectedString =
+            $"{_compositeMethod.Name}({parameter1.SimulatedType.Name}, {parameter2.SimulatedType.Name})";
+
+        // Act
+        var result = _compositeMethod.Execute();
+
+        // Assert
+        result.Should().Be(expectedString);
+    }
+
+    [TestMethod]
+    public void Execute_WhenMethodHasInnerMethods_ShouldIncludeThemWithIndentation()
+    {
+        // Arrange
+        var innerMethod = new CompositeMethod(
+            name: "InnerMethod",
+            isAbstract: false,
+            isSealed: false,
+            declaringSimulatedType: new SimulatedType("String"),
+            returnSimulatedType: new SimulatedType("void"),
+            accessType: new Access("private"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        );
+
+        var parameter1 = new Parameter("param1", new SimulatedType("bool"));
+        var parameter2 = new Parameter("param2", new SimulatedType("int"));
+
+        innerMethod.AddParameter(parameter1);
+        innerMethod.AddParameter(parameter2);
+
+        _compositeMethod.AddParameter(parameter1);
+
+        _compositeMethod.AddInnerMethod("this", innerMethod);
+        _compositeMethod.AddInnerMethod("this", innerMethod);
+
+        var source1 = _compositeMethod.InnerMethods[0].Source;
+        var source2 = _compositeMethod.InnerMethods[1].Source;
+
+        var nl = Environment.NewLine;
+
+
+        var expectedString = $"{_compositeMethod.Name}({parameter1.SimulatedType.Name}){nl}" +
+                             $"{new string(' ', 4)}{source1}.{innerMethod.Name}({parameter1.SimulatedType.Name}, {parameter2.SimulatedType.Name}){nl}" +
+                             $"{new string(' ', 4)}{source2}.{innerMethod.Name}({parameter1.SimulatedType.Name}, {parameter2.SimulatedType.Name})";
+
+        // Act
+        var result = _compositeMethod.Execute();
+
+        // Assert
+        result.Should().Be(expectedString);
+    }
+}

@@ -1,0 +1,583 @@
+{
+	"info": {
+		"_postman_id": "d46c2447-6ba4-473d-824c-4491ae0fd407",
+		"name": "ObjectSimulator",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "38557432"
+	},
+	"item": [
+		{
+			"name": "Classes",
+			"item": [
+				{
+					"name": "Setup Tests",
+					"item": [
+						{
+							"name": "POST Class",
+							"request": {
+								"method": "GET",
+								"header": []
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "POST /classes",
+					"item": [
+						{
+							"name": "201 Created",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Response status code is 201\", function () {",
+											"pm.collectionVariables.set(\"variable_key\", \"variable_value\");",
+											"pm.collectionVariables.get(\"variable_key\");",
+											"pm.collectionVariables.get(\"variable_key\");",
+											"    pm.expect(pm.response.code).to.equal(201);",
+											"});",
+											"",
+											"",
+											"pm.test(\"Content-Type is application/json\", function () {",
+											"    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+											"});",
+											"",
+											"",
+											"pm.test(\"Validate the structure of the response object\", function () {",
+											"    const responseData = pm.response.json();",
+											"    ",
+											"    pm.expect(responseData).to.be.an('object');",
+											"    pm.expect(responseData.isAbstract).to.exist.and.to.be.a('boolean');",
+											"    pm.expect(responseData.isSealed).to.exist.and.to.be.a('boolean');",
+											"    pm.expect(responseData).to.have.property(\"baseClass\").that.is.null;",
+											"    pm.expect(responseData).to.have.property(\"attributes\").that.is.null;",
+											"    pm.expect(responseData).to.have.property(\"methods\").that.is.null;",
+											"    pm.expect(responseData.id).to.exist.and.to.be.a('number');",
+											"    pm.expect(responseData.name).to.exist.and.to.be.a('string');",
+											"});",
+											"",
+											"",
+											"pm.test(\"Id is a non-negative integer\", function () {",
+											"    const responseData = pm.response.json();",
+											"    ",
+											"    pm.expect(responseData.id).to.be.a('number');",
+											"    pm.expect(responseData.id).to.be.at.least(0);",
+											"});"
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"id\": 0,\r\n  \"name\": \"201Created\",\r\n  \"isAbstract\": false,\r\n  \"isSealed\": false,\r\n  \"baseClass\": null,\r\n  \"attributes\": [\r\n    {\r\n      \"id\": 0,\r\n      \"accessType\": {{public_id}},\r\n      \"name\": \"string\",\r\n      \"simulatedType\": {\r\n        \"id\": 0,\r\n        \"name\": \"string\"\r\n      }\r\n    }\r\n  ],\r\n  \"methods\": [\r\n    {\r\n      \"id\": 0,\r\n      \"name\": \"201Method\",\r\n      \"isAbstract\": false,\r\n      \"isSealed\": false,\r\n      \"returnType\": {\r\n        \"id\": 0,\r\n        \"name\": \"string\"\r\n      },\r\n      \"accessType\": {{private_id}},\r\n      \"parameters\": [\r\n        {\r\n          \"id\": 0,\r\n          \"name\": \"201param\",\r\n          \"simulatedType\": {\r\n            \"id\": 0,\r\n            \"name\": \"int\"\r\n          }\r\n        }\r\n      ],\r\n      \"localVariables\": [\r\n        {\r\n          \"id\": 0,\r\n          \"name\": \"201var\",\r\n          \"simulatedType\": {\r\n            \"id\": 0,\r\n            \"name\": \"string\"\r\n          }\r\n        }\r\n      ],\r\n      \"innerMethods\": []\r\n    }\r\n  ]\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{https-domain}}/{{api-version}}/classes",
+									"host": [
+										"{{https-domain}}"
+									],
+									"path": [
+										"{{api-version}}",
+										"classes"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "400 Bad Request",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"id\": 0,\r\n  \"name\": \"400BadRequest\",\r\n  \"isAbstract\": true,\r\n  \"isSealed\": true,\r\n  \"baseClass\": null,\r\n  \"attributes\": [\r\n    {\r\n      \"id\": 0,\r\n      \"accessType\": {{public_id}},\r\n      \"name\": \"string\",\r\n      \"simulatedType\": {\r\n        \"id\": 0,\r\n        \"name\": \"string\"\r\n      }\r\n    }\r\n  ],\r\n  \"methods\": [\r\n    {\r\n      \"id\": 0,\r\n      \"name\": \"400Method\",\r\n      \"isAbstract\": false,\r\n      \"isSealed\": false,\r\n      \"returnType\": {\r\n        \"id\": 0,\r\n        \"name\": \"string\"\r\n      },\r\n      \"accessType\": {{private_id}},\r\n      \"parameters\": [\r\n        {\r\n          \"id\": 0,\r\n          \"name\": \"400param\",\r\n          \"simulatedType\": {\r\n            \"id\": 0,\r\n            \"name\": \"int\"\r\n          }\r\n        }\r\n      ],\r\n      \"localVariables\": [\r\n        {\r\n          \"id\": 0,\r\n          \"name\": \"400var\",\r\n          \"simulatedType\": {\r\n            \"id\": 0,\r\n            \"name\": \"string\"\r\n          }\r\n        }\r\n      ],\r\n      \"innerMethods\": []\r\n    }\r\n  ]\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{https-domain}}/{{api-version}}/classes",
+									"host": [
+										"{{https-domain}}"
+									],
+									"path": [
+										"{{api-version}}",
+										"classes"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "GET /classes",
+					"item": [
+						{
+							"name": "200 OK",
+							"request": {
+								"method": "GET",
+								"header": []
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "GET /classes/{id}",
+					"item": [
+						{
+							"name": "200 OK",
+							"request": {
+								"method": "GET",
+								"header": []
+							},
+							"response": []
+						},
+						{
+							"name": "New Request",
+							"request": {
+								"method": "GET",
+								"header": []
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "PUT /classes/{id}",
+					"item": []
+				},
+				{
+					"name": "DELETE /classes/{id}",
+					"item": [
+						{
+							"name": "204 No Content",
+							"request": {
+								"method": "GET",
+								"header": []
+							},
+							"response": []
+						},
+						{
+							"name": "404 Not Found",
+							"request": {
+								"method": "GET",
+								"header": []
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Attributes",
+			"item": [
+				{
+					"name": "Setup Tests",
+					"item": []
+				},
+				{
+					"name": "POST /Attributes",
+					"item": []
+				},
+				{
+					"name": "PUT /Attributes",
+					"item": []
+				},
+				{
+					"name": "DELETE /Attributes/{id}",
+					"item": []
+				}
+			]
+		},
+		{
+			"name": "Methods",
+			"item": [
+				{
+					"name": "Setup Tests",
+					"item": [
+						{
+							"name": "POST Class",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"id\": 0,\r\n  \"name\": \"ExistingClass\",\r\n  \"isAbstract\": false,\r\n  \"isSealed\": false,\r\n  \"baseClass\": null,\r\n  \"attributes\": [],\r\n  \"methods\": [\r\n    {\r\n      \"id\": 0,\r\n      \"name\": \"ExistingMethod\",\r\n      \"isAbstract\": false,\r\n      \"isSealed\": false,\r\n      \"returnType\": {\r\n        \"id\": 0,\r\n        \"name\": \"string\"\r\n      },\r\n      \"accessType\": 2,\r\n      \"parameters\": [],\r\n      \"localVariables\": [],\r\n      \"innerMethods\": []\r\n    }\r\n  ]\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{https-domain}}/{{api-version}}/classes",
+									"host": [
+										"{{https-domain}}"
+									],
+									"path": [
+										"{{api-version}}",
+										"classes"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "GET Class",
+							"request": {
+								"method": "GET",
+								"header": []
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "POST /methods/{id}",
+					"item": [
+						{
+							"name": "201 Created",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"methodName\": \"NewMethod\",\r\n  \"isAbstract\": false,\r\n  \"isSealed\": false,\r\n  \"returnTypeName\": \"string\",\r\n  \"accessTypeName\": \"public\",\r\n  \"parameters\": [\r\n    {\r\n      \"parameterName\": \"param1\",\r\n      \"simulatedTypeName\": \"string\"\r\n    }\r\n  ],\r\n  \"localVariables\": [\r\n    {\r\n      \"localVariableName\": \"var1\",\r\n      \"simulatedTypeName\": \"string\"\r\n    }\r\n  ],\r\n  \"innerMethodCalls\": []\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{https-domain}}/{{api-version}}/classes/{{existing_class_id}}/methods",
+									"host": [
+										"{{https-domain}}"
+									],
+									"path": [
+										"{{api-version}}",
+										"classes",
+										"{{existing_class_id}}",
+										"methods"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "400 Bad Request",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"methodName\": \"NewMethod\",\r\n  \"isAbstract\": false,\r\n  \"isSealed\": true,\r\n  \"returnTypeName\": \"string\",\r\n  \"accessTypeName\": \"public\",\r\n  \"parameters\": [\r\n    {\r\n      \"parameterName\": \"param1\",\r\n      \"simulatedTypeName\": \"string\"\r\n    }\r\n  ],\r\n  \"localVariables\": [\r\n    {\r\n      \"localVariableName\": \"var1\",\r\n      \"simulatedTypeName\": \"string\"\r\n    }\r\n  ],\r\n  \"innerMethodCalls\": []\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{https-domain}}/{{api-version}}/classes/{{existing_class_id}}/methods",
+									"host": [
+										"{{https-domain}}"
+									],
+									"path": [
+										"{{api-version}}",
+										"classes",
+										"{{existing_class_id}}",
+										"methods"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "404 Not Found",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.test(\"Response status code is 404\", function () {\r",
+											"  pm.expect(pm.response.code).to.equal(404);\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Response time is less than 200ms\", function () {\r",
+											"  pm.expect(pm.response.responseTime).to.be.below(200);\r",
+											"});\r",
+											"\r",
+											"\r",
+											"pm.test(\"Response has the required fields\", function () {\r",
+											"    const responseData = pm.response.json();\r",
+											"    \r",
+											"    pm.expect(responseData).to.be.an('object');\r",
+											"    pm.expect(responseData.message).to.exist;\r",
+											"});\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"methodName\": \"NewMethod\",\r\n  \"isAbstract\": false,\r\n  \"isSealed\": false,\r\n  \"returnTypeName\": \"string\",\r\n  \"accessTypeName\": \"public\",\r\n  \"parameters\": [\r\n    {\r\n      \"parameterName\": \"param1\",\r\n      \"simulatedTypeName\": \"string\"\r\n    }\r\n  ],\r\n  \"localVariables\": [\r\n    {\r\n      \"localVariableName\": \"var1\",\r\n      \"simulatedTypeName\": \"string\"\r\n    }\r\n  ],\r\n  \"innerMethodCalls\": []\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{https-domain}}/{{api-version}}/classes/0/methods",
+									"host": [
+										"{{https-domain}}"
+									],
+									"path": [
+										"{{api-version}}",
+										"classes",
+										"0",
+										"methods"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "409 Conflict",
+							"protocolProfileBehavior": {
+								"disableBodyPruning": true
+							},
+							"request": {
+								"method": "GET",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"methodName\": \"ExistingMethod\",\r\n  \"isAbstract\": false,\r\n  \"isSealed\": false,\r\n  \"returnTypeName\": \"string\",\r\n  \"accessTypeName\": \"public\",\r\n  \"parameters\": [\r\n    {\r\n      \"parameterName\": \"param1\",\r\n      \"simulatedTypeName\": \"string\"\r\n    }\r\n  ],\r\n  \"localVariables\": [\r\n    {\r\n      \"localVariableName\": \"var1\",\r\n      \"simulatedTypeName\": \"string\"\r\n    }\r\n  ],\r\n  \"innerMethodCalls\": []\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{https-domain}}/{{api-version}}/classes/{{existing_class_id}}/methods",
+									"host": [
+										"{{https-domain}}"
+									],
+									"path": [
+										"{{api-version}}",
+										"classes",
+										"{{existing_class_id}}",
+										"methods"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "DELETE /methods/{id}",
+					"item": [
+						{
+							"name": "204 No Content",
+							"request": {
+								"method": "DELETE",
+								"header": [],
+								"url": {
+									"raw": "{{https-domain}}/{{api-version}}/classes/{{existing_class_id}}/methods/{{existing_method_id}}",
+									"host": [
+										"{{https-domain}}"
+									],
+									"path": [
+										"{{api-version}}",
+										"classes",
+										"{{existing_class_id}}",
+										"methods",
+										"{{existing_method_id}}"
+									]
+								}
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Parameters",
+			"item": [
+				{
+					"name": "Setup Tests",
+					"item": []
+				},
+				{
+					"name": "POST /parameters",
+					"item": []
+				}
+			]
+		},
+		{
+			"name": "Local Variables",
+			"item": [
+				{
+					"name": "Setup Tests",
+					"item": []
+				},
+				{
+					"name": "POST /local-variables",
+					"item": []
+				}
+			]
+		},
+		{
+			"name": "Inner Methods",
+			"item": [
+				{
+					"name": "Setup Tests",
+					"item": []
+				},
+				{
+					"name": "POST /inner-methods",
+					"item": []
+				}
+			]
+		},
+		{
+			"name": "Execute",
+			"item": [
+				{
+					"name": "Setup Tests",
+					"item": [
+						{
+							"name": "POST Class",
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"id\": 0,\r\n  \"name\": \"ExecuteClass\",\r\n  \"isAbstract\": false,\r\n  \"isSealed\": false,\r\n  \"baseClass\": null,\r\n  \"attributes\": [],\r\n  \"methods\": [\r\n    {\r\n      \"id\": 0,\r\n      \"name\": \"ExecuteMethod\",\r\n      \"isAbstract\": false,\r\n      \"isSealed\": false,\r\n      \"returnType\": {\r\n        \"id\": 0,\r\n        \"name\": \"string\"\r\n      },\r\n      \"accessType\": {{public_id}},\r\n      \"parameters\": [],\r\n      \"localVariables\": [],\r\n      \"innerMethods\": []\r\n    }\r\n  ]\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "POST Method",
+							"event": [
+								{
+									"listen": "test",
+									"script": {
+										"exec": [
+											"pm.environment.set(\"execute_method_id\", parseInt(pm.response.body));\r",
+											""
+										],
+										"type": "text/javascript",
+										"packages": {}
+									}
+								}
+							],
+							"request": {
+								"method": "POST",
+								"header": [],
+								"body": {
+									"mode": "raw",
+									"raw": "{\r\n  \"methodName\": \"NewMethod\",\r\n  \"isAbstract\": false,\r\n  \"isSealed\": false,\r\n  \"returnTypeName\": \"string\",\r\n  \"accessTypeName\": \"public\",\r\n  \"parameters\": [\r\n    {\r\n      \"parameterName\": \"param1\",\r\n      \"simulatedTypeName\": \"string\"\r\n    }\r\n  ],\r\n  \"localVariables\": [\r\n    {\r\n      \"localVariableName\": \"var1\",\r\n      \"simulatedTypeName\": \"string\"\r\n    }\r\n  ],\r\n  \"innerMethodCalls\": []\r\n}",
+									"options": {
+										"raw": {
+											"language": "json"
+										}
+									}
+								},
+								"url": {
+									"raw": "{{https-domain}}/{{api-version}}/classes/{{execute_class_id}}/methods",
+									"host": [
+										"{{https-domain}}"
+									],
+									"path": [
+										"{{api-version}}",
+										"classes",
+										"{{execute_class_id}}",
+										"methods"
+									]
+								}
+							},
+							"response": []
+						},
+						{
+							"name": "POST InnerMethod",
+							"request": {
+								"method": "GET",
+								"header": []
+							},
+							"response": []
+						}
+					]
+				},
+				{
+					"name": "POST /execute",
+					"item": [
+						{
+							"name": "200 OK",
+							"request": {
+								"method": "GET",
+								"header": []
+							},
+							"response": []
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "variable_key",
+			"value": ""
+		},
+		{
+			"key": "get_200ok_id",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "get_class_200ok_id",
+			"value": "",
+			"type": "default"
+		},
+		{
+			"key": "existing_method_id",
+			"value": ""
+		}
+	]
+}
