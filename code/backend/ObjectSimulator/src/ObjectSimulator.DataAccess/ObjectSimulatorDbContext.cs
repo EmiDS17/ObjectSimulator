@@ -14,6 +14,7 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
     public DbSet<Parameter> Parameters { get; set; }
     public DbSet<LocalVariable> LocalVariables { get; set; }
     public DbSet<InnerMethodLink> InnerMethodLink { get; set; }
+    public DbSet<CompositeMethod> CompositeMethods { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -35,11 +36,6 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
             .HasDiscriminator<string>("Discriminator")
             .HasValue<SimulatedType>("SimulatedType")
             .HasValue<Class>("Class");
-
-        modelBuilder.Entity<Method>().ToTable("Methods")
-            .HasDiscriminator<string>("Discriminator")
-            .HasValue<Method>("Method")
-            .HasValue<CompositeMethod>("CompositeMethod");
     }
 
     private static void PrimaryKeyConfigs(ModelBuilder modelBuilder)
@@ -56,9 +52,9 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
     private static void NavigationConfigs(ModelBuilder modelBuilder)
     {
         modelBuilder.Entity<Method>()
-           .HasMany(m => m.InnerMethods)
-           .WithOne()
-           .OnDelete(DeleteBehavior.Cascade);
+            .HasMany(m => m.InnerMethods)
+            .WithOne()
+            .OnDelete(DeleteBehavior.Cascade);
 
         modelBuilder.Entity<InnerMethodLink>()
             .HasOne(im => im.InnerMethod)
