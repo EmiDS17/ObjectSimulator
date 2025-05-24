@@ -427,19 +427,33 @@ public class ClassTest
         // Assert
         result.Should().BeTrue();
     }
-    
+
     [TestMethod]
     public void AddInterface_WhenInterfaceIsAlreadyImplemented_ShouldThrowException()
     {
         // Arrange
         var @interface = new Interface("TestInterface");
         _class.Interfaces.Add(@interface);
-        
+
         // Act
         var act = () => _class.AddInterface(@interface);
-        
+
         // Assert
         act.Should().Throw<InvalidResourceException>()
             .WithMessage($"Interface {@interface.Name} is already implemented.");
+    }
+
+    [TestMethod]
+    public void AddInterface_WhenInterfaceIsNotImplemented_ShouldAddInterface()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+
+        // Act
+        var act = () => _class.AddInterface(@interface);
+
+        // Assert
+        act.Should().NotThrow();
+        _class.Interfaces.Should().Contain(@interface);
     }
 }
