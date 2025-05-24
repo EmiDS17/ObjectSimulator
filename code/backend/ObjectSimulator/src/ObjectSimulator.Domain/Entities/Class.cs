@@ -126,12 +126,7 @@ public class Class : SimulatedType
             return true;
         }
 
-        if(BaseClass is null)
-        {
-            return false;
-        }
-
-        return BaseClass.CanBeInstantiatedBy(interfaceToAdd);
+        return BaseClass?.CanBeInstantiatedBy(interfaceToAdd) ?? false;
     }
 
     public static ClassDto? ToDto(Class? cls)
