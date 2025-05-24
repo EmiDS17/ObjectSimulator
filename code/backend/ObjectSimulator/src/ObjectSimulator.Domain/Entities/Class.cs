@@ -121,6 +121,11 @@ public class Class : SimulatedType
 
     public bool CanBeInstantiatedBy(Interface interfaceToAdd)
     {
+        if(Interfaces.Contains(interfaceToAdd))
+        {
+            return true;
+        }
+
         throw new NotImplementedException();
     }
 
