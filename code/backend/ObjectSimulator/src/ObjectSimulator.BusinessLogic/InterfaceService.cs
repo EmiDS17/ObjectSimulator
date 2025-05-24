@@ -32,7 +32,7 @@ public class InterfaceService : IInterfaceService
         var interfaceEntity = new Interface(args.Name);
         foreach(var methodArgs in args.Methods)
         {
-            SimulatedType returnType = SimulatedType(methodArgs);
+            SimulatedType returnType = GetSimulatedTypeByName(methodArgs.ReturnTypeName);
 
             var method = new CompositeMethod(
                 methodArgs.MethodName,
@@ -45,12 +45,7 @@ public class InterfaceService : IInterfaceService
 
             foreach(var parameterArgs in methodArgs.Parameters)
             {
-                var parameterType = _simulatedTypeRepository.GetByName(parameterArgs.SimulatedTypeName);
-                if(parameterType == null)
-                {
-                    throw new ResourceNotFoundException(
-                        $"Type '{parameterArgs.SimulatedTypeName}' not found.");
-                }
+                var parameterType = GetSimulatedTypeByName(parameterArgs.SimulatedTypeName);
 
                 method.AddParameter(new Parameter(parameterArgs.ParameterName, parameterType));
             }
@@ -77,15 +72,15 @@ public class InterfaceService : IInterfaceService
         }
     }
 
-    private SimulatedType SimulatedType(AddInterfaceMethodArgs methodArgs)
+    private SimulatedType GetSimulatedTypeByName(string simulatedTypeName)
     {
-        var returnType = _simulatedTypeRepository.GetByName(methodArgs.ReturnTypeName);
-        if(returnType == null)
+        var simulatedType = _simulatedTypeRepository.GetByName(simulatedTypeName);
+        if(simulatedType == null)
         {
-            throw new ResourceNotFoundException($"Type '{methodArgs.ReturnTypeName}' not found.");
+            throw new ResourceNotFoundException($"Type '{simulatedTypeName}' not found.");
         }
 
-        return returnType;
+        return simulatedType;
     }
 
     private Access GetPublicAccessType()
