@@ -101,4 +101,35 @@ public class InterfaceServiceTest
         _accessTypeRepository.VerifyAll();
         _simulatedTypeRepository.VerifyAll();
     }
+    
+    [TestMethod]
+    public void AddInterface_WhenParameterTypeDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+        var parameterArgs = new AddParameterArgs("param1", "NonExistentType");
+        var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
+        var args = new AddInterfaceArgs("TestInterface", [methodArgs]);
+
+        _interfaceRepository.Setup(x => x.GetByName(args.Name))
+            .Returns((Interface?)null);
+
+        _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
+            .Returns(new Access("public"));
+        
+        _simulatedTypeRepository.Setup(x => x.GetByName(methodArgs.ReturnTypeName))
+            .Returns(new SimulatedType(methodArgs.ReturnTypeName));
+
+        _simulatedTypeRepository.Setup(x => x.GetByName(parameterArgs.SimulatedTypeName))
+            .Returns((SimulatedType?)null);
+
+        // Act
+        var act = () => _interfaceService.AddInterface(args);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Type '{parameterArgs.SimulatedTypeName}' not found.");
+        _interfaceRepository.VerifyAll();
+        _accessTypeRepository.VerifyAll();
+        _simulatedTypeRepository.VerifyAll();
+    }
 }
