@@ -49,4 +49,28 @@ public class InterfaceServiceTest
             .WithMessage($"An interface with the name '{args.Name}' already exists.");
         _interfaceRepository.VerifyAll();
     }
+
+    [TestMethod]
+    public void AddInterface_WhenPublicAccessTypeNotFound_ShouldThrowException()
+    {
+        // Arrange
+        var parameterArgs = new AddParameterArgs("param1", "int");
+        var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
+        var args = new AddInterfaceArgs("TestInterface", [methodArgs]);
+
+        _interfaceRepository.Setup(x => x.GetByName(args.Name))
+            .Returns((Interface?)null);
+
+        _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
+            .Returns((Access?)null);
+
+        // Act
+        var act = () => _interfaceService.AddInterface(args);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage("Access type 'public' not found.");
+        _interfaceRepository.VerifyAll();
+        _accessTypeRepository.VerifyAll();
+    }
 }
