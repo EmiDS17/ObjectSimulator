@@ -14,6 +14,7 @@ public class InterfaceRepository(DbContext context) : IInterfaceRepository
 
     public void Delete(Interface entity)
     {
-        throw new NotImplementedException();
+        context.Remove(entity);
+        context.SaveChanges();
     }
 }
