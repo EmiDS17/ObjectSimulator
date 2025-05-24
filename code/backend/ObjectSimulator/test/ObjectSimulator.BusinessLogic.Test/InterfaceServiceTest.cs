@@ -101,7 +101,7 @@ public class InterfaceServiceTest
         _accessTypeRepository.VerifyAll();
         _simulatedTypeRepository.VerifyAll();
     }
-    
+
     [TestMethod]
     public void AddInterface_WhenParameterTypeDoesNotExist_ShouldThrowException()
     {
@@ -115,7 +115,7 @@ public class InterfaceServiceTest
 
         _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
             .Returns(new Access("public"));
-        
+
         _simulatedTypeRepository.Setup(x => x.GetByName(methodArgs.ReturnTypeName))
             .Returns(new SimulatedType(methodArgs.ReturnTypeName));
 
@@ -131,5 +131,54 @@ public class InterfaceServiceTest
         _interfaceRepository.VerifyAll();
         _accessTypeRepository.VerifyAll();
         _simulatedTypeRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void AddInterface_WhenAllConditionsMet_ShouldAddInterface()
+    {
+        // Arrange
+        var parameterArgs = new AddParameterArgs("param1", "int");
+        var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
+        var args = new AddInterfaceArgs("TestInterface", [methodArgs]);
+
+        _interfaceRepository.Setup(x => x.GetByName(args.Name))
+            .Returns((Interface?)null);
+
+        _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
+            .Returns(new Access("public"));
+
+        _simulatedTypeRepository.Setup(x => x.GetByName(methodArgs.ReturnTypeName))
+            .Returns(new SimulatedType(methodArgs.ReturnTypeName));
+
+        _simulatedTypeRepository.Setup(x => x.GetByName(parameterArgs.SimulatedTypeName))
+            .Returns(new SimulatedType(parameterArgs.SimulatedTypeName));
+
+        _interfaceRepository
+            .Setup(x => x.Add(It.Is<Interface>(i => MatchesExpectedInterface(i, args, methodArgs, parameterArgs))))
+            .Verifiable();
+
+        // Act
+        var act = () => _interfaceService.AddInterface(args);
+
+        // Assert
+        act.Should().NotThrow();
+        _interfaceRepository.VerifyAll();
+        _accessTypeRepository.VerifyAll();
+        _simulatedTypeRepository.VerifyAll();
+    }
+
+    private static bool MatchesExpectedInterface(Interface i, AddInterfaceArgs args, AddInterfaceMethodArgs methodArgs,
+        AddParameterArgs parameterArgs)
+    {
+        return i.Name == args.Name &&
+               i.Methods.Count == 1 &&
+               i.Methods[0].Name == methodArgs.MethodName &&
+               i.Methods[0].ReturnType.Name ==
+               methodArgs.ReturnTypeName &&
+               i.Methods[0].Parameters.Count == 1 &&
+               i.Methods[0].Parameters[0].Name ==
+               parameterArgs.ParameterName &&
+               i.Methods[0].Parameters[0].SimulatedType.Name ==
+               parameterArgs.SimulatedTypeName;
     }
 }
