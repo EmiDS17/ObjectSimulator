@@ -78,11 +78,8 @@ public class Class : SimulatedType
 
     public void AddInterface(Interface interfaceToAdd)
     {
-        if(Interfaces.Contains(interfaceToAdd))
-        {
-            throw new InvalidResourceException($"Interface {interfaceToAdd.Name} is already implemented.");
-        }
-        
+        CheckIfIsAlreadyImplemented(interfaceToAdd);
+
         throw new NotImplementedException("Method not implemented yet.");
     }
 
@@ -212,6 +209,14 @@ public class Class : SimulatedType
         if(method.IsAbstract)
         {
             IsAbstract = true;
+        }
+    }
+
+    private void CheckIfIsAlreadyImplemented(Interface interfaceToAdd)
+    {
+        if(Interfaces.Contains(interfaceToAdd))
+        {
+            throw new InvalidResourceException($"Interface {interfaceToAdd.Name} is already implemented.");
         }
     }
 
