@@ -53,7 +53,9 @@ public class InterfaceService : IInterfaceService
             interfaceEntity.AddMethod(method);
         }
 
-        throw new NotImplementedException();
+        _interfaceRepository.Add(interfaceEntity);
+
+        return interfaceEntity.Id;
     }
 
     public void RemoveInterface(int interfaceId)
