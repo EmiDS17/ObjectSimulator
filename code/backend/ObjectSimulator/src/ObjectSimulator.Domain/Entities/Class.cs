@@ -38,6 +38,7 @@ public class Class : SimulatedType
     }
 
     public virtual List<SimulatedAttribute> Attributes { get; set; } = [];
+    public virtual List<Interface> Interfaces { get; set; } = [];
 
     public Class(string name) : base(name)
     {
