@@ -24,4 +24,9 @@ public class InterfaceRepository(DbContext context) : IInterfaceRepository
             .Set<SimulatedType>().OfType<Interface>()
             .FirstOrDefault(x => x.Id == id);
     }
+
+    public Interface? GetByName(string name)
+    {
+        throw new NotImplementedException();
+    }
 }

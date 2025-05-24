@@ -95,4 +95,25 @@ public class InterfaceRepositoryTest
         result.Id.Should().Be(interfaceToGet.Id);
         result.Name.Should().Be(interfaceToGet.Name);
     }
+
+    [TestMethod]
+    public void GetByName_Interface_ShouldReturnCorrectInterface()
+    {
+        // Arrange
+        var interfaceToGet = new Interface(
+            name: "TestInterface"
+        );
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Add(interfaceToGet);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _interfaceRepository.GetByName(interfaceToGet.Name);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.Id.Should().Be(interfaceToGet.Id);
+        result.Name.Should().Be(interfaceToGet.Name);
+    }
 }

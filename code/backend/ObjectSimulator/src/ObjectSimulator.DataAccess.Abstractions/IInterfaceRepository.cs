@@ -7,4 +7,5 @@ public interface IInterfaceRepository
     public void Add(Interface entity);
     public void Delete(Interface entity);
     public Interface? GetById(int id);
+    public Interface? GetByName(string name);
 }
