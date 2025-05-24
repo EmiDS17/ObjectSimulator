@@ -27,31 +27,9 @@ public class InterfaceService : IInterfaceService
     {
         ValidateInterfaceExistence(args);
 
-        Access publicAccessType = GetPublicAccessType();
-
         var interfaceEntity = new Interface(args.Name);
-        foreach(var methodArgs in args.Methods)
-        {
-            SimulatedType returnType = GetSimulatedTypeByName(methodArgs.ReturnTypeName);
 
-            var method = new CompositeMethod(
-                methodArgs.MethodName,
-                false,
-                false,
-                null,
-                returnType,
-                publicAccessType
-            );
-
-            foreach(var parameterArgs in methodArgs.Parameters)
-            {
-                var parameterType = GetSimulatedTypeByName(parameterArgs.SimulatedTypeName);
-
-                method.AddParameter(new Parameter(parameterArgs.ParameterName, parameterType));
-            }
-
-            interfaceEntity.AddMethod(method);
-        }
+        AddMethodsToInterface(args, interfaceEntity);
 
         _interfaceRepository.Add(interfaceEntity);
 
@@ -94,6 +72,49 @@ public class InterfaceService : IInterfaceService
         }
 
         return publicAccessType;
+    }
+
+    private void AddParametersToMethod(AddInterfaceMethodArgs methodArgs, CompositeMethod method)
+    {
+        foreach(var parameterArgs in methodArgs.Parameters)
+        {
+            AddParameterToMethod(parameterArgs, method);
+        }
+    }
+
+    private void AddParameterToMethod(AddParameterArgs parameterArgs, CompositeMethod method)
+    {
+        var parameterType = GetSimulatedTypeByName(parameterArgs.SimulatedTypeName);
+
+        method.AddParameter(new Parameter(parameterArgs.ParameterName, parameterType));
+    }
+
+    private void AddMethodsToInterface(AddInterfaceArgs args, Interface interfaceEntity)
+    {
+        foreach(var methodArgs in args.Methods)
+        {
+            AddMethodToInterface(methodArgs, interfaceEntity);
+        }
+    }
+
+    private void AddMethodToInterface(AddInterfaceMethodArgs methodArgs,
+        Interface interfaceEntity)
+    {
+        Access publicAccessType = GetPublicAccessType();
+        SimulatedType returnType = GetSimulatedTypeByName(methodArgs.ReturnTypeName);
+
+        var method = new CompositeMethod(
+            methodArgs.MethodName,
+            false,
+            false,
+            null,
+            returnType,
+            publicAccessType
+        );
+
+        AddParametersToMethod(methodArgs, method);
+
+        interfaceEntity.AddMethod(method);
     }
 
     #endregion
