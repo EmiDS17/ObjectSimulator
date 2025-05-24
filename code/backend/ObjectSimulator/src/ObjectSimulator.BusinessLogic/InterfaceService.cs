@@ -6,22 +6,13 @@ using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.BusinessLogic;
 
-public class InterfaceService : IInterfaceService
+public class InterfaceService(
+    IInterfaceRepository interfaceRepository,
+    IAccessTypeRepository accessTypeRepository,
+    ISimulatedTypeRepository simulatedTypeRepository)
+    : IInterfaceService
 {
-    private readonly IInterfaceRepository _interfaceRepository;
-    private readonly IAccessTypeRepository _accessTypeRepository;
-    private readonly ISimulatedTypeRepository _simulatedTypeRepository;
-
     private const string PublicAccessTypeName = "public";
-
-    public InterfaceService(IInterfaceRepository interfaceRepository,
-        IAccessTypeRepository accessTypeRepository,
-        ISimulatedTypeRepository simulatedTypeRepository)
-    {
-        _interfaceRepository = interfaceRepository;
-        _accessTypeRepository = accessTypeRepository;
-        _simulatedTypeRepository = simulatedTypeRepository;
-    }
 
     public int AddInterface(AddInterfaceArgs args)
     {
@@ -31,18 +22,14 @@ public class InterfaceService : IInterfaceService
 
         AddMethodsToInterface(args, interfaceEntity);
 
-        _interfaceRepository.Add(interfaceEntity);
+        interfaceRepository.Add(interfaceEntity);
 
         return interfaceEntity.Id;
     }
 
     public void RemoveInterface(int interfaceId)
     {
-        var interfaceToRemove = _interfaceRepository.GetById(interfaceId);
-        if(interfaceToRemove == null)
-        {
-            throw new ResourceNotFoundException($"Interface with ID '{interfaceId}' not found.");
-        }
+        var interfaceToRemove = GetInterfaceById(interfaceId);
 
         throw new NotImplementedException();
     }
@@ -51,7 +38,7 @@ public class InterfaceService : IInterfaceService
 
     private void ValidateInterfaceExistence(AddInterfaceArgs args)
     {
-        var existingInterface = _interfaceRepository.GetByName(args.Name);
+        var existingInterface = interfaceRepository.GetByName(args.Name);
         if(existingInterface != null)
         {
             throw new InvalidResourceException($"An interface with the name '{args.Name}' already exists.");
@@ -60,7 +47,7 @@ public class InterfaceService : IInterfaceService
 
     private SimulatedType GetSimulatedTypeByName(string simulatedTypeName)
     {
-        var simulatedType = _simulatedTypeRepository.GetByName(simulatedTypeName);
+        var simulatedType = simulatedTypeRepository.GetByName(simulatedTypeName);
         if(simulatedType == null)
         {
             throw new ResourceNotFoundException($"Type '{simulatedTypeName}' not found.");
@@ -71,7 +58,7 @@ public class InterfaceService : IInterfaceService
 
     private Access GetPublicAccessType()
     {
-        var publicAccessType = _accessTypeRepository.GetAccessByName(PublicAccessTypeName);
+        var publicAccessType = accessTypeRepository.GetAccessByName(PublicAccessTypeName);
         if(publicAccessType == null)
         {
             throw new ResourceNotFoundException($"Access type '{PublicAccessTypeName}' not found.");
@@ -121,6 +108,17 @@ public class InterfaceService : IInterfaceService
         AddParametersToMethod(methodArgs, method);
 
         interfaceEntity.AddMethod(method);
+    }
+
+    private Interface GetInterfaceById(int interfaceId)
+    {
+        var interfaceToRemove = interfaceRepository.GetById(interfaceId);
+        if(interfaceToRemove == null)
+        {
+            throw new ResourceNotFoundException($"Interface with ID '{interfaceId}' not found.");
+        }
+
+        return interfaceToRemove;
     }
 
     #endregion
