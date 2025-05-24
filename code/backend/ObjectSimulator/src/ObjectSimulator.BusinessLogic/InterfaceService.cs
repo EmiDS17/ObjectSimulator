@@ -22,11 +22,7 @@ public class InterfaceService : IInterfaceService
 
     public int AddInterface(AddInterfaceArgs args)
     {
-        var existingInterface = _interfaceRepository.GetByName(args.Name);
-        if(existingInterface != null)
-        {
-            throw new InvalidResourceException($"An interface with the name '{args.Name}' already exists.");
-        }
+        ValidateInterfaceExistence(args);
 
         throw new NotImplementedException();
     }
@@ -35,4 +31,17 @@ public class InterfaceService : IInterfaceService
     {
         throw new NotImplementedException();
     }
+
+    #region Private Auxiliary Methods
+
+    private void ValidateInterfaceExistence(AddInterfaceArgs args)
+    {
+        var existingInterface = _interfaceRepository.GetByName(args.Name);
+        if(existingInterface != null)
+        {
+            throw new InvalidResourceException($"An interface with the name '{args.Name}' already exists.");
+        }
+    }
+
+    #endregion
 }
