@@ -38,6 +38,12 @@ public class InterfaceService : IInterfaceService
 
     public void RemoveInterface(int interfaceId)
     {
+        var interfaceToRemove = _interfaceRepository.GetById(interfaceId);
+        if(interfaceToRemove == null)
+        {
+            throw new ResourceNotFoundException($"Interface with ID '{interfaceId}' not found.");
+        }
+
         throw new NotImplementedException();
     }
 
