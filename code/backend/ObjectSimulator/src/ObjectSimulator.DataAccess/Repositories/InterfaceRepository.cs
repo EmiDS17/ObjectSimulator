@@ -4,19 +4,12 @@ using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.DataAccess.Repositories;
 
-public class InterfaceRepository : IInterfaceRepository
+public class InterfaceRepository(DbContext context) : IInterfaceRepository
 {
-    private readonly DbContext _context;
-
-    public InterfaceRepository(DbContext context)
-    {
-        _context = context;
-    }
-
     public void Add(Interface entity)
     {
-        _context.Add(entity);
-        _context.SaveChanges();
+        context.Add(entity);
+        context.SaveChanges();
     }
 
     public void Delete(Interface entity)
