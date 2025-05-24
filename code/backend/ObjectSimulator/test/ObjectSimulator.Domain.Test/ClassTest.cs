@@ -470,4 +470,18 @@ public class ClassTest
         // Assert
         result.Should().BeTrue();
     }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_Interface_WhenClassDoesNotImplementInterface_AndBaseClassIsNull_ShouldReturnFalse()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+        _class.BaseClass = null;
+
+        // Act
+        var result = _class.CanBeInstantiatedBy(@interface);
+
+        // Assert
+        result.Should().BeFalse();
+    }
 }
