@@ -126,6 +126,11 @@ public class Class : SimulatedType
             return true;
         }
 
+        if(BaseClass is null)
+        {
+            return false;
+        }
+
         throw new NotImplementedException();
     }
 
