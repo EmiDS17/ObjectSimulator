@@ -1,6 +1,7 @@
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.BusinessLogic;
 
@@ -21,6 +22,12 @@ public class InterfaceService : IInterfaceService
 
     public int AddInterface(AddInterfaceArgs args)
     {
+        var existingInterface = _interfaceRepository.GetByName(args.Name);
+        if(existingInterface != null)
+        {
+            throw new InvalidResourceException($"An interface with the name '{args.Name}' already exists.");
+        }
+
         throw new NotImplementedException();
     }
 
