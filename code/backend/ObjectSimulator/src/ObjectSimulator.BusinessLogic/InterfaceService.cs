@@ -28,15 +28,11 @@ public class InterfaceService : IInterfaceService
         ValidateInterfaceExistence(args);
 
         Access publicAccessType = GetPublicAccessType();
-        
+
         var interfaceEntity = new Interface(args.Name);
-        foreach (var methodArgs in args.Methods)
+        foreach(var methodArgs in args.Methods)
         {
-            var returnType = _simulatedTypeRepository.GetByName(methodArgs.ReturnTypeName);
-            if (returnType == null)
-            {
-                throw new ResourceNotFoundException($"Type '{methodArgs.ReturnTypeName}' not found.");
-            }
+            SimulatedType returnType = SimulatedType(methodArgs);
 
             var method = new CompositeMethod(
                 methodArgs.MethodName,
@@ -50,17 +46,6 @@ public class InterfaceService : IInterfaceService
         }
 
         throw new NotImplementedException();
-    }
-
-    private Access GetPublicAccessType()
-    {
-        var publicAccessType = _accessTypeRepository.GetAccessByName(PublicAccessTypeName);
-        if(publicAccessType == null)
-        {
-            throw new ResourceNotFoundException($"Access type '{PublicAccessTypeName}' not found.");
-        }
-
-        return publicAccessType;
     }
 
     public void RemoveInterface(int interfaceId)
@@ -77,6 +62,28 @@ public class InterfaceService : IInterfaceService
         {
             throw new InvalidResourceException($"An interface with the name '{args.Name}' already exists.");
         }
+    }
+
+    private SimulatedType SimulatedType(AddInterfaceMethodArgs methodArgs)
+    {
+        var returnType = _simulatedTypeRepository.GetByName(methodArgs.ReturnTypeName);
+        if(returnType == null)
+        {
+            throw new ResourceNotFoundException($"Type '{methodArgs.ReturnTypeName}' not found.");
+        }
+
+        return returnType;
+    }
+
+    private Access GetPublicAccessType()
+    {
+        var publicAccessType = _accessTypeRepository.GetAccessByName(PublicAccessTypeName);
+        if(publicAccessType == null)
+        {
+            throw new ResourceNotFoundException($"Access type '{PublicAccessTypeName}' not found.");
+        }
+
+        return publicAccessType;
     }
 
     #endregion
