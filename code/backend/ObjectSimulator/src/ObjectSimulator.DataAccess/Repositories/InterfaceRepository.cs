@@ -20,6 +20,8 @@ public class InterfaceRepository(DbContext context) : IInterfaceRepository
 
     public Interface? GetById(int id)
     {
-        throw new NotImplementedException();
+        return context
+            .Set<SimulatedType>().OfType<Interface>()
+            .FirstOrDefault(x => x.Id == id);
     }
 }
