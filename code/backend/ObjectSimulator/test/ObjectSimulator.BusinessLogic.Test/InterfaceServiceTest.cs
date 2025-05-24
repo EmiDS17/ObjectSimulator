@@ -181,7 +181,7 @@ public class InterfaceServiceTest
                i.Methods[0].Parameters[0].SimulatedType.Name ==
                parameterArgs.SimulatedTypeName;
     }
-    
+
     [TestMethod]
     public void RemoveInterface_WhenInterfaceDoesNotExist_ShouldThrowException()
     {
@@ -196,6 +196,26 @@ public class InterfaceServiceTest
         // Assert
         act.Should().Throw<ResourceNotFoundException>()
             .WithMessage($"Interface with ID '{interfaceId}' not found.");
+        _interfaceRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void RemoveInterface_WhenInterfaceExists_ShouldRemoveInterface()
+    {
+        // Arrange
+        var interfaceId = 1;
+        var interfaceToRemove = new Interface("TestInterface");
+        _interfaceRepository.Setup(x => x.GetById(interfaceId))
+            .Returns(interfaceToRemove);
+
+        _interfaceRepository.Setup(x => x.Delete(interfaceToRemove))
+            .Verifiable();
+
+        // Act
+        var act = () => _interfaceService.RemoveInterface(interfaceId);
+
+        // Assert
+        act.Should().NotThrow();
         _interfaceRepository.VerifyAll();
     }
 }
