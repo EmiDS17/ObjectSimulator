@@ -76,6 +76,11 @@ public class Class : SimulatedType
         base.AddMethod(method);
     }
 
+    public void AddInterface(Interface interfaceToAdd)
+    {
+        throw new NotImplementedException("Method not implemented yet.");
+    }
+
     public override IReadOnlyList<Method> GetPublicOrProtectedMethods()
     {
         List<Method> ownMethods = Methods;
