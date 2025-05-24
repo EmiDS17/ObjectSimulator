@@ -50,4 +50,28 @@ public class InterfaceRepositoryTest
         addedInterface.Id.Should().Be(interfaceToAdd.Id);
         addedInterface.Name.Should().Be("TestInterface");
     }
+
+    [TestMethod]
+    public void Delete_Interface_ShouldRemoveFromDatabase()
+    {
+        // Arrange
+        var interfaceToDelete = new Interface(
+            name: "TestInterface"
+        );
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Add(interfaceToDelete);
+        otherContext.SaveChanges();
+
+        // Act
+        _interfaceRepository.Delete(interfaceToDelete);
+        _context.SaveChanges();
+
+        // Assert
+        using var anotherContext = DbContextBuilder.BuildTestDbContext();
+
+        var types = anotherContext.SimulatedTypes.OfType<Interface>().ToList();
+
+        types.Should().NotContain(interfaceToDelete);
+    }
 }
