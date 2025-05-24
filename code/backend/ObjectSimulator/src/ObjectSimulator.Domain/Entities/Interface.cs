@@ -1,3 +1,3 @@
 namespace ObjectSimulator.Domain.Entities;
 
-public class Interface : SimulatedType;
+public class Interface(string name) : SimulatedType(name);

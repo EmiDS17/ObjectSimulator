@@ -1,0 +1,9 @@
+using ObjectSimulator.Domain.Entities;
+
+namespace ObjectSimulator.DataAccess.Abstractions;
+
+public interface IInterfaceRepository
+{
+    public void Add(Interface entity);
+    public void Delete(Interface entity);
+}
