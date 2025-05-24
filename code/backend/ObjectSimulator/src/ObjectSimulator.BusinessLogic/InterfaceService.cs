@@ -23,6 +23,12 @@ public class InterfaceService : IInterfaceService
     public int AddInterface(AddInterfaceArgs args)
     {
         ValidateInterfaceExistence(args);
+        
+        var publicAccessType = _accessTypeRepository.GetAccessByName("public");
+        if (publicAccessType == null)
+        {
+            throw new ResourceNotFoundException("Access type 'public' not found.");
+        }
 
         throw new NotImplementedException();
     }
