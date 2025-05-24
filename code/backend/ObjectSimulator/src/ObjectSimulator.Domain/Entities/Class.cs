@@ -80,7 +80,7 @@ public class Class : SimulatedType
     {
         CheckIfIsAlreadyImplemented(interfaceToAdd);
 
-        throw new NotImplementedException("Method not implemented yet.");
+        Interfaces.Add(interfaceToAdd);
     }
 
     public override IReadOnlyList<Method> GetPublicOrProtectedMethods()
