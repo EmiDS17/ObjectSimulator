@@ -31,7 +31,7 @@ public class InterfaceService(
     {
         var interfaceToRemove = GetInterfaceById(interfaceId);
 
-        throw new NotImplementedException();
+        interfaceRepository.Delete(interfaceToRemove);
     }
 
     #region Private Auxiliary Methods
