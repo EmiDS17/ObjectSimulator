@@ -78,6 +78,11 @@ public class Class : SimulatedType
 
     public void AddInterface(Interface interfaceToAdd)
     {
+        if(Interfaces.Contains(interfaceToAdd))
+        {
+            throw new InvalidResourceException($"Interface {interfaceToAdd.Name} is already implemented.");
+        }
+        
         throw new NotImplementedException("Method not implemented yet.");
     }
 
