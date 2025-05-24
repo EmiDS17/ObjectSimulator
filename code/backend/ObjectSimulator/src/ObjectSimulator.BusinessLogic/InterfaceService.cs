@@ -1,6 +1,7 @@
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Entities;
 using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.BusinessLogic;
@@ -10,6 +11,8 @@ public class InterfaceService : IInterfaceService
     private readonly IInterfaceRepository _interfaceRepository;
     private readonly IAccessTypeRepository _accessTypeRepository;
     private readonly ISimulatedTypeRepository _simulatedTypeRepository;
+
+    private const string PublicAccessTypeName = "public";
 
     public InterfaceService(IInterfaceRepository interfaceRepository,
         IAccessTypeRepository accessTypeRepository,
@@ -23,14 +26,21 @@ public class InterfaceService : IInterfaceService
     public int AddInterface(AddInterfaceArgs args)
     {
         ValidateInterfaceExistence(args);
-        
-        var publicAccessType = _accessTypeRepository.GetAccessByName("public");
-        if (publicAccessType == null)
-        {
-            throw new ResourceNotFoundException("Access type 'public' not found.");
-        }
+
+        Access publicAccessType = GetPublicAccessType();
 
         throw new NotImplementedException();
+    }
+
+    private Access GetPublicAccessType()
+    {
+        var publicAccessType = _accessTypeRepository.GetAccessByName(PublicAccessTypeName);
+        if(publicAccessType == null)
+        {
+            throw new ResourceNotFoundException($"Access type '{PublicAccessTypeName}' not found.");
+        }
+
+        return publicAccessType;
     }
 
     public void RemoveInterface(int interfaceId)
