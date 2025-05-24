@@ -42,6 +42,19 @@ public class InterfaceService : IInterfaceService
                 returnType,
                 publicAccessType
             );
+
+            foreach(var parameterArgs in methodArgs.Parameters)
+            {
+                var parameterType = _simulatedTypeRepository.GetByName(parameterArgs.SimulatedTypeName);
+                if(parameterType == null)
+                {
+                    throw new ResourceNotFoundException(
+                        $"Type '{parameterArgs.SimulatedTypeName}' not found.");
+                }
+
+                method.AddParameter(new Parameter(parameterArgs.ParameterName, parameterType));
+            }
+
             interfaceEntity.AddMethod(method);
         }
 
