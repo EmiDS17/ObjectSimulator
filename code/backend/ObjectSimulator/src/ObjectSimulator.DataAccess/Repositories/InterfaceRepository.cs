@@ -15,7 +15,8 @@ public class InterfaceRepository : IInterfaceRepository
 
     public void Add(Interface entity)
     {
-        throw new NotImplementedException();
+        _context.Add(entity);
+        _context.SaveChanges();
     }
 
     public void Delete(Interface entity)
