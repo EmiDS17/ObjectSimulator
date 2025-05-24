@@ -1,0 +1,52 @@
+using FluentAssertions;
+using Moq;
+using ObjectSimulator.BusinessLogic.Abstractions;
+using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
+
+namespace ObjectSimulator.BusinessLogic.Test;
+
+[TestClass]
+public class InterfaceServiceTest
+{
+    private Mock<IInterfaceRepository> _interfaceRepository = null!;
+    private Mock<IAccessTypeRepository> _accessTypeRepository = null!;
+    private Mock<ISimulatedTypeRepository> _simulatedTypeRepository = null!;
+    private IInterfaceService _interfaceService = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _interfaceRepository = new Mock<IInterfaceRepository>(MockBehavior.Strict);
+        _accessTypeRepository = new Mock<IAccessTypeRepository>(MockBehavior.Strict);
+        _simulatedTypeRepository = new Mock<ISimulatedTypeRepository>(MockBehavior.Strict);
+
+        _interfaceService = new InterfaceService(
+            _interfaceRepository.Object,
+            _accessTypeRepository.Object,
+            _simulatedTypeRepository.Object
+        );
+    }
+
+    [TestMethod]
+    public void AddInterface_WhenInterfaceWithSameNameExists_ShouldThrowException()
+    {
+        // Arrange
+        var parameterArgs = new AddParameterArgs("param1", "int");
+        var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
+        var args = new AddInterfaceArgs("TestInterface", [methodArgs]);
+        var existingInterface = new Interface("TestInterface");
+        _interfaceRepository.Setup(x => x.GetByName(args.Name))
+            .Returns(existingInterface);
+
+        // Act
+        var act = () => _interfaceService.AddInterface(args);
+
+        // Assert
+        act.Should().Throw<InvalidResourceException>()
+            .WithMessage($"An interface with the name '{args.Name}' already exists.");
+        _interfaceRepository.VerifyAll();
+    }
+}
