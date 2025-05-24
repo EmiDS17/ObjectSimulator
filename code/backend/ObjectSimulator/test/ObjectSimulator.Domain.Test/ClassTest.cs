@@ -456,4 +456,18 @@ public class ClassTest
         act.Should().NotThrow();
         _class.Interfaces.Should().Contain(@interface);
     }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_Interface_WhenClassImplementsInterface_ShouldReturnTrue()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+        _class.AddInterface(@interface);
+
+        // Act
+        var result = _class.CanBeInstantiatedBy(@interface);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 }

@@ -119,6 +119,11 @@ public class Class : SimulatedType
         return BaseClass?.CanBeInstantiatedBy(cls) ?? false;
     }
 
+    public bool CanBeInstantiatedBy(Interface interfaceToAdd)
+    {
+        throw new NotImplementedException();
+    }
+
     public static ClassDto? ToDto(Class? cls)
     {
         if(cls == null)
