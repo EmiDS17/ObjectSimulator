@@ -74,4 +74,25 @@ public class InterfaceRepositoryTest
 
         types.Should().NotContain(interfaceToDelete);
     }
+
+    [TestMethod]
+    public void GetById_Interface_ShouldReturnCorrectInterface()
+    {
+        // Arrange
+        var interfaceToGet = new Interface(
+            name: "TestInterface"
+        );
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Add(interfaceToGet);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _interfaceRepository.GetById(interfaceToGet.Id);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.Id.Should().Be(interfaceToGet.Id);
+        result.Name.Should().Be(interfaceToGet.Name);
+    }
 }

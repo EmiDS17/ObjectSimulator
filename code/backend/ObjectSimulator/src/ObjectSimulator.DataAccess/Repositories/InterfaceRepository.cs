@@ -17,4 +17,9 @@ public class InterfaceRepository(DbContext context) : IInterfaceRepository
         context.Remove(entity);
         context.SaveChanges();
     }
+
+    public Interface? GetById(int id)
+    {
+        throw new NotImplementedException();
+    }
 }
