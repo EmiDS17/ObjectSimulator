@@ -28,6 +28,26 @@ public class InterfaceService : IInterfaceService
         ValidateInterfaceExistence(args);
 
         Access publicAccessType = GetPublicAccessType();
+        
+        var interfaceEntity = new Interface(args.Name);
+        foreach (var methodArgs in args.Methods)
+        {
+            var returnType = _simulatedTypeRepository.GetByName(methodArgs.ReturnTypeName);
+            if (returnType == null)
+            {
+                throw new ResourceNotFoundException($"Type '{methodArgs.ReturnTypeName}' not found.");
+            }
+
+            var method = new CompositeMethod(
+                methodArgs.MethodName,
+                false,
+                false,
+                null,
+                returnType,
+                publicAccessType
+            );
+            interfaceEntity.AddMethod(method);
+        }
 
         throw new NotImplementedException();
     }
