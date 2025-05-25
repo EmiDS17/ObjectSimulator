@@ -101,5 +101,9 @@ internal sealed class TestDbContext(DbContextOptions options)
             .HasOne<SimulatedType>(lv => lv.SimulatedType)
             .WithMany()
             .HasForeignKey(lv => lv.SimulatedTypeId);
+
+        modelBuilder.Entity<Class>()
+            .HasMany(c => c.Interfaces)
+            .WithMany();
     }
 }

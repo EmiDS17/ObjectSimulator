@@ -35,7 +35,8 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
             .ToTable("SimulatedTypes")
             .HasDiscriminator<string>("Discriminator")
             .HasValue<SimulatedType>("SimulatedType")
-            .HasValue<Class>("Class");
+            .HasValue<Class>("Class")
+            .HasValue<Interface>("Interface");
     }
 
     private static void PrimaryKeyConfigs(ModelBuilder modelBuilder)
@@ -117,5 +118,9 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
             .HasOne<SimulatedType>(lv => lv.SimulatedType)
             .WithMany()
             .HasForeignKey(lv => lv.SimulatedTypeId);
+
+        modelBuilder.Entity<Class>()
+            .HasMany(c => c.Interfaces)
+            .WithMany();
     }
 }
