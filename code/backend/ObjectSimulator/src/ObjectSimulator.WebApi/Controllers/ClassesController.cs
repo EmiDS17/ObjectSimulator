@@ -51,7 +51,7 @@ public class ClassesController(IClassService ClassService,
     public IActionResult CreateMethod(int id, [FromBody] AddMethodArgs methodsArgs)
     {
         var methodId = MethodService.AddMethod(id, methodsArgs);
-        return CreatedAtAction(nameof(Get), new { Id = id }, methodId );
+        return CreatedAtAction(nameof(Get), new { Id = id }, methodId);
     }
 
     [HttpDelete("{id}/methods/{methodId}")]
