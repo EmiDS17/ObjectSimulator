@@ -25,6 +25,21 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("ClassInterface", b =>
+                {
+                    b.Property<int>("ClassId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("InterfacesId")
+                        .HasColumnType("int");
+
+                    b.HasKey("ClassId", "InterfacesId");
+
+                    b.HasIndex("InterfacesId");
+
+                    b.ToTable("ClassInterface");
+                });
+
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.Access", b =>
                 {
                     b.Property<int>("Id")
@@ -251,6 +266,28 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                     b.HasIndex("BaseClassId");
 
                     b.HasDiscriminator().HasValue("Class");
+                });
+
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.Interface", b =>
+                {
+                    b.HasBaseType("ObjectSimulator.Domain.Entities.SimulatedType");
+
+                    b.HasDiscriminator().HasValue("Interface");
+                });
+
+            modelBuilder.Entity("ClassInterface", b =>
+                {
+                    b.HasOne("ObjectSimulator.Domain.Entities.Class", null)
+                        .WithMany()
+                        .HasForeignKey("ClassId")
+                        .OnDelete(DeleteBehavior.ClientCascade)
+                        .IsRequired();
+
+                    b.HasOne("ObjectSimulator.Domain.Entities.Interface", null)
+                        .WithMany()
+                        .HasForeignKey("InterfacesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.InnerMethodLink", b =>

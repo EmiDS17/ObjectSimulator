@@ -46,12 +46,12 @@ public class ClassBuilder : IClassBuilder
 
         if(simulatedType == null)
         {
-            throw new ResourceNotFoundException( "Simulated type cannot be null.");
+            throw new ResourceNotFoundException("Simulated type cannot be null.");
         }
 
         if(accessType == null)
         {
-            throw new ResourceNotFoundException( "Access type cannot be null.");
+            throw new ResourceNotFoundException("Access type cannot be null.");
         }
 
         if(_class == null)
@@ -91,7 +91,7 @@ public class ClassBuilder : IClassBuilder
 
         if(returnSimulatedType == null)
         {
-            throw new ResourceNotFoundException( "Return type cannot be null.");
+            throw new ResourceNotFoundException("Return type cannot be null.");
         }
 
         if(accessType == null)

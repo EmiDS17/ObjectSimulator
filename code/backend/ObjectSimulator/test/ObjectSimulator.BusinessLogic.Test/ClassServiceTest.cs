@@ -91,9 +91,9 @@ public class ClassServiceTest
 
         retorno.Name.Should().BeSameAs(classData.Name);
     }
-    
+
     [TestMethod]
-    
+
     public void CreateClass_ShouldThrowExceptionIfClassAlreadyExists()
     {
         // Arrange

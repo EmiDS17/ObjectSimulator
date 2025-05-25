@@ -427,4 +427,78 @@ public class ClassTest
         // Assert
         result.Should().BeTrue();
     }
+
+    [TestMethod]
+    public void AddInterface_WhenInterfaceIsAlreadyImplemented_ShouldThrowException()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+        _class.Interfaces.Add(@interface);
+
+        // Act
+        var act = () => _class.AddInterface(@interface);
+
+        // Assert
+        act.Should().Throw<InvalidResourceException>()
+            .WithMessage($"Interface {@interface.Name} is already implemented.");
+    }
+
+    [TestMethod]
+    public void AddInterface_WhenInterfaceIsNotImplemented_ShouldAddInterface()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+
+        // Act
+        var act = () => _class.AddInterface(@interface);
+
+        // Assert
+        act.Should().NotThrow();
+        _class.Interfaces.Should().Contain(@interface);
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_Interface_WhenClassImplementsInterface_ShouldReturnTrue()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+        _class.AddInterface(@interface);
+
+        // Act
+        var result = _class.CanBeInstantiatedBy(@interface);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_Interface_WhenClassDoesNotImplementInterface_AndBaseClassIsNull_ShouldReturnFalse()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+        _class.BaseClass = null;
+
+        // Act
+        var result = _class.CanBeInstantiatedBy(@interface);
+
+        // Assert
+        result.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_Interface_WhenSomeBaseClassImplementsInterface_ShouldReturnTrue()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+        var baseBaseClass = new Class("BaseBaseClass", false, false, null);
+        var baseClass = new Class("BaseClass", false, false, baseBaseClass);
+        baseBaseClass.AddInterface(@interface);
+        _class.BaseClass = baseClass;
+
+        // Act
+        var result = _class.CanBeInstantiatedBy(@interface);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 }

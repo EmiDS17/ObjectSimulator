@@ -1,0 +1,221 @@
+using FluentAssertions;
+using Moq;
+using ObjectSimulator.BusinessLogic.Abstractions;
+using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
+
+namespace ObjectSimulator.BusinessLogic.Test;
+
+[TestClass]
+public class InterfaceServiceTest
+{
+    private Mock<IInterfaceRepository> _interfaceRepository = null!;
+    private Mock<IAccessTypeRepository> _accessTypeRepository = null!;
+    private Mock<ISimulatedTypeRepository> _simulatedTypeRepository = null!;
+    private IInterfaceService _interfaceService = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _interfaceRepository = new Mock<IInterfaceRepository>(MockBehavior.Strict);
+        _accessTypeRepository = new Mock<IAccessTypeRepository>(MockBehavior.Strict);
+        _simulatedTypeRepository = new Mock<ISimulatedTypeRepository>(MockBehavior.Strict);
+
+        _interfaceService = new InterfaceService(
+            _interfaceRepository.Object,
+            _accessTypeRepository.Object,
+            _simulatedTypeRepository.Object
+        );
+    }
+
+    [TestMethod]
+    public void AddInterface_WhenInterfaceWithSameNameExists_ShouldThrowException()
+    {
+        // Arrange
+        var parameterArgs = new AddParameterArgs("param1", "int");
+        var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
+        var args = new AddInterfaceArgs("TestInterface", [methodArgs]);
+        var existingInterface = new Interface("TestInterface");
+        _interfaceRepository.Setup(x => x.GetByName(args.Name))
+            .Returns(existingInterface);
+
+        // Act
+        var act = () => _interfaceService.AddInterface(args);
+
+        // Assert
+        act.Should().Throw<InvalidResourceException>()
+            .WithMessage($"An interface with the name '{args.Name}' already exists.");
+        _interfaceRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void AddInterface_WhenPublicAccessTypeNotFound_ShouldThrowException()
+    {
+        // Arrange
+        var parameterArgs = new AddParameterArgs("param1", "int");
+        var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
+        var args = new AddInterfaceArgs("TestInterface", [methodArgs]);
+
+        _interfaceRepository.Setup(x => x.GetByName(args.Name))
+            .Returns((Interface?)null);
+
+        _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
+            .Returns((Access?)null);
+
+        // Act
+        var act = () => _interfaceService.AddInterface(args);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage("Access type 'public' not found.");
+        _interfaceRepository.VerifyAll();
+        _accessTypeRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void AddInterface_WhenMethodReturnTypeDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+        var parameterArgs = new AddParameterArgs("param1", "int");
+        var methodArgs = new AddInterfaceMethodArgs("Method1", "NonExistentType", [parameterArgs]);
+        var args = new AddInterfaceArgs("TestInterface", [methodArgs]);
+
+        _interfaceRepository.Setup(x => x.GetByName(args.Name))
+            .Returns((Interface?)null);
+
+        _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
+            .Returns(new Access("public"));
+
+        _simulatedTypeRepository.Setup(x => x.GetByName(methodArgs.ReturnTypeName))
+            .Returns((SimulatedType?)null);
+
+        // Act
+        var act = () => _interfaceService.AddInterface(args);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Type '{methodArgs.ReturnTypeName}' not found.");
+        _interfaceRepository.VerifyAll();
+        _accessTypeRepository.VerifyAll();
+        _simulatedTypeRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void AddInterface_WhenParameterTypeDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+        var parameterArgs = new AddParameterArgs("param1", "NonExistentType");
+        var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
+        var args = new AddInterfaceArgs("TestInterface", [methodArgs]);
+
+        _interfaceRepository.Setup(x => x.GetByName(args.Name))
+            .Returns((Interface?)null);
+
+        _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
+            .Returns(new Access("public"));
+
+        _simulatedTypeRepository.Setup(x => x.GetByName(methodArgs.ReturnTypeName))
+            .Returns(new SimulatedType(methodArgs.ReturnTypeName));
+
+        _simulatedTypeRepository.Setup(x => x.GetByName(parameterArgs.SimulatedTypeName))
+            .Returns((SimulatedType?)null);
+
+        // Act
+        var act = () => _interfaceService.AddInterface(args);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Type '{parameterArgs.SimulatedTypeName}' not found.");
+        _interfaceRepository.VerifyAll();
+        _accessTypeRepository.VerifyAll();
+        _simulatedTypeRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void AddInterface_WhenAllConditionsMet_ShouldAddInterface()
+    {
+        // Arrange
+        var parameterArgs = new AddParameterArgs("param1", "int");
+        var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
+        var args = new AddInterfaceArgs("TestInterface", [methodArgs]);
+
+        _interfaceRepository.Setup(x => x.GetByName(args.Name))
+            .Returns((Interface?)null);
+
+        _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
+            .Returns(new Access("public"));
+
+        _simulatedTypeRepository.Setup(x => x.GetByName(methodArgs.ReturnTypeName))
+            .Returns(new SimulatedType(methodArgs.ReturnTypeName));
+
+        _simulatedTypeRepository.Setup(x => x.GetByName(parameterArgs.SimulatedTypeName))
+            .Returns(new SimulatedType(parameterArgs.SimulatedTypeName));
+
+        _interfaceRepository
+            .Setup(x => x.Add(It.Is<Interface>(i => MatchesExpectedInterface(i, args, methodArgs, parameterArgs))))
+            .Verifiable();
+
+        // Act
+        var act = () => _interfaceService.AddInterface(args);
+
+        // Assert
+        act.Should().NotThrow();
+        _interfaceRepository.VerifyAll();
+        _accessTypeRepository.VerifyAll();
+        _simulatedTypeRepository.VerifyAll();
+    }
+
+    private static bool MatchesExpectedInterface(Interface i, AddInterfaceArgs args, AddInterfaceMethodArgs methodArgs,
+        AddParameterArgs parameterArgs)
+    {
+        return i.Name == args.Name &&
+               i.Methods.Count == 1 &&
+               i.Methods[0].Name == methodArgs.MethodName &&
+               i.Methods[0].ReturnType.Name ==
+               methodArgs.ReturnTypeName &&
+               i.Methods[0].Parameters.Count == 1 &&
+               i.Methods[0].Parameters[0].Name ==
+               parameterArgs.ParameterName &&
+               i.Methods[0].Parameters[0].SimulatedType.Name ==
+               parameterArgs.SimulatedTypeName;
+    }
+
+    [TestMethod]
+    public void RemoveInterface_WhenInterfaceDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+        var interfaceId = 9999;
+        _interfaceRepository.Setup(x => x.GetById(interfaceId))
+            .Returns((Interface?)null);
+
+        // Act
+        var act = () => _interfaceService.RemoveInterface(interfaceId);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Interface with ID '{interfaceId}' not found.");
+        _interfaceRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void RemoveInterface_WhenInterfaceExists_ShouldRemoveInterface()
+    {
+        // Arrange
+        var interfaceId = 1;
+        var interfaceToRemove = new Interface("TestInterface");
+        _interfaceRepository.Setup(x => x.GetById(interfaceId))
+            .Returns(interfaceToRemove);
+
+        _interfaceRepository.Setup(x => x.Delete(interfaceToRemove))
+            .Verifiable();
+
+        // Act
+        var act = () => _interfaceService.RemoveInterface(interfaceId);
+
+        // Assert
+        act.Should().NotThrow();
+        _interfaceRepository.VerifyAll();
+    }
+}

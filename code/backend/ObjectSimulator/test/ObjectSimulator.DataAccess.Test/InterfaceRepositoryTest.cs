@@ -1,0 +1,119 @@
+using FluentAssertions;
+using Microsoft.EntityFrameworkCore;
+using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.DataAccess.Repositories;
+using ObjectSimulator.DataAccess.Test.Utility;
+using ObjectSimulator.Domain.Entities;
+
+namespace ObjectSimulator.DataAccess.Test;
+
+[TestClass]
+public class InterfaceRepositoryTest
+{
+    private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
+    private IInterfaceRepository _interfaceRepository = null!;
+
+    [TestInitialize]
+    public void Setup()
+    {
+        _interfaceRepository = new InterfaceRepository(_context);
+        _context.Database.EnsureCreated();
+    }
+
+    [TestCleanup]
+    public void Cleanup()
+    {
+        _context.Database.EnsureDeleted();
+    }
+
+    [TestMethod]
+    public void Add_Interface_ShouldAddToDatabase()
+    {
+        // Arrange
+        var interfaceToAdd = new Interface(
+            name: "TestInterface"
+        );
+
+        // Act
+        _interfaceRepository.Add(interfaceToAdd);
+        _context.SaveChanges();
+
+        // Assert
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+
+        var types = otherContext.SimulatedTypes.OfType<Interface>().ToList();
+
+        types.Should().HaveCount(1);
+
+        var addedInterface = types.First();
+        addedInterface.Should().NotBeNull();
+        addedInterface.Id.Should().Be(interfaceToAdd.Id);
+        addedInterface.Name.Should().Be("TestInterface");
+    }
+
+    [TestMethod]
+    public void Delete_Interface_ShouldRemoveFromDatabase()
+    {
+        // Arrange
+        var interfaceToDelete = new Interface(
+            name: "TestInterface"
+        );
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Add(interfaceToDelete);
+        otherContext.SaveChanges();
+
+        // Act
+        _interfaceRepository.Delete(interfaceToDelete);
+        _context.SaveChanges();
+
+        // Assert
+        using var anotherContext = DbContextBuilder.BuildTestDbContext();
+
+        var types = anotherContext.SimulatedTypes.OfType<Interface>().ToList();
+
+        types.Should().NotContain(interfaceToDelete);
+    }
+
+    [TestMethod]
+    public void GetById_Interface_ShouldReturnCorrectInterface()
+    {
+        // Arrange
+        var interfaceToGet = new Interface(
+            name: "TestInterface"
+        );
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Add(interfaceToGet);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _interfaceRepository.GetById(interfaceToGet.Id);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.Id.Should().Be(interfaceToGet.Id);
+        result.Name.Should().Be(interfaceToGet.Name);
+    }
+
+    [TestMethod]
+    public void GetByName_Interface_ShouldReturnCorrectInterface()
+    {
+        // Arrange
+        var interfaceToGet = new Interface(
+            name: "TestInterface"
+        );
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Add(interfaceToGet);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _interfaceRepository.GetByName(interfaceToGet.Name);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.Id.Should().Be(interfaceToGet.Id);
+        result.Name.Should().Be(interfaceToGet.Name);
+    }
+}

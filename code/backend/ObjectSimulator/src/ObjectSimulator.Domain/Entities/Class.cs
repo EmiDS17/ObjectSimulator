@@ -38,6 +38,7 @@ public class Class : SimulatedType
     }
 
     public virtual List<SimulatedAttribute> Attributes { get; set; } = [];
+    public virtual List<Interface> Interfaces { get; set; } = [];
 
     public Class(string name) : base(name)
     {
@@ -75,6 +76,13 @@ public class Class : SimulatedType
         base.AddMethod(method);
     }
 
+    public void AddInterface(Interface interfaceToAdd)
+    {
+        CheckIfIsAlreadyImplemented(interfaceToAdd);
+
+        Interfaces.Add(interfaceToAdd);
+    }
+
     public override IReadOnlyList<Method> GetPublicOrProtectedMethods()
     {
         List<Method> ownMethods = Methods;
@@ -109,6 +117,16 @@ public class Class : SimulatedType
         }
 
         return BaseClass?.CanBeInstantiatedBy(cls) ?? false;
+    }
+
+    public bool CanBeInstantiatedBy(Interface interfaceToAdd)
+    {
+        if(Interfaces.Contains(interfaceToAdd))
+        {
+            return true;
+        }
+
+        return BaseClass?.CanBeInstantiatedBy(interfaceToAdd) ?? false;
     }
 
     public static ClassDto? ToDto(Class? cls)
@@ -201,6 +219,14 @@ public class Class : SimulatedType
         if(method.IsAbstract)
         {
             IsAbstract = true;
+        }
+    }
+
+    private void CheckIfIsAlreadyImplemented(Interface interfaceToAdd)
+    {
+        if(Interfaces.Contains(interfaceToAdd))
+        {
+            throw new InvalidResourceException($"Interface {interfaceToAdd.Name} is already implemented.");
         }
     }
 
