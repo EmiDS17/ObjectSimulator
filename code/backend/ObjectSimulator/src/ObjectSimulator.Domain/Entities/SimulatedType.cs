@@ -22,21 +22,11 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
 
     public bool CanBeInstantiatedBy(SimulatedType referenceType)
     {
-        if(referenceType is not Class && referenceType is not Interface)
-        {
-            return referenceType.CanInstantiate(this);
-        }
-
-        if(referenceType is Class classType)
-        {
-            return classType.CanInstantiate(this);
-        }
-
-        return false;
+        return referenceType.CanInstantiate(this);
     }
 
     protected virtual bool CanInstantiate(SimulatedType objectType) => Equals(objectType);
-    
+
     public virtual void AddMethod(Method method)
     {
         CheckForDuplicateMethod(method);
