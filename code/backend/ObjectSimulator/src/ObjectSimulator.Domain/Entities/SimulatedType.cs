@@ -27,15 +27,15 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
             return referenceType.CanInstantiate(this);
         }
 
-        if(referenceType is Class)
+        if(referenceType is Class classType)
         {
-            return false;
+            return classType.CanInstantiate(this);
         }
 
         throw new NotImplementedException();
     }
 
-    private bool CanInstantiate(SimulatedType objectType) => Equals(objectType);
+    protected virtual bool CanInstantiate(SimulatedType objectType) => Equals(objectType);
     
     public virtual void AddMethod(Method method)
     {

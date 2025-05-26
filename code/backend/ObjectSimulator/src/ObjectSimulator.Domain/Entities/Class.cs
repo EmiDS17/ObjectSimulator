@@ -129,6 +129,8 @@ public class Class : SimulatedType
         return BaseClass?.CanBeInstantiatedBy(interfaceToAdd) ?? false;
     }
 
+    protected override bool CanInstantiate(SimulatedType objectType) => false;
+
     public static ClassDto? ToDto(Class? cls)
     {
         if(cls == null)
