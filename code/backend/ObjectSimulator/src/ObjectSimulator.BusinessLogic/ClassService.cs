@@ -232,11 +232,6 @@ public class ClassService(
 
     private static void ValidateObjectInstantiation(Class objectType, Class referenceType)
     {
-        if(objectType.IsAbstract)
-        {
-            throw new BusinessException("Cannot create an instance of an abstract class.");
-        }
-
         if(!objectType.CanBeInstantiatedBy(referenceType))
         {
             throw new BusinessException(
