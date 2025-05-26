@@ -26,6 +26,7 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
     }
 
     protected virtual bool CanInstantiate(SimulatedType objectType) => Equals(objectType);
+    protected internal virtual bool CanInstantiate(Class objectType) => false;
 
     public virtual void AddMethod(Method method)
     {

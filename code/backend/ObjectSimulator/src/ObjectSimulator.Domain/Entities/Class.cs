@@ -113,20 +113,20 @@ public class Class : SimulatedType
     {
         if(referenceType is not Class && referenceType is not Interface)
         {
-            return false;
+            return referenceType.CanInstantiate(this);
+        }
+
+        if(referenceType is Class cls)
+        {
+            return cls.CanInstantiate(this);
         }
 
         throw new NotImplementedException();
     }
 
-    public bool CanBeInstantiatedBy(Class cls)
+    protected internal override bool CanInstantiate(Class objectType)
     {
-        if(Equals(cls))
-        {
-            return true;
-        }
-
-        return BaseClass?.CanBeInstantiatedBy(cls) ?? false;
+        return objectType.Equals(this) || objectType.BaseClass?.CanBeInstantiatedBy(this) == true;
     }
 
     public bool CanBeInstantiatedBy(Interface interfaceToAdd)
