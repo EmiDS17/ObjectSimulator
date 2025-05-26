@@ -501,7 +501,7 @@ public class ClassTest
         // Assert
         result.Should().BeTrue();
     }
-    
+
     [TestMethod]
     public void CanBeInstantiatedBy_Interface_WhenClassIsAbstract_ShouldThrowBusinessException()
     {
@@ -529,5 +529,20 @@ public class ClassTest
 
         // Assert
         result.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_Class_WhenClassIsAbstract_ShouldThrowBusinessException()
+    {
+        // Arrange
+        var testClass = new Class("TestClass", true, false, null);
+        _class.IsAbstract = true;
+
+        // Act
+        var act = () => _class.CanBeInstantiatedBy(testClass);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("An abstract class cannot be instantiated.");
     }
 }
