@@ -27,6 +27,11 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
             return referenceType.CanInstantiate(this);
         }
 
+        if(referenceType is Class)
+        {
+            return false;
+        }
+
         throw new NotImplementedException();
     }
 
