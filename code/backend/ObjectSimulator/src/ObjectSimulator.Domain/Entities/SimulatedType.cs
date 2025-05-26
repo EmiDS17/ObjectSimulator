@@ -20,6 +20,11 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
         Name = name;
     }
 
+    public bool CanBeInstantiatedBy(SimulatedType referenceType)
+    {
+        throw new NotImplementedException();
+    }
+
     public virtual void AddMethod(Method method)
     {
         CheckForDuplicateMethod(method);
