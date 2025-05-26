@@ -17,7 +17,7 @@ public class Interface(string name) : SimulatedType(name)
         {
             throw new BusinessException("An abstract class cannot be instantiated.");
         }
-        
+
         return objectType.ImplementsInterface(this);
     }
 }
