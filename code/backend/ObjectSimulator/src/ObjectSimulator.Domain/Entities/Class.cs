@@ -53,6 +53,23 @@ public class Class : SimulatedType
         BaseClass = ValidateBaseClass(baseClass);
     }
 
+    public override bool CanBeInstantiatedBy(SimulatedType referenceType)
+    {
+        return referenceType.CanInstantiate(this);
+    }
+
+    protected override bool CanInstantiate(SimulatedType objectType) => false;
+
+    protected internal override bool CanInstantiate(Class objectType)
+    {
+        return objectType.Equals(this) || objectType.BaseClass?.CanBeInstantiatedBy(this) == true;
+    }
+
+    protected internal bool ImplementsInterface(Interface interfaceToAdd)
+    {
+        return Interfaces.Contains(interfaceToAdd) || BaseClass?.ImplementsInterface(interfaceToAdd) == true;
+    }
+
     public void AddAttribute(SimulatedAttribute simulatedAttribute)
     {
         ValidateAttributeExistence(simulatedAttribute);
@@ -108,38 +125,6 @@ public class Class : SimulatedType
         return GetPublicOrProtectedMethods()
             .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase)).ToList();
     }
-
-    public override bool CanBeInstantiatedBy(SimulatedType referenceType)
-    {
-        if(referenceType is not Class && referenceType is not Interface)
-        {
-            return referenceType.CanInstantiate(this);
-        }
-
-        if(referenceType is Class cls)
-        {
-            return cls.CanInstantiate(this);
-        }
-
-        throw new NotImplementedException();
-    }
-
-    protected internal override bool CanInstantiate(Class objectType)
-    {
-        return objectType.Equals(this) || objectType.BaseClass?.CanBeInstantiatedBy(this) == true;
-    }
-
-    public bool CanBeInstantiatedBy(Interface interfaceToAdd)
-    {
-        if(Interfaces.Contains(interfaceToAdd))
-        {
-            return true;
-        }
-
-        return BaseClass?.CanBeInstantiatedBy(interfaceToAdd) ?? false;
-    }
-
-    protected override bool CanInstantiate(SimulatedType objectType) => false;
 
     public static ClassDto? ToDto(Class? cls)
     {
