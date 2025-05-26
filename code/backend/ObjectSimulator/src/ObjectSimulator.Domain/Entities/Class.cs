@@ -109,6 +109,11 @@ public class Class : SimulatedType
             .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase)).ToList();
     }
 
+    public override bool CanBeInstantiatedBy(SimulatedType referenceType)
+    {
+        throw new NotImplementedException();
+    }
+
     public bool CanBeInstantiatedBy(Class cls)
     {
         if(Equals(cls))

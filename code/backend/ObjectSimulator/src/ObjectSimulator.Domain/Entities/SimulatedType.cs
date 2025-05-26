@@ -20,7 +20,7 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
         Name = name;
     }
 
-    public bool CanBeInstantiatedBy(SimulatedType referenceType)
+    public virtual bool CanBeInstantiatedBy(SimulatedType referenceType)
     {
         return referenceType.CanInstantiate(this);
     }
