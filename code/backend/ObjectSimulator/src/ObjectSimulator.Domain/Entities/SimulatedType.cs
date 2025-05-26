@@ -22,6 +22,14 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
 
     public bool CanBeInstantiatedBy(SimulatedType referenceType)
     {
+        if(referenceType is SimulatedType)
+        {
+            if(Equals(referenceType))
+            {
+                return true;
+            }
+        }
+
         throw new NotImplementedException();
     }
 
