@@ -233,4 +233,17 @@ public class SimulatedTypeTest
         // Assert
         result.Should().BeFalse();
     }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenReferenceTypeIsInterface_ShouldReturnFalse()
+    {
+        // Arrange
+        var referenceType = new Interface("SomeInterface");
+
+        // Act
+        var result = _simulatedType.CanBeInstantiatedBy(referenceType);
+
+        // Assert
+        result.Should().BeFalse();
+    }
 }
