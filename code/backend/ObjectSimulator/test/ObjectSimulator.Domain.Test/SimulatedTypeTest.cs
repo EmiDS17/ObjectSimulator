@@ -220,4 +220,17 @@ public class SimulatedTypeTest
         // Assert
         result.Should().BeFalse();
     }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenReferenceTypeIsClass_ShouldReturnFalse()
+    {
+        // Arrange
+        var referenceType = new Class("SomeClass");
+
+        // Act
+        var result = _simulatedType.CanBeInstantiatedBy(referenceType);
+
+        // Assert
+        result.Should().BeFalse();
+    }
 }
