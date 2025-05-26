@@ -111,6 +111,11 @@ public class Class : SimulatedType
 
     public override bool CanBeInstantiatedBy(SimulatedType referenceType)
     {
+        if(referenceType is not Class && referenceType is not Interface)
+        {
+            return false;
+        }
+
         throw new NotImplementedException();
     }
 
