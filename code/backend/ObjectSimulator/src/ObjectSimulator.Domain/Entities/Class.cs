@@ -53,6 +53,28 @@ public class Class : SimulatedType
         BaseClass = ValidateBaseClass(baseClass);
     }
 
+    public override bool CanBeInstantiatedBy(SimulatedType referenceType)
+    {
+        return referenceType.CanInstantiate(this);
+    }
+
+    protected override bool CanInstantiate(SimulatedType objectType) => false;
+
+    protected internal override bool CanInstantiate(Class objectType)
+    {
+        if(objectType.IsAbstract)
+        {
+            throw new BusinessException("An abstract class cannot be instantiated.");
+        }
+
+        return objectType.Equals(this) || objectType.BaseClass?.CanBeInstantiatedBy(this) == true;
+    }
+
+    protected internal bool ImplementsInterface(Interface interfaceToAdd)
+    {
+        return Interfaces.Contains(interfaceToAdd) || BaseClass?.ImplementsInterface(interfaceToAdd) == true;
+    }
+
     public void AddAttribute(SimulatedAttribute simulatedAttribute)
     {
         ValidateAttributeExistence(simulatedAttribute);
@@ -107,26 +129,6 @@ public class Class : SimulatedType
     {
         return GetPublicOrProtectedMethods()
             .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase)).ToList();
-    }
-
-    public bool CanBeInstantiatedBy(Class cls)
-    {
-        if(Equals(cls))
-        {
-            return true;
-        }
-
-        return BaseClass?.CanBeInstantiatedBy(cls) ?? false;
-    }
-
-    public bool CanBeInstantiatedBy(Interface interfaceToAdd)
-    {
-        if(Interfaces.Contains(interfaceToAdd))
-        {
-            return true;
-        }
-
-        return BaseClass?.CanBeInstantiatedBy(interfaceToAdd) ?? false;
     }
 
     public static ClassDto? ToDto(Class? cls)

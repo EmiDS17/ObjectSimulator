@@ -194,4 +194,56 @@ public class SimulatedTypeTest
         // Assert
         result.Should().BeTrue();
     }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenReferenceTypeIsSimulatedType_AndIsEqual_ShouldReturnTrue()
+    {
+        // Arrange
+        var referenceType = new SimulatedType(_simulatedType.Name);
+
+        // Act
+        var result = _simulatedType.CanBeInstantiatedBy(referenceType);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenReferenceTypeIsSimulatedType_AndIsNotEqual_ShouldReturnFalse()
+    {
+        // Arrange
+        var referenceType = new SimulatedType("DifferentType");
+
+        // Act
+        var result = _simulatedType.CanBeInstantiatedBy(referenceType);
+
+        // Assert
+        result.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenReferenceTypeIsClass_ShouldReturnFalse()
+    {
+        // Arrange
+        var referenceType = new Class("SomeClass");
+
+        // Act
+        var result = _simulatedType.CanBeInstantiatedBy(referenceType);
+
+        // Assert
+        result.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenReferenceTypeIsInterface_ShouldReturnFalse()
+    {
+        // Arrange
+        var referenceType = new Interface("SomeInterface");
+
+        // Act
+        var result = _simulatedType.CanBeInstantiatedBy(referenceType);
+
+        // Assert
+        result.Should().BeFalse();
+    }
 }
