@@ -24,12 +24,14 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
     {
         if(referenceType is not Class && referenceType is not Interface)
         {
-            return referenceType.Equals(this);
+            return referenceType.CanInstantiate(this);
         }
 
         throw new NotImplementedException();
     }
 
+    private bool CanInstantiate(SimulatedType objectType) => Equals(objectType);
+    
     public virtual void AddMethod(Method method)
     {
         CheckForDuplicateMethod(method);
