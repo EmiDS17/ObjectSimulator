@@ -62,6 +62,11 @@ public class Class : SimulatedType
 
     protected internal override bool CanInstantiate(Class objectType)
     {
+        if(objectType.IsAbstract)
+        {
+            throw new BusinessException("An abstract class cannot be instantiated.");
+        }
+
         return objectType.Equals(this) || objectType.BaseClass?.CanBeInstantiatedBy(this) == true;
     }
 
