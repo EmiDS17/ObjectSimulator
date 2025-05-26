@@ -1,12 +1,10 @@
-using ObjectSimulator.Domain.Exceptions;
-
 namespace ObjectSimulator.Domain.Entities;
 
 public class Interface(string name) : SimulatedType(name)
 {
     public override bool CanBeInstantiatedBy(SimulatedType referenceType)
     {
-        throw new BusinessException("Interfaces cannot be instantiated.");
+        return referenceType.CanInstantiate(this);
     }
 
     protected override bool CanInstantiate(SimulatedType objectType) => false;
