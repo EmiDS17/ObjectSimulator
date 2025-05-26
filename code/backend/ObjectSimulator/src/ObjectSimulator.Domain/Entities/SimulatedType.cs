@@ -32,7 +32,7 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
             return classType.CanInstantiate(this);
         }
 
-        throw new NotImplementedException();
+        return false;
     }
 
     protected virtual bool CanInstantiate(SimulatedType objectType) => Equals(objectType);
