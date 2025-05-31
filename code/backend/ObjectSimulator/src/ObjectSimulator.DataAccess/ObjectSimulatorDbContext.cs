@@ -153,13 +153,15 @@ public sealed class ObjectSimulatorDbContext : DbContext
 
     private static void ObjectClassSeedData(ModelBuilder modelBuilder)
     {
+        var objectClass = new Class("Object", false, false, null) { Id = 4 };
+
         var toStringMethod = new CompositeMethod
         {
             Id = 1,
             Name = "ToString",
             ReturnTypeId = 2,
             AccessTypeId = 1,
-            DeclaringTypeId = 1
+            DeclaringTypeId = 4
         };
 
         var equalsMethod = new CompositeMethod
@@ -168,25 +170,16 @@ public sealed class ObjectSimulatorDbContext : DbContext
             Name = "Equals",
             ReturnTypeId = 3,
             AccessTypeId = 1,
-            DeclaringTypeId = 1
+            DeclaringTypeId = 4
         };
 
-        var objectClass = new Class("Object", false, false, null) { Id = 1, Methods = [toStringMethod, equalsMethod] };
-
-        var equalsMethodParameter = new Parameter { Id = 1, Name = "obj", SimulatedTypeId = 1, SimulatedType = objectClass };
-
-        equalsMethod.Parameters.Add(equalsMethodParameter);
-
-        toStringMethod.DeclaringType = objectClass;
-        equalsMethod.DeclaringType = objectClass;
+        modelBuilder.Entity<Class>().HasData(
+            objectClass
+        );
 
         modelBuilder.Entity<Method>().HasData(
             toStringMethod,
             equalsMethod
-        );
-
-        modelBuilder.Entity<Class>().HasData(
-            objectClass
         );
     }
 }
