@@ -55,6 +55,23 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Accesses", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "public"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "private"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "protected"
+                        });
                 });
 
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.InnerMethodLink", b =>
@@ -241,6 +258,23 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                     b.HasDiscriminator().HasValue("SimulatedType");
 
                     b.UseTphMappingStrategy();
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "int"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Name = "string"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Name = "bool"
+                        });
                 });
 
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.CompositeMethod", b =>
@@ -248,6 +282,28 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                     b.HasBaseType("ObjectSimulator.Domain.Entities.Method");
 
                     b.HasDiscriminator().HasValue("CompositeMethod");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            AccessTypeId = 1,
+                            DeclaringTypeId = 4,
+                            IsAbstract = false,
+                            IsSealed = false,
+                            Name = "ToString",
+                            ReturnTypeId = 2
+                        },
+                        new
+                        {
+                            Id = 2,
+                            AccessTypeId = 1,
+                            DeclaringTypeId = 4,
+                            IsAbstract = false,
+                            IsSealed = false,
+                            Name = "Equals",
+                            ReturnTypeId = 3
+                        });
                 });
 
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.Class", b =>
@@ -266,6 +322,15 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                     b.HasIndex("BaseClassId");
 
                     b.HasDiscriminator().HasValue("Class");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 4,
+                            Name = "Object",
+                            IsAbstract = false,
+                            IsSealed = false
+                        });
                 });
 
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.Interface", b =>

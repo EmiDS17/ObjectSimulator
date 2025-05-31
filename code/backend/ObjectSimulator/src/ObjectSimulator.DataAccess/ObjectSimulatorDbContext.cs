@@ -177,7 +177,7 @@ public sealed class ObjectSimulatorDbContext : DbContext
             objectClass
         );
 
-        modelBuilder.Entity<Method>().HasData(
+        modelBuilder.Entity<CompositeMethod>().HasData(
             toStringMethod,
             equalsMethod
         );
