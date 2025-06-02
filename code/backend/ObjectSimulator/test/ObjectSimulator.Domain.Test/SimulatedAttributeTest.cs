@@ -1,5 +1,6 @@
 using FluentAssertions;
 using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.Domain.Test;
 
@@ -60,5 +61,21 @@ public class SimulatedAttributeTest
 
         // Assert
         result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void Attribute_WhenInstanceTypeCannotBeInstantiatedFromReferenceType_ShouldThrowBusinessException()
+    {
+        // Arrange
+        var accessType = new Access("public");
+        var referenceType = new SimulatedType("string");
+        var instanceType = new Class("TestInstanceType");
+
+        // Act
+        var act = () => new SimulatedAttribute("TestAttribute", accessType, referenceType, instanceType);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage($"The instance type '{instanceType.Name}' cannot be instantiated by the reference type '{referenceType.Name}'.");
     }
 }
