@@ -16,20 +16,17 @@ public class SimulatedAttribute() : IEquatable<SimulatedAttribute>, IIdentifiabl
 
     public virtual SimulatedType ReferenceType { get; set; } = null!;
     public int ReferenceTypeId { get; set; }
-    
+
     public virtual SimulatedType InstanceType { get; set; } = null!;
     public int InstanceTypeId { get; set; }
 
     public virtual Access AccessType { get; set; } = null!;
     public int AccessTypeId { get; set; }
 
-    public SimulatedAttribute(string name, Access accessType, SimulatedType referenceType, SimulatedType instanceType ) : this()
+    public SimulatedAttribute(string name, Access accessType, SimulatedType referenceType,
+        SimulatedType instanceType) : this()
     {
-        if(!instanceType.CanBeInstantiatedBy(referenceType))
-        {
-            throw new BusinessException(
-                $"The instance type '{instanceType.Name}' cannot be instantiated by the reference type '{referenceType.Name}'.");
-        }
+        ValidateInstanceCompatibility(referenceType, instanceType);
 
         Name = name;
         AccessType = accessType;
@@ -54,5 +51,14 @@ public class SimulatedAttribute() : IEquatable<SimulatedAttribute>, IIdentifiabl
         return new AttributeDto(attribute.Id, (AccessDto)attribute.Id, attribute.Name,
             SimulatedType.ToDto(attribute.ReferenceType), SimulatedType.ToDto(attribute.InstanceType)
         );
+    }
+
+    private static void ValidateInstanceCompatibility(SimulatedType referenceType, SimulatedType instanceType)
+    {
+        if(!instanceType.CanBeInstantiatedBy(referenceType))
+        {
+            throw new BusinessException(
+                $"The instance type '{instanceType.Name}' cannot be instantiated by the reference type '{referenceType.Name}'.");
+        }
     }
 }
