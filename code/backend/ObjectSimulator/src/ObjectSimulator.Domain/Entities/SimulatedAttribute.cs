@@ -13,17 +13,21 @@ public class SimulatedAttribute() : IEquatable<SimulatedAttribute>, IIdentifiabl
 
     public string Name { get; set; } = null!;
 
-    public virtual SimulatedType SimulatedType { get; set; } = null!;
-    public int SimulatedTypeId { get; set; }
+    public virtual SimulatedType ReferenceType { get; set; } = null!;
+    public int ReferenceTypeId { get; set; }
+    
+    public virtual SimulatedType InstanceType { get; set; } = null!;
+    public int InstanceTypeId { get; set; }
 
     public virtual Access AccessType { get; set; } = null!;
     public int AccessTypeId { get; set; }
 
-    public SimulatedAttribute(string name, SimulatedType simulatedType, Access accessType) : this()
+    public SimulatedAttribute(string name, Access accessType, SimulatedType referenceType, SimulatedType instanceType ) : this()
     {
         Name = name;
-        SimulatedType = simulatedType;
         AccessType = accessType;
+        ReferenceType = referenceType;
+        InstanceType = instanceType;
     }
 
     public bool Equals(SimulatedAttribute? other)
@@ -41,7 +45,7 @@ public class SimulatedAttribute() : IEquatable<SimulatedAttribute>, IIdentifiabl
         }
 
         return new AttributeDto(attribute.Id, (AccessDto)attribute.Id, attribute.Name,
-            SimulatedType.ToDto(attribute.SimulatedType)
+            SimulatedType.ToDto(attribute.ReferenceType), SimulatedType.ToDto(attribute.InstanceType)
         );
     }
 }
