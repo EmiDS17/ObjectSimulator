@@ -13,7 +13,7 @@ public class SimulatedAttributeTest
     {
         var simulatedType = new SimulatedType("int");
         var accessType = new Access("public");
-        _simulatedAttribute = new SimulatedAttribute("TestAttribute", simulatedType, accessType);
+        _simulatedAttribute = new SimulatedAttribute("TestAttribute", accessType, simulatedType, simulatedType);
     }
 
     [TestMethod]
@@ -33,8 +33,10 @@ public class SimulatedAttributeTest
     public void Equals_ShouldReturnFalse_When_OtherHasDifferentName()
     {
         // Arrange
+        var simulatedType = new SimulatedType("int");
+        var accessType = new Access("private");
         var otherSimulatedAttribute =
-            new SimulatedAttribute("OtherAttribute", new SimulatedType("int"), new Access("private"));
+            new SimulatedAttribute("OtherAttribute", accessType, simulatedType, simulatedType);
 
         // Act
         var result = _simulatedAttribute.Equals(otherSimulatedAttribute);
@@ -48,8 +50,10 @@ public class SimulatedAttributeTest
     {
         // Arrange
         var name = _simulatedAttribute.Name;
+        var simulatedType = new SimulatedType("int");
+        var accessType = new Access("private");
         var otherSimulatedAttribute =
-            new SimulatedAttribute(name, new SimulatedType("int"), new Access("private"));
+            new SimulatedAttribute(name, accessType, simulatedType, simulatedType);
 
         // Act
         var result = _simulatedAttribute.Equals(otherSimulatedAttribute);

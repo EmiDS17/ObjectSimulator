@@ -28,7 +28,7 @@ public class ClassTest
         // Arrange
         var simulatedType = new SimulatedType("int");
         var accessType = new Access("public");
-        var simulatedAttribute = new SimulatedAttribute("TestAttribute", simulatedType, accessType);
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", accessType, simulatedType, simulatedType);
 
         // Act
         _class.AddAttribute(simulatedAttribute);
@@ -36,7 +36,7 @@ public class ClassTest
         // Assert
         _class.Attributes.Should().HaveCount(1);
         _class.Attributes[0].Name.Should().Be(simulatedAttribute.Name);
-        _class.Attributes[0].SimulatedType.Should().Be(simulatedAttribute.SimulatedType);
+        _class.Attributes[0].ReferenceType.Should().Be(simulatedAttribute.ReferenceType);
         _class.Attributes[0].AccessType.Should().Be(simulatedAttribute.AccessType);
     }
 
@@ -310,7 +310,7 @@ public class ClassTest
         // Arrange
         var simulatedType = new SimulatedType("int");
         var accessType = new Access("public");
-        var simulatedAttribute = new SimulatedAttribute("TestAttribute", simulatedType, accessType);
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", accessType, simulatedType, simulatedType);
         _class.AddAttribute(simulatedAttribute);
 
         // Act
@@ -327,7 +327,7 @@ public class ClassTest
         // Arrange
         var simulatedType = new SimulatedType("int");
         var accessType = new Access("public");
-        var simulatedAttribute = new SimulatedAttribute("TestAttribute", simulatedType, accessType);
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", accessType, simulatedType, simulatedType);
         _class.AddAttribute(simulatedAttribute);
 
         // Act
@@ -343,7 +343,7 @@ public class ClassTest
         // Arrange
         var simulatedType = new SimulatedType("int");
         var accessType = new Access("public");
-        var simulatedAttribute = new SimulatedAttribute("TestAttribute", simulatedType, accessType);
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", accessType, simulatedType, simulatedType);
 
         // Act
         Action act = () => _class.RemoveAttribute(simulatedAttribute);
