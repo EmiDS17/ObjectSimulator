@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using System.Diagnostics.CodeAnalysis;
 using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Exceptions;
 using ObjectSimulator.Domain.Interfaces;
 
 namespace ObjectSimulator.Domain.Entities;
@@ -24,6 +25,12 @@ public class SimulatedAttribute() : IEquatable<SimulatedAttribute>, IIdentifiabl
 
     public SimulatedAttribute(string name, Access accessType, SimulatedType referenceType, SimulatedType instanceType ) : this()
     {
+        if(!instanceType.CanBeInstantiatedBy(referenceType))
+        {
+            throw new BusinessException(
+                $"The instance type '{instanceType.Name}' cannot be instantiated by the reference type '{referenceType.Name}'.");
+        }
+
         Name = name;
         AccessType = accessType;
         ReferenceType = referenceType;
