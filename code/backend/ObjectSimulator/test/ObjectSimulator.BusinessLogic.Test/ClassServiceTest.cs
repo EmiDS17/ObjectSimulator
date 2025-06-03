@@ -324,7 +324,7 @@ public class ClassServiceTest
         result.Should().BeEquivalentTo(expectedDto);
         result.Methods[0].LocalVariables.Should().HaveCount(1);
         result.Methods[0].LocalVariables[0].Name.Should().Be("localVar");
-        result.Methods[0].LocalVariables[0].SimulatedType.Name.Should().Be("int");
+        result.Methods[0].LocalVariables[0].ReferenceType.Name.Should().Be("int");
         _classRepositoryMock.VerifyAll();
     }
 

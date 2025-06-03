@@ -236,7 +236,7 @@ public class MethodService(
 
     private void AddLocalVariableToMethod(Method method, AddLocalVariableArgs arg)
     {
-        var simulatedType = GetSimulatedType(arg.SimulatedTypeName);
+        var simulatedType = GetSimulatedType(arg.ReferenceTypeName);
         var localVariable = new LocalVariable(arg.LocalVariableName, simulatedType);
         method.LocalVariables.Add(localVariable);
     }
