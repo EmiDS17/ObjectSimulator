@@ -238,6 +238,11 @@ public class MethodService(
     {
         var referenceType = GetSimulatedType(arg.ReferenceTypeName);
         var instanceType = simulatedTypeRepository.GetByName(arg.InstanceTypeName);
+        if(instanceType == null)
+        {
+            throw new ResourceNotFoundException($"Type '{arg.InstanceTypeName}' not found.");
+        }
+
         var localVariable = new LocalVariable(arg.LocalVariableName, referenceType, instanceType);
         method.AddLocalVariable(localVariable);
     }
