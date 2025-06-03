@@ -89,6 +89,10 @@ public class AttributeService(
         }
 
         var newInstanceType = simulatedTypeRepository.GetByName(attribute.InstanceType);
+        if(newInstanceType == null)
+        {
+            throw new ResourceNotFoundException("Instance type not found.");
+        }
 
         var newAccessType = accessTypeRepository.GetAccessById(attribute.AccessType);
 
