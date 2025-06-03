@@ -1,5 +1,6 @@
 using System.ComponentModel.DataAnnotations.Schema;
 using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Exceptions;
 using ObjectSimulator.Domain.Interfaces;
 
 namespace ObjectSimulator.Domain.Entities;
@@ -19,6 +20,12 @@ public class LocalVariable() : IEquatable<LocalVariable>, IIdentifiable
 
     public LocalVariable(string name, SimulatedType referenceType, SimulatedType instanceType) : this()
     {
+        if(!instanceType.CanBeInstantiatedBy(referenceType))
+        {
+            throw new BusinessException(
+                $"The instance type '{instanceType.Name}' cannot be instantiated by the reference type '{referenceType.Name}'.");
+        }
+        
         Name = name;
         ReferenceType = referenceType;
         ReferenceTypeId = referenceType.Id;
