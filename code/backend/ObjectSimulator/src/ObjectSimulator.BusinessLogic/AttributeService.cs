@@ -32,14 +32,19 @@ public class AttributeService(
             throw new ArgumentException("Attribute name cannot be null or empty.");
         }
 
-        var simulatedType = simulatedTypeRepository.GetByName(attribute.ReferenceType);
+        var referenceType = simulatedTypeRepository.GetByName(attribute.ReferenceType);
 
-        if(simulatedType == null)
+        if(referenceType == null)
         {
             throw new ResourceNotFoundException("Attribute type not found.");
         }
+        var instanceType = simulatedTypeRepository.GetByName(attribute.InstanceType);
+        if(instanceType == null)
+        {
+            throw new ResourceNotFoundException("Instance type not found.");
+        }
 
-        var simulatedAttribute = new SimulatedAttribute(attribute.Name!, accessType, simulatedType, simulatedType);
+        var simulatedAttribute = new SimulatedAttribute(attribute.Name!, accessType, referenceType, instanceType);
 
         attributeRepository.Add(simulatedAttribute);
 
