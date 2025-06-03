@@ -469,6 +469,33 @@ public class MethodServiceTest
         _methodRepositoryMock.VerifyAll();
         _simulatedTypeRepositoryMock.VerifyAll();
     }
+    
+    [TestMethod]
+    public void AddLocalVariable_WhenInstanceTypeNotFound_ThrowsException()
+    {
+        // Arrange
+        var methodId = _testMethod.Id;
+        var localVariableName = "localVar1";
+        var simulatedTypeName = "SimulatedType1";
+        var instanceTypeName = "InstanceType";
+        var addLocalVariableArgs = new AddLocalVariableArgs(localVariableName, simulatedTypeName, instanceTypeName);
+
+        _methodRepositoryMock.Setup(m => m.GetById(methodId))
+            .Returns(_testMethod).Verifiable();
+        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
+            .Returns(new SimulatedType(simulatedTypeName)).Verifiable();
+        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(instanceTypeName))
+            .Returns((SimulatedType?)null).Verifiable();
+
+        // Act
+        var act = () => _methodService.AddLocalVariable(methodId, addLocalVariableArgs);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Type '{instanceTypeName}' not found.");
+        _methodRepositoryMock.VerifyAll();
+        _simulatedTypeRepositoryMock.VerifyAll();
+    }
 
     #endregion
 
