@@ -79,7 +79,8 @@ public class CompositeMethodTest
     public void AddLocalVariable_ShouldAddLocalVariable()
     {
         // Arrange
-        var localVariable = new LocalVariable("var1", new SimulatedType("int"));
+        var simulatedType = new SimulatedType("int");
+        var localVariable = new LocalVariable("var1", simulatedType, simulatedType);
 
         // Act
         _compositeMethod.AddLocalVariable(localVariable);
@@ -110,7 +111,8 @@ public class CompositeMethodTest
     public void AddLocalVariable_WhenVariableAlreadyExists_ShouldThrowException()
     {
         // Arrange
-        var localVariable = new LocalVariable("var1", new SimulatedType("int"));
+        var simulatedType = new SimulatedType("int");
+        var localVariable = new LocalVariable("var1", simulatedType, simulatedType);
         _compositeMethod.LocalVariables.Add(localVariable);
 
         // Act

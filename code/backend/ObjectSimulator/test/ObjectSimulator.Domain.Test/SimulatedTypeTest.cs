@@ -22,7 +22,7 @@ public class SimulatedTypeTest
         var simulatedType = new SimulatedType("int");
         var accessType = new Access("public");
         var parameter = new Parameter("param1", simulatedType);
-        var variable = new LocalVariable("var1", simulatedType);
+        var variable = new LocalVariable("var1", simulatedType, simulatedType);
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,

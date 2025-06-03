@@ -223,7 +223,7 @@ public class MethodService(
     {
         var type = GetSimulatedType(arg.SimulatedTypeName);
         var parameter = new Parameter(arg.ParameterName, type);
-        method.Parameters.Add(parameter);
+        method.AddParameter(parameter);
     }
 
     private void AddParametersToMethod(Method method, List<AddParameterArgs> args)
@@ -236,9 +236,10 @@ public class MethodService(
 
     private void AddLocalVariableToMethod(Method method, AddLocalVariableArgs arg)
     {
-        var simulatedType = GetSimulatedType(arg.ReferenceTypeName);
-        var localVariable = new LocalVariable(arg.LocalVariableName, simulatedType);
-        method.LocalVariables.Add(localVariable);
+        var referenceType = GetSimulatedType(arg.ReferenceTypeName);
+        var instanceType = GetSimulatedType(arg.InstanceTypeName);
+        var localVariable = new LocalVariable(arg.LocalVariableName, referenceType, instanceType);
+        method.AddLocalVariable(localVariable);
     }
 
     private void AddLocalVariablesToMethod(Method method, List<AddLocalVariableArgs> args)

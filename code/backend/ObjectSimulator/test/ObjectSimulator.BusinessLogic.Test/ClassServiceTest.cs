@@ -311,7 +311,7 @@ public class ClassServiceTest
     {
         // Arrange
         var classId = _testClass.Id;
-        _testMethod.AddLocalVariable(new LocalVariable("localVar", new SimulatedType("int")));
+        _testMethod.AddLocalVariable(new LocalVariable("localVar", new SimulatedType("int"), new SimulatedType("int")));
         ClassDto? expectedDto = Class.ToDto(_testClass);
 
         _classRepositoryMock.Setup(repo => repo.GetById(classId))

@@ -31,7 +31,7 @@ public class ClassRepository(DbContext context) : IClassRepository
             .Any(m => m.ReturnTypeId == id);
 
         var isAnyMethodBeingUsed = context.Set<InnerMethodLink>()
-            .Any(iml => iml.InnerMethodId == id);
+            .Any(iml => iml.InnerMethod.DeclaringTypeId == id);
 
         return isBaseClass || isAttributeType || isParameterType || isLocalVariableType || isMethodReturnType ||
                isAnyMethodBeingUsed;

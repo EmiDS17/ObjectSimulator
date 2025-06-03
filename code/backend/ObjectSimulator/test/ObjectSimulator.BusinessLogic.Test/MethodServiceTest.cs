@@ -232,8 +232,8 @@ public class MethodServiceTest
         var simulatedTypeName = "SimulatedType1";
         var localVariableSimulatedType = new SimulatedType(simulatedTypeName);
 
-        _testAddMethodArgs.LocalVariables.Add(new AddLocalVariableArgs(localVariableName, simulatedTypeName));
-        _testAddMethodArgs.LocalVariables.Add(new AddLocalVariableArgs(localVariableName2, simulatedTypeName));
+        _testAddMethodArgs.LocalVariables.Add(new AddLocalVariableArgs(localVariableName, simulatedTypeName, simulatedTypeName));
+        _testAddMethodArgs.LocalVariables.Add(new AddLocalVariableArgs(localVariableName2, simulatedTypeName, simulatedTypeName));
 
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns(_testClass).Verifiable();
@@ -403,7 +403,7 @@ public class MethodServiceTest
         var localVariableName = "localVar1";
         var simulatedTypeName = "SimulatedType1";
         var simulatedType = new SimulatedType(simulatedTypeName);
-        var addLocalVariableArgs = new AddLocalVariableArgs(localVariableName, simulatedTypeName);
+        var addLocalVariableArgs = new AddLocalVariableArgs(localVariableName, simulatedTypeName, simulatedTypeName);
 
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
             .Returns(_testMethod).Verifiable();
@@ -432,7 +432,7 @@ public class MethodServiceTest
         var methodId = _testMethod.Id;
         var localVariableName = "localVar1";
         var simulatedTypeName = "SimulatedType1";
-        var addLocalVariableArgs = new AddLocalVariableArgs(localVariableName, simulatedTypeName);
+        var addLocalVariableArgs = new AddLocalVariableArgs(localVariableName, simulatedTypeName, simulatedTypeName);
 
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
             .Returns((Method?)null).Verifiable();
@@ -453,7 +453,7 @@ public class MethodServiceTest
         var methodId = _testMethod.Id;
         var localVariableName = "localVar1";
         var simulatedTypeName = "SimulatedType1";
-        var addLocalVariableArgs = new AddLocalVariableArgs(localVariableName, simulatedTypeName);
+        var addLocalVariableArgs = new AddLocalVariableArgs(localVariableName, simulatedTypeName, simulatedTypeName);
 
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
             .Returns(_testMethod).Verifiable();
@@ -1030,7 +1030,8 @@ public class MethodServiceTest
 
         var localVariable = new LocalVariable(
             name: "localVariable1",
-            referenceType: localVariableClass
+            referenceType: localVariableClass,
+            instanceType: localVariableClass
         );
 
         localVariableClass.AddMethod(innerMethod);

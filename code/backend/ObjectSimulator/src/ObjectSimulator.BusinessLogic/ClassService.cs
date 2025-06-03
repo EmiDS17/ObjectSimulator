@@ -21,7 +21,7 @@ public class ClassService(
             classDto.Methods.ConvertAll(x => new ClassMethodDto(x.Name, x.ReturnType.Name, (int)x.AccessType,
                 x.IsAbstract, x.IsSealed,
                 x.Parameters.ConvertAll(x => new MethodParameterDto(x.Name, x.SimulatedType.Name)),
-                x.LocalVariables.ConvertAll(x => new MethodLocalVariableDto(x.Name, x.ReferenceType.Name)),
+                x.LocalVariables.ConvertAll(x => new MethodLocalVariableDto(x.Name, x.ReferenceType.Name, x.InstanceType.Name)),
                 x.InnerMethods.ConvertAll(x =>
                     new Domain.Dtos.ClassServiceDTOs.InnerMethodLinkDto(x.Source, x.Id == null ? 0 : x.Id.Value))
             )))
@@ -64,6 +64,9 @@ public class ClassService(
                 ReferenceType = simulatedTypeRepository.GetByName(localvariableDto.ReferenceType) ??
                                 throw new ResourceNotFoundException(
                                     $"Could not find {localvariableDto.ReferenceType} SimulatedType."),
+                InstanceType = simulatedTypeRepository.GetByName(localvariableDto.InstanceType) ??
+                               throw new ResourceNotFoundException(
+                                   $"Could not find {localvariableDto.InstanceType} SimulatedType.")
             }).ToList();
             var innerMethodLinks = method.InnerMethods!.Select(innerMethodLinkDto => new InnerMethodLink
             {

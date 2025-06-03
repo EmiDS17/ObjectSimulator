@@ -104,7 +104,8 @@ public class MethodRepositoryTest
 
         var localVariable = new LocalVariable(
             name: "localVar",
-            referenceType: variableType
+            referenceType: variableType,
+            instanceType: variableType
         );
 
         otherContext.Parameters.Add(parameter);
