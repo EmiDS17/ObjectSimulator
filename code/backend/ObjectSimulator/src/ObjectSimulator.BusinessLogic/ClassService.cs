@@ -17,7 +17,7 @@ public class ClassService(
     public ClassDto CreateClass(ClassDto classDto) => ConverClassClassDto(
         CreateClass(ConverToClassDtoToClassDataDto(classDto),
             classDto.Attributes.ConvertAll(x =>
-                new ClassAttributeDto(x.Name, x.SimulatedType.Name, (int)x.AccessType, x.Id == null ? 0 : x.Id.Value)),
+                new ClassAttributeDto(x.Name, x.ReferenceType.Name, (int)x.AccessType, x.Id == null ? 0 : x.Id.Value)),
             classDto.Methods.ConvertAll(x => new ClassMethodDto(x.Name, x.ReturnType.Name, (int)x.AccessType,
                 x.IsAbstract, x.IsSealed,
                 x.Parameters.ConvertAll(x => new MethodParameterDto(x.Name, x.SimulatedType.Name)),
@@ -97,7 +97,7 @@ public class ClassService(
                     foreach(var attribute in classBuilder.GetClass().Attributes)
                     {
                         if(attribute.Name == inner.Source &&
-                           attribute.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod))
+                           attribute.ReferenceType.GetPublicMethods().Contains(inner.InnerMethod))
                         {
                             isValid = true;
                         }

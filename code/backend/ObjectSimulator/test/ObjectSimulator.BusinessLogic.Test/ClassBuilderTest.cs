@@ -86,7 +86,7 @@ public class ClassBuilderTest
         var simulatedClass = _classBuilder.GetClass();
         simulatedClass.Attributes.Should().HaveCount(1);
         simulatedClass.Attributes[0].Name.Should().Be(name);
-        simulatedClass.Attributes[0].SimulatedType.Should().Be(simulatedType);
+        simulatedClass.Attributes[0].ReferenceType.Should().Be(simulatedType);
         simulatedClass.Attributes[0].AccessType.Should().Be(accessType);
     }
 

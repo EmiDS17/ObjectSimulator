@@ -39,7 +39,7 @@ public class AttributeService(
             throw new ResourceNotFoundException("Attribute type not found.");
         }
 
-        var simulatedAttribute = new SimulatedAttribute(attribute.Name!, simulatedType, accessType);
+        var simulatedAttribute = new SimulatedAttribute(attribute.Name!, accessType, simulatedType, simulatedType);
 
         attributeRepository.Add(simulatedAttribute);
 
@@ -102,7 +102,7 @@ public class AttributeService(
 
 
         oldAttribute.Name = attribute.Name;
-        oldAttribute.SimulatedType = newSimulatedType;
+        oldAttribute.ReferenceType = newSimulatedType;
         oldAttribute.AccessType = newAccessType;
 
         attributeRepository.Update(oldAttribute);

@@ -61,8 +61,9 @@ public class ClassBuilder : IClassBuilder
 
         var simulatedAttribute = new SimulatedAttribute(
             name: name,
-            simulatedType: simulatedType,
-            accessType: accessType
+            accessType: accessType,
+            referenceType: simulatedType,
+            instanceType: simulatedType
         );
 
         _class.AddAttribute(simulatedAttribute);

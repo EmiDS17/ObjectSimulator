@@ -10,8 +10,8 @@ public static class ClassTestData
     {
         Id = 1,
         Attributes = [
-                new() { Id = 1, Name = "Attribute1", SimulatedType = new SimulatedType("int") { Id = 1 } },
-            new() { Id = 2, Name = "Attribute2", SimulatedType = new SimulatedType("string") { Id = 2 } }
+                new() { Id = 1, Name = "Attribute1", ReferenceType = new SimulatedType("int") { Id = 1 } },
+            new() { Id = 2, Name = "Attribute2", ReferenceType = new SimulatedType("string") { Id = 2 } }
             ],
         Methods = [
                 new CompositeMethod() { Id = 1, Name = "Method1", ReturnType = new SimulatedType("void") { Id = 3 } },
@@ -26,8 +26,8 @@ public static class ClassTestData
             false,
             null,
             [
-                new(1, AccessDto.Public, "Attribute1", new SimulatedTypeDto(1, "int")),
-                new(2, AccessDto.Public, "Attribute2", new SimulatedTypeDto(2, "string"))
+                new(1, AccessDto.Public, "Attribute1", new SimulatedTypeDto(1, "int"), new SimulatedTypeDto(1, "int")),
+                new(2, AccessDto.Public, "Attribute2", new SimulatedTypeDto(2, "string"), new SimulatedTypeDto(2, "string"))
             ],
             [
                 new MethodDto(1, "Method1", false, false, new(3, "void"), AccessDto.Public,
