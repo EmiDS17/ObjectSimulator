@@ -50,6 +50,11 @@ public class ClassBuilder : IClassBuilder
             throw new ResourceNotFoundException("Simulated type cannot be null.");
         }
 
+        if(instanceType == null)
+        {
+            throw new ResourceNotFoundException("Instance type cannot be null.");
+        }
+
         if(accessType == null)
         {
             throw new ResourceNotFoundException("Access type cannot be null.");
@@ -117,10 +122,12 @@ public class ClassBuilder : IClassBuilder
         {
             method.AddParameter(parameter);
         }
+
         foreach(var localVariable in localVariables)
         {
             method.AddLocalVariable(localVariable);
         }
+
         foreach(var innerMethod in innerMethods)
         {
             method.AddInnerMethod(innerMethod.Source, innerMethod.InnerMethod);
