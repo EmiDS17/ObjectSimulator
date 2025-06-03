@@ -5,6 +5,6 @@ public static class AttributeTestData
 {
     public static ClassAttributeDto GetClassAttributeDto()
     {
-        return new("TestAttribute1", "int", 1, 1);
+        return new("TestAttribute1", "int", "int",1, 1);
     }
 }

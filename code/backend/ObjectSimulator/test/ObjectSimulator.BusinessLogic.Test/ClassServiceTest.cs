@@ -65,7 +65,7 @@ public class ClassServiceTest
     {
         // Arrange
         var classData = new ClassDataDto("Clase");
-        var attributes = new List<ClassAttributeDto> { new ClassAttributeDto("atributo", "string", 0), };
+        var attributes = new List<ClassAttributeDto> { new ClassAttributeDto("atributo", "string", "string",0) };
         var methods = new List<ClassMethodDto> { new ClassMethodDto("metodo", "string", 0, false, false, [], [], []) };
 
         // Act
@@ -114,7 +114,7 @@ public class ClassServiceTest
     {
         // Arrange
         var classData = new ClassDataDto("Clase");
-        var attributes = new List<ClassAttributeDto> { new ClassAttributeDto("atributo", "string", 0), };
+        var attributes = new List<ClassAttributeDto> { new ClassAttributeDto("atributo", "string", "string", 0) };
         var innerMethods = new List<InnerMethodLinkDto> { new InnerMethodLinkDto("param", 0) };
         var testClass = new Class("TestClass", false, false, null);
         var methods = new List<ClassMethodDto>

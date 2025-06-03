@@ -32,7 +32,7 @@ public class AttributeService(
             throw new ArgumentException("Attribute name cannot be null or empty.");
         }
 
-        var simulatedType = simulatedTypeRepository.GetByName(attribute.SimulatedType);
+        var simulatedType = simulatedTypeRepository.GetByName(attribute.ReferenceType);
 
         if(simulatedType == null)
         {
@@ -81,7 +81,7 @@ public class AttributeService(
         }
 
 
-        var newSimulatedType = simulatedTypeRepository.GetByName(attribute.SimulatedType);
+        var newSimulatedType = simulatedTypeRepository.GetByName(attribute.ReferenceType);
 
         if(newSimulatedType == null)
         {
