@@ -128,6 +128,27 @@ public class AttributeServiceTest
         // Assert
         act.Should().Throw<ResourceNotFoundException>().WithMessage("Attribute type not found.");
     }
+    
+    [TestMethod]
+    public void CreateAttribute_ShouldThrowException_WhenInstanceTypeNotFound()
+    {
+        // Arrange
+        var className = "Clase";
+        var attribute = new ClassAttributeDto("atributo", "string", "int", 0);
+        var clase = new Class(className, false, false, null);
+
+        _classRepositoryMock.Setup(x => x.GetById(clase.Id)).Returns(clase);
+        _classRepositoryMock.Setup(x => x.Update(clase));
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null));
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("int")).Returns((Class?)null);
+        _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns(new Access("Public"));
+
+        // Act
+        Action act = () => _attributeService.CreateAttribute(clase.Id, attribute);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>().WithMessage("Instance type not found.");
+    }
 
     #endregion
 
