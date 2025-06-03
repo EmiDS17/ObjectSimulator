@@ -259,10 +259,10 @@ public class MethodServiceTest
         addedMethod.LocalVariables.Should().HaveCount(2);
         var addedLocalVariable = addedMethod.LocalVariables[0];
         addedLocalVariable.Name.Should().Be(localVariableName);
-        addedLocalVariable.SimulatedType.Should().Be(localVariableSimulatedType);
+        addedLocalVariable.ReferenceType.Should().Be(localVariableSimulatedType);
         var addedLocalVariable2 = addedMethod.LocalVariables[1];
         addedLocalVariable2.Name.Should().Be(localVariableName2);
-        addedLocalVariable2.SimulatedType.Should().Be(localVariableSimulatedType);
+        addedLocalVariable2.ReferenceType.Should().Be(localVariableSimulatedType);
         _classRepositoryMock.VerifyAll();
         _simulatedTypeRepositoryMock.VerifyAll();
         _accessRepositoryMock.VerifyAll();
@@ -420,7 +420,7 @@ public class MethodServiceTest
         _testMethod.LocalVariables.Should().HaveCount(1);
         var addedLocalVariable = _testMethod.LocalVariables[0];
         addedLocalVariable.Name.Should().Be(localVariableName);
-        addedLocalVariable.SimulatedType.Should().Be(simulatedType);
+        addedLocalVariable.ReferenceType.Should().Be(simulatedType);
         _methodRepositoryMock.VerifyAll();
         _simulatedTypeRepositoryMock.VerifyAll();
     }
@@ -1030,7 +1030,7 @@ public class MethodServiceTest
 
         var localVariable = new LocalVariable(
             name: "localVariable1",
-            simulatedType: localVariableClass
+            referenceType: localVariableClass
         );
 
         localVariableClass.AddMethod(innerMethod);

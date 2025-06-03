@@ -50,7 +50,7 @@ public class SimulatedTypeTest
         addedMethod.Parameters[0].SimulatedType.Should().Be(parameter.SimulatedType);
         addedMethod.LocalVariables.Should().HaveCount(1);
         addedMethod.LocalVariables[0].Name.Should().Be(variable.Name);
-        addedMethod.LocalVariables[0].SimulatedType.Should().Be(variable.SimulatedType);
+        addedMethod.LocalVariables[0].ReferenceType.Should().Be(variable.ReferenceType);
         addedMethod.InnerMethods.Should().BeEmpty();
     }
 

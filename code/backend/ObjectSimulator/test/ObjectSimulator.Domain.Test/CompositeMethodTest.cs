@@ -88,7 +88,7 @@ public class CompositeMethodTest
         _compositeMethod.LocalVariables.Should().HaveCount(1);
         var addedLocalVariable = _compositeMethod.LocalVariables[0];
         addedLocalVariable.Should().Be(localVariable);
-        addedLocalVariable.SimulatedType.Should().Be(localVariable.SimulatedType);
+        addedLocalVariable.ReferenceType.Should().Be(localVariable.ReferenceType);
     }
 
     [TestMethod]

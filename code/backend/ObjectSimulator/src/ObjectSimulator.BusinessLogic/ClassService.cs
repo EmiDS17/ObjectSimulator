@@ -61,7 +61,7 @@ public class ClassService(
             var localVariables = method.LocalVariables.Select(localvariableDto => new LocalVariable
             {
                 Name = localvariableDto.Name,
-                SimulatedType = simulatedTypeRepository.GetByName(localvariableDto.SimulatedType) ??
+                ReferenceType = simulatedTypeRepository.GetByName(localvariableDto.SimulatedType) ??
                                 throw new ResourceNotFoundException(
                                     $"Could not find {localvariableDto.SimulatedType} SimulatedType."),
             }).ToList();
@@ -78,7 +78,7 @@ public class ClassService(
 
                 foreach(var local in localVariables)
                 {
-                    if(local.Name == inner.Source && local.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod))
+                    if(local.Name == inner.Source && local.ReferenceType.GetPublicMethods().Contains(inner.InnerMethod))
                     {
                         isValid = true;
                     }

@@ -180,7 +180,7 @@ public class MethodService(
 
     private static bool IsFromLocalVariable(Method fromMethod, Method targetMethod)
     {
-        return fromMethod.LocalVariables.Any(lv => lv.SimulatedType.GetPublicMethods().Contains(targetMethod));
+        return fromMethod.LocalVariables.Any(lv => lv.ReferenceType.GetPublicMethods().Contains(targetMethod));
     }
 
     #endregion
