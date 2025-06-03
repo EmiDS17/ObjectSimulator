@@ -13,12 +13,17 @@ public class LocalVariable() : IEquatable<LocalVariable>, IIdentifiable
 
     public virtual SimulatedType ReferenceType { get; set; } = null!;
     public int ReferenceTypeId { get; set; }
+    
+    public virtual SimulatedType InstanceType { get; set; } = null!;
+    public int InstanceTypeId { get; set; }
 
-    public LocalVariable(string name, SimulatedType referenceType) : this()
+    public LocalVariable(string name, SimulatedType referenceType, SimulatedType instanceType) : this()
     {
         Name = name;
         ReferenceType = referenceType;
         ReferenceTypeId = referenceType.Id;
+        InstanceType = instanceType;
+        InstanceTypeId = instanceType.Id;
     }
 
     public bool Equals(LocalVariable? other)
