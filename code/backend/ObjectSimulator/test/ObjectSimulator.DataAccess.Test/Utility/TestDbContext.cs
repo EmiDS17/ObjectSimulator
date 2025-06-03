@@ -88,6 +88,11 @@ internal sealed class TestDbContext(DbContextOptions options)
             .HasForeignKey(st => st.ReferenceTypeId);
 
         modelBuilder.Entity<SimulatedAttribute>()
+            .HasOne<SimulatedType>(st => st.InstanceType)
+            .WithMany()
+            .HasForeignKey(st => st.InstanceTypeId);
+
+        modelBuilder.Entity<SimulatedAttribute>()
             .HasOne<Access>(st => st.AccessType)
             .WithMany()
             .HasForeignKey(st => st.AccessTypeId);
