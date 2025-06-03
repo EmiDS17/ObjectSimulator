@@ -107,6 +107,12 @@ internal sealed class TestDbContext(DbContextOptions options)
             .WithMany()
             .HasForeignKey(lv => lv.ReferenceTypeId);
 
+        modelBuilder.Entity<LocalVariable>()
+            .HasOne<SimulatedType>(lv => lv.InstanceType)
+            .WithMany()
+            .HasForeignKey(lv => lv.InstanceTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         modelBuilder.Entity<Class>()
             .HasMany(c => c.Interfaces)
             .WithMany();
