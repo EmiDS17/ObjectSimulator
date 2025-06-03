@@ -20,12 +20,8 @@ public class LocalVariable() : IEquatable<LocalVariable>, IIdentifiable
 
     public LocalVariable(string name, SimulatedType referenceType, SimulatedType instanceType) : this()
     {
-        if(!instanceType.CanBeInstantiatedBy(referenceType))
-        {
-            throw new BusinessException(
-                $"The instance type '{instanceType.Name}' cannot be instantiated by the reference type '{referenceType.Name}'.");
-        }
-        
+        ValidateInstanceCompatibility(referenceType, instanceType);
+
         Name = name;
         ReferenceType = referenceType;
         ReferenceTypeId = referenceType.Id;
@@ -49,5 +45,14 @@ public class LocalVariable() : IEquatable<LocalVariable>, IIdentifiable
 
         return new LocalVariableDto(localVariable.Id, localVariable.Name,
             SimulatedType.ToDto(localVariable.ReferenceType), SimulatedType.ToDto(localVariable.InstanceType));
+    }
+
+    private static void ValidateInstanceCompatibility(SimulatedType referenceType, SimulatedType instanceType)
+    {
+        if(!instanceType.CanBeInstantiatedBy(referenceType))
+        {
+            throw new BusinessException(
+                $"The instance type '{instanceType.Name}' cannot be instantiated by the reference type '{referenceType.Name}'.");
+        }
     }
 }
