@@ -123,6 +123,22 @@ public class ClassBuilderTest
     }
 
     [TestMethod]
+    public void AddAttribute_ShouldThrowExceptionIfInstanceTypeIsNull()
+    {
+        // Arrange
+        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass);
+        var name = "TestAttribute";
+        var simulatedType = new SimulatedType("int");
+        var accessType = new Access("public");
+
+        // Act
+        var result = () => _classBuilder.AddAttribute(name, simulatedType, null, accessType);
+
+        // Assert
+        result.Should().Throw<ResourceNotFoundException>();
+    }
+
+    [TestMethod]
     public void AddAttribute_ShouldThrowExceptionIfAccessTypeIsNull()
     {
         // Arrange
