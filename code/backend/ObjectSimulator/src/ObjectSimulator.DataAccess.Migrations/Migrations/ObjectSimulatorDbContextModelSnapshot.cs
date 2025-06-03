@@ -216,11 +216,14 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                     b.Property<int?>("ClassId")
                         .HasColumnType("int");
 
+                    b.Property<int>("InstanceTypeId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("SimulatedTypeId")
+                    b.Property<int>("ReferenceTypeId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -229,7 +232,9 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
 
                     b.HasIndex("ClassId");
 
-                    b.HasIndex("SimulatedTypeId");
+                    b.HasIndex("InstanceTypeId");
+
+                    b.HasIndex("ReferenceTypeId");
 
                     b.ToTable("SimulatedAttributes", (string)null);
                 });
@@ -439,15 +444,23 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                         .WithMany("Attributes")
                         .HasForeignKey("ClassId");
 
-                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "SimulatedType")
+                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "InstanceType")
                         .WithMany()
-                        .HasForeignKey("SimulatedTypeId")
+                        .HasForeignKey("InstanceTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "ReferenceType")
+                        .WithMany()
+                        .HasForeignKey("ReferenceTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("AccessType");
 
-                    b.Navigation("SimulatedType");
+                    b.Navigation("InstanceType");
+
+                    b.Navigation("ReferenceType");
                 });
 
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.Class", b =>

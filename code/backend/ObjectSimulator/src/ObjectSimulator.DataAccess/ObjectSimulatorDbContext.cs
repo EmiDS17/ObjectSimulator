@@ -116,7 +116,8 @@ public sealed class ObjectSimulatorDbContext : DbContext
         modelBuilder.Entity<SimulatedAttribute>()
             .HasOne<SimulatedType>(st => st.InstanceType)
             .WithMany()
-            .HasForeignKey(st => st.InstanceTypeId);
+            .HasForeignKey(st => st.InstanceTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<SimulatedAttribute>()
             .HasOne<Access>(st => st.AccessType)
