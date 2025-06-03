@@ -13,7 +13,7 @@ public class LocalVariable() : IEquatable<LocalVariable>, IIdentifiable
 
     public virtual SimulatedType ReferenceType { get; set; } = null!;
     public int ReferenceTypeId { get; set; }
-    
+
     public virtual SimulatedType InstanceType { get; set; } = null!;
     public int InstanceTypeId { get; set; }
 
@@ -39,6 +39,8 @@ public class LocalVariable() : IEquatable<LocalVariable>, IIdentifiable
         {
             throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(localVariable));
         }
-        return new LocalVariableDto(localVariable.Id, localVariable.Name, SimulatedType.ToDto(localVariable.ReferenceType));
+
+        return new LocalVariableDto(localVariable.Id, localVariable.Name,
+            SimulatedType.ToDto(localVariable.ReferenceType), SimulatedType.ToDto(localVariable.InstanceType));
     }
 }
