@@ -81,12 +81,14 @@ public class AttributeService(
         }
 
 
-        var newSimulatedType = simulatedTypeRepository.GetByName(attribute.ReferenceType);
+        var newReferenceType = simulatedTypeRepository.GetByName(attribute.ReferenceType);
 
-        if(newSimulatedType == null)
+        if(newReferenceType == null)
         {
             throw new ResourceNotFoundException("Attribute type not found.");
         }
+
+        var newInstanceType = simulatedTypeRepository.GetByName(attribute.InstanceType);
 
         var newAccessType = accessTypeRepository.GetAccessById(attribute.AccessType);
 
@@ -102,7 +104,8 @@ public class AttributeService(
 
 
         oldAttribute.Name = attribute.Name;
-        oldAttribute.ReferenceType = newSimulatedType;
+        oldAttribute.ReferenceType = newReferenceType;
+        oldAttribute.InstanceType = newInstanceType;
         oldAttribute.AccessType = newAccessType;
 
         attributeRepository.Update(oldAttribute);

@@ -282,6 +282,27 @@ public class AttributeServiceTest
     }
 
     [TestMethod]
+    public void ModifyAttribute_ShouldThrowException_WhenInstanceTypeNotFound()
+    {
+        // Arrange
+        var type = new SimulatedType("string");
+        var attribute = new ClassAttributeDto("atributo", "string", "int", 0, 0);
+        var attributeEntity = new SimulatedAttribute("oldatributo", new Access("Public"), type, type);
+
+        _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity);
+        _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(new Class("string"));
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName(attribute.ReferenceType)).Returns(new Class("string"));
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName(attribute.InstanceType)).Returns((Class?)null);
+        _accessTypeRepositoryMock.Setup(x => x.GetAccessById(attribute.AccessType)).Returns(new Access("Public"));
+
+        // Act
+        Action act = () => _attributeService.ModifyAttribute(attribute);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>().WithMessage("Instance type not found.");
+    }
+
+    [TestMethod]
     public void ModifyAttribute_ShouldThrowException_WhenAccessTypeNotFound()
     {
         // Arrange
