@@ -15,7 +15,8 @@ public interface IClassBuilder
 
     public void AddAttribute(
         string name,
-        SimulatedType simulatedType,
+        SimulatedType referenceType,
+        SimulatedType instanceType,
         Access accessType
     );
 

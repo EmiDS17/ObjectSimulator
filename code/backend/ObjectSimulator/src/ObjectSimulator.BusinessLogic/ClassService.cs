@@ -42,7 +42,8 @@ public class ClassService(
 
         foreach(ClassAttributeDto attribute in attributes)
         {
-            classBuilder.AddAttribute(attribute.Name!, classRepository.GetByName(attribute.ReferenceType)!,
+            classBuilder.AddAttribute(attribute.Name!, simulatedTypeRepository.GetByName(attribute.ReferenceType)!,
+                simulatedTypeRepository.GetByName(attribute.InstanceType)!,
                 accessTypeRepository.GetAccessById(attribute.AccessType)!);
         }
 

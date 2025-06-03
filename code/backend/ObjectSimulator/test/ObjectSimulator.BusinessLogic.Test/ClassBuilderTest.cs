@@ -15,7 +15,6 @@ public class ClassBuilderTest
     private bool _isSealed;
 
     [TestInitialize]
-
     public void Setup()
     {
         _classBuilder = new ClassBuilder();
@@ -28,7 +27,6 @@ public class ClassBuilderTest
     #region SetInitialValues
 
     [TestMethod]
-
     public void SetInitialValues_ShouldSetClassProperties()
     {
         // Arrange
@@ -70,7 +68,6 @@ public class ClassBuilderTest
     #region AddAttribute
 
     [TestMethod]
-
     public void AddAttribute_ShouldAddAttribute()
     {
         // Arrange
@@ -80,7 +77,7 @@ public class ClassBuilderTest
         var accessType = new Access("public");
 
         // Act
-        _classBuilder.AddAttribute(name, simulatedType, accessType);
+        _classBuilder.AddAttribute(name, simulatedType, simulatedType, accessType);
 
         // Assert
         var simulatedClass = _classBuilder.GetClass();
@@ -102,7 +99,7 @@ public class ClassBuilderTest
         var accessType = new Access("public");
 
         // Act
-        var result = () => _classBuilder.AddAttribute(name, simulatedType, accessType);
+        var result = () => _classBuilder.AddAttribute(name, simulatedType, simulatedType, accessType);
 
         // Assert
         result.Should().Throw<BusinessException>();
@@ -116,16 +113,16 @@ public class ClassBuilderTest
         _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass);
         var name = "TestAttribute";
         var accessType = new Access("public");
+        var instanceType = new SimulatedType("int");
 
         // Act
-        var result = () => _classBuilder.AddAttribute(name, null, accessType);
+        var result = () => _classBuilder.AddAttribute(name, null, instanceType, accessType);
 
         // Assert
         result.Should().Throw<ResourceNotFoundException>();
     }
 
     [TestMethod]
-
     public void AddAttribute_ShouldThrowExceptionIfAccessTypeIsNull()
     {
         // Arrange
@@ -134,14 +131,13 @@ public class ClassBuilderTest
         var simulatedType = new SimulatedType("int");
 
         // Act
-        var result = () => _classBuilder.AddAttribute(name, simulatedType, null);
+        var result = () => _classBuilder.AddAttribute(name, simulatedType, simulatedType, null);
 
         // Assert
         result.Should().Throw<ResourceNotFoundException>();
     }
 
     [TestMethod]
-
     public void AddAttribute_ShouldThrowExceptionIfClassNotInitialized()
     {
         // Arrange
@@ -150,10 +146,11 @@ public class ClassBuilderTest
         var accessType = new Access("public");
 
         // Act
-        var result = () => _classBuilder.AddAttribute(name, simulatedType, accessType);
+        var result = () => _classBuilder.AddAttribute(name, simulatedType, simulatedType, accessType);
 
         // Assert
-        result.Should().Throw<NullReferenceException>().WithMessage("Class not initialized. Please call setInitialValues first.");
+        result.Should().Throw<NullReferenceException>()
+            .WithMessage("Class not initialized. Please call setInitialValues first.");
     }
 
     #endregion
@@ -161,7 +158,6 @@ public class ClassBuilderTest
     #region AddMethod
 
     [TestMethod]
-
     public void AddMethod_ShouldAddMethod()
     {
         // Arrange
@@ -283,12 +279,13 @@ public class ClassBuilderTest
             [parameter], [localVariable], null);
 
         // Assert
-        result.Should().Throw<NullReferenceException>().WithMessage("Class not initialized. Please call setInitialValues first.");
+        result.Should().Throw<NullReferenceException>()
+            .WithMessage("Class not initialized. Please call setInitialValues first.");
     }
+
     #endregion
 
     #region getClass
-
 
     [TestMethod]
     public void GetClass_ShouldReturnClass()
@@ -316,14 +313,14 @@ public class ClassBuilderTest
         var result = _classBuilder.GetClass;
 
         // Assert
-        result.Should().Throw<NullReferenceException>().WithMessage("Class not initialized. Please call setInitialValues first.");
+        result.Should().Throw<NullReferenceException>()
+            .WithMessage("Class not initialized. Please call setInitialValues first.");
     }
-
-
 
     #endregion
 
     #region Reset
+
     [TestMethod]
     public void Reset_ShouldResetClassBuilder()
     {
@@ -335,7 +332,8 @@ public class ClassBuilderTest
 
         // Assert
         var result = _classBuilder.GetClass;
-        result.Should().Throw<NullReferenceException>().WithMessage("Class not initialized. Please call setInitialValues first.");
+        result.Should().Throw<NullReferenceException>()
+            .WithMessage("Class not initialized. Please call setInitialValues first.");
     }
 
     #endregion

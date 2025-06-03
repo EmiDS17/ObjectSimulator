@@ -35,7 +35,8 @@ public class ClassBuilder : IClassBuilder
 
     public void AddAttribute(
         string name,
-        SimulatedType simulatedType,
+        SimulatedType referenceType,
+        SimulatedType instanceType,
         Access accessType
     )
     {
@@ -44,7 +45,7 @@ public class ClassBuilder : IClassBuilder
             throw new BusinessException("Attribute name cannot be null or whitespace.");
         }
 
-        if(simulatedType == null)
+        if(referenceType == null)
         {
             throw new ResourceNotFoundException("Simulated type cannot be null.");
         }
@@ -62,8 +63,8 @@ public class ClassBuilder : IClassBuilder
         var simulatedAttribute = new SimulatedAttribute(
             name: name,
             accessType: accessType,
-            referenceType: simulatedType,
-            instanceType: simulatedType
+            referenceType: referenceType,
+            instanceType: referenceType
         );
 
         _class.AddAttribute(simulatedAttribute);
