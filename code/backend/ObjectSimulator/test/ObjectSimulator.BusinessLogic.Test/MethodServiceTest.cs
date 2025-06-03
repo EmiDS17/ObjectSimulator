@@ -897,8 +897,9 @@ public class MethodServiceTest
 
         var attribute = new SimulatedAttribute(
             name: "Attribute1",
-            simulatedType: attributeClass,
-            accessType: new Access("public")
+            accessType: new Access("public"),
+            referenceType: attributeClass,
+            instanceType: attributeClass
         );
 
         _testClass.AddAttribute(attribute);

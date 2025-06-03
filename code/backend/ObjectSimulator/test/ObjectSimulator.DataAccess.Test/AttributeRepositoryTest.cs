@@ -32,8 +32,9 @@ public class AttributeRepositoryTest
         // Arrange
         var attribute = new SimulatedAttribute(
             name: "TestAttribute",
-            simulatedType: new SimulatedType("int"),
-            accessType: new Access("public"));
+            accessType: new Access("public"),
+            referenceType: new SimulatedType("int"),
+            instanceType: new SimulatedType("int"));
 
         // Act
         _attributeRepository.Add(attribute);
@@ -50,8 +51,8 @@ public class AttributeRepositoryTest
         addedAttribute.Should().NotBeNull();
         addedAttribute.Id.Should().Be(attribute.Id);
         addedAttribute.Name.Should().Be(attribute.Name);
-        addedAttribute.SimulatedType.Should().NotBeNull();
-        addedAttribute.SimulatedType.Name.Should().Be(attribute.SimulatedType.Name);
+        addedAttribute.ReferenceType.Should().NotBeNull();
+        addedAttribute.ReferenceType.Name.Should().Be(attribute.ReferenceType.Name);
         addedAttribute.AccessType.Should().NotBeNull();
         addedAttribute.AccessType.Name.Should().Be(attribute.AccessType.Name);
     }
@@ -62,8 +63,9 @@ public class AttributeRepositoryTest
         // Arrange
         var attribute = new SimulatedAttribute(
             name: "TestAttribute",
-            simulatedType: new SimulatedType("int"),
-            accessType: new Access("public"));
+            accessType: new Access("public"),
+            referenceType: new SimulatedType("int"),
+            instanceType: new SimulatedType("int"));
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.SimulatedAttributes.Add(attribute);
@@ -87,8 +89,9 @@ public class AttributeRepositoryTest
         // Arrange
         var attribute = new SimulatedAttribute(
             name: "TestAttribute",
-            simulatedType: new SimulatedType("int"),
-            accessType: new Access("public"));
+            accessType: new Access("public"),
+            referenceType: new SimulatedType("int"),
+            instanceType: new SimulatedType("int"));
 
         var newSimulatedType = new Class("NewType", false, false, null);
         var newAccessType = new Access("private");
@@ -98,7 +101,7 @@ public class AttributeRepositoryTest
         otherContext.SaveChanges();
 
         attribute.Name = "UpdatedAttribute";
-        attribute.SimulatedType = newSimulatedType;
+        attribute.ReferenceType = newSimulatedType;
         attribute.AccessType = newAccessType;
 
         // Act
@@ -112,8 +115,8 @@ public class AttributeRepositoryTest
 
         updatedAttribute.Should().NotBeNull();
         updatedAttribute.Name.Should().Be("UpdatedAttribute");
-        updatedAttribute.SimulatedType.Should().NotBeNull();
-        updatedAttribute.SimulatedType.Name.Should().Be(newSimulatedType.Name);
+        updatedAttribute.ReferenceType.Should().NotBeNull();
+        updatedAttribute.ReferenceType.Name.Should().Be(newSimulatedType.Name);
         updatedAttribute.AccessType.Should().NotBeNull();
         updatedAttribute.AccessType.Name.Should().Be(newAccessType.Name);
     }
@@ -124,8 +127,9 @@ public class AttributeRepositoryTest
         // Arrange
         var attribute = new SimulatedAttribute(
             name: "TestAttribute",
-            simulatedType: new SimulatedType("int"),
-            accessType: new Access("public"));
+            accessType: new Access("public"),
+            referenceType: new SimulatedType("int"),
+            instanceType: new SimulatedType("int"));
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.SimulatedAttributes.Add(attribute);

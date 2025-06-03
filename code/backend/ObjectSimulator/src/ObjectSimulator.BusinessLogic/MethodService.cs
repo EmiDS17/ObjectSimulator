@@ -170,7 +170,7 @@ public class MethodService(
 
     private static bool IsFromAttribute(Class fromClass, Method targetMethod)
     {
-        return fromClass.Attributes.Any(attr => attr.SimulatedType.GetPublicMethods().Contains(targetMethod));
+        return fromClass.Attributes.Any(attr => attr.ReferenceType.GetPublicMethods().Contains(targetMethod));
     }
 
     private static bool IsFromParameter(Method fromMethod, Method targetMethod)

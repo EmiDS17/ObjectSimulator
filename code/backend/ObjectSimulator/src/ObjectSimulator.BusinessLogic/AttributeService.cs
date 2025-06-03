@@ -32,14 +32,19 @@ public class AttributeService(
             throw new ArgumentException("Attribute name cannot be null or empty.");
         }
 
-        var simulatedType = simulatedTypeRepository.GetByName(attribute.SimulatedType);
+        var referenceType = simulatedTypeRepository.GetByName(attribute.ReferenceType);
 
-        if(simulatedType == null)
+        if(referenceType == null)
         {
             throw new ResourceNotFoundException("Attribute type not found.");
         }
+        var instanceType = simulatedTypeRepository.GetByName(attribute.InstanceType);
+        if(instanceType == null)
+        {
+            throw new ResourceNotFoundException("Instance type not found.");
+        }
 
-        var simulatedAttribute = new SimulatedAttribute(attribute.Name!, simulatedType, accessType);
+        var simulatedAttribute = new SimulatedAttribute(attribute.Name!, accessType, referenceType, instanceType);
 
         attributeRepository.Add(simulatedAttribute);
 
@@ -81,11 +86,17 @@ public class AttributeService(
         }
 
 
-        var newSimulatedType = simulatedTypeRepository.GetByName(attribute.SimulatedType);
+        var newReferenceType = simulatedTypeRepository.GetByName(attribute.ReferenceType);
 
-        if(newSimulatedType == null)
+        if(newReferenceType == null)
         {
             throw new ResourceNotFoundException("Attribute type not found.");
+        }
+
+        var newInstanceType = simulatedTypeRepository.GetByName(attribute.InstanceType);
+        if(newInstanceType == null)
+        {
+            throw new ResourceNotFoundException("Instance type not found.");
         }
 
         var newAccessType = accessTypeRepository.GetAccessById(attribute.AccessType);
@@ -102,7 +113,8 @@ public class AttributeService(
 
 
         oldAttribute.Name = attribute.Name;
-        oldAttribute.SimulatedType = newSimulatedType;
+        oldAttribute.ReferenceType = newReferenceType;
+        oldAttribute.InstanceType = newInstanceType;
         oldAttribute.AccessType = newAccessType;
 
         attributeRepository.Update(oldAttribute);

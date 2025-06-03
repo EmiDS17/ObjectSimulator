@@ -19,7 +19,7 @@ public class ClassRepository(DbContext context) : IClassRepository
             .Any(c => c.BaseClass != null && c.BaseClass.Id == id);
 
         var isAttributeType = context.Set<SimulatedAttribute>()
-            .Any(a => a.SimulatedTypeId == id);
+            .Any(a => a.ReferenceTypeId == id);
 
         var isParameterType = context.Set<Parameter>()
             .Any(p => p.SimulatedTypeId == id);

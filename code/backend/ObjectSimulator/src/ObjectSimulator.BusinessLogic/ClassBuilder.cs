@@ -35,7 +35,8 @@ public class ClassBuilder : IClassBuilder
 
     public void AddAttribute(
         string name,
-        SimulatedType simulatedType,
+        SimulatedType referenceType,
+        SimulatedType instanceType,
         Access accessType
     )
     {
@@ -44,9 +45,14 @@ public class ClassBuilder : IClassBuilder
             throw new BusinessException("Attribute name cannot be null or whitespace.");
         }
 
-        if(simulatedType == null)
+        if(referenceType == null)
         {
             throw new ResourceNotFoundException("Simulated type cannot be null.");
+        }
+
+        if(instanceType == null)
+        {
+            throw new ResourceNotFoundException("Instance type cannot be null.");
         }
 
         if(accessType == null)
@@ -61,8 +67,9 @@ public class ClassBuilder : IClassBuilder
 
         var simulatedAttribute = new SimulatedAttribute(
             name: name,
-            simulatedType: simulatedType,
-            accessType: accessType
+            accessType: accessType,
+            referenceType: referenceType,
+            instanceType: instanceType
         );
 
         _class.AddAttribute(simulatedAttribute);
@@ -115,10 +122,12 @@ public class ClassBuilder : IClassBuilder
         {
             method.AddParameter(parameter);
         }
+
         foreach(var localVariable in localVariables)
         {
             method.AddLocalVariable(localVariable);
         }
+
         foreach(var innerMethod in innerMethods)
         {
             method.AddInnerMethod(innerMethod.Source, innerMethod.InnerMethod);
