@@ -1,5 +1,6 @@
 using FluentAssertions;
 using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.Domain.Test;
 
@@ -55,5 +56,21 @@ public class LocalVariableTest
 
         // Assert
         result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void LocalVariable_WhenInstanceTypeCannotBeInstantiatedFromReferenceType_ShouldThrowBusinessException()
+    {
+        // Arrange
+        var referenceType = new SimulatedType("int");
+        var instanceType = new SimulatedType("string");
+
+        // Act
+        var act = () => new LocalVariable("var1", referenceType, instanceType);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage(
+                $"The instance type '{instanceType.Name}' cannot be instantiated by the reference type '{referenceType.Name}'.");
     }
 }
