@@ -109,6 +109,9 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("InstanceTypeId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("MethodId")
                         .HasColumnType("int");
 
@@ -116,14 +119,16 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("SimulatedTypeId")
+                    b.Property<int>("ReferenceTypeId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("InstanceTypeId");
+
                     b.HasIndex("MethodId");
 
-                    b.HasIndex("SimulatedTypeId");
+                    b.HasIndex("ReferenceTypeId");
 
                     b.ToTable("LocalVariables", (string)null);
                 });
@@ -377,17 +382,25 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
 
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.LocalVariable", b =>
                 {
+                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "InstanceType")
+                        .WithMany()
+                        .HasForeignKey("InstanceTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("ObjectSimulator.Domain.Entities.Method", null)
                         .WithMany("LocalVariables")
                         .HasForeignKey("MethodId");
 
-                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "SimulatedType")
+                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "ReferenceType")
                         .WithMany()
-                        .HasForeignKey("SimulatedTypeId")
+                        .HasForeignKey("ReferenceTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("SimulatedType");
+                    b.Navigation("InstanceType");
+
+                    b.Navigation("ReferenceType");
                 });
 
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.Method", b =>
