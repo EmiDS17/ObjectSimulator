@@ -65,7 +65,7 @@ public class ClassServiceTest
     {
         // Arrange
         var classData = new ClassDataDto("Clase");
-        var attributes = new List<ClassAttributeDto> { new ClassAttributeDto("atributo", "string", "string",0) };
+        var attributes = new List<ClassAttributeDto> { new ClassAttributeDto("atributo", "string", "string", 0) };
         var methods = new List<ClassMethodDto> { new ClassMethodDto("metodo", "string", 0, false, false, [], [], []) };
 
         // Act
@@ -73,7 +73,7 @@ public class ClassServiceTest
         // Assert
         _classBuilderMock.Setup(x =>
             x.SetInitialValues(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<Class?>()));
-        _classBuilderMock.Setup(x => x.AddAttribute(It.IsAny<string>(), It.IsAny<SimulatedType>(), It.IsAny<SimulatedType>(),It.IsAny<Access>()));
+        _classBuilderMock.Setup(x => x.AddAttribute(It.IsAny<string>(), It.IsAny<SimulatedType>(), It.IsAny<SimulatedType>(), It.IsAny<Access>()));
         _classBuilderMock.Setup(x => x.AddMethod(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(),
             It.IsAny<SimulatedType>(), It.IsAny<Access>(), It.IsAny<List<Parameter>>(), It.IsAny<List<LocalVariable>>(),
             It.IsAny<List<InnerMethodLink>>()));

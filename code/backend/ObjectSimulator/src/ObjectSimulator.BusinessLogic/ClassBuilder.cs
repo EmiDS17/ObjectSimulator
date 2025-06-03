@@ -69,7 +69,7 @@ public class ClassBuilder : IClassBuilder
             name: name,
             accessType: accessType,
             referenceType: referenceType,
-            instanceType: referenceType
+            instanceType: instanceType
         );
 
         _class.AddAttribute(simulatedAttribute);
