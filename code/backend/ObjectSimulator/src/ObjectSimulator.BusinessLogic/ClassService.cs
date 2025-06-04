@@ -21,7 +21,7 @@ public class ClassService(
             classDto.Methods.ConvertAll(x => new ClassMethodDto(x.Name, x.ReturnType.Name, (int)x.AccessType,
                 x.IsAbstract, x.IsSealed,
                 x.Parameters.ConvertAll(x => new MethodParameterDto(x.Name, x.SimulatedType.Name)),
-                x.LocalVariables.ConvertAll(x => new MethodLocalVariableDto(x.Name, x.SimulatedType.Name)),
+                x.LocalVariables.ConvertAll(x => new MethodLocalVariableDto(x.Name, x.ReferenceType.Name, x.InstanceType.Name)),
                 x.InnerMethods.ConvertAll(x =>
                     new Domain.Dtos.ClassServiceDTOs.InnerMethodLinkDto(x.Source, x.Id == null ? 0 : x.Id.Value))
             )))
@@ -61,9 +61,12 @@ public class ClassService(
             var localVariables = method.LocalVariables.Select(localvariableDto => new LocalVariable
             {
                 Name = localvariableDto.Name,
-                SimulatedType = simulatedTypeRepository.GetByName(localvariableDto.SimulatedType) ??
+                ReferenceType = simulatedTypeRepository.GetByName(localvariableDto.ReferenceType) ??
                                 throw new ResourceNotFoundException(
-                                    $"Could not find {localvariableDto.SimulatedType} SimulatedType."),
+                                    $"Could not find {localvariableDto.ReferenceType} SimulatedType."),
+                InstanceType = simulatedTypeRepository.GetByName(localvariableDto.InstanceType) ??
+                               throw new ResourceNotFoundException(
+                                   $"Could not find {localvariableDto.InstanceType} SimulatedType.")
             }).ToList();
             var innerMethodLinks = method.InnerMethods!.Select(innerMethodLinkDto => new InnerMethodLink
             {
@@ -78,7 +81,7 @@ public class ClassService(
 
                 foreach(var local in localVariables)
                 {
-                    if(local.Name == inner.Source && local.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod))
+                    if(local.Name == inner.Source && local.ReferenceType.GetPublicMethods().Contains(inner.InnerMethod))
                     {
                         isValid = true;
                     }

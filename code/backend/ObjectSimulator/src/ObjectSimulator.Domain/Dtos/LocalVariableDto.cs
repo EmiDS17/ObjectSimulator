@@ -3,5 +3,6 @@
 public record LocalVariableDto(
     int? id,
     string Name,
-    SimulatedTypeDto SimulatedType
+    SimulatedTypeDto ReferenceType,
+    SimulatedTypeDto InstanceType
 );

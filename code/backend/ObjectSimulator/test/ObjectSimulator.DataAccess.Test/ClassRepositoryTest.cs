@@ -339,7 +339,7 @@ public class ClassRepositoryTest
             accessType: new Access("public")
         );
 
-        method.LocalVariables.Add(new LocalVariable("localVar", classToAdd));
+        method.LocalVariables.Add(new LocalVariable("localVar", classToAdd, classToAdd));
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.SimulatedTypes.Add(classToAdd);

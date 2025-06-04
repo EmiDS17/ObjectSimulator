@@ -184,7 +184,7 @@ public class ClassBuilderTest
         var returnType = new SimulatedType("int");
         var accessType = new Access("public");
         var parameter = new Parameter("param1", returnType);
-        var localVariable = new LocalVariable("var1", returnType);
+        var localVariable = new LocalVariable("var1", returnType, returnType);
         var innerMethod = new CompositeMethod(
             name: name,
             isAbstract: isAbstract,
@@ -226,7 +226,7 @@ public class ClassBuilderTest
         var returnType = new SimulatedType("int");
         var accessType = new Access("public");
         var parameter = new Parameter("param1", returnType);
-        var localVariable = new LocalVariable("var1", returnType);
+        var localVariable = new LocalVariable("var1", returnType, returnType);
 
         // Act
         var result = () => _classBuilder.AddMethod(name, isAbstract, isSealed, returnType, accessType,
@@ -247,7 +247,7 @@ public class ClassBuilderTest
         var accessType = new Access("public");
         var simulatedType = new SimulatedType("int");
         var parameter = new Parameter("param1", simulatedType);
-        var localVariable = new LocalVariable("var1", simulatedType);
+        var localVariable = new LocalVariable("var1", simulatedType, simulatedType);
 
         // Act
         var result = () => _classBuilder.AddMethod(name, isAbstract, isSealed, null, accessType,
@@ -268,7 +268,7 @@ public class ClassBuilderTest
         var isSealed = false;
         var returnType = new SimulatedType("int");
         var parameter = new Parameter("param1", returnType);
-        var localVariable = new LocalVariable("var1", returnType);
+        var localVariable = new LocalVariable("var1", returnType, returnType);
 
         // Act
         var result = () => _classBuilder.AddMethod(name, isAbstract, isSealed, returnType, null,
@@ -288,7 +288,7 @@ public class ClassBuilderTest
         var returnType = new SimulatedType("int");
         var accessType = new Access("public");
         var parameter = new Parameter("param1", returnType);
-        var localVariable = new LocalVariable("var1", returnType);
+        var localVariable = new LocalVariable("var1", returnType, returnType);
 
         // Act
         var result = () => _classBuilder.AddMethod(name, isAbstract, isSealed, returnType, accessType,
