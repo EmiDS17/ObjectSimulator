@@ -98,7 +98,7 @@ public class Class : SimulatedType
         base.AddMethod(method);
     }
 
-    public void AddInterface(Interface interfaceToAdd)
+    public void ImplementInterface(Interface interfaceToAdd, List<Method> implementingMethods)
     {
         CheckIfIsAlreadyImplemented(interfaceToAdd);
 

@@ -436,7 +436,7 @@ public class ClassTest
         _class.Interfaces.Add(@interface);
 
         // Act
-        var act = () => _class.AddInterface(@interface);
+        var act = () => _class.ImplementInterface(@interface, []);
 
         // Assert
         act.Should().Throw<InvalidResourceException>()
@@ -450,7 +450,7 @@ public class ClassTest
         var @interface = new Interface("TestInterface");
 
         // Act
-        var act = () => _class.AddInterface(@interface);
+        var act = () => _class.ImplementInterface(@interface, []);
 
         // Assert
         act.Should().NotThrow();
@@ -462,7 +462,7 @@ public class ClassTest
     {
         // Arrange
         var @interface = new Interface("TestInterface");
-        _class.AddInterface(@interface);
+        _class.ImplementInterface(@interface, []);
 
         // Act
         var result = _class.CanBeInstantiatedBy(@interface);
@@ -492,7 +492,7 @@ public class ClassTest
         var @interface = new Interface("TestInterface");
         var baseBaseClass = new Class("BaseBaseClass", false, false, null);
         var baseClass = new Class("BaseClass", false, false, baseBaseClass);
-        baseBaseClass.AddInterface(@interface);
+        baseBaseClass.ImplementInterface(@interface, []);
         _class.BaseClass = baseClass;
 
         // Act
