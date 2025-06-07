@@ -18,6 +18,7 @@ public class MethodService(
         Class classEntity = GetClass(classId);
 
         var method = methodFactory.CreateMethod(args);
+        classEntity.AddMethod(method);
 
         methodConstructionHelper.AddInnerMethodCalls(classEntity, method, args.InnerMethodCalls);
 
