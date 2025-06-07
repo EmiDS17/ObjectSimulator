@@ -37,4 +37,22 @@ public class TransformerControllerTests
         classDto.Should().BeEquivalentTo(expectedResult);
         _serviceMock.Verify(x => x.GetAllTransformersNames(), Times.Once);
     }
+
+    [TestMethod()]
+    public void GetTransformers_Returns_Empty()
+    {
+        // Arrange
+        var expectedResult = new GetTransformersDto([]);
+        _serviceMock.Setup(x => x.GetAllTransformersNames()).Returns(expectedResult);
+
+        // Act
+        var result = _controller.GetAll() as OkObjectResult;
+
+        // Assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(StatusCodes.Status200OK);
+        var classDto = result.Value as GetTransformersDto;
+        classDto.Should().BeEquivalentTo(expectedResult);
+        _serviceMock.Verify(x => x.GetAllTransformersNames(), Times.Once);
+    }
 }
