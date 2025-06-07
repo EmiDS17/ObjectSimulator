@@ -16,6 +16,7 @@ public class MethodServiceTest
     private Mock<IMethodRepository> _methodRepositoryMock = null!;
     private Mock<ISimulatedTypeRepository> _simulatedTypeRepositoryMock = null!;
     private Mock<IAccessTypeRepository> _accessRepositoryMock = null!;
+    private Mock<IMethodReachabilityValidator> _methodReachabilityValidatorMock = null!;
 
     private Class _testClass = null!;
     private Method _testMethod = null!;
@@ -30,8 +31,9 @@ public class MethodServiceTest
         _methodRepositoryMock = new Mock<IMethodRepository>(MockBehavior.Strict);
         _simulatedTypeRepositoryMock = new Mock<ISimulatedTypeRepository>(MockBehavior.Strict);
         _accessRepositoryMock = new Mock<IAccessTypeRepository>(MockBehavior.Strict);
+        _methodReachabilityValidatorMock = new Mock<IMethodReachabilityValidator>(MockBehavior.Strict);
         _methodService = new MethodService(_classRepositoryMock.Object, _methodRepositoryMock.Object,
-            _simulatedTypeRepositoryMock.Object, _accessRepositoryMock.Object);
+            _simulatedTypeRepositoryMock.Object, _accessRepositoryMock.Object, _methodReachabilityValidatorMock.Object);
 
         var objectClass = new Class("Object", false, false, null);
 
@@ -232,8 +234,10 @@ public class MethodServiceTest
         var simulatedTypeName = "SimulatedType1";
         var localVariableSimulatedType = new SimulatedType(simulatedTypeName);
 
-        _testAddMethodArgs.LocalVariables.Add(new AddLocalVariableArgs(localVariableName, simulatedTypeName, simulatedTypeName));
-        _testAddMethodArgs.LocalVariables.Add(new AddLocalVariableArgs(localVariableName2, simulatedTypeName, simulatedTypeName));
+        _testAddMethodArgs.LocalVariables.Add(new AddLocalVariableArgs(localVariableName, simulatedTypeName,
+            simulatedTypeName));
+        _testAddMethodArgs.LocalVariables.Add(new AddLocalVariableArgs(localVariableName2, simulatedTypeName,
+            simulatedTypeName));
 
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns(_testClass).Verifiable();
@@ -290,6 +294,10 @@ public class MethodServiceTest
         _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
             .Returns(_testMethod).Verifiable();
 
+        _methodReachabilityValidatorMock.Setup(mv =>
+                mv.IsReachable(_testClass, It.Is<Method>(m => m.Name == "methodName"), _testMethod))
+            .Returns(true).Verifiable();
+
         _classRepositoryMock.Setup(c => c.Update(_testClass)).Verifiable();
 
         // Act
@@ -310,6 +318,7 @@ public class MethodServiceTest
         _simulatedTypeRepositoryMock.VerifyAll();
         _accessRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
+        _methodReachabilityValidatorMock.VerifyAll();
     }
 
     #endregion
@@ -469,7 +478,7 @@ public class MethodServiceTest
         _methodRepositoryMock.VerifyAll();
         _simulatedTypeRepositoryMock.VerifyAll();
     }
-    
+
     [TestMethod]
     public void AddLocalVariable_WhenInstanceTypeNotFound_ThrowsException()
     {
@@ -765,6 +774,9 @@ public class MethodServiceTest
         _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
             .Returns(_testMethod).Verifiable();
 
+        _methodReachabilityValidatorMock.Setup(mv => mv.IsReachable(_testClass, _testMethod, _testMethod))
+            .Returns(true).Verifiable();
+
         _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
 
         // Act
@@ -778,6 +790,7 @@ public class MethodServiceTest
         addedInnerMethod.Source.Should().Be(callerName);
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
+        _methodReachabilityValidatorMock.VerifyAll();
     }
 
     [TestMethod]
@@ -804,8 +817,7 @@ public class MethodServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        )
-        { Id = innerMethodId };
+        ) { Id = innerMethodId };
 
         _testClass.AddMethod(innerMethod);
 
@@ -817,6 +829,9 @@ public class MethodServiceTest
 
         _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
             .Returns(innerMethod).Verifiable();
+
+        _methodReachabilityValidatorMock.Setup(mv => mv.IsReachable(_testClass, _testMethod, innerMethod))
+            .Returns(true).Verifiable();
 
         _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
 
@@ -831,6 +846,7 @@ public class MethodServiceTest
         addedInnerMethod.Source.Should().Be(callerName);
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
+        _methodReachabilityValidatorMock.VerifyAll();
     }
 
     [TestMethod]
@@ -857,8 +873,7 @@ public class MethodServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        )
-        { Id = innerMethodId };
+        ) { Id = innerMethodId };
 
         _testClass.BaseClass!.AddMethod(innerMethod);
 
@@ -870,6 +885,9 @@ public class MethodServiceTest
 
         _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
             .Returns(innerMethod).Verifiable();
+
+        _methodReachabilityValidatorMock.Setup(mv => mv.IsReachable(_testClass, _testMethod, innerMethod))
+            .Returns(true).Verifiable();
 
         _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
 
@@ -884,6 +902,7 @@ public class MethodServiceTest
         addedInnerMethod.Source.Should().Be(callerName);
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
+        _methodReachabilityValidatorMock.VerifyAll();
     }
 
     [TestMethod]
@@ -910,8 +929,7 @@ public class MethodServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        )
-        { Id = innerMethodId };
+        ) { Id = innerMethodId };
 
         var attributeClass = new Class(
             name: "AttributeClass",
@@ -940,6 +958,9 @@ public class MethodServiceTest
         _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
             .Returns(innerMethod).Verifiable();
 
+        _methodReachabilityValidatorMock.Setup(mv => mv.IsReachable(_testClass, _testMethod, innerMethod))
+            .Returns(true).Verifiable();
+
         _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
 
         // Act
@@ -953,6 +974,7 @@ public class MethodServiceTest
         addedInnerMethod.Source.Should().Be(callerName);
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
+        _methodReachabilityValidatorMock.VerifyAll();
     }
 
     [TestMethod]
@@ -979,8 +1001,7 @@ public class MethodServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        )
-        { Id = innerMethodId };
+        ) { Id = innerMethodId };
 
         var parameterClass = new Class(
             name: "ParameterClass",
@@ -1006,6 +1027,9 @@ public class MethodServiceTest
         _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
             .Returns(innerMethod).Verifiable();
 
+        _methodReachabilityValidatorMock.Setup(mv => mv.IsReachable(_testClass, _testMethod, innerMethod))
+            .Returns(true).Verifiable();
+
         _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
 
         // Act
@@ -1019,6 +1043,7 @@ public class MethodServiceTest
         addedInnerMethod.Source.Should().Be(callerName);
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
+        _methodReachabilityValidatorMock.VerifyAll();
     }
 
     [TestMethod]
@@ -1045,8 +1070,7 @@ public class MethodServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        )
-        { Id = innerMethodId };
+        ) { Id = innerMethodId };
 
         var localVariableClass = new Class(
             name: "LocalVariableClass",
@@ -1073,6 +1097,9 @@ public class MethodServiceTest
         _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
             .Returns(innerMethod).Verifiable();
 
+        _methodReachabilityValidatorMock.Setup(mv => mv.IsReachable(_testClass, _testMethod, innerMethod))
+            .Returns(true).Verifiable();
+
         _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
 
         // Act
@@ -1086,6 +1113,7 @@ public class MethodServiceTest
         addedInnerMethod.Source.Should().Be(callerName);
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
+        _methodReachabilityValidatorMock.VerifyAll();
     }
 
     [TestMethod]
@@ -1112,8 +1140,7 @@ public class MethodServiceTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        )
-        { Id = innerMethodId };
+        ) { Id = innerMethodId };
 
         _testClass.BaseClass!.AddMethod(innerMethod);
 
@@ -1125,6 +1152,9 @@ public class MethodServiceTest
 
         _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
             .Returns(innerMethod).Verifiable();
+
+        _methodReachabilityValidatorMock.Setup(mv => mv.IsReachable(_testClass, _testMethod, innerMethod))
+            .Returns(false).Verifiable();
 
         // Act
         var act = () => _methodService.AddInnerMethodCall(classId, methodId, args);

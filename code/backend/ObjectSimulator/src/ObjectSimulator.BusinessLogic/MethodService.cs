@@ -10,7 +10,7 @@ public class MethodService(
     IClassRepository classRepository,
     IMethodRepository methodRepository,
     ISimulatedTypeRepository simulatedTypeRepository,
-    IAccessTypeRepository accessTypeRepository)
+    IAccessTypeRepository accessTypeRepository, IMethodReachabilityValidator methodReachabilityValidator)
     : IMethodService
 {
     public int AddMethod(int classId, AddMethodArgs args)
@@ -115,76 +115,6 @@ public class MethodService(
         return accessType;
     }
 
-    #endregion
-
-    #region Method Reachability
-
-    private static bool IsReachableMethod(Class fromClass, Method fromMethod, Method targetMethod)
-    {
-        if(fromMethod.Id == targetMethod.Id)
-        {
-            return true;
-        }
-
-        if(fromClass.Methods.Contains(targetMethod))
-        {
-            return true;
-        }
-
-        if(IsPublicOrProtected(targetMethod) && IsInHierarchy(fromClass, targetMethod))
-        {
-            return true;
-        }
-
-        if(!IsPublic(targetMethod))
-        {
-            return false;
-        }
-
-        if(IsFromAttribute(fromClass, targetMethod))
-        {
-            return true;
-        }
-
-        if(IsFromParameter(fromMethod, targetMethod))
-        {
-            return true;
-        }
-
-        if(IsFromLocalVariable(fromMethod, targetMethod))
-        {
-            return true;
-        }
-
-        return false;
-    }
-
-    private static bool IsPublic(Method targetMethod) => targetMethod.AccessType.Name.Equals("public");
-    private static bool IsProtected(Method targetMethod) => targetMethod.AccessType.Name.Equals("protected");
-    private static bool IsPublicOrProtected(Method targetMethod) => IsPublic(targetMethod) || IsProtected(targetMethod);
-
-    private static bool IsInHierarchy(Class fromClass, Method targetMethod)
-    {
-        return fromClass.GetPublicOrProtectedMethods().Contains(targetMethod);
-    }
-
-    private static bool IsFromAttribute(Class fromClass, Method targetMethod)
-    {
-        return fromClass.Attributes.Any(attr => attr.ReferenceType.GetPublicMethods().Contains(targetMethod));
-    }
-
-    private static bool IsFromParameter(Method fromMethod, Method targetMethod)
-    {
-        return fromMethod.Parameters.Any(param => param.SimulatedType.GetPublicMethods().Contains(targetMethod));
-    }
-
-    private static bool IsFromLocalVariable(Method fromMethod, Method targetMethod)
-    {
-        return fromMethod.LocalVariables.Any(lv => lv.ReferenceType.GetPublicMethods().Contains(targetMethod));
-    }
-
-    #endregion
-
     #region Method Validation
 
     private void ValidateMethodUsage(int methodId)
@@ -254,7 +184,7 @@ public class MethodService(
     {
         var innerMethodToAdd = GetMethod(args.InnerMethodId, "Inner method not found.");
 
-        if(!IsReachableMethod(classEntity, methodEntity, innerMethodToAdd))
+        if(!methodReachabilityValidator.IsReachable(classEntity, methodEntity, innerMethodToAdd))
         {
             throw new BusinessException("This method call is not reachable from the current method.");
         }
@@ -271,6 +201,7 @@ public class MethodService(
         }
     }
 
+    #endregion
     #endregion
 
     #endregion
