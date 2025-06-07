@@ -12,7 +12,10 @@ public class ClassService(
     IClassBuilder classBuilder,
     IAccessTypeRepository accessTypeRepository,
     IMethodRepository methodRepository,
-    ISimulatedTypeRepository simulatedTypeRepository, IInterfaceRepository interfaceRepository, IMethodFactory methodFactory, IMethodConstructionHelper methodConstructionHelper) : IClassService
+    ISimulatedTypeRepository simulatedTypeRepository,
+    IInterfaceRepository interfaceRepository,
+    IMethodFactory methodFactory,
+    IMethodConstructionHelper methodConstructionHelper) : IClassService
 {
     public ClassDto CreateClass(ClassDto classDto) => ConverClassClassDto(
         CreateClass(ConverToClassDtoToClassDataDto(classDto),
@@ -223,18 +226,9 @@ public class ClassService(
 
         var interfaceToImplement = interfaceRepository.GetByName(args.InterfaceName);
 
-        var methods = new List<Method>();
-        foreach (var m in args.Methods)
-        {
-            var method = methodFactory.CreateMethod(m);
-            classInstance.AddMethod(method);
-            
-            methodConstructionHelper.AddInnerMethodCalls(classInstance, method, m.InnerMethodCalls);
-            
-            methods.Add(method);
-        }
-        
-        classInstance.ImplementInterface(interfaceToImplement!, methods);
+        var methodsToImplement = CreateMethods(classInstance!, args.Methods);
+
+        classInstance.ImplementInterface(interfaceToImplement!, methodsToImplement);
 
         classRepository.Update(classInstance);
     }
@@ -287,6 +281,22 @@ public class ClassService(
         }
 
         return referenceType;
+    }
+
+    private List<Method> CreateMethods(Class classInstance, List<AddMethodArgs> args)
+    {
+        var methods = new List<Method>();
+        foreach(var m in args)
+        {
+            var method = methodFactory.CreateMethod(m);
+            classInstance.AddMethod(method);
+
+            methodConstructionHelper.AddInnerMethodCalls(classInstance, method, m.InnerMethodCalls);
+
+            methods.Add(method);
+        }
+
+        return methods;
     }
 
     private static ClassDataDto ConverToClassDtoToClassDataDto(ClassDto classDto) => classDto.BaseClass == null
