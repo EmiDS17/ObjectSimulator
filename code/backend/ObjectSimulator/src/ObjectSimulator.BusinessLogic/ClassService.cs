@@ -224,17 +224,24 @@ public class ClassService(
     {
         Class classInstance = GetClassFromRepository(classId);
 
+        Interface interfaceToImplement = GetInterface(args);
+
+        var methodsToImplement = CreateMethods(classInstance, args.Methods);
+
+        classInstance.ImplementInterface(interfaceToImplement, methodsToImplement);
+
+        classRepository.Update(classInstance);
+    }
+
+    private Interface GetInterface(ImplementInterfaceArgs args)
+    {
         var interfaceToImplement = interfaceRepository.GetByName(args.InterfaceName);
         if(interfaceToImplement == null)
         {
             throw new ResourceNotFoundException($"Interface {args.InterfaceName} not found.");
         }
 
-        var methodsToImplement = CreateMethods(classInstance!, args.Methods);
-
-        classInstance.ImplementInterface(interfaceToImplement!, methodsToImplement);
-
-        classRepository.Update(classInstance);
+        return interfaceToImplement;
     }
 
     private Class GetClassFromRepository(int classId)
