@@ -223,6 +223,10 @@ public class ClassService(
     public void ImplementInterface(int classId, ImplementInterfaceArgs args)
     {
         var classInstance = classRepository.GetById(classId);
+        if(classInstance == null)
+        {
+            throw new ResourceNotFoundException($"Class with ID {classId} not found.");
+        }
 
         var interfaceToImplement = interfaceRepository.GetByName(args.InterfaceName);
 
