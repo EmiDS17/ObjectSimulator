@@ -1,4 +1,5 @@
-﻿using ObjectSimulator.Domain.Dtos;
+﻿using System.Text;
+using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.Transformers.HtmlTransformers;
@@ -11,6 +12,15 @@ public class HtmlTransformer : AbstractTransformer
 
     public override ExecutedMethodResultDto Transform(string executeMethodResult)
     {
-        return new ExecutedMethodResultDto("<html><body><div><p>Hello</p><p>World!</p></div></body></html>");
+        var builder = new StringBuilder();
+
+        foreach(var sentence in executeMethodResult.Split("\r\n"))
+        {
+            _ = sentence.Length > 0 ? builder.Append($"<p>{sentence.Trim()}</p>") : builder.Append("<br/>");
+        }
+
+        var html = $"<html><body><div>{builder.ToString()}</div></body></html>";
+
+        return new ExecutedMethodResultDto(html);
     }
 }
