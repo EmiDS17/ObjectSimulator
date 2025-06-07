@@ -9,24 +9,15 @@ namespace ObjectSimulator.BusinessLogic;
 public class MethodService(
     IClassRepository classRepository,
     IMethodRepository methodRepository,
-    ISimulatedTypeRepository simulatedTypeRepository,
-    IAccessTypeRepository accessTypeRepository, IMethodConstructionHelper methodConstructionHelper)
+    IMethodConstructionHelper methodConstructionHelper,
+    IMethodFactory methodFactory)
     : IMethodService
 {
     public int AddMethod(int classId, AddMethodArgs args)
     {
         Class classEntity = GetClass(classId);
 
-        SimulatedType returnType = GetSimulatedType(args.ReturnTypeName);
-
-        Access accessType = GetAccessType(args.AccessTypeName);
-
-        var method = new CompositeMethod(args.MethodName, args.IsAbstract, args.IsSealed, null, returnType, accessType);
-        classEntity.AddMethod(method);
-
-        methodConstructionHelper.AddParameters(method, args.Parameters);
-
-        methodConstructionHelper.AddLocalVariables(method, args.LocalVariables);
+        var method = methodFactory.CreateMethod(args);
 
         methodConstructionHelper.AddInnerMethodCalls(classEntity, method, args.InnerMethodCalls);
 
@@ -73,8 +64,8 @@ public class MethodService(
         var methodEntity = GetMethod(methodId);
 
         CheckMethodBelongsToClass(classEntity, methodEntity);
-        
-        
+
+        methodConstructionHelper.AddInnerMethodCalls(classEntity, methodEntity, [args]);
 
         methodRepository.Update(methodEntity);
     }
@@ -82,13 +73,6 @@ public class MethodService(
     #region Auxiliary Methods
 
     #region Getters
-
-    private SimulatedType GetSimulatedType(string simulatedTypeName)
-    {
-        var simulatedType = simulatedTypeRepository.GetByName(simulatedTypeName) ??
-                            throw new ResourceNotFoundException($"Type '{simulatedTypeName}' not found.");
-        return simulatedType;
-    }
 
     private Method GetMethod(int methodId)
     {
@@ -105,14 +89,6 @@ public class MethodService(
                           throw new ResourceNotFoundException("Class not found.");
 
         return classEntity;
-    }
-
-    private Access GetAccessType(string accessTypeName)
-    {
-        var accessType = accessTypeRepository.GetAccessByName(accessTypeName) ??
-                         throw new ResourceNotFoundException($"Access type '{accessTypeName}' not found.");
-
-        return accessType;
     }
 
     #region Method Validation
@@ -146,6 +122,7 @@ public class MethodService(
     }
 
     #endregion
+
     #endregion
 
     #endregion
