@@ -10,7 +10,7 @@ public class MethodService(
     IClassRepository classRepository,
     IMethodRepository methodRepository,
     ISimulatedTypeRepository simulatedTypeRepository,
-    IAccessTypeRepository accessTypeRepository, IMethodReachabilityValidator methodReachabilityValidator, IMethodConstructionHelper methodConstructionHelper)
+    IAccessTypeRepository accessTypeRepository, IMethodConstructionHelper methodConstructionHelper)
     : IMethodService
 {
     public int AddMethod(int classId, AddMethodArgs args)
@@ -24,11 +24,11 @@ public class MethodService(
         var method = new CompositeMethod(args.MethodName, args.IsAbstract, args.IsSealed, null, returnType, accessType);
         classEntity.AddMethod(method);
 
-        methodConstructionHelper.AddParametersToMethod(method, args.Parameters);
+        methodConstructionHelper.AddParameters(method, args.Parameters);
 
-        AddLocalVariablesToMethod(method, args.LocalVariables);
+        methodConstructionHelper.AddLocalVariables(method, args.LocalVariables);
 
-        ValidateAndAddInnerMethodCalls(args.InnerMethodCalls, classEntity, method);
+        methodConstructionHelper.AddInnerMethodCalls(classEntity, method, args.InnerMethodCalls);
 
         classRepository.Update(classEntity);
 
@@ -39,7 +39,7 @@ public class MethodService(
     {
         Method method = GetMethod(methodId);
 
-        methodConstructionHelper.AddParametersToMethod(method, [args]);
+        methodConstructionHelper.AddParameters(method, [args]);
 
         methodRepository.Update(method);
     }
@@ -48,7 +48,7 @@ public class MethodService(
     {
         Method method = GetMethod(methodId);
 
-        AddLocalVariableToMethod(method, args);
+        methodConstructionHelper.AddLocalVariables(method, [args]);
 
         methodRepository.Update(method);
     }
@@ -73,8 +73,8 @@ public class MethodService(
         var methodEntity = GetMethod(methodId);
 
         CheckMethodBelongsToClass(classEntity, methodEntity);
-
-        ValidateAndAddInnerMethodCall(args, classEntity, methodEntity);
+        
+        
 
         methodRepository.Update(methodEntity);
     }
@@ -90,10 +90,10 @@ public class MethodService(
         return simulatedType;
     }
 
-    private Method GetMethod(int methodId, string exceptionMessage = "Method not found.")
+    private Method GetMethod(int methodId)
     {
         var methodEntity = methodRepository.GetById(methodId) ??
-                           throw new ResourceNotFoundException(exceptionMessage);
+                           throw new ResourceNotFoundException("Method not found.");
 
 
         return methodEntity;
@@ -142,47 +142,6 @@ public class MethodService(
         catch(ResourceNotFoundException e)
         {
             throw new BusinessException("This method does not belong to this class.", e);
-        }
-    }
-
-    #endregion
-
-    #region AddToLists
-
-    private void AddLocalVariableToMethod(Method method, AddLocalVariableArgs arg)
-    {
-        var referenceType = GetSimulatedType(arg.ReferenceTypeName);
-        var instanceType = GetSimulatedType(arg.InstanceTypeName);
-        var localVariable = new LocalVariable(arg.LocalVariableName, referenceType, instanceType);
-        method.AddLocalVariable(localVariable);
-    }
-
-    private void AddLocalVariablesToMethod(Method method, List<AddLocalVariableArgs> args)
-    {
-        foreach(var arg in args)
-        {
-            AddLocalVariableToMethod(method, arg);
-        }
-    }
-
-    private void ValidateAndAddInnerMethodCall(AddInnerMethodCallArgs args, Class classEntity, Method methodEntity)
-    {
-        var innerMethodToAdd = GetMethod(args.InnerMethodId, "Inner method not found.");
-
-        if(!methodReachabilityValidator.IsReachable(classEntity, methodEntity, innerMethodToAdd))
-        {
-            throw new BusinessException("This method call is not reachable from the current method.");
-        }
-
-        methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd);
-    }
-
-    private void ValidateAndAddInnerMethodCalls(List<AddInnerMethodCallArgs> args, Class classEntity,
-        CompositeMethod method)
-    {
-        foreach(var innerMethodCall in args)
-        {
-            ValidateAndAddInnerMethodCall(innerMethodCall, classEntity, method);
         }
     }
 

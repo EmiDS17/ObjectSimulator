@@ -5,5 +5,7 @@ namespace ObjectSimulator.BusinessLogic.Abstractions;
 
 public interface IMethodConstructionHelper
 {
-    public void AddParametersToMethod(Method method, List<AddParameterArgs> args);
+    public void AddParameters(Method method, List<AddParameterArgs> args);
+    public void AddLocalVariables(Method method, List<AddLocalVariableArgs> args);
+    public void AddInnerMethodCalls(Class @class, Method method, List<AddInnerMethodCallArgs> args);
 }
