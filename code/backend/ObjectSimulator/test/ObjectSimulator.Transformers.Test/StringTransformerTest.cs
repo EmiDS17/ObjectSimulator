@@ -33,4 +33,19 @@ public class StringTransformerTest
         Assert.IsNotNull(result);
         Assert.AreEqual("String Transformer", result);
     }
+
+    [TestMethod]
+    public void StringTransformer_Transform_Ok()
+    {
+        // Arrange
+        var transformer = new StringTransformer();
+
+        var input = new ExecutedMethodResultDto("Hello, World!");
+
+        // Act
+        var result = transformer.Transform(input.Result);
+
+        // Assert
+        Assert.AreEqual(input, result);
+    }
 }
