@@ -7,5 +7,5 @@ namespace ObjectSimulator.BusinessLogic;
 public class TransformerService(ITransformerRepository transformerRepository) : ITransformerService
 {
     public GetTransformersDto GetAllTransformersNames()
-        => new();
+        => new([.. transformerRepository.GetAvailableTransformers().Select(t => new TransformerDto(t.GetName()))]);
 }
