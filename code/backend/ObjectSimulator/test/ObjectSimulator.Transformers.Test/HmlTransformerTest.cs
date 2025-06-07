@@ -1,4 +1,5 @@
-﻿using ObjectSimulator.Domain.Dtos;
+﻿using FluentAssertions;
+using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Transformers.HtmlTransformers;
 
 namespace ObjectSimulator.Transformers.Test;
@@ -39,13 +40,12 @@ public class HtmlTransformerTest
     {
         // Arrange
         var transformer = new HtmlTransformer();
-
-        var input = new ExecutedMethodResultDto("Hello,\r\nWorld!");
+        var expectedResult = new ExecutedMethodResultDto("<html><body><div><p>Hello</p><p>World!</p></div></body></html>");
 
         // Act
-        var result = transformer.Transform(input.Result);
+        var result = transformer.Transform("Hello \r\nWorld!");
 
         // Assert
-        Assert.AreEqual(input, result);
+        result.Should().BeEquivalentTo(expectedResult);
     }
 }

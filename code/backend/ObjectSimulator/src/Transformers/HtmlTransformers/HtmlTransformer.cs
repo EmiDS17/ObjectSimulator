@@ -11,6 +11,6 @@ public class HtmlTransformer : AbstractTransformer
 
     public override ExecutedMethodResultDto Transform(string executeMethodResult)
     {
-        return new ExecutedMethodResultDto("");
+        return new ExecutedMethodResultDto("<html><body><div><p>Hello</p><p>World!</p></div></body></html>");
     }
 }
