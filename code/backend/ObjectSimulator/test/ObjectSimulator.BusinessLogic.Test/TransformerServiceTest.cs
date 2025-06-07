@@ -15,6 +15,7 @@ public class TransformerServiceTest
     public TransformerServiceTest()
     {
         _transformerRepositoryMock = new Mock<ITransformerRepository>(MockBehavior.Strict);
+        _transformerService = new TransformerService(_transformerRepositoryMock.Object);
     }
 
     [TestMethod]
