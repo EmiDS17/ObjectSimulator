@@ -12,16 +12,18 @@ public class ClassService(
     IClassBuilder classBuilder,
     IAccessTypeRepository accessTypeRepository,
     IMethodRepository methodRepository,
-    ISimulatedTypeRepository simulatedTypeRepository) : IClassService
+    ISimulatedTypeRepository simulatedTypeRepository, IInterfaceRepository interfaceRepository, IMethodFactory methodFactory, IMethodConstructionHelper methodConstructionHelper) : IClassService
 {
     public ClassDto CreateClass(ClassDto classDto) => ConverClassClassDto(
         CreateClass(ConverToClassDtoToClassDataDto(classDto),
             classDto.Attributes.ConvertAll(x =>
-                new ClassAttributeDto(x.Name, x.ReferenceType.Name, x.InstanceType.Name, (int)x.AccessType, x.Id == null ? 0 : x.Id.Value)),
+                new ClassAttributeDto(x.Name, x.ReferenceType.Name, x.InstanceType.Name, (int)x.AccessType,
+                    x.Id == null ? 0 : x.Id.Value)),
             classDto.Methods.ConvertAll(x => new ClassMethodDto(x.Name, x.ReturnType.Name, (int)x.AccessType,
                 x.IsAbstract, x.IsSealed,
                 x.Parameters.ConvertAll(x => new MethodParameterDto(x.Name, x.SimulatedType.Name)),
-                x.LocalVariables.ConvertAll(x => new MethodLocalVariableDto(x.Name, x.ReferenceType.Name, x.InstanceType.Name)),
+                x.LocalVariables.ConvertAll(x =>
+                    new MethodLocalVariableDto(x.Name, x.ReferenceType.Name, x.InstanceType.Name)),
                 x.InnerMethods.ConvertAll(x =>
                     new Domain.Dtos.ClassServiceDTOs.InnerMethodLinkDto(x.Source, x.Id == null ? 0 : x.Id.Value))
             )))
@@ -213,6 +215,11 @@ public class ClassService(
         var result = $"{referenceType.Name}.{method.Execute()}";
 
         return new ExecutedMethodResultDto(result);
+    }
+
+    public void ImplementInterface(int classId, ImplementInterfaceArgs args)
+    {
+        throw new NotImplementedException("ImplementInterface method is not implemented yet.");
     }
 
     private static void EnsureMethodIsAccessibleFromReferenceType(Class referenceType, Method method)

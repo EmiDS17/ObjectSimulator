@@ -26,4 +26,6 @@ public interface IClassService
     public ClassDto GetClass(int classId);
 
     public ExecutedMethodResultDto ExecuteMethod(int referenceId, ExecuteMethodDto args);
+
+    public void ImplementInterface(int classId, ImplementInterfaceArgs args);
 }

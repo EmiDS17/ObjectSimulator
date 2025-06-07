@@ -19,6 +19,9 @@ public class ClassServiceTest
     private Mock<IAccessTypeRepository> _accessTypeRepositoryMock = null!;
     private Mock<IMethodRepository> _methodRepositoryMock = null!;
     private Mock<ISimulatedTypeRepository> _simulatedTypeRepositoryMock = null!;
+    private Mock<IInterfaceRepository> _interfaceRepositoryMock = null!;
+    private Mock<IMethodFactory> _methodFactoryMock = null!;
+    private Mock<IMethodConstructionHelper> _methodConstructionHelperMock = null!;
 
     private Class _testClass = null!;
     private Method _testMethod = null!;
@@ -31,8 +34,13 @@ public class ClassServiceTest
         _accessTypeRepositoryMock = new Mock<IAccessTypeRepository>();
         _methodRepositoryMock = new Mock<IMethodRepository>();
         _simulatedTypeRepositoryMock = new Mock<ISimulatedTypeRepository>();
+        _interfaceRepositoryMock = new Mock<IInterfaceRepository>(MockBehavior.Strict);
+        _methodFactoryMock = new Mock<IMethodFactory>(MockBehavior.Strict);
+        _methodConstructionHelperMock = new Mock<IMethodConstructionHelper>(MockBehavior.Strict);
         _classService = new ClassService(_classRepositoryMock.Object, _classBuilderMock.Object,
-            _accessTypeRepositoryMock.Object, _methodRepositoryMock.Object, _simulatedTypeRepositoryMock.Object);
+            _accessTypeRepositoryMock.Object, _methodRepositoryMock.Object, _simulatedTypeRepositoryMock.Object,
+            _interfaceRepositoryMock.Object,
+            _methodFactoryMock.Object, _methodConstructionHelperMock.Object);
         var objectClass = new Class("Object", false, false, null);
 
         _testClass = new Class(
@@ -73,7 +81,8 @@ public class ClassServiceTest
         // Assert
         _classBuilderMock.Setup(x =>
             x.SetInitialValues(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<Class?>()));
-        _classBuilderMock.Setup(x => x.AddAttribute(It.IsAny<string>(), It.IsAny<SimulatedType>(), It.IsAny<SimulatedType>(), It.IsAny<Access>()));
+        _classBuilderMock.Setup(x => x.AddAttribute(It.IsAny<string>(), It.IsAny<SimulatedType>(),
+            It.IsAny<SimulatedType>(), It.IsAny<Access>()));
         _classBuilderMock.Setup(x => x.AddMethod(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(),
             It.IsAny<SimulatedType>(), It.IsAny<Access>(), It.IsAny<List<Parameter>>(), It.IsAny<List<LocalVariable>>(),
             It.IsAny<List<InnerMethodLink>>()));
@@ -569,5 +578,98 @@ public class ClassServiceTest
         result.Result.Should().Be(expectedString);
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void ImplementInterface_ShouldWork_WithCorrectCall()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var interfaceName = "IExampleInterface";
+        var referenceType = new SimulatedType("string");
+
+        var parameterArgs = new AddParameterArgs("param1", referenceType.Name);
+        var localVariableArgs = new AddLocalVariableArgs("localVar", referenceType.Name, referenceType.Name);
+        var innerMethodCallArgs = new AddInnerMethodCallArgs(_testMethod.Id, "this");
+
+        var methodArgs = new AddMethodArgs(
+            methodName: "Method1",
+            isAbstract: false,
+            isSealed: false,
+            returnTypeName: referenceType.Name,
+            accessTypeName: "public",
+            parameters: [parameterArgs],
+            localVariables: [localVariableArgs],
+            innerMethodCalls: [innerMethodCallArgs]
+        );
+
+        var parameter = new Parameter(
+            name: parameterArgs.ParameterName,
+            simulatedType: referenceType
+        );
+        var localVariable = new LocalVariable(localVariableArgs.LocalVariableName, referenceType, referenceType);
+
+        var interfaceMethod = new CompositeMethod(
+            name: methodArgs.MethodName,
+            isAbstract: false,
+            isSealed: false,
+            declaringSimulatedType: null,
+            returnSimulatedType: referenceType,
+            accessType: new Access("public"),
+            parameters: [parameter]
+        );
+
+        var @interface = new Interface(
+            name: interfaceName
+        );
+        @interface.AddMethod(interfaceMethod);
+
+        var methodToImplement = new CompositeMethod(
+            name: methodArgs.MethodName,
+            isAbstract: false,
+            isSealed: false,
+            declaringSimulatedType: null,
+            returnSimulatedType: referenceType,
+            accessType: new Access("public"),
+            parameters: [parameter],
+            localVariables: [localVariable]
+        );
+        methodToImplement.AddInnerMethod("this", _testMethod);
+
+        var implementInterfaceArgs = new ImplementInterfaceArgs(
+            interfaceName: interfaceName,
+            methods: [methodArgs]
+        );
+
+        _classRepositoryMock.Setup(x => x.GetById(classId)).Returns(_testClass);
+
+        _interfaceRepositoryMock.Setup(x => x.GetByName(interfaceName)).Returns(@interface);
+
+        _methodFactoryMock.Setup(x => x.CreateMethod(methodArgs))
+            .Returns(methodToImplement).Verifiable();
+
+        _methodConstructionHelperMock.Setup(x =>
+                x.AddInnerMethodCalls(_testClass, methodToImplement, methodArgs.InnerMethodCalls))
+            .Verifiable();
+
+        _classRepositoryMock.Setup(x => x.Update(_testClass)).Verifiable();
+
+        // Act
+        var act = () => _classService.ImplementInterface(classId, implementInterfaceArgs);
+
+        // Assert
+        act.Should().NotThrow();
+        _testClass.Interfaces.Should().Contain(@interface);
+        _testClass.Methods.Should().Contain(methodToImplement);
+        var addedMethod = _testClass.Methods[1];
+        addedMethod.Name.Should().Be(methodToImplement.Name);
+        addedMethod.Parameters.Should()
+            .ContainSingle(p => p.Name == parameter.Name && p.SimulatedType.Name == referenceType.Name);
+        addedMethod.LocalVariables.Should().ContainSingle(lv =>
+            lv.Name == localVariable.Name && lv.ReferenceType.Name == referenceType.Name);
+        _classRepositoryMock.VerifyAll();
+        _interfaceRepositoryMock.VerifyAll();
+        _methodFactoryMock.VerifyAll();
+        _methodConstructionHelperMock.VerifyAll();
     }
 }
