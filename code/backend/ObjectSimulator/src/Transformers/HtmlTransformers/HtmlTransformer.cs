@@ -8,4 +8,9 @@ public class HtmlTransformer : AbstractTransformer
     public override ExecuteMethodResultTypeDto GetResultType() => ExecuteMethodResultTypeDto.Html;
 
     public override string GetName() => "HTML Transformer";
+
+    public override ExecutedMethodResultDto Transform(string executeMethodResult)
+    {
+        return new ExecutedMethodResultDto("");
+    }
 }

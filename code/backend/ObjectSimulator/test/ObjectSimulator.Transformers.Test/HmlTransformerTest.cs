@@ -33,4 +33,19 @@ public class HtmlTransformerTest
         Assert.IsNotNull(result);
         Assert.AreEqual("HTML Transformer", result);
     }
+
+    [TestMethod]
+    public void HtmlTransformer_Transform_Ok()
+    {
+        // Arrange
+        var transformer = new HtmlTransformer();
+
+        var input = new ExecutedMethodResultDto("Hello,\r\nWorld!");
+
+        // Act
+        var result = transformer.Transform(input.Result);
+
+        // Assert
+        Assert.AreEqual(input, result);
+    }
 }
