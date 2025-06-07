@@ -7,5 +7,5 @@ public class StringTransformer : AbstractTransformer
 {
     public override ExecuteMethodResultTypeDto GetResultType() => ExecuteMethodResultTypeDto.String;
 
-    public override string GetName() => "";
+    public override string GetName() => "String Transformer";
 }
