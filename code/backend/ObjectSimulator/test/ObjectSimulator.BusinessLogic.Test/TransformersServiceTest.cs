@@ -7,19 +7,19 @@ using ObjectSimulator.DataAccess.Abstractions;
 namespace ObjectSimulator.BusinessLogic.Test;
 
 [TestClass]
-public class TransformerServiceTest
+public class TransformersServiceTest
 {
     private readonly ITransformersService _transformerService = null!;
     private readonly Mock<ITransformersRepository> _transformerRepositoryMock = null!;
 
-    public TransformerServiceTest()
+    public TransformersServiceTest()
     {
         _transformerRepositoryMock = new Mock<ITransformersRepository>(MockBehavior.Strict);
         _transformerService = new TransformersService(_transformerRepositoryMock.Object);
     }
 
     [TestMethod]
-    public void GetAllTransformersNames_Ok()
+    public void TransformersService_GetAllTransformersNames_Ok()
     {
         // Arrange
         var expectedTransformers = TransformerTestData.GetAllTransformersNames();

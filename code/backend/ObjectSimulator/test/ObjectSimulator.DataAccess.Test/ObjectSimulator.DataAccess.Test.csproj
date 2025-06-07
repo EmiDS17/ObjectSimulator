@@ -19,6 +19,7 @@
         <PackageReference Include="Microsoft.EntityFrameworkCore.Proxies" Version="8.0.15" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="9.0.4" />
         <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+        <PackageReference Include="Moq" Version="4.20.72" />
         <PackageReference Include="MSTest.TestAdapter" Version="3.1.1" />
         <PackageReference Include="MSTest.TestFramework" Version="3.1.1" />
     </ItemGroup>
@@ -28,6 +29,8 @@
     </ItemGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\..\src\ObjectSimulator.BusinessLogic.Abstractions\ObjectSimulator.BusinessLogic.Abstractions.csproj" />
+      <ProjectReference Include="..\..\src\ObjectSimulator.BusinessLogic\ObjectSimulator.BusinessLogic.csproj" />
       <ProjectReference Include="..\..\src\ObjectSimulator.DataAccess.Abstractions\ObjectSimulator.DataAccess.Abstractions.csproj" />
       <ProjectReference Include="..\..\src\ObjectSimulator.DataAccess\ObjectSimulator.DataAccess.csproj" />
       <ProjectReference Include="..\..\src\Transformers\HtmlTransformers\ObjectSimulator.Transformers.HtmlTransformers.csproj" />

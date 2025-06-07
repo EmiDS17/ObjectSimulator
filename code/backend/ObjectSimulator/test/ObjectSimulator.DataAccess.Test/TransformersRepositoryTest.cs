@@ -1,5 +1,6 @@
 using FluentAssertions;
 using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.DataAccess.Repositories;
 using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.DataAccess.Test;
@@ -7,11 +8,12 @@ namespace ObjectSimulator.DataAccess.Test;
 [TestClass]
 public class TransfomersRepositoryTest
 {
-    private readonly ITransformersRepository _transformerRepository = null!;
+    private ITransformersRepository _transformerRepository = null!;
 
     [TestInitialize]
     public void Setup()
     {
+        _transformerRepository = new TransformersRepository();
     }
 
     [TestMethod]
