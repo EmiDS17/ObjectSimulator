@@ -226,6 +226,30 @@ public class ClassBuilderTest
         simulatedClass.Methods[0].InnerMethods[0].InnerMethod.Should().Be(innerMethod);
     }
 
+    [TestMethod]
+    public void AddMethod_WhenClassNotInitialized_ShouldThrowException()
+    {
+        // Arrange
+        var methodToAdd = new CompositeMethod(
+            name: "TestMethod",
+            isAbstract: false,
+            isSealed: false,
+            declaringSimulatedType: null,
+            returnSimulatedType: new SimulatedType("int"),
+            accessType: new Access("public"),
+            parameters: [],
+            localVariables: [],
+            innerMethods: []
+        );
+
+        // Act
+        var result = () => _classBuilder.AddMethod(methodToAdd);
+
+        // Assert
+        result.Should().Throw<NullReferenceException>()
+            .WithMessage("Class not initialized. Please call setInitialValues first.");
+    }
+
     #endregion
 
     #region getClass
