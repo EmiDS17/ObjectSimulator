@@ -77,7 +77,7 @@ public class ClassBuilder : IClassBuilder
 
     public void AddMethod(Method methodToAdd)
     {
-        throw new NotImplementedException();
+        _class.AddMethod(methodToAdd);
     }
 
     public Class GetClass()
