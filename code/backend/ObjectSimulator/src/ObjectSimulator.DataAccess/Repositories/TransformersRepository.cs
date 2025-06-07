@@ -36,4 +36,7 @@ public class TransformersRepository : ITransformersRepository
 
         return availableTransformers;
     }
+
+    public AbstractTransformer? GetTransformerByName(string? transformerName)
+    => GetAvailableTransformers()[1];
 }

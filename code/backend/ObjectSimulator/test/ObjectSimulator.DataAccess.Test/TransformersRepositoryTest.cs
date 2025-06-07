@@ -31,4 +31,18 @@ public class TransfomersRepositoryTest
         result.Should().BeOfType<List<AbstractTransformer?>>();
         result.Select(t => t.GetName()).Should().BeEquivalentTo(transformers.Select(t => t.GetName()));
     }
+
+    [TestMethod]
+    public void TransfomersRepository_GetTransformerByName_ShouldGetNamesOk()
+    {
+        // Arrange
+        var transformer = TestData.TransformerRepositoryTestData.GetTransformers()[1];
+
+        // Act
+        var result = _transformerRepository.GetTransformerByName("HTML Transformer");
+
+        // Assert
+        result.Should().NotBeNull();
+        result.GetName().Should().Be(transformer.GetName());
+    }
 }
