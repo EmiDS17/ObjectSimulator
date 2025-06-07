@@ -19,4 +19,18 @@ public class HtmlTransformerTest
         Assert.IsNotNull(result);
         Assert.AreEqual(ExecuteMethodResultTypeDto.Html, result);
     }
+
+    [TestMethod]
+    public void HtmlTransformer_GetName_Ok()
+    {
+        // Arrange
+        var transformer = new HtmlTransformer();
+
+        // Act
+        var result = transformer.GetName();
+
+        // Assert
+        Assert.IsNotNull(result);
+        Assert.AreEqual("HTML Transformer", result);
+    }
 }
