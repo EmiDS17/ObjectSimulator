@@ -14,8 +14,7 @@ public class ClassService(
     IMethodRepository methodRepository,
     ISimulatedTypeRepository simulatedTypeRepository,
     IInterfaceRepository interfaceRepository,
-    IMethodFactory methodFactory,
-    IMethodConstructionHelper methodConstructionHelper) : IClassService
+    IMethodFactory methodFactory) : IClassService
 {
     public ClassDto CreateClass(ClassDto classDto) => ConverClassClassDto(
         CreateClass(ConverToClassDtoToClassDataDto(classDto),
@@ -307,18 +306,14 @@ public class ClassService(
 
     private List<Method> CreateMethods(Class classInstance, List<AddMethodArgs> args)
     {
-        var methods = new List<Method>();
+        var createdMethods = new List<Method>();
         foreach(var m in args)
         {
-            var method = methodFactory.CreateMethod(m);
-            classInstance.AddMethod(method);
-
-            methodConstructionHelper.AddInnerMethodCalls(classInstance, method, m.InnerMethodCalls);
-
-            methods.Add(method);
+            var method = methodFactory.CreateMethod(classInstance, m);
+            createdMethods.Add(method);
         }
 
-        return methods;
+        return createdMethods;
     }
 
     private static ClassDataDto ConverToClassDtoToClassDataDto(ClassDto classDto) => classDto.BaseClass == null

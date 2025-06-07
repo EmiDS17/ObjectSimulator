@@ -12,16 +12,17 @@ public class MethodFactory(
     IMethodConstructionHelper methodConstructionHelper)
     : IMethodFactory
 {
-    public Method CreateMethod(AddMethodArgs args)
+    public Method CreateMethod(Class declaringClass, AddMethodArgs args)
     {
         var returnType = GetSimulatedType(args.ReturnTypeName);
         var accessType = GetAccessType(args.AccessTypeName);
-        
+
         var method = new CompositeMethod(args.MethodName, args.IsAbstract, args.IsSealed, null, returnType, accessType);
-        
+
         methodConstructionHelper.AddParameters(method, args.Parameters);
         methodConstructionHelper.AddLocalVariables(method, args.LocalVariables);
-        
+        methodConstructionHelper.AddLocalVariables(method, args.LocalVariables);
+
         return method;
     }
 
@@ -31,7 +32,7 @@ public class MethodFactory(
                             throw new ResourceNotFoundException($"Type '{simulatedTypeName}' not found.");
         return simulatedType;
     }
-    
+
     private Access GetAccessType(string accessTypeName)
     {
         var accessType = accessTypeRepository.GetAccessByName(accessTypeName) ??
