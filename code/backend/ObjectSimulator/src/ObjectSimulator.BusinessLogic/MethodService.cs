@@ -10,7 +10,7 @@ public class MethodService(
     IClassRepository classRepository,
     IMethodRepository methodRepository,
     ISimulatedTypeRepository simulatedTypeRepository,
-    IAccessTypeRepository accessTypeRepository, IMethodReachabilityValidator methodReachabilityValidator)
+    IAccessTypeRepository accessTypeRepository, IMethodReachabilityValidator methodReachabilityValidator, IMethodConstructionHelper methodConstructionHelper)
     : IMethodService
 {
     public int AddMethod(int classId, AddMethodArgs args)
@@ -24,7 +24,7 @@ public class MethodService(
         var method = new CompositeMethod(args.MethodName, args.IsAbstract, args.IsSealed, null, returnType, accessType);
         classEntity.AddMethod(method);
 
-        AddParametersToMethod(method, args.Parameters);
+        methodConstructionHelper.AddParametersToMethod(method, args.Parameters);
 
         AddLocalVariablesToMethod(method, args.LocalVariables);
 
@@ -39,7 +39,7 @@ public class MethodService(
     {
         Method method = GetMethod(methodId);
 
-        AddParameterToMethod(method, args);
+        methodConstructionHelper.AddParametersToMethod(method, [args]);
 
         methodRepository.Update(method);
     }
@@ -148,21 +148,6 @@ public class MethodService(
     #endregion
 
     #region AddToLists
-
-    private void AddParameterToMethod(Method method, AddParameterArgs arg)
-    {
-        var type = GetSimulatedType(arg.SimulatedTypeName);
-        var parameter = new Parameter(arg.ParameterName, type);
-        method.AddParameter(parameter);
-    }
-
-    private void AddParametersToMethod(Method method, List<AddParameterArgs> args)
-    {
-        foreach(var arg in args)
-        {
-            AddParameterToMethod(method, arg);
-        }
-    }
 
     private void AddLocalVariableToMethod(Method method, AddLocalVariableArgs arg)
     {
