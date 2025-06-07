@@ -77,6 +77,11 @@ public class ClassBuilder : IClassBuilder
 
     public void AddMethod(Method methodToAdd)
     {
+        if(_class == null)
+        {
+            throw new NullReferenceException("Class not initialized. Please call setInitialValues first.");
+        }
+
         _class.AddMethod(methodToAdd);
     }
 
