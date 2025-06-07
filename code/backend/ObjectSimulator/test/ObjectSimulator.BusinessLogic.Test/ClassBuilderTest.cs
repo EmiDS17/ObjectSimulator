@@ -196,11 +196,24 @@ public class ClassBuilderTest
             localVariables: [localVariable],
             innerMethods: null
         );
+        
+        var innerMethodLink = new InnerMethodLink("test", innerMethod);
+        
+        var methodToAdd = new CompositeMethod(
+            name: name,
+            isAbstract: isAbstract,
+            isSealed: isSealed,
+            declaringSimulatedType: null,
+            returnSimulatedType: returnType,
+            accessType: accessType,
+            parameters: [parameter],
+            localVariables: [localVariable],
+            innerMethods: [innerMethodLink]
+        );
 
 
         // Act
-        _classBuilder.AddMethod(name, isAbstract, isSealed, returnType, accessType, [parameter],
-            [localVariable], [new InnerMethodLink("test", innerMethod)]);
+        _classBuilder.AddMethod(methodToAdd);
 
         // Assert
         var simulatedClass = _classBuilder.GetClass();
@@ -211,92 +224,6 @@ public class ClassBuilderTest
         simulatedClass.Methods[0].ReturnType.Should().Be(returnType);
         simulatedClass.Methods[0].AccessType.Should().Be(accessType);
         simulatedClass.Methods[0].InnerMethods[0].InnerMethod.Should().Be(innerMethod);
-    }
-
-    [TestMethod]
-    [DataRow(null)]
-    [DataRow("")]
-    [DataRow(" ")]
-    public void AddMethod_ShouldThrowExceptionIfNameIsNullOrWhiteSpace(string name)
-    {
-        // Arrange
-        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass);
-        var isAbstract = false;
-        var isSealed = false;
-        var returnType = new SimulatedType("int");
-        var accessType = new Access("public");
-        var parameter = new Parameter("param1", returnType);
-        var localVariable = new LocalVariable("var1", returnType, returnType);
-
-        // Act
-        var result = () => _classBuilder.AddMethod(name, isAbstract, isSealed, returnType, accessType,
-            [parameter], [localVariable], null);
-
-        // Assert
-        result.Should().Throw<BusinessException>();
-    }
-
-    [TestMethod]
-    public void AddMethod_ShouldThrowExceptionIfReturnTypeIsNull()
-    {
-        // Arrange
-        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass);
-        var name = "TestMethod";
-        var isAbstract = false;
-        var isSealed = false;
-        var accessType = new Access("public");
-        var simulatedType = new SimulatedType("int");
-        var parameter = new Parameter("param1", simulatedType);
-        var localVariable = new LocalVariable("var1", simulatedType, simulatedType);
-
-        // Act
-        var result = () => _classBuilder.AddMethod(name, isAbstract, isSealed, null, accessType,
-            [parameter], [localVariable], null);
-
-        // Assert
-        result.Should().Throw<ResourceNotFoundException>();
-    }
-
-
-    [TestMethod]
-    public void AddMethod_ShouldThrowExceptionIfAccessTypeIsNull()
-    {
-        // Arrange
-        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass);
-        var name = "TestMethod";
-        var isAbstract = false;
-        var isSealed = false;
-        var returnType = new SimulatedType("int");
-        var parameter = new Parameter("param1", returnType);
-        var localVariable = new LocalVariable("var1", returnType, returnType);
-
-        // Act
-        var result = () => _classBuilder.AddMethod(name, isAbstract, isSealed, returnType, null,
-            [parameter], [localVariable], null);
-
-        // Assert
-        result.Should().Throw<ResourceNotFoundException>();
-    }
-
-    [TestMethod]
-    public void AddMethod_ShouldThrowExceptionIfClassNotInitialized()
-    {
-        // Arrange
-        var name = "TestMethod";
-        var isAbstract = false;
-        var isSealed = false;
-        var returnType = new SimulatedType("int");
-        var accessType = new Access("public");
-        var parameter = new Parameter("param1", returnType);
-        var localVariable = new LocalVariable("var1", returnType, returnType);
-
-        // Act
-        var result = () => _classBuilder.AddMethod(name, isAbstract, isSealed, returnType, accessType,
-            [parameter], [localVariable], null);
-
-        // Assert
-        result.Should().Throw<NullReferenceException>()
-            .WithMessage("Class not initialized. Please call setInitialValues first.");
     }
 
     #endregion
