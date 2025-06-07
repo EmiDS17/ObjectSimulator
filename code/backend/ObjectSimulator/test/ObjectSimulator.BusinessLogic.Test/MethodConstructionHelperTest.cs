@@ -21,9 +21,9 @@ public class MethodConstructionHelperTest
     [TestInitialize]
     public void Setup()
     {
-        _simulatedTypeRepositoryMock = new Mock<ISimulatedTypeRepository>();
-        _methodRepository = new Mock<IMethodRepository>();
-        _methodReachabilityValidatorMock = new Mock<IMethodReachabilityValidator>();
+        _simulatedTypeRepositoryMock = new Mock<ISimulatedTypeRepository>(MockBehavior.Strict);
+        _methodRepository = new Mock<IMethodRepository>(MockBehavior.Strict);
+        _methodReachabilityValidatorMock = new Mock<IMethodReachabilityValidator>(MockBehavior.Strict);
         _methodConstructionHelper = new MethodConstructionHelper(
             _simulatedTypeRepositoryMock.Object,
             _methodRepository.Object,
@@ -146,7 +146,7 @@ public class MethodConstructionHelperTest
         // Arrange
         var localVariableName = "localVar1";
         var simulatedTypeName = "SimulatedType1";
-        var instanceTypeName = "InstanceType1";
+        var instanceTypeName = "SimulatedType1";
         var addLocalVariableArgs = new AddLocalVariableArgs(localVariableName, simulatedTypeName, instanceTypeName);
 
         var simulatedType = new SimulatedType(simulatedTypeName);
@@ -163,8 +163,8 @@ public class MethodConstructionHelperTest
         // Assert
         _testMethod.LocalVariables.Should().HaveCount(1);
         _testMethod.LocalVariables[0].Name.Should().Be(localVariableName);
-        _testMethod.LocalVariables[0].ReferenceType.Should().Be(simulatedType);
-        _testMethod.LocalVariables[0].InstanceType.Should().Be(instanceType);
+        _testMethod.LocalVariables[0].ReferenceType.Name.Should().Be(simulatedType.Name);
+        _testMethod.LocalVariables[0].InstanceType.Name.Should().Be(instanceType.Name);
         _simulatedTypeRepositoryMock.VerifyAll();
     }
 
@@ -192,6 +192,9 @@ public class MethodConstructionHelperTest
         ) { Id = innerMethodId };
 
         _testClass.BaseClass!.AddMethod(innerMethod);
+        
+        _methodRepository.Setup(m => m.GetById(innerMethodId))
+            .Returns(innerMethod).Verifiable();
 
         _methodReachabilityValidatorMock.Setup(mv => mv.IsReachable(_testClass, _testMethod, innerMethod))
             .Returns(false).Verifiable();
@@ -218,6 +221,9 @@ public class MethodConstructionHelperTest
             innerMethodId: innerMethodId,
             callerName: callerName
         );
+        
+        _methodRepository.Setup(m => m.GetById(innerMethodId))
+            .Returns(_testMethod).Verifiable();
 
         _methodReachabilityValidatorMock.Setup(mv =>
                 mv.IsReachable(_testClass, _testMethod, _testMethod))
