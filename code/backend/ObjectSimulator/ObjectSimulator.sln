@@ -37,6 +37,8 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Transformers", "Transformer
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.Transformers.StringTransformers", "src\Transformers\StringTransformers\ObjectSimulator.Transformers.StringTransformers.csproj", "{B3892B90-E26D-C7AE-184D-57DF98982068}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.Transformers.HtmlTransformers", "src\Transformers\HtmlTransformers\ObjectSimulator.Transformers.HtmlTransformers.csproj", "{B1AA20A9-C72A-D50D-AD80-FBA9F8BA9248}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -99,6 +101,10 @@ Global
 		{B3892B90-E26D-C7AE-184D-57DF98982068}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B3892B90-E26D-C7AE-184D-57DF98982068}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B3892B90-E26D-C7AE-184D-57DF98982068}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B1AA20A9-C72A-D50D-AD80-FBA9F8BA9248}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B1AA20A9-C72A-D50D-AD80-FBA9F8BA9248}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B1AA20A9-C72A-D50D-AD80-FBA9F8BA9248}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B1AA20A9-C72A-D50D-AD80-FBA9F8BA9248}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -119,6 +125,7 @@ Global
 		{3B03C7EE-41A2-40F4-9B7F-38F56BA62F39} = {0CE0AB53-4B45-4451-9F19-C0E9B279FF88}
 		{02EA681E-C7D8-13C7-8484-4AC65E1B71E8} = {D9F4B31C-E53F-473D-81D5-8CE6F229D6BE}
 		{B3892B90-E26D-C7AE-184D-57DF98982068} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{B1AA20A9-C72A-D50D-AD80-FBA9F8BA9248} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {92832A2E-F216-438C-AD94-9A088B41476D}

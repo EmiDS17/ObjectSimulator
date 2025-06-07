@@ -1,6 +1,5 @@
-﻿using Moq;
-using ObjectSimulator.Domain.Dtos;
-using ObjectSimulator.Domain.Entities;
+﻿using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Transformers.HtmlTransformers;
 
 namespace ObjectSimulator.Transformers.Test;
 
@@ -11,13 +10,13 @@ public class HtmlTransformerTest
     public void HtmlTransformer_GetResultType_Ok()
     {
         // Arrange
-        var transformer = new Mock<AbstractTransformer>().Object;
+        var transformer = new HtmlTransformer();
 
         // Act
         var result = transformer.GetResultType();
 
         // Assert
         Assert.IsNotNull(result);
-        Assert.AreEqual(ExecuteMethodResultTypeDto.String, result);
+        Assert.AreEqual(ExecuteMethodResultTypeDto.Html, result);
     }
 }
