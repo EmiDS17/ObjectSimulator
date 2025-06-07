@@ -222,11 +222,7 @@ public class ClassService(
 
     public void ImplementInterface(int classId, ImplementInterfaceArgs args)
     {
-        var classInstance = classRepository.GetById(classId);
-        if(classInstance == null)
-        {
-            throw new ResourceNotFoundException($"Class with ID {classId} not found.");
-        }
+        Class classInstance = GetClassFromRepository(classId);
 
         var interfaceToImplement = interfaceRepository.GetByName(args.InterfaceName);
 
@@ -235,6 +231,17 @@ public class ClassService(
         classInstance.ImplementInterface(interfaceToImplement!, methodsToImplement);
 
         classRepository.Update(classInstance);
+    }
+
+    private Class GetClassFromRepository(int classId)
+    {
+        var classInstance = classRepository.GetById(classId);
+        if(classInstance == null)
+        {
+            throw new ResourceNotFoundException($"Class with ID {classId} not found.");
+        }
+
+        return classInstance;
     }
 
     private static void EnsureMethodIsAccessibleFromReferenceType(Class referenceType, Method method)
