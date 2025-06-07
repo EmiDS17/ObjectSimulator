@@ -2,7 +2,7 @@
 
 namespace ObjectSimulator.DataAccess.Abstractions;
 
-public interface ITransformerRepository
+public interface ITransformersRepository
 {
     List<AbstractTransformer> GetAvailableTransformers();
 

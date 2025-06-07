@@ -12,7 +12,7 @@ namespace ObjectSimulator.WebApi.Test.Controllers;
 [TestClass()]
 public class TransformerControllerTests
 {
-    private readonly Mock<ITransformerService> _serviceMock = new Mock<ITransformerService>(MockBehavior.Strict);
+    private readonly Mock<ITransformersService> _serviceMock = new Mock<ITransformersService>(MockBehavior.Strict);
     private readonly TransformersController _controller = null;
 
     public TransformerControllerTests()

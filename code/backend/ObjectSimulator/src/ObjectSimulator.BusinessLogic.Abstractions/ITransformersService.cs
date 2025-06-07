@@ -2,7 +2,7 @@
 
 namespace ObjectSimulator.BusinessLogic.Abstractions;
 
-public interface ITransformerService
+public interface ITransformersService
 {
     GetTransformersDto GetAllTransformersNames();
 }

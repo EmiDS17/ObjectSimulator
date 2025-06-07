@@ -4,7 +4,7 @@ using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.BusinessLogic;
 
-public class TransformerService(ITransformerRepository transformerRepository) : ITransformerService
+public class TransformersService(ITransformersRepository transformerRepository) : ITransformersService
 {
     public GetTransformersDto GetAllTransformersNames()
         => new([.. transformerRepository.GetAvailableTransformers().Select(t => new TransformerDto(t.GetName()))]);

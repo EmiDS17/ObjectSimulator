@@ -7,7 +7,7 @@ namespace ObjectSimulator.DataAccess.Test;
 [TestClass]
 public class TransfomersRepositoryTest
 {
-    private readonly ITransformerRepository _transformerRepository = null!;
+    private readonly ITransformersRepository _transformerRepository = null!;
 
     [TestInitialize]
     public void Setup()
