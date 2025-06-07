@@ -225,6 +225,10 @@ public class ClassService(
         Class classInstance = GetClassFromRepository(classId);
 
         var interfaceToImplement = interfaceRepository.GetByName(args.InterfaceName);
+        if(interfaceToImplement == null)
+        {
+            throw new ResourceNotFoundException($"Interface {args.InterfaceName} not found.");
+        }
 
         var methodsToImplement = CreateMethods(classInstance!, args.Methods);
 
