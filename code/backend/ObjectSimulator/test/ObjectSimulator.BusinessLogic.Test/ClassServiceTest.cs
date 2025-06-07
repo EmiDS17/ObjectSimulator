@@ -19,6 +19,7 @@ public class ClassServiceTest
     private Mock<IAccessTypeRepository> _accessTypeRepositoryMock = null!;
     private Mock<IMethodRepository> _methodRepositoryMock = null!;
     private Mock<ISimulatedTypeRepository> _simulatedTypeRepositoryMock = null!;
+    private Mock<ITransformersRepository> _transformersRepositoryMock = null!;
 
     private Class _testClass = null!;
     private Method _testMethod = null!;
@@ -91,9 +92,9 @@ public class ClassServiceTest
 
         retorno.Name.Should().BeSameAs(classData.Name);
     }
-    
+
     [TestMethod]
-    
+
     public void CreateClass_ShouldThrowExceptionIfClassAlreadyExists()
     {
         // Arrange
@@ -609,6 +610,10 @@ public class ClassServiceTest
             .Returns(objectClass).Verifiable();
         _methodRepositoryMock.Setup(repo => repo.GetById(methodId))
             .Returns(method).Verifiable();
+        var stringTransformerMock = new Mock<AbstractTransformer>();
+        stringTransformerMock.Setup(s => s.Transform(It.IsAny<string>()))
+            .Returns(new ExecutedMethodResultDto("ReferenceClass.Method()", ExecuteMethodResultTypeDto.String));
+        _transformersRepositoryMock.Setup(t => t.GetTransformerByName(null)).Returns(stringTransformerMock.Object);
 
         var referenceCall = referenceClass.Name + ".";
         var expectedString = $"{referenceCall}{method.Execute()}";
@@ -618,8 +623,12 @@ public class ClassServiceTest
 
         // Assert
         result.Should().NotBeNull();
+        result.Should().BeOfType<ExecutedMethodResultDto>();
+        result.ResultType.Should().Be(ExecuteMethodResultTypeDto.String);
         result.Result.Should().Be(expectedString);
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
+        _transformersRepositoryMock.VerifyAll();
+        stringTransformerMock.VerifyAll();
     }
 }
