@@ -19,4 +19,18 @@ public class StringTransformerTest
         Assert.IsNotNull(result);
         Assert.AreEqual(ExecuteMethodResultTypeDto.String, result);
     }
+
+    [TestMethod]
+    public void StringTransformer_GetName_Ok()
+    {
+        // Arrange
+        var transformer = new StringTransformer();
+
+        // Act
+        var result = transformer.GetName();
+
+        // Assert
+        Assert.IsNotNull(result);
+        Assert.AreEqual("String Transformer", result);
+    }
 }
