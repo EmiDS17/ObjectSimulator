@@ -38,5 +38,6 @@ public class TransformersRepository : ITransformersRepository
     }
 
     public AbstractTransformer? GetTransformerByName(string? transformerName)
-    => GetAvailableTransformers()[1];
+        => GetAvailableTransformers().FirstOrDefault(x =>
+            x.GetName().Equals(transformerName, StringComparison.InvariantCultureIgnoreCase));
 }

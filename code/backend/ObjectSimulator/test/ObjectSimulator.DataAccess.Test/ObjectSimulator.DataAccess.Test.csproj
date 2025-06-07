@@ -37,4 +37,13 @@
       <ProjectReference Include="..\..\src\Transformers\StringTransformers\ObjectSimulator.Transformers.StringTransformers.csproj" />
     </ItemGroup>
 
+    <ItemGroup>
+      <None Update="Plugins\ObjectSimulator.Transformers.HtmlTransformers.dll">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </None>
+      <None Update="Plugins\ObjectSimulator.Transformers.StringTransformers.dll">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </None>
+    </ItemGroup>
+
 </Project>
