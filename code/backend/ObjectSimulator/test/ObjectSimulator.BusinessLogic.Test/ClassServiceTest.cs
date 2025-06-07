@@ -40,7 +40,7 @@ public class ClassServiceTest
         _classService = new ClassService(_classRepositoryMock.Object, _classBuilderMock.Object,
             _accessTypeRepositoryMock.Object, _methodRepositoryMock.Object, _simulatedTypeRepositoryMock.Object,
             _interfaceRepositoryMock.Object,
-            _methodFactoryMock.Object, _methodConstructionHelperMock.Object);
+            _methodFactoryMock.Object);
         var objectClass = new Class("Object", false, false, null);
 
         _testClass = new Class(
@@ -645,12 +645,8 @@ public class ClassServiceTest
 
         _interfaceRepositoryMock.Setup(x => x.GetByName(interfaceName)).Returns(@interface);
 
-        _methodFactoryMock.Setup(x => x.CreateMethod(methodArgs))
+        _methodFactoryMock.Setup(x => x.CreateMethod(_testClass, methodArgs))
             .Returns(methodToImplement).Verifiable();
-
-        _methodConstructionHelperMock.Setup(x =>
-                x.AddInnerMethodCalls(_testClass, methodToImplement, methodArgs.InnerMethodCalls))
-            .Verifiable();
 
         _classRepositoryMock.Setup(x => x.Update(_testClass)).Verifiable();
 

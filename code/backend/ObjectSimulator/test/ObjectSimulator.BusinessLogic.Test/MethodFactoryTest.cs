@@ -48,6 +48,7 @@ public class MethodFactoryTest
         // Arrange
         var simulatedType = new SimulatedType(_testMethodArgs.ReturnTypeName);
         var accessType = new Access(_testMethodArgs.AccessTypeName);
+        var declaringClass = new Class("declaringClass");
 
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testMethodArgs.ReturnTypeName))
             .Returns(simulatedType).Verifiable();
@@ -63,11 +64,11 @@ public class MethodFactoryTest
                 new List<AddLocalVariableArgs>()));
 
         _methodConstructionHelperMock.Setup(m =>
-            m.AddInnerMethodCalls(It.IsAny<Class>(), It.Is<Method>(mm => mm.Name == _testMethodArgs.MethodName),
+            m.AddInnerMethodCalls(declaringClass, It.Is<Method>(mm => mm.Name == _testMethodArgs.MethodName),
                 new List<AddInnerMethodCallArgs>()));
 
         // Act
-        var method = _methodFactory.CreateMethod(_testMethodArgs);
+        var method = _methodFactory.CreateMethod(declaringClass, _testMethodArgs);
 
         // Assert
         method.Should().NotBeNull();
@@ -86,12 +87,13 @@ public class MethodFactoryTest
     public void CreateMethod_WhenReturnTypeDoesNotExist_ThrowsException()
     {
         // Arrange
+        var declaringClass = new Class("declaringClass");
 
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testMethodArgs.ReturnTypeName))
             .Returns((SimulatedType?)null).Verifiable();
 
         // Act
-        var act = () => _methodFactory.CreateMethod(_testMethodArgs);
+        var act = () => _methodFactory.CreateMethod(declaringClass, _testMethodArgs);
 
         // Assert
         act.Should().Throw<ResourceNotFoundException>()
@@ -104,6 +106,7 @@ public class MethodFactoryTest
     {
         // Arrange
         var simulatedType = new SimulatedType("void");
+        var declaringClass = new Class("declaringClass");
 
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testMethodArgs.ReturnTypeName))
             .Returns(simulatedType).Verifiable();
@@ -112,7 +115,7 @@ public class MethodFactoryTest
             .Returns((Access?)null).Verifiable();
 
         // Act
-        var act = () => _methodFactory.CreateMethod(_testMethodArgs);
+        var act = () => _methodFactory.CreateMethod(declaringClass, _testMethodArgs);
 
         // Assert
         act.Should().Throw<ResourceNotFoundException>()

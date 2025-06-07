@@ -101,7 +101,7 @@ public class MethodServiceTest
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns(_testClass).Verifiable();
 
-        _methodFactoryMock.Setup(mf => mf.CreateMethod(_testAddMethodArgs))
+        _methodFactoryMock.Setup(mf => mf.CreateMethod(_testClass, _testAddMethodArgs))
             .Returns(new CompositeMethod(
                 name: _testAddMethodArgs.MethodName,
                 isAbstract: _testAddMethodArgs.IsAbstract,
@@ -113,20 +113,6 @@ public class MethodServiceTest
                 localVariables: [],
                 innerMethods: []
             )).Verifiable();
-
-        _methodConstructionHelperMock.Setup(mch =>
-                mch.AddParameters(It.Is<Method>(m => m.Name == _testAddMethodArgs.MethodName),
-                    _testAddMethodArgs.Parameters))
-            .Verifiable();
-
-        _methodConstructionHelperMock.Setup(mch =>
-                mch.AddLocalVariables(It.Is<Method>(m => m.Name == _testAddMethodArgs.MethodName),
-                    _testAddMethodArgs.LocalVariables))
-            .Verifiable();
-
-        _methodConstructionHelperMock.Setup(mch =>
-            mch.AddInnerMethodCalls(_testClass, It.Is<Method>(m => m.Name == _testAddMethodArgs.MethodName),
-                _testAddMethodArgs.InnerMethodCalls)).Verifiable();
 
         _classRepositoryMock.Setup(c => c.Update(_testClass)).Verifiable();
 
@@ -143,6 +129,7 @@ public class MethodServiceTest
         addedMethod.ReturnType.Should().Be(_testSimulatedType);
         addedMethod.AccessType.Should().Be(_testAccess);
         _classRepositoryMock.VerifyAll();
+        _methodFactoryMock.VerifyAll();
     }
 
     #endregion
@@ -156,7 +143,6 @@ public class MethodServiceTest
         var methodId = _testMethod.Id;
         var parameterName = "param1";
         var simulatedTypeName = "SimulatedType1";
-        var simulatedType = new SimulatedType(simulatedTypeName);
         var addParameterArgs = new AddParameterArgs(parameterName, simulatedTypeName);
 
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
@@ -209,7 +195,6 @@ public class MethodServiceTest
         var methodId = _testMethod.Id;
         var localVariableName = "localVar1";
         var simulatedTypeName = "SimulatedType1";
-        var simulatedType = new SimulatedType(simulatedTypeName);
         var addLocalVariableArgs = new AddLocalVariableArgs(localVariableName, simulatedTypeName, simulatedTypeName);
 
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
@@ -497,6 +482,9 @@ public class MethodServiceTest
 
         // Assert
         act.Should().NotThrow();
+        _methodConstructionHelperMock.Verify();
+        _classRepositoryMock.VerifyAll();
+        _methodRepositoryMock.VerifyAll();
     }
 
     #endregion
