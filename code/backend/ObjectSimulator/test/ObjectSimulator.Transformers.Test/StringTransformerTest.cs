@@ -1,6 +1,5 @@
-﻿using Moq;
-using ObjectSimulator.Domain.Dtos;
-using ObjectSimulator.Domain.Entities;
+﻿using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Transformers.StringTransformers;
 
 namespace ObjectSimulator.Transformers.Test;
 
@@ -8,10 +7,10 @@ namespace ObjectSimulator.Transformers.Test;
 public class StringTransformerTest
 {
     [TestMethod]
-    public void GetResultType_Ok()
+    public void StringTransformer_GetResultType_Ok()
     {
         // Arrange
-        var transformer = new Mock<AbstractTransformer>().Object;
+        var transformer = new StringTransformer();
 
         // Act
         var result = transformer.GetResultType();
