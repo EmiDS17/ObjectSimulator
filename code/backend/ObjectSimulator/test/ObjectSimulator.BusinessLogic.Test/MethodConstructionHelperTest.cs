@@ -13,8 +13,9 @@ public class MethodConstructionHelperTest
 {
     private IMethodConstructionHelper _methodConstructionHelper = null!;
     private Mock<ISimulatedTypeRepository> _simulatedTypeRepositoryMock = null!;
-    private Mock<IMethodReachabilityValidator> _methodReachabilityValidator = null!;
+    private Mock<IMethodReachabilityValidator> _methodReachabilityValidatorMock = null!;
     private Mock<IMethodRepository> _methodRepository = null!;
+    private Class _testClass = null!;
     private Method _testMethod = null!;
 
     [TestInitialize]
@@ -22,11 +23,20 @@ public class MethodConstructionHelperTest
     {
         _simulatedTypeRepositoryMock = new Mock<ISimulatedTypeRepository>();
         _methodRepository = new Mock<IMethodRepository>();
-        _methodReachabilityValidator = new Mock<IMethodReachabilityValidator>();
+        _methodReachabilityValidatorMock = new Mock<IMethodReachabilityValidator>();
         _methodConstructionHelper = new MethodConstructionHelper(
             _simulatedTypeRepositoryMock.Object,
             _methodRepository.Object,
-            _methodReachabilityValidator.Object
+            _methodReachabilityValidatorMock.Object
+        );
+
+        var objectClass = new Class("Object", false, false, null);
+
+        _testClass = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: objectClass
         );
 
         _testMethod = new CompositeMethod(
@@ -40,6 +50,8 @@ public class MethodConstructionHelperTest
             localVariables: null,
             innerMethods: null
         ) { Id = 1 };
+
+        _testClass.Methods.Add(_testMethod);
     }
 
     [TestMethod]
@@ -127,7 +139,7 @@ public class MethodConstructionHelperTest
             .WithMessage($"Type '{instanceTypeName}' not found.");
         _simulatedTypeRepositoryMock.VerifyAll();
     }
-    
+
     [TestMethod]
     public void AddLocalVariables_ValidInput_AddsLocalVariableToMethod()
     {
@@ -139,7 +151,7 @@ public class MethodConstructionHelperTest
 
         var simulatedType = new SimulatedType(simulatedTypeName);
         var instanceType = new SimulatedType(instanceTypeName);
-        
+
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
             .Returns(simulatedType);
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(instanceTypeName))
@@ -154,5 +166,72 @@ public class MethodConstructionHelperTest
         _testMethod.LocalVariables[0].ReferenceType.Should().Be(simulatedType);
         _testMethod.LocalVariables[0].InstanceType.Should().Be(instanceType);
         _simulatedTypeRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void AddInnerMethodCall_WhenInnerMethodIsNotReachable_ThrowsException()
+    {
+        // Arrange
+        var innerMethodId = 9999;
+        var callerName = "base";
+        var args = new AddInnerMethodCallArgs(
+            innerMethodId: innerMethodId,
+            callerName: callerName
+        );
+
+        var innerMethod = new CompositeMethod(
+            name: "InnerMethod",
+            isAbstract: false,
+            isSealed: false,
+            declaringSimulatedType: null,
+            returnSimulatedType: new SimulatedType("void"),
+            accessType: new Access("private"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        ) { Id = innerMethodId };
+
+        _testClass.BaseClass!.AddMethod(innerMethod);
+
+        _methodReachabilityValidatorMock.Setup(mv => mv.IsReachable(_testClass, _testMethod, innerMethod))
+            .Returns(false).Verifiable();
+
+        // Act
+        var act = () => _methodConstructionHelper.AddInnerMethodCalls(_testClass, _testMethod, [args]);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("This method call is not reachable from the current method.");
+        _methodReachabilityValidatorMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void AddInnerMethodCall_WhenInnerMethodIsReachable_AddsInnerMethodCall()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var methodId = _testMethod.Id;
+
+        var innerMethodId = _testMethod.Id;
+        var callerName = "this";
+        var args = new AddInnerMethodCallArgs(
+            innerMethodId: innerMethodId,
+            callerName: callerName
+        );
+
+        _methodReachabilityValidatorMock.Setup(mv =>
+                mv.IsReachable(_testClass, _testMethod, _testMethod))
+            .Returns(true).Verifiable();
+
+        // Act
+        var act = () => _methodConstructionHelper.AddInnerMethodCalls(_testClass, _testMethod, [args]);
+
+        // Assert
+        act.Should().NotThrow();
+        _testMethod.InnerMethods.Should().HaveCount(1);
+        var addedInnerMethod = _testMethod.InnerMethods[0];
+        addedInnerMethod.InnerMethod.Should().Be(_testMethod);
+        addedInnerMethod.Source.Should().Be(callerName);
+        _methodReachabilityValidatorMock.VerifyAll();
     }
 }
