@@ -5,5 +5,5 @@ namespace ObjectSimulator.WebApi.Controllers;
 
 public class TransformersController(ITransformerService transformerService) : BaseController
 {
-    public IActionResult GetAll() => Ok();
+    public IActionResult GetAll() => Ok(transformerService.GetAllTransformersNames());
 }
