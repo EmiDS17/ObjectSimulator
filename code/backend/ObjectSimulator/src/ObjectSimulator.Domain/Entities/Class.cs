@@ -102,6 +102,14 @@ public class Class : SimulatedType
     {
         CheckIfIsAlreadyImplemented(interfaceToAdd);
 
+        foreach(var method in interfaceToAdd.Methods)
+        {
+            if(!GetPublicMethods().Contains(method) && !implementingMethods.Contains(method))
+            {
+                throw new BusinessException($"Interface {interfaceToAdd.Name} requires methods to be implemented.");
+            }
+        }
+
         Interfaces.Add(interfaceToAdd);
     }
 
