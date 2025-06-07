@@ -20,129 +20,26 @@ public class ClassService(
         CreateClass(ConverToClassDtoToClassDataDto(classDto),
             classDto.Attributes.ConvertAll(x =>
                 new ClassAttributeDto(x.Name, x.ReferenceType.Name, x.InstanceType.Name, (int)x.AccessType,
-                    x.Id == null ? 0 : x.Id.Value)),
-            classDto.Methods.ConvertAll(x => new ClassMethodDto(x.Name, x.ReturnType.Name, (int)x.AccessType,
+                    x.Id ?? 0)),
+            classDto.Methods.ConvertAll(x => new AddMethodArgs(x.Name,
                 x.IsAbstract, x.IsSealed,
-                x.Parameters.ConvertAll(x => new MethodParameterDto(x.Name, x.SimulatedType.Name)),
-                x.LocalVariables.ConvertAll(x =>
-                    new MethodLocalVariableDto(x.Name, x.ReferenceType.Name, x.InstanceType.Name)),
-                x.InnerMethods.ConvertAll(x =>
-                    new Domain.Dtos.ClassServiceDTOs.InnerMethodLinkDto(x.Source, x.Id == null ? 0 : x.Id.Value))
+                x.ReturnType.Name, nameof(x.AccessType),
+                x.Parameters.ConvertAll(p => new AddParameterArgs(p.Name, p.SimulatedType.Name)),
+                x.LocalVariables.ConvertAll(lv =>
+                    new AddLocalVariableArgs(lv.Name, lv.ReferenceType.Name, lv.InstanceType.Name)),
+                x.InnerMethods.ConvertAll(im =>
+                    new AddInnerMethodCallArgs(im.Id ?? 0, im.Source))
             )))
     );
 
-    public Class CreateClass(ClassDataDto classData, List<ClassAttributeDto> attributes, List<ClassMethodDto> methods)
+    public Class CreateClass(ClassDataDto classData, List<ClassAttributeDto> attributes, List<AddMethodArgs> methods)
     {
-        classBuilder.Reset();
-
         if(classRepository.GetByName(classData.Name!) != null)
         {
             throw new BusinessException($"Class already exists, use other name.");
         }
 
-        var baseClass = classRepository.GetByName(classData.BaseClass);
-
-        classBuilder.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, baseClass);
-
-        foreach(ClassAttributeDto attribute in attributes)
-        {
-            classBuilder.AddAttribute(attribute.Name!, simulatedTypeRepository.GetByName(attribute.ReferenceType)!,
-                simulatedTypeRepository.GetByName(attribute.InstanceType)!,
-                accessTypeRepository.GetAccessById(attribute.AccessType)!);
-        }
-
-        foreach(var method in methods)
-        {
-            var parameters = method.Parameters
-                .Select(parameterDto => new Parameter
-                {
-                    Name = parameterDto.Name,
-                    SimulatedType = simulatedTypeRepository.GetByName(parameterDto.SimulatedType) ??
-                                    throw new ResourceNotFoundException(
-                                        $"Could not find {parameterDto.SimulatedType} SimulatedType."),
-                })
-                .ToList();
-            var localVariables = method.LocalVariables.Select(localvariableDto => new LocalVariable
-            {
-                Name = localvariableDto.Name,
-                ReferenceType = simulatedTypeRepository.GetByName(localvariableDto.ReferenceType) ??
-                                throw new ResourceNotFoundException(
-                                    $"Could not find {localvariableDto.ReferenceType} SimulatedType."),
-                InstanceType = simulatedTypeRepository.GetByName(localvariableDto.InstanceType) ??
-                               throw new ResourceNotFoundException(
-                                   $"Could not find {localvariableDto.InstanceType} SimulatedType.")
-            }).ToList();
-            var innerMethodLinks = method.InnerMethods!.Select(innerMethodLinkDto => new InnerMethodLink
-            {
-                Source = innerMethodLinkDto.Source,
-                InnerMethod = methodRepository.GetById(innerMethodLinkDto.innerMethodId)!,
-                InnerMethodId = innerMethodLinkDto.innerMethodId
-            }).ToList();
-
-            foreach(var inner in innerMethodLinks)
-            {
-                var isValid = false;
-
-                foreach(var local in localVariables)
-                {
-                    if(local.Name == inner.Source && local.ReferenceType.GetPublicMethods().Contains(inner.InnerMethod))
-                    {
-                        isValid = true;
-                    }
-                }
-
-                foreach(var parameter in parameters)
-                {
-                    if(parameter.Name == inner.Source &&
-                       parameter.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod))
-                    {
-                        isValid = true;
-                    }
-                }
-
-                if(classBuilder.GetClass().Attributes.Count > 0)
-                {
-                    foreach(var attribute in classBuilder.GetClass().Attributes)
-                    {
-                        if(attribute.Name == inner.Source &&
-                           attribute.ReferenceType.GetPublicMethods().Contains(inner.InnerMethod))
-                        {
-                            isValid = true;
-                        }
-                    }
-                }
-
-                if(inner.Source == "this")
-                {
-                    foreach(var met in classBuilder.GetClass().Methods)
-                    {
-                        if(met.Id == inner.InnerMethodId) { isValid = true; }
-                    }
-
-                    if(classBuilder.GetClass().GetPublicOrProtectedMethods().Contains(inner.InnerMethod))
-                    {
-                        isValid = true;
-                    }
-                }
-
-                if(!isValid)
-                {
-                    throw new BusinessException("A inner method is unreachable.");
-                }
-            }
-
-
-            classBuilder.AddMethod(method.Name!, method.IsAbstract, method.IsSealed,
-                simulatedTypeRepository.GetByName(method.SimulatedType)!,
-                accessTypeRepository.GetAccessById(method.AccessType)!,
-                parameters, localVariables, innerMethodLinks);
-        }
-
-        Class retorno = classBuilder.GetClass();
-
-        classRepository.Add(retorno);
-
-        return retorno;
+        throw new NotImplementedException();
     }
 
     public ClassListDto GetAllClasses()

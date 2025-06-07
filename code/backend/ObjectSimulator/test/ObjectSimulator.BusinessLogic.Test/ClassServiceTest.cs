@@ -29,11 +29,11 @@ public class ClassServiceTest
     [TestInitialize]
     public void Setup()
     {
-        _classRepositoryMock = new Mock<IClassRepository>();
-        _classBuilderMock = new Mock<IClassBuilder>();
-        _accessTypeRepositoryMock = new Mock<IAccessTypeRepository>();
-        _methodRepositoryMock = new Mock<IMethodRepository>();
-        _simulatedTypeRepositoryMock = new Mock<ISimulatedTypeRepository>();
+        _classRepositoryMock = new Mock<IClassRepository>(MockBehavior.Strict);
+        _classBuilderMock = new Mock<IClassBuilder>(MockBehavior.Strict);
+        _accessTypeRepositoryMock = new Mock<IAccessTypeRepository>(MockBehavior.Strict);
+        _methodRepositoryMock = new Mock<IMethodRepository>(MockBehavior.Strict);
+        _simulatedTypeRepositoryMock = new Mock<ISimulatedTypeRepository>(MockBehavior.Strict);
         _interfaceRepositoryMock = new Mock<IInterfaceRepository>(MockBehavior.Strict);
         _methodFactoryMock = new Mock<IMethodFactory>(MockBehavior.Strict);
         _methodConstructionHelperMock = new Mock<IMethodConstructionHelper>(MockBehavior.Strict);
@@ -72,33 +72,83 @@ public class ClassServiceTest
     public void CreateClass_ShouldWork_WithCorrectCall()
     {
         // Arrange
-        var classData = new ClassDataDto("Clase");
-        var attributes = new List<ClassAttributeDto> { new ClassAttributeDto("atributo", "string", "string", 0) };
-        var methods = new List<ClassMethodDto> { new ClassMethodDto("metodo", "string", 0, false, false, [], [], []) };
+        var baseclass = new Class("BaseClass", false, false, null);
+        var classData = new ClassDataDto("Class", false, false, baseclass.Name);
+        var accessType = new Access("public");
+        var attributeDto = new ClassAttributeDto("attribute", "string", "string", accessType.Id);
+        var attributes = new List<ClassAttributeDto> { attributeDto };
+        var methodDto = new AddMethodArgs("TestMethod", false, false, "string", accessType.Name, [], [], []);
+        var methods = new List<AddMethodArgs> { methodDto };
 
-        // Act
-
-        // Assert
-        _classBuilderMock.Setup(x =>
-            x.SetInitialValues(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<Class?>()));
-        _classBuilderMock.Setup(x => x.AddAttribute(It.IsAny<string>(), It.IsAny<SimulatedType>(),
-            It.IsAny<SimulatedType>(), It.IsAny<Access>()));
-        _classBuilderMock.Setup(x => x.AddMethod(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(),
-            It.IsAny<SimulatedType>(), It.IsAny<Access>(), It.IsAny<List<Parameter>>(), It.IsAny<List<LocalVariable>>(),
-            It.IsAny<List<InnerMethodLink>>()));
-        _classBuilderMock.Setup(x => x.Reset());
-        _classBuilderMock.Setup(x => x.GetClass()).Returns(new Class(
+        var simulatedType = new SimulatedType(attributeDto.InstanceType);
+        
+        var returnedClass = new Class(
             classData.Name!,
             classData.IsAbstract,
             classData.IsSealed,
-            null
-        ));
-        _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns(new Access("Public"));
+            baseclass
+        );
 
-        Class retorno = _classService.CreateClass(classData, attributes, methods);
+        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null)
+            .Verifiable();
 
+        _classRepositoryMock.Setup(cr => cr.GetByName(classData.BaseClass)).Returns(baseclass)
+            .Verifiable();
 
-        retorno.Name.Should().BeSameAs(classData.Name);
+        _classBuilderMock.Setup(x => x.Reset())
+            .Verifiable();
+
+        _classBuilderMock.Setup(x =>
+                x.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, baseclass))
+            .Verifiable();
+        _classBuilderMock.Setup(x => x.AddAttribute(attributeDto.Name, simulatedType,
+            simulatedType, accessType)).Verifiable();
+
+        _classBuilderMock.Setup(x => x.GetClass()).Returns(returnedClass)
+            .Verifiable();
+
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName(attributeDto.InstanceType)).Returns(simulatedType)
+            .Verifiable();
+
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName(attributeDto.ReferenceType))
+            .Returns(simulatedType).Verifiable();
+
+        _accessTypeRepositoryMock.Setup(x => x.GetAccessById(accessType.Id)).Returns(accessType)
+            .Verifiable();
+
+        _classBuilderMock.Setup(cb => cb.AddAttribute(attributeDto.Name,
+                simulatedType,
+                simulatedType,
+                accessType))
+            .Verifiable();
+
+        _classBuilderMock.Setup(cb => cb.GetClass()).Returns(returnedClass)
+            .Verifiable();
+
+        _methodFactoryMock.Setup(m => m.CreateMethod(returnedClass, methodDto))
+            .Returns(_testMethod).Verifiable();
+
+        _classBuilderMock.Setup(cb => cb.AddMethod(_testMethod))
+            .Verifiable();
+
+        _classRepositoryMock.Setup(cr => cr.Add(returnedClass))
+            .Verifiable();
+
+        // Act
+
+        Class ret = _classService.CreateClass(classData, attributes, methods);
+
+        // Assert
+        ret.Should().NotBeNull();
+        ret.Name.Should().Be(classData.Name);
+        ret.IsAbstract.Should().Be(classData.IsAbstract);
+        ret.IsSealed.Should().Be(classData.IsSealed);
+        ret.BaseClass.Should().Be(baseclass);
+        _classBuilderMock.VerifyAll();
+        _classRepositoryMock.VerifyAll();
+        _simulatedTypeRepositoryMock.VerifyAll();
+        _accessTypeRepositoryMock.VerifyAll();
+        _methodFactoryMock.VerifyAll();
     }
 
     [TestMethod]
@@ -106,59 +156,17 @@ public class ClassServiceTest
     {
         // Arrange
         var classData = new ClassDataDto("Clase");
-
-        // Assert
+        
         _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns(new Class(classData.Name!));
-
+    
         // Act
         Action act = () => _classService.CreateClass(classData, [], []);
-
+    
         // Assert
+        
         act.Should().Throw<BusinessException>()
             .WithMessage("Class already exists, use other name.");
-    }
-
-    [TestMethod]
-    public void CreateClass_ShouldThrowExceptionIfAMethodIsUnreachable()
-    {
-        // Arrange
-        var classData = new ClassDataDto("Clase");
-        var attributes = new List<ClassAttributeDto> { new ClassAttributeDto("atributo", "string", "string", 0) };
-        var innerMethods = new List<InnerMethodLinkDto> { new InnerMethodLinkDto("param", 0) };
-        var testClass = new Class("TestClass", false, false, null);
-        var methods = new List<ClassMethodDto>
-        {
-            new ClassMethodDto("metodo", "string", 0, false, false, [], [], innerMethods)
-        };
-        var method = new CompositeMethod(
-            name: "metodo",
-            isAbstract: false,
-            isSealed: false,
-            declaringSimulatedType: testClass,
-            returnSimulatedType: new SimulatedType("string"),
-            accessType: new Access("public"),
-            parameters: null,
-            localVariables: null,
-            innerMethods: null
-        );
-        testClass.AddMethod(method);
-
-        // Act
-        _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns(new Access("public"));
-        _classRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null));
-        _classRepositoryMock.Setup(x => x.GetByName("TestClass")).Returns(testClass);
-        _methodRepositoryMock.Setup(x => x.GetById(0)).Returns(method);
-        _classBuilderMock.Setup(x => x.GetClass()).Returns(new Class(
-            classData.Name!,
-            classData.IsAbstract,
-            classData.IsSealed,
-            null
-        ));
-        Action act = () => _classService.CreateClass(classData, attributes, methods);
-
-        // Assert
-        act.Should().Throw<BusinessException>()
-            .WithMessage("A inner method is unreachable.");
+        _classRepositoryMock.Verify(x => x.GetByName(classData.Name!), Times.Once);
     }
 
     #endregion
@@ -696,7 +704,8 @@ public class ClassServiceTest
 
         _classRepositoryMock.Setup(x => x.GetById(classId)).Returns(_testClass);
 
-        _interfaceRepositoryMock.Setup(x => x.GetByName(implementInterfaceArgs.InterfaceName)).Returns((Interface?)null);
+        _interfaceRepositoryMock.Setup(x => x.GetByName(implementInterfaceArgs.InterfaceName))
+            .Returns((Interface?)null);
 
         // Act
         var act = () => _classService.ImplementInterface(classId, implementInterfaceArgs);

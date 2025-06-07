@@ -11,7 +11,7 @@ public interface IClassService
     public Class CreateClass(
         ClassDataDto classData,
         List<ClassAttributeDto> attributes,
-        List<ClassMethodDto> methods
+        List<AddMethodArgs> methods
     );
 
     public void DeleteClass(int id);
