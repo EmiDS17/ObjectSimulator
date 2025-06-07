@@ -545,4 +545,26 @@ public class ClassTest
         act.Should().Throw<BusinessException>()
             .WithMessage("An abstract class cannot be instantiated.");
     }
+
+    [TestMethod]
+    public void ImplementInterface_WhenRequiredMethodsAreNotImplementedOrProvided_ShouldThrowException()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+        var interfaceMethod1 = new CompositeMethod("Method1", false, false, null,
+            new SimulatedType("void"), new Access("public"));
+        var interfaceMethod2 = new CompositeMethod("Method2", false, false, null,
+            new SimulatedType("void"), new Access("public"));
+        @interface.Methods.Add(interfaceMethod1);
+        @interface.Methods.Add(interfaceMethod2);
+        
+        var methods = new List<Method>(); // No methods provided
+
+        // Act
+        var act = () => _class.ImplementInterface(@interface, methods);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage($"Interface {@interface.Name} requires methods to be implemented.");
+    }
 }
