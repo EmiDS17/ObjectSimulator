@@ -672,7 +672,7 @@ public class ClassServiceTest
         _methodFactoryMock.VerifyAll();
         _methodConstructionHelperMock.VerifyAll();
     }
-    
+
     [TestMethod]
     public void ImplementInterface_ShouldThrowException_WhenClassDoesNotExist()
     {
@@ -689,5 +689,26 @@ public class ClassServiceTest
         act.Should().Throw<ResourceNotFoundException>()
             .WithMessage($"Class with ID {classId} not found.");
         _classRepositoryMock.Verify(x => x.GetById(classId), Times.Once);
+    }
+
+    [TestMethod]
+    public void ImplementInterface_ShouldThrowException_WhenInterfaceDoesNotExist()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var implementInterfaceArgs = new ImplementInterfaceArgs("NonExistentInterface", []);
+
+        _classRepositoryMock.Setup(x => x.GetById(classId)).Returns(_testClass);
+
+        _interfaceRepositoryMock.Setup(x => x.GetByName(implementInterfaceArgs.InterfaceName)).Returns((Interface?)null);
+
+        // Act
+        var act = () => _classService.ImplementInterface(classId, implementInterfaceArgs);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Interface {implementInterfaceArgs.InterfaceName} not found.");
+        _classRepositoryMock.Verify(x => x.GetById(classId), Times.Once);
+        _interfaceRepositoryMock.Verify(x => x.GetByName(implementInterfaceArgs.InterfaceName), Times.Once);
     }
 }
