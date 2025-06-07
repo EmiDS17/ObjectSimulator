@@ -110,6 +110,15 @@ public class Class : SimulatedType
             }
         }
 
+        foreach(var method in implementingMethods)
+        {
+            try
+            {
+                AddMethod(method);
+            }
+            catch(InvalidResourceException) { }
+        }
+
         Interfaces.Add(interfaceToAdd);
     }
 
