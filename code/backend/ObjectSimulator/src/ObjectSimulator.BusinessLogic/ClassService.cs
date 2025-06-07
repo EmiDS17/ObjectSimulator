@@ -219,7 +219,24 @@ public class ClassService(
 
     public void ImplementInterface(int classId, ImplementInterfaceArgs args)
     {
-        throw new NotImplementedException("ImplementInterface method is not implemented yet.");
+        var classInstance = classRepository.GetById(classId);
+
+        var interfaceToImplement = interfaceRepository.GetByName(args.InterfaceName);
+
+        var methods = new List<Method>();
+        foreach (var m in args.Methods)
+        {
+            var method = methodFactory.CreateMethod(m);
+            classInstance.AddMethod(method);
+            
+            methodConstructionHelper.AddInnerMethodCalls(classInstance, method, m.InnerMethodCalls);
+            
+            methods.Add(method);
+        }
+        
+        classInstance.ImplementInterface(interfaceToImplement!, methods);
+
+        classRepository.Update(classInstance);
     }
 
     private static void EnsureMethodIsAccessibleFromReferenceType(Class referenceType, Method method)
