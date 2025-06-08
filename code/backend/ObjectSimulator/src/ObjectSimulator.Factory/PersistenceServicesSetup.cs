@@ -30,6 +30,7 @@ public static class ContextSetup
         services.TryAddScoped<IMethodRepository, MethodRepository>();
         services.TryAddScoped<IAttributeRepository, AttributeRepository>();
         services.TryAddScoped<ISimulatedTypeRepository, SimulatedTypeRepository>();
+        services.TryAddScoped<ITransformersRepository, TransformersRepository>();
 
         return services;
     }

@@ -59,7 +59,6 @@ public class ClassServiceTest
         _testClass.AddMethod(_testMethod);
     }
 
-
     #region CreateClass
 
     [TestMethod]

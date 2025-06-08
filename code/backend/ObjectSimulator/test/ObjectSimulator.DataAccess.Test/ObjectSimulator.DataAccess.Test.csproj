@@ -29,8 +29,6 @@
     </ItemGroup>
 
     <ItemGroup>
-      <ProjectReference Include="..\..\src\ObjectSimulator.BusinessLogic.Abstractions\ObjectSimulator.BusinessLogic.Abstractions.csproj" />
-      <ProjectReference Include="..\..\src\ObjectSimulator.BusinessLogic\ObjectSimulator.BusinessLogic.csproj" />
       <ProjectReference Include="..\..\src\ObjectSimulator.DataAccess.Abstractions\ObjectSimulator.DataAccess.Abstractions.csproj" />
       <ProjectReference Include="..\..\src\ObjectSimulator.DataAccess\ObjectSimulator.DataAccess.csproj" />
       <ProjectReference Include="..\..\src\Transformers\HtmlTransformers\ObjectSimulator.Transformers.HtmlTransformers.csproj" />

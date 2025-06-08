@@ -8,12 +8,12 @@ namespace ObjectSimulator.DataAccess.Test;
 [TestClass]
 public class TransfomersRepositoryTest
 {
-    private ITransformersRepository _transformerRepository = null!;
+    private ITransformersRepository _transformersRepository = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        _transformerRepository = new TransformersRepository();
+        _transformersRepository = new TransformersRepository();
     }
 
     [TestMethod]
@@ -23,7 +23,7 @@ public class TransfomersRepositoryTest
         var transformers = TestData.TransformerRepositoryTestData.GetTransformers();
 
         // Act
-        var result = _transformerRepository.GetAvailableTransformers();
+        var result = _transformersRepository.GetAvailableTransformers();
 
         // Assert
         result.Should().NotBeNull();
@@ -39,7 +39,7 @@ public class TransfomersRepositoryTest
         var transformer = TestData.TransformerRepositoryTestData.GetTransformers()[1];
 
         // Act
-        var result = _transformerRepository.GetTransformerByName("HTML Transformer");
+        var result = _transformersRepository.GetTransformerByName("HTML Transformer");
 
         // Assert
         result.Should().NotBeNull();
