@@ -218,4 +218,25 @@ public class InterfaceServiceTest
         act.Should().NotThrow();
         _interfaceRepository.VerifyAll();
     }
+
+    [TestMethod]
+    public void RemoveInterface_WhenInterfaceIsBeingUsed_ShouldThrowException()
+    {
+        // Arrange
+        var interfaceId = 1;
+        var interfaceToRemove = new Interface("TestInterface");
+        _interfaceRepository.Setup(x => x.GetById(interfaceId))
+            .Returns(interfaceToRemove);
+
+        _interfaceRepository.Setup(x => x.IsBeingUsed(interfaceId))
+            .Returns(true);
+
+        // Act
+        var act = () => _interfaceService.RemoveInterface(interfaceId);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage($"Cannot remove interface '{interfaceToRemove.Name}' because it is being used.");
+        _interfaceRepository.VerifyAll();
+    }
 }
