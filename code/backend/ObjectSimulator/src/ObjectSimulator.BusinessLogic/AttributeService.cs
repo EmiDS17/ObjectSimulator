@@ -47,9 +47,9 @@ public class AttributeService(
 
         var simulatedAttribute = new SimulatedAttribute(attribute.Name!, accessType, referenceType, instanceType);
 
-        attributeRepository.Add(simulatedAttribute);
+        clase.AddAttribute(simulatedAttribute);
 
-        clase.Attributes.Add(simulatedAttribute);
+        attributeRepository.Add(simulatedAttribute);
 
         classRepository.Update(clase);
     }
