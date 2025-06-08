@@ -349,7 +349,6 @@ public class ClassServiceTest
         _classRepositoryMock.VerifyAll();
     }
 
-
     [TestMethod]
     public void ModifyClass_ThrowsException_IfClassIsFatherAndAffectsChildren()
     {
@@ -384,6 +383,28 @@ public class ClassServiceTest
 
         // Assert
         act.Should().Throw<ResourceNotFoundException>().WithMessage("Class not found.");
+    }
+
+    [TestMethod]
+    public void ModifyClass_WhenNewBaseClassDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var classData = new ClassDataDto("Class2", false, false, "NonExistentBaseClass");
+
+        _classRepositoryMock.Setup(x => x.GetById(classId)).Returns(_testClass).Verifiable();
+
+        _classRepositoryMock.Setup(x => x.IsBeingUsed(_testClass.Id)).Returns(false).Verifiable();
+        
+        _classRepositoryMock.Setup(x => x.GetByName(classData.BaseClass!)).Returns((Class?)null).Verifiable();
+
+        // Act
+        Action act = () => _classService.ModifyClass(classId, classData);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Base class { classData.BaseClass } not found.");
+        _classRepositoryMock.VerifyAll();
     }
 
     #endregion
