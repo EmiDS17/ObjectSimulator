@@ -93,7 +93,7 @@ public class ClassServiceTest
         _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null)
             .Verifiable();
 
-        _classRepositoryMock.Setup(cr => cr.GetByName(classData.BaseClass)).Returns(baseclass)
+        _classRepositoryMock.Setup(cr => cr.GetByName(classData.BaseClass!)).Returns(baseclass)
             .Verifiable();
 
         _classBuilderMock.Setup(x => x.Reset())
@@ -193,7 +193,7 @@ public class ClassServiceTest
         _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null)
             .Verifiable();
 
-        _classRepositoryMock.Setup(cr => cr.GetByName(classData.BaseClass)).Returns((Class?)null)
+        _classRepositoryMock.Setup(cr => cr.GetByName(classData.BaseClass!)).Returns((Class?)null)
             .Verifiable();
 
         _classRepositoryMock.Setup(cr => cr.GetById(Class.ObjectClassId)).Returns(_objectClass)
@@ -359,8 +359,6 @@ public class ClassServiceTest
         var classData = new ClassDataDto(baseClass.Name);
 
         _classRepositoryMock.Setup(x => x.GetById(baseClass.Id)).Returns(baseClass).Verifiable();
-
-        _classRepositoryMock.Setup(x => x.Update(It.IsAny<Class>())).Verifiable();
 
         _classRepositoryMock.Setup(x => x.IsBeingUsed(baseClass.Id)).Returns(true).Verifiable();
 
