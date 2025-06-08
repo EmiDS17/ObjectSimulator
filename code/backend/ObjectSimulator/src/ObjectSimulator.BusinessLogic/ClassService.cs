@@ -165,7 +165,7 @@ public class ClassService(
     {
         Class classInstance = GetClassFromRepository(classId);
 
-        Interface interfaceToImplement = GetInterface(args);
+        Interface interfaceToImplement = GetInterfaceByName(args);
 
         var methodsToImplement = CreateMethods(classInstance, args.Methods);
 
@@ -176,18 +176,25 @@ public class ClassService(
 
     public void RemoveInterfaceImplementation(int classId, int interfaceId)
     {
-        Class classInstance = GetClassFromRepository(classId);
+        var classInstance = GetClassFromRepository(classId);
 
-        Interface interfaceToRemove = interfaceRepository.GetById(interfaceId);
+        var interfaceToRemove = GetInterfaceById(interfaceId);
+
+        throw new NotImplementedException();
+    }
+
+    private Interface GetInterfaceById(int interfaceId)
+    {
+        var interfaceToRemove = interfaceRepository.GetById(interfaceId);
         if(interfaceToRemove == null)
         {
             throw new ResourceNotFoundException($"Interface with ID {interfaceId} not found.");
         }
 
-        throw new NotImplementedException();
+        return interfaceToRemove;
     }
 
-    private Interface GetInterface(ImplementInterfaceArgs args)
+    private Interface GetInterfaceByName(ImplementInterfaceArgs args)
     {
         var interfaceToImplement = interfaceRepository.GetByName(args.InterfaceName);
         if(interfaceToImplement == null)
