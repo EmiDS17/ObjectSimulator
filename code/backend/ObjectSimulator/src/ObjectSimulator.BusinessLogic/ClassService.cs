@@ -123,6 +123,10 @@ public class ClassService(
         if(newData.BaseClass != null)
         {
             Class? baseClass = classRepository.GetByName(newData.BaseClass);
+            if(baseClass == null)
+            {
+                throw new ResourceNotFoundException($"Base class {newData.BaseClass} not found.");
+            }
 
             classEntity.BaseClass = baseClass;
         }
