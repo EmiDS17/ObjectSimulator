@@ -34,6 +34,7 @@ public class InterfaceRepository(DbContext context) : IInterfaceRepository
 
     public bool IsBeingUsed(int id)
     {
-        return false;
+        return context.Set<SimulatedAttribute>()
+            .Any(a => a.ReferenceTypeId == id);
     }
 }
