@@ -234,4 +234,22 @@ public class ClassesControllerTests
         result.StatusCode.Should().Be(StatusCodes.Status200OK);
         _serviceMock.Verify(x => x.ImplementInterface(classId, args), Times.Once);
     }
+
+    [TestMethod]
+    public void RemoveInterface_ShouldReturn204NoContent_WhenSuccessful()
+    {
+        // Arrange
+        var classId = 1;
+        var interfaceId = 2;
+        _serviceMock.Setup(x => x.RemoveInterfaceImplementation(classId, interfaceId))
+            .Verifiable();
+
+        // Act
+        var result = _controller.RemoveInterfaceImplementation(classId, interfaceId) as NoContentResult;
+
+        // Assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(StatusCodes.Status204NoContent);
+        _serviceMock.VerifyAll();
+    }
 }

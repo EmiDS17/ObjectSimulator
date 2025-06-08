@@ -115,4 +115,13 @@ public class ClassesController(IClassService ClassService,
         ClassService.ImplementInterface(id, args);
         return Ok();
     }
+    
+    [HttpDelete("{id}/interfaces/{interfaceId}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public IActionResult RemoveInterfaceImplementation(int id, int interfaceId)
+    {
+        throw new NotImplementedException("This method is not implemented yet.");
+    }
 }
