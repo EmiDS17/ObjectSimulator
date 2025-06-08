@@ -34,8 +34,6 @@ public class InterfaceRepositoryTest
         ) { Id = 2 };
 
         _testClass.Interfaces.Add(_testInterface);
-        _context.Add(_testClass);
-        _context.SaveChanges();
     }
 
     [TestCleanup]
@@ -170,8 +168,7 @@ public class InterfaceRepositoryTest
         );
         
         using var otherContext = DbContextBuilder.BuildTestDbContext();
-        otherContext.AttachRange(_testInterface, _testClass);
-        otherContext.Add(attribute);
+        otherContext.AddRange(accessType, _testInterface, _testClass, attribute);
         otherContext.SaveChanges();
 
         // Act
@@ -191,8 +188,7 @@ public class InterfaceRepositoryTest
         );
         
         using var otherContext = DbContextBuilder.BuildTestDbContext();
-        otherContext.AttachRange(_testInterface, _testClass);
-        otherContext.Add(parameter);
+        otherContext.AddRange(_testClass, _testInterface, parameter);
         otherContext.SaveChanges();
 
         // Act
