@@ -128,7 +128,7 @@ public class AttributeServiceTest
         // Assert
         act.Should().Throw<ResourceNotFoundException>().WithMessage("Attribute type not found.");
     }
-    
+
     [TestMethod]
     public void CreateAttribute_ShouldThrowException_WhenInstanceTypeNotFound()
     {
@@ -362,6 +362,63 @@ public class AttributeServiceTest
 
         // Assert
         act.Should().Throw<ArgumentException>().WithMessage("Attribute name cannot be null or empty.");
+    }
+
+    [TestMethod]
+    public void ModifyAttribute_ShouldThrowException_WhenReferenceTypeNotFound()
+    {
+        // Arrange
+        var type = new SimulatedType("string");
+        var attribute = new AddAttributeArgs("atributo", "int", "string", 0, 0);
+        var attributeEntity = new SimulatedAttribute("oldatributo", new Access("Public"), type, type);
+
+        _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(new Class("string"));
+        _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity);
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName(attribute.ReferenceType)).Returns((Class?)null);
+        _accessTypeRepositoryMock.Setup(x => x.GetAccessById(attribute.AccessType)).Returns(new Access("Public"));
+
+        // Act
+        Action act = () => _attributeService.ModifyAttribute(attribute);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>().WithMessage("Attribute type not found.");
+    }
+
+    [TestMethod]
+    public void ModifyAttribute_ShouldCheckIfResultingTypesAreInstantiable()
+    {
+        // Arrange
+        var referenceType = new SimulatedType("string");
+        var newInstanceType = new SimulatedType("int");
+        var attribute = new AddAttributeArgs("atributo", "string", "int", 0, 0);
+        var attributeEntity = new SimulatedAttribute("oldatributo", new Access("Public"), referenceType, referenceType);
+
+        _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(new Class("string"))
+            .Verifiable();
+
+        _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity)
+            .Verifiable();
+
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string")).Returns(referenceType)
+            .Verifiable();
+
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("int")).Returns(newInstanceType)
+            .Verifiable();
+
+        _accessTypeRepositoryMock.Setup(x => x.GetAccessById(attribute.AccessType)).Returns(new Access("public"))
+            .Verifiable();
+
+        // Act
+        var act = () => _attributeService.ModifyAttribute(attribute);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage(
+                $"The instance type '{newInstanceType.Name}' cannot be instantiated by the reference type '{referenceType.Name}'.");
+        _classRepositoryMock.VerifyAll();
+        _attributeRepositoryMock.VerifyAll();
+        _simulatedTypeRepositoryMock.VerifyAll();
+        _accessTypeRepositoryMock.VerifyAll();
     }
 
     #endregion
