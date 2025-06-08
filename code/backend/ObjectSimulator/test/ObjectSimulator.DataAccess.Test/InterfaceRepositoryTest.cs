@@ -180,4 +180,25 @@ public class InterfaceRepositoryTest
         // Assert
         result.Should().BeTrue();
     }
+    
+    [TestMethod]
+    public void IsBeingUsed_Interface_WhenInterfaceIsParameterReferenceType_ShouldReturnTrue()
+    {
+        // Arrange
+        var parameter = new Parameter(
+            name: "TestParameter",
+            simulatedType: _testInterface
+        );
+        
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.AttachRange(_testInterface, _testClass);
+        otherContext.Add(parameter);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _interfaceRepository.IsBeingUsed(_testInterface.Id);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 }
