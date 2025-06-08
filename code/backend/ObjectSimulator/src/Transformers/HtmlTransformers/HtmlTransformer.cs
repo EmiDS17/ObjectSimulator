@@ -19,7 +19,7 @@ public class HtmlTransformer : AbstractTransformer
             _ = sentence.Length > 0 ? builder.Append($"<p>{sentence.Trim()}</p>") : builder.Append("<br/>");
         }
 
-        var html = $"<html><body><div>{builder.ToString()}</div></body></html>";
+        var html = $"<html><body><div>{builder}</div></body></html>";
 
         return new ExecutedMethodResultDto(html);
     }

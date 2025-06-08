@@ -9,8 +9,8 @@ namespace ObjectSimulator.BusinessLogic.Test;
 [TestClass]
 public class TransformersServiceTest
 {
-    private readonly ITransformersService _transformerService = null!;
-    private readonly Mock<ITransformersRepository> _transformerRepositoryMock = null!;
+    private readonly ITransformersService _transformerService;
+    private readonly Mock<ITransformersRepository> _transformerRepositoryMock;
 
     public TransformersServiceTest()
     {

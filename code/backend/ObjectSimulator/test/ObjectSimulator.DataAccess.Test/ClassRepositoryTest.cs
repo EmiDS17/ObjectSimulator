@@ -48,7 +48,7 @@ public class ClassRepositoryTest
 
         classes.Should().HaveCount(1);
 
-        var addedClass = (Class)classes.First();
+        var addedClass = (Class)classes[0];
         addedClass.Should().NotBeNull();
         addedClass.Id.Should().Be(classToAdd.Id);
         addedClass.Name.Should().Be("TestClass");
@@ -212,7 +212,7 @@ public class ClassRepositoryTest
 
         // Assert
         using var anotherContext = DbContextBuilder.BuildTestDbContext();
-        var result = anotherContext.SimulatedTypes.ToList()
+        var result = anotherContext.SimulatedTypes.AsEnumerable()
             .First(c => c.Id == classToAdd.Id) as Class;
 
         result.Should().NotBeNull();
