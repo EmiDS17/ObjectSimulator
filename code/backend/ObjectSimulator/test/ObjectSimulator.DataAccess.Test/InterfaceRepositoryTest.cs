@@ -197,4 +197,25 @@ public class InterfaceRepositoryTest
         // Assert
         result.Should().BeTrue();
     }
+
+    [TestMethod]
+    public void IsBeingUsed_Interface_WhenInterfaceIsLocalVariableReferenceType_ShouldReturnTrue()
+    {
+        // Arrange
+        var localVariable = new LocalVariable(
+            name: "TestLocalVariable",
+            referenceType: _testInterface,
+            instanceType: _testClass
+        );
+        
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.AddRange(_testClass, _testInterface, localVariable);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _interfaceRepository.IsBeingUsed(_testInterface.Id);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 }
