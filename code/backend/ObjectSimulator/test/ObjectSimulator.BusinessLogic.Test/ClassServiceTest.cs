@@ -66,15 +66,15 @@ public class ClassServiceTest
     {
         // Arrange
         var classData = new ClassDataDto("Clase");
-        var attributes = new List<ClassAttributeDto> { new("atributo", "string", 0), };
-        var methods = new List<ClassMethodDto> { new("metodo", "string", 0, false, false, [], [], []) };
+        var attributes = new List<ClassAttributeDto> { new ClassAttributeDto("atributo", "string", "string", 0) };
+        var methods = new List<ClassMethodDto> { new ClassMethodDto("metodo", "string", 0, false, false, [], [], []) };
 
         // Act
 
         // Assert
         _classBuilderMock.Setup(x =>
             x.SetInitialValues(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(), It.IsAny<Class?>()));
-        _classBuilderMock.Setup(x => x.AddAttribute(It.IsAny<string>(), It.IsAny<SimulatedType>(), It.IsAny<Access>()));
+        _classBuilderMock.Setup(x => x.AddAttribute(It.IsAny<string>(), It.IsAny<SimulatedType>(), It.IsAny<SimulatedType>(), It.IsAny<Access>()));
         _classBuilderMock.Setup(x => x.AddMethod(It.IsAny<string>(), It.IsAny<bool>(), It.IsAny<bool>(),
             It.IsAny<SimulatedType>(), It.IsAny<Access>(), It.IsAny<List<Parameter>>(), It.IsAny<List<LocalVariable>>(),
             It.IsAny<List<InnerMethodLink>>()));
@@ -94,7 +94,6 @@ public class ClassServiceTest
     }
 
     [TestMethod]
-
     public void CreateClass_ShouldThrowExceptionIfClassAlreadyExists()
     {
         // Arrange
@@ -116,8 +115,8 @@ public class ClassServiceTest
     {
         // Arrange
         var classData = new ClassDataDto("Clase");
-        var attributes = new List<ClassAttributeDto> { new("atributo", "string", 0), };
-        var innerMethods = new List<InnerMethodLinkDto> { new("param", 0) };
+        var attributes = new List<ClassAttributeDto> { new ClassAttributeDto("atributo", "string", "string", 0) };
+        var innerMethods = new List<InnerMethodLinkDto> { new InnerMethodLinkDto("param", 0) };
         var testClass = new Class("TestClass", false, false, null);
         var methods = new List<ClassMethodDto>
         {
@@ -163,13 +162,7 @@ public class ClassServiceTest
     {
         // Arrange
         var className = "Clase";
-        var Class = new Class(className)
-        {
-            Id = 1,
-            IsAbstract = false,
-            IsSealed = false,
-            BaseClass = null
-        };
+        var Class = new Class(className) { Id = 1, IsAbstract = false, IsSealed = false, BaseClass = null };
 
         _classRepositoryMock.Setup(x => x.Delete(It.IsAny<Class>()));
         _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
@@ -228,13 +221,7 @@ public class ClassServiceTest
     public void ModifyClass_ShouldWork_WithCorrectCall()
     {
         // Arrange
-        var Class = new Class("Clase")
-        {
-            Id = 1,
-            IsAbstract = false,
-            IsSealed = false,
-            BaseClass = null
-        };
+        var Class = new Class("Clase") { Id = 1, IsAbstract = false, IsSealed = false, BaseClass = null };
         var classData = new ClassDataDto("Clase2", false, false);
         _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
         _classRepositoryMock.Setup(x => x.Update(It.IsAny<Class>())).Verifiable();
@@ -248,20 +235,8 @@ public class ClassServiceTest
     public void ModifyClass_ThrowsException_IfClassIsFatherAndAffectsChildrens()
     {
         // Arrange
-        var Class = new Class("Clase")
-        {
-            Id = 1,
-            IsAbstract = false,
-            IsSealed = false,
-            BaseClass = null
-        };
-        var Class2 = new Class("Clase2")
-        {
-            Id = 2,
-            IsAbstract = false,
-            IsSealed = false,
-            BaseClass = Class
-        };
+        var Class = new Class("Clase") { Id = 1, IsAbstract = false, IsSealed = false, BaseClass = null };
+        var Class2 = new Class("Clase2") { Id = 2, IsAbstract = false, IsSealed = false, BaseClass = Class };
         var classData = new ClassDataDto("Clase2", false, false);
         _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
         _classRepositoryMock.Setup(x => x.Update(It.IsAny<Class>())).Verifiable();
@@ -337,7 +312,7 @@ public class ClassServiceTest
     {
         // Arrange
         var classId = _testClass.Id;
-        _testMethod.AddLocalVariable(new LocalVariable("localVar", new SimulatedType("int")));
+        _testMethod.AddLocalVariable(new LocalVariable("localVar", new SimulatedType("int"), new SimulatedType("int")));
         ClassDto? expectedDto = Class.ToDto(_testClass);
 
         _classRepositoryMock.Setup(repo => repo.GetById(classId))
@@ -350,7 +325,7 @@ public class ClassServiceTest
         result.Should().BeEquivalentTo(expectedDto);
         result.Methods[0].LocalVariables.Should().HaveCount(1);
         result.Methods[0].LocalVariables[0].Name.Should().Be("localVar");
-        result.Methods[0].LocalVariables[0].SimulatedType.Name.Should().Be("int");
+        result.Methods[0].LocalVariables[0].ReferenceType.Name.Should().Be("int");
         _classRepositoryMock.VerifyAll();
     }
 
@@ -450,33 +425,6 @@ public class ClassServiceTest
         // Assert
         act.Should().Throw<ResourceNotFoundException>()
             .WithMessage($"Object type with ID {objectId} not found.");
-        _classRepositoryMock.VerifyAll();
-    }
-
-    [TestMethod]
-    public void ExecuteMethod_WhenObjectTypeIsAbstract_ShouldThrowException()
-    {
-        // Arrange
-        var referenceId = 1;
-        var objectId = 2;
-        var methodId = 1;
-
-        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
-
-        var referenceClass = new Class("ReferenceClass", false, false, null);
-        var objectClass = new Class("ObjectClass", true, false, referenceClass);
-
-        _classRepositoryMock.Setup(repo => repo.GetById(referenceId))
-            .Returns(referenceClass).Verifiable();
-        _classRepositoryMock.Setup(repo => repo.GetById(objectId))
-            .Returns(objectClass).Verifiable();
-
-        // Act
-        var act = () => _classService.ExecuteMethod(referenceId, executeMethodDto);
-
-        // Assert
-        act.Should().Throw<BusinessException>()
-            .WithMessage("Cannot create an instance of an abstract class.");
         _classRepositoryMock.VerifyAll();
     }
 

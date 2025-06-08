@@ -22,7 +22,7 @@ public class SimulatedTypeTest
         var simulatedType = new SimulatedType("int");
         var accessType = new Access("public");
         var parameter = new Parameter("param1", simulatedType);
-        var variable = new LocalVariable("var1", simulatedType);
+        var variable = new LocalVariable("var1", simulatedType, simulatedType);
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
@@ -50,7 +50,7 @@ public class SimulatedTypeTest
         addedMethod.Parameters[0].SimulatedType.Should().Be(parameter.SimulatedType);
         addedMethod.LocalVariables.Should().HaveCount(1);
         addedMethod.LocalVariables[0].Name.Should().Be(variable.Name);
-        addedMethod.LocalVariables[0].SimulatedType.Should().Be(variable.SimulatedType);
+        addedMethod.LocalVariables[0].ReferenceType.Should().Be(variable.ReferenceType);
         addedMethod.InnerMethods.Should().BeEmpty();
     }
 
@@ -193,5 +193,57 @@ public class SimulatedTypeTest
 
         // Assert
         result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenReferenceTypeIsSimulatedType_AndIsEqual_ShouldReturnTrue()
+    {
+        // Arrange
+        var referenceType = new SimulatedType(_simulatedType.Name);
+
+        // Act
+        var result = _simulatedType.CanBeInstantiatedBy(referenceType);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenReferenceTypeIsSimulatedType_AndIsNotEqual_ShouldReturnFalse()
+    {
+        // Arrange
+        var referenceType = new SimulatedType("DifferentType");
+
+        // Act
+        var result = _simulatedType.CanBeInstantiatedBy(referenceType);
+
+        // Assert
+        result.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenReferenceTypeIsClass_ShouldReturnFalse()
+    {
+        // Arrange
+        var referenceType = new Class("SomeClass");
+
+        // Act
+        var result = _simulatedType.CanBeInstantiatedBy(referenceType);
+
+        // Assert
+        result.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenReferenceTypeIsInterface_ShouldReturnFalse()
+    {
+        // Arrange
+        var referenceType = new Interface("SomeInterface");
+
+        // Act
+        var result = _simulatedType.CanBeInstantiatedBy(referenceType);
+
+        // Assert
+        result.Should().BeFalse();
     }
 }

@@ -170,7 +170,7 @@ public class MethodService(
 
     private static bool IsFromAttribute(Class fromClass, Method targetMethod)
     {
-        return fromClass.Attributes.Any(attr => attr.SimulatedType.GetPublicMethods().Contains(targetMethod));
+        return fromClass.Attributes.Any(attr => attr.ReferenceType.GetPublicMethods().Contains(targetMethod));
     }
 
     private static bool IsFromParameter(Method fromMethod, Method targetMethod)
@@ -180,7 +180,7 @@ public class MethodService(
 
     private static bool IsFromLocalVariable(Method fromMethod, Method targetMethod)
     {
-        return fromMethod.LocalVariables.Any(lv => lv.SimulatedType.GetPublicMethods().Contains(targetMethod));
+        return fromMethod.LocalVariables.Any(lv => lv.ReferenceType.GetPublicMethods().Contains(targetMethod));
     }
 
     #endregion
@@ -223,7 +223,7 @@ public class MethodService(
     {
         var type = GetSimulatedType(arg.SimulatedTypeName);
         var parameter = new Parameter(arg.ParameterName, type);
-        method.Parameters.Add(parameter);
+        method.AddParameter(parameter);
     }
 
     private void AddParametersToMethod(Method method, List<AddParameterArgs> args)
@@ -236,9 +236,10 @@ public class MethodService(
 
     private void AddLocalVariableToMethod(Method method, AddLocalVariableArgs arg)
     {
-        var simulatedType = GetSimulatedType(arg.SimulatedTypeName);
-        var localVariable = new LocalVariable(arg.LocalVariableName, simulatedType);
-        method.LocalVariables.Add(localVariable);
+        var referenceType = GetSimulatedType(arg.ReferenceTypeName);
+        var instanceType = GetSimulatedType(arg.InstanceTypeName);
+        var localVariable = new LocalVariable(arg.LocalVariableName, referenceType, instanceType);
+        method.AddLocalVariable(localVariable);
     }
 
     private void AddLocalVariablesToMethod(Method method, List<AddLocalVariableArgs> args)

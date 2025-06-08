@@ -20,6 +20,17 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
         Name = name;
     }
 
+    public virtual bool CanBeInstantiatedBy(SimulatedType referenceType)
+    {
+        return referenceType.CanInstantiate(this);
+    }
+
+    protected virtual bool CanInstantiate(SimulatedType objectType) => Equals(objectType);
+    protected internal virtual bool CanInstantiate(Class objectType) => false;
+
+    protected internal bool CanInstantiate(Interface objectType) =>
+        throw new BusinessException("Interfaces cannot be instantiated.");
+
     public virtual void AddMethod(Method method)
     {
         CheckForDuplicateMethod(method);

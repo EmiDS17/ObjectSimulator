@@ -6,11 +6,13 @@ namespace ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
 public record MethodLocalVariableDto
 {
     public string Name { get; set; } = null!;
-    public string SimulatedType { get; set; } = null!;
+    public string ReferenceType { get; set; } = null!;
+    public string InstanceType { get; set; } = null!;
 
-    public MethodLocalVariableDto(string name, string simulatedType)
+    public MethodLocalVariableDto(string name, string referenceType, string instanceType)
     {
         Name = name;
-        SimulatedType = simulatedType;
+        ReferenceType = referenceType;
+        InstanceType = instanceType;
     }
 }

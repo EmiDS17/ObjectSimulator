@@ -104,7 +104,8 @@ public class MethodRepositoryTest
 
         var localVariable = new LocalVariable(
             name: "localVar",
-            simulatedType: variableType
+            referenceType: variableType,
+            instanceType: variableType
         );
 
         otherContext.Parameters.Add(parameter);
@@ -155,8 +156,8 @@ public class MethodRepositoryTest
 
         updatedMethod.LocalVariables.Should().HaveCount(1);
         updatedMethod.LocalVariables[0].Name.Should().Be("localVar");
-        updatedMethod.LocalVariables[0].SimulatedType.Id.Should().Be(variableType.Id);
-        updatedMethod.LocalVariables[0].SimulatedType.Name.Should().Be("VariableType");
+        updatedMethod.LocalVariables[0].ReferenceType.Id.Should().Be(variableType.Id);
+        updatedMethod.LocalVariables[0].ReferenceType.Name.Should().Be("VariableType");
 
         updatedMethod.InnerMethods.Should().HaveCount(1);
         updatedMethod.InnerMethods[0].Source.Should().Be("base");

@@ -38,6 +38,7 @@ public class Class : SimulatedType
     }
 
     public virtual List<SimulatedAttribute> Attributes { get; set; } = [];
+    public virtual List<Interface> Interfaces { get; set; } = [];
 
     public Class(string name) : base(name)
     {
@@ -50,6 +51,28 @@ public class Class : SimulatedType
         IsAbstract = isAbstract;
         IsSealed = isSealed;
         BaseClass = ValidateBaseClass(baseClass);
+    }
+
+    public override bool CanBeInstantiatedBy(SimulatedType referenceType)
+    {
+        return referenceType.CanInstantiate(this);
+    }
+
+    protected override bool CanInstantiate(SimulatedType objectType) => false;
+
+    protected internal override bool CanInstantiate(Class objectType)
+    {
+        if(objectType.IsAbstract)
+        {
+            throw new BusinessException("An abstract class cannot be instantiated.");
+        }
+
+        return objectType.Equals(this) || objectType.BaseClass?.CanBeInstantiatedBy(this) == true;
+    }
+
+    protected internal bool ImplementsInterface(Interface interfaceToAdd)
+    {
+        return Interfaces.Contains(interfaceToAdd) || BaseClass?.ImplementsInterface(interfaceToAdd) == true;
     }
 
     public void AddAttribute(SimulatedAttribute simulatedAttribute)
@@ -73,6 +96,13 @@ public class Class : SimulatedType
         ValidateAbstractMethod(method);
 
         base.AddMethod(method);
+    }
+
+    public void AddInterface(Interface interfaceToAdd)
+    {
+        CheckIfIsAlreadyImplemented(interfaceToAdd);
+
+        Interfaces.Add(interfaceToAdd);
     }
 
     public override IReadOnlyList<Method> GetPublicOrProtectedMethods()
@@ -99,16 +129,6 @@ public class Class : SimulatedType
     {
         return GetPublicOrProtectedMethods()
             .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase)).ToList();
-    }
-
-    public bool CanBeInstantiatedBy(Class cls)
-    {
-        if(Equals(cls))
-        {
-            return true;
-        }
-
-        return BaseClass?.CanBeInstantiatedBy(cls) ?? false;
     }
 
     public static ClassDto? ToDto(Class? cls)
@@ -201,6 +221,14 @@ public class Class : SimulatedType
         if(method.IsAbstract)
         {
             IsAbstract = true;
+        }
+    }
+
+    private void CheckIfIsAlreadyImplemented(Interface interfaceToAdd)
+    {
+        if(Interfaces.Contains(interfaceToAdd))
+        {
+            throw new InvalidResourceException($"Interface {interfaceToAdd.Name} is already implemented.");
         }
     }
 

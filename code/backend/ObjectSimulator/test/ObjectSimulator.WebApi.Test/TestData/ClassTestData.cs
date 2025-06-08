@@ -10,8 +10,8 @@ public static class ClassTestData
     {
         Id = 1,
         Attributes = [
-                new() { Id = 1, Name = "Attribute1", SimulatedType = new SimulatedType("int") { Id = 1 } },
-            new() { Id = 2, Name = "Attribute2", SimulatedType = new SimulatedType("string") { Id = 2 } }
+                new() { Id = 1, Name = "Attribute1", ReferenceType = new SimulatedType("int") { Id = 1 } },
+            new() { Id = 2, Name = "Attribute2", ReferenceType = new SimulatedType("string") { Id = 2 } }
             ],
         Methods = [
                 new CompositeMethod() { Id = 1, Name = "Method1", ReturnType = new SimulatedType("void") { Id = 3 } },
@@ -26,8 +26,8 @@ public static class ClassTestData
             false,
             null,
             [
-                new(1, AccessDto.Public, "Attribute1", new SimulatedTypeDto(1, "int")),
-                new(2, AccessDto.Public, "Attribute2", new SimulatedTypeDto(2, "string"))
+                new(1, AccessDto.Public, "Attribute1", new SimulatedTypeDto(1, "int"), new SimulatedTypeDto(1, "int")),
+                new(2, AccessDto.Public, "Attribute2", new SimulatedTypeDto(2, "string"), new SimulatedTypeDto(2, "string"))
             ],
             [
                 new MethodDto(1, "Method1", false, false, new(3, "void"), AccessDto.Public,
@@ -36,8 +36,8 @@ public static class ClassTestData
                         new ParameterDto(2, "param2", new(3, "paramType3"))
                     ],
                     [
-                        new LocalVariableDto(1, "localVar1", new(1, "int")),
-                        new LocalVariableDto(2, "localVar2", new(4, "localVarType1"))
+                        new LocalVariableDto(1, "localVar1", new(1, "int"), new(1, "int")),
+                        new LocalVariableDto(2, "localVar2", new(4, "localVarType1"), new(4, "localVarType1"))
                     ],
                     [
                         new Domain.Dtos.InnerMethodLinkDto(1, "source1", "innerMethod1"),
@@ -50,8 +50,8 @@ public static class ClassTestData
                         new ParameterDto(3, "param3", new(4, "paramType4"))
                     ],
                     [
-                        new LocalVariableDto(1, "localVar1", new(1, "int")),
-                        new LocalVariableDto(3, "localVar3", new(4, "localVarType3"))
+                        new LocalVariableDto(1, "localVar1", new(1, "int"), new(1, "int")),
+                        new LocalVariableDto(3, "localVar3", new(4, "localVarType3"), new(4, "localVarType3"))
                     ],
                     [
                         new Domain.Dtos.InnerMethodLinkDto(1, "source1", "innerMethod1"),
@@ -75,8 +75,8 @@ public static class ClassTestData
                 new AddParameterArgs("param2", "int")
             ],
             [
-                new AddLocalVariableArgs("localVar1", "int"),
-                new AddLocalVariableArgs("localVar2", "string")
+                new AddLocalVariableArgs("localVar1", "int", "int"),
+                new AddLocalVariableArgs("localVar2", "string", "string")
             ],
             [
                 new AddInnerMethodCallArgs(1, "innerMethod1"),
@@ -88,7 +88,7 @@ public static class ClassTestData
         => new("param1", "string");
 
     public static AddLocalVariableArgs GetAddLocalVariableArgs()
-        => new("localVar1", "int");
+        => new("localVar1", "int", "int");
 
     public static AddInnerMethodCallArgs GetAddInnerMethodCallArgs()
         => new(1, "innerMethod1");

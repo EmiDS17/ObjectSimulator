@@ -5,7 +5,7 @@ using ObjectSimulator.Domain.Entities;
 namespace ObjectSimulator.DataAccess;
 
 [ExcludeFromCodeCoverage]
-public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbContext> options) : DbContext(options)
+public sealed class ObjectSimulatorDbContext : DbContext
 {
     public DbSet<Method> Methods { get; set; }
     public DbSet<SimulatedAttribute> SimulatedAttributes { get; set; }
@@ -16,11 +16,20 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
     public DbSet<InnerMethodLink> InnerMethodLink { get; set; }
     public DbSet<CompositeMethod> CompositeMethods { get; set; }
 
+    public ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbContext> options) : base(options)
+    {
+        Database.Migrate();
+    }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         TableConfigs(modelBuilder);
         PrimaryKeyConfigs(modelBuilder);
         NavigationConfigs(modelBuilder);
+
+        AccessSeedData(modelBuilder);
+        BaseTypesSeedData(modelBuilder);
+        ObjectClassSeedData(modelBuilder);
     }
 
     private static void TableConfigs(ModelBuilder modelBuilder)
@@ -35,7 +44,8 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
             .ToTable("SimulatedTypes")
             .HasDiscriminator<string>("Discriminator")
             .HasValue<SimulatedType>("SimulatedType")
-            .HasValue<Class>("Class");
+            .HasValue<Class>("Class")
+            .HasValue<Interface>("Interface");
     }
 
     private static void PrimaryKeyConfigs(ModelBuilder modelBuilder)
@@ -99,9 +109,15 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
             .HasMany(m => m.InnerMethods);
 
         modelBuilder.Entity<SimulatedAttribute>()
-            .HasOne<SimulatedType>(st => st.SimulatedType)
+            .HasOne<SimulatedType>(st => st.ReferenceType)
             .WithMany()
-            .HasForeignKey(st => st.SimulatedTypeId);
+            .HasForeignKey(st => st.ReferenceTypeId);
+
+        modelBuilder.Entity<SimulatedAttribute>()
+            .HasOne<SimulatedType>(st => st.InstanceType)
+            .WithMany()
+            .HasForeignKey(st => st.InstanceTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<SimulatedAttribute>()
             .HasOne<Access>(st => st.AccessType)
@@ -114,8 +130,68 @@ public sealed class ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbC
             .HasForeignKey(p => p.SimulatedTypeId);
 
         modelBuilder.Entity<LocalVariable>()
-            .HasOne<SimulatedType>(lv => lv.SimulatedType)
+            .HasOne<SimulatedType>(lv => lv.ReferenceType)
             .WithMany()
-            .HasForeignKey(lv => lv.SimulatedTypeId);
+            .HasForeignKey(lv => lv.ReferenceTypeId);
+
+        modelBuilder.Entity<LocalVariable>()
+            .HasOne<SimulatedType>(lv => lv.InstanceType)
+            .WithMany()
+            .HasForeignKey(lv => lv.InstanceTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
+        modelBuilder.Entity<Class>()
+            .HasMany(c => c.Interfaces)
+            .WithMany();
+    }
+
+    private static void AccessSeedData(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Access>().HasData(
+            new Access("public") { Id = 1 },
+            new Access("private") { Id = 2 },
+            new Access("protected") { Id = 3 }
+        );
+    }
+
+    private static void BaseTypesSeedData(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<SimulatedType>()
+            .HasData(
+                new SimulatedType("int") { Id = 1 },
+                new SimulatedType("string") { Id = 2 },
+                new SimulatedType("bool") { Id = 3 });
+    }
+
+    private static void ObjectClassSeedData(ModelBuilder modelBuilder)
+    {
+        var objectClass = new Class("Object", false, false, null) { Id = 4 };
+
+        var toStringMethod = new CompositeMethod
+        {
+            Id = 1,
+            Name = "ToString",
+            ReturnTypeId = 2,
+            AccessTypeId = 1,
+            DeclaringTypeId = 4
+        };
+
+        var equalsMethod = new CompositeMethod
+        {
+            Id = 2,
+            Name = "Equals",
+            ReturnTypeId = 3,
+            AccessTypeId = 1,
+            DeclaringTypeId = 4
+        };
+
+        modelBuilder.Entity<Class>().HasData(
+            objectClass
+        );
+
+        modelBuilder.Entity<CompositeMethod>().HasData(
+            toStringMethod,
+            equalsMethod
+        );
     }
 }

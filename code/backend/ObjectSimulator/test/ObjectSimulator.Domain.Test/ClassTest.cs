@@ -28,7 +28,7 @@ public class ClassTest
         // Arrange
         var simulatedType = new SimulatedType("int");
         var accessType = new Access("public");
-        var simulatedAttribute = new SimulatedAttribute("TestAttribute", simulatedType, accessType);
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", accessType, simulatedType, simulatedType);
 
         // Act
         _class.AddAttribute(simulatedAttribute);
@@ -36,7 +36,7 @@ public class ClassTest
         // Assert
         _class.Attributes.Should().HaveCount(1);
         _class.Attributes[0].Name.Should().Be(simulatedAttribute.Name);
-        _class.Attributes[0].SimulatedType.Should().Be(simulatedAttribute.SimulatedType);
+        _class.Attributes[0].ReferenceType.Should().Be(simulatedAttribute.ReferenceType);
         _class.Attributes[0].AccessType.Should().Be(simulatedAttribute.AccessType);
     }
 
@@ -310,7 +310,7 @@ public class ClassTest
         // Arrange
         var simulatedType = new SimulatedType("int");
         var accessType = new Access("public");
-        var simulatedAttribute = new SimulatedAttribute("TestAttribute", simulatedType, accessType);
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", accessType, simulatedType, simulatedType);
         _class.AddAttribute(simulatedAttribute);
 
         // Act
@@ -327,7 +327,7 @@ public class ClassTest
         // Arrange
         var simulatedType = new SimulatedType("int");
         var accessType = new Access("public");
-        var simulatedAttribute = new SimulatedAttribute("TestAttribute", simulatedType, accessType);
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", accessType, simulatedType, simulatedType);
         _class.AddAttribute(simulatedAttribute);
 
         // Act
@@ -343,7 +343,7 @@ public class ClassTest
         // Arrange
         var simulatedType = new SimulatedType("int");
         var accessType = new Access("public");
-        var simulatedAttribute = new SimulatedAttribute("TestAttribute", simulatedType, accessType);
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", accessType, simulatedType, simulatedType);
 
         // Act
         Action act = () => _class.RemoveAttribute(simulatedAttribute);
@@ -426,5 +426,123 @@ public class ClassTest
 
         // Assert
         result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void AddInterface_WhenInterfaceIsAlreadyImplemented_ShouldThrowException()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+        _class.Interfaces.Add(@interface);
+
+        // Act
+        var act = () => _class.AddInterface(@interface);
+
+        // Assert
+        act.Should().Throw<InvalidResourceException>()
+            .WithMessage($"Interface {@interface.Name} is already implemented.");
+    }
+
+    [TestMethod]
+    public void AddInterface_WhenInterfaceIsNotImplemented_ShouldAddInterface()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+
+        // Act
+        var act = () => _class.AddInterface(@interface);
+
+        // Assert
+        act.Should().NotThrow();
+        _class.Interfaces.Should().Contain(@interface);
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_Interface_WhenClassImplementsInterface_ShouldReturnTrue()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+        _class.AddInterface(@interface);
+
+        // Act
+        var result = _class.CanBeInstantiatedBy(@interface);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_Interface_WhenClassDoesNotImplementInterface_AndBaseClassIsNull_ShouldReturnFalse()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+        _class.BaseClass = null;
+
+        // Act
+        var result = _class.CanBeInstantiatedBy(@interface);
+
+        // Assert
+        result.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_Interface_WhenSomeBaseClassImplementsInterface_ShouldReturnTrue()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+        var baseBaseClass = new Class("BaseBaseClass", false, false, null);
+        var baseClass = new Class("BaseClass", false, false, baseBaseClass);
+        baseBaseClass.AddInterface(@interface);
+        _class.BaseClass = baseClass;
+
+        // Act
+        var result = _class.CanBeInstantiatedBy(@interface);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_Interface_WhenClassIsAbstract_ShouldThrowBusinessException()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+        _class.IsAbstract = true;
+        _class.Interfaces.Add(@interface);
+
+        // Act
+        var act = () => _class.CanBeInstantiatedBy(@interface);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("An abstract class cannot be instantiated.");
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_WhenReferenceTypeIsSimulatedType_ShouldReturnFalse()
+    {
+        // Arrange
+        var referenceType = new SimulatedType("SimulatedType");
+
+        // Act
+        var result = _class.CanBeInstantiatedBy(referenceType);
+
+        // Assert
+        result.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void CanBeInstantiatedBy_Class_WhenClassIsAbstract_ShouldThrowBusinessException()
+    {
+        // Arrange
+        var testClass = new Class("TestClass", true, false, null);
+        _class.IsAbstract = true;
+
+        // Act
+        var act = () => _class.CanBeInstantiatedBy(testClass);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("An abstract class cannot be instantiated.");
     }
 }
