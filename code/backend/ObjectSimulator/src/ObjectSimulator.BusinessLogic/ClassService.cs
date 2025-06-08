@@ -12,7 +12,8 @@ public class ClassService(
     IClassBuilder classBuilder,
     IAccessTypeRepository accessTypeRepository,
     IMethodRepository methodRepository,
-    ISimulatedTypeRepository simulatedTypeRepository) : IClassService
+    ISimulatedTypeRepository simulatedTypeRepository,
+    ITransformersRepository transformerRepository) : IClassService
 {
     public ClassDto CreateClass(ClassDto classDto) => ConverClassClassDto(
         CreateClass(ConverToClassDtoToClassDataDto(classDto),
@@ -194,7 +195,7 @@ public class ClassService(
         classRepository.Update(classEntity);
     }
 
-    public ExecutedMethodResultDto ExecuteMethod(int referenceId, ExecuteMethodDto args)
+    public ExecutedMethodResultDto? ExecuteMethod(int referenceId, ExecuteMethodDto args)
     {
         Class referenceType = GetReferenceType(referenceId);
 
@@ -208,7 +209,7 @@ public class ClassService(
 
         var result = $"{referenceType.Name}.{method.Execute()}";
 
-        return new ExecutedMethodResultDto(result);
+        return transformerRepository.GetTransformerByName(args.TransformerName)?.Transform(result);
     }
 
     private static void EnsureMethodIsAccessibleFromReferenceType(Class referenceType, Method method)

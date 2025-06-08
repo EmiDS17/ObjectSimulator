@@ -32,8 +32,9 @@ public class ClassServiceTest
         _accessTypeRepositoryMock = new Mock<IAccessTypeRepository>();
         _methodRepositoryMock = new Mock<IMethodRepository>();
         _simulatedTypeRepositoryMock = new Mock<ISimulatedTypeRepository>();
-        _classService = new ClassService(_classRepositoryMock.Object, _classBuilderMock.Object,
-            _accessTypeRepositoryMock.Object, _methodRepositoryMock.Object, _simulatedTypeRepositoryMock.Object);
+        _transformersRepositoryMock = new Mock<ITransformersRepository>();
+        _classService = new ClassService(_classRepositoryMock.Object, _classBuilderMock.Object, _accessTypeRepositoryMock.Object,
+             _methodRepositoryMock.Object, _simulatedTypeRepositoryMock.Object, _transformersRepositoryMock.Object);
         var objectClass = new Class("Object", false, false, null);
 
         _testClass = new Class(
