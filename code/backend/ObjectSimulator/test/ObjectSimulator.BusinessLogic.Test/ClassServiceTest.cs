@@ -926,4 +926,34 @@ public class ClassServiceTest
         _classRepositoryMock.VerifyAll();
         _interfaceRepositoryMock.VerifyAll();
     }
+
+    [TestMethod]
+    public void RemoveInterfaceImplementation_WhenConditionsAreMet_ShouldRemoveInterfaceImplementation()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var interfaceId = 1;
+        var @interface = new Interface("IExampleInterface") { Id = interfaceId };
+        _testClass.Interfaces.Add(@interface);
+        
+        _classRepositoryMock.Setup(x => x.GetById(classId)).Returns(_testClass)
+            .Verifiable();
+
+        _interfaceRepositoryMock.Setup(x => x.GetById(interfaceId))
+            .Returns(@interface).Verifiable();
+
+        _classRepositoryMock.Setup(x => x.IsBeingUsed(classId)).Returns(false)
+            .Verifiable();
+
+        _classRepositoryMock.Setup(x => x.Update(_testClass))
+            .Verifiable();
+        
+        // Act
+        _classService.RemoveInterfaceImplementation(classId, interfaceId);
+        
+        // Assert
+        _testClass.Interfaces.Should().NotContain(@interface);
+        _classRepositoryMock.VerifyAll();
+        _interfaceRepositoryMock.VerifyAll();
+    }
 }
