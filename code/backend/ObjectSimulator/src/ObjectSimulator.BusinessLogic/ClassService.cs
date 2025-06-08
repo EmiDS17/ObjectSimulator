@@ -31,7 +31,8 @@ public class ClassService(
             )))
     );
 
-    public Class CreateClass(AddClassInitialDataArgs addClassInitialData, List<AddAttributeArgs> attributes, List<AddMethodArgs> methods)
+    public Class CreateClass(AddClassInitialDataArgs addClassInitialData, List<AddAttributeArgs> attributes,
+        List<AddMethodArgs> methods)
     {
         if(classRepository.GetByName(addClassInitialData.Name!) != null)
         {
@@ -41,8 +42,8 @@ public class ClassService(
         Class baseClass;
         if(addClassInitialData.BaseClass != null)
         {
-            baseClass = classRepository.GetByName(addClassInitialData.BaseClass) ?? 
-                throw new ResourceNotFoundException($"Base class {addClassInitialData.BaseClass} not found.");
+            baseClass = classRepository.GetByName(addClassInitialData.BaseClass) ??
+                        throw new ResourceNotFoundException($"Base class {addClassInitialData.BaseClass} not found.");
         }
         else
         {
@@ -50,7 +51,8 @@ public class ClassService(
         }
 
         classBuilder.Reset();
-        classBuilder.SetInitialValues(addClassInitialData.Name!, addClassInitialData.IsAbstract, addClassInitialData.IsSealed, baseClass);
+        classBuilder.SetInitialValues(addClassInitialData.Name!, addClassInitialData.IsAbstract,
+            addClassInitialData.IsSealed, baseClass);
 
         foreach(AddAttributeArgs attribute in attributes)
         {
@@ -175,6 +177,13 @@ public class ClassService(
     public void RemoveInterfaceImplementation(int classId, int interfaceId)
     {
         Class classInstance = GetClassFromRepository(classId);
+
+        Interface interfaceToRemove = interfaceRepository.GetById(interfaceId);
+        if(interfaceToRemove == null)
+        {
+            throw new ResourceNotFoundException($"Interface with ID {interfaceId} not found.");
+        }
+
         throw new NotImplementedException();
     }
 
@@ -262,9 +271,11 @@ public class ClassService(
         return createdMethods;
     }
 
-    private static AddClassInitialDataArgs ConverToClassDtoToClassDataDto(ClassDto classDto) => classDto.BaseClass == null
-        ? new AddClassInitialDataArgs(classDto.Name, classDto.IsAbstract, classDto.IsSealed)
-        : new AddClassInitialDataArgs(classDto.Name, classDto.IsAbstract, classDto.IsSealed, classDto.BaseClass.Name);
+    private static AddClassInitialDataArgs ConverToClassDtoToClassDataDto(ClassDto classDto) =>
+        classDto.BaseClass == null
+            ? new AddClassInitialDataArgs(classDto.Name, classDto.IsAbstract, classDto.IsSealed)
+            : new AddClassInitialDataArgs(classDto.Name, classDto.IsAbstract, classDto.IsSealed,
+                classDto.BaseClass.Name);
 
     private static ClassDto ConverClassClassDto(Class classInstance) => classInstance.BaseClass == null
         ? new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed, null, [],
