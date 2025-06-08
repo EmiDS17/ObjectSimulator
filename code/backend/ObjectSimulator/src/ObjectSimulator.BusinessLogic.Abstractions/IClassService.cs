@@ -9,8 +9,8 @@ public interface IClassService
     public ClassDto CreateClass(ClassDto classDto);
 
     public Class CreateClass(
-        ClassDataDto classData,
-        List<ClassAttributeDto> attributes,
+        AddClassInitialDataArgs addClassInitialData,
+        List<AddAttributeArgs> attributes,
         List<AddMethodArgs> methods
     );
 
@@ -18,7 +18,7 @@ public interface IClassService
 
     public void ModifyClass(
         int id,
-        ClassDataDto newData
+        AddClassInitialDataArgs newInitialData
     );
 
     public ClassListDto GetAllClasses();

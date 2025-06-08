@@ -3,7 +3,7 @@
 namespace ObjectSimulator.WebApi.Test.TestData;
 public static class AttributeTestData
 {
-    public static ClassAttributeDto GetClassAttributeDto()
+    public static AddAttributeArgs GetClassAttributeDto()
     {
         return new("TestAttribute1", "int", "int", 1, 1);
     }

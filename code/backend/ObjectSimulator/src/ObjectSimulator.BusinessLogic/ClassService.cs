@@ -19,7 +19,7 @@ public class ClassService(
     public ClassDto CreateClass(ClassDto classDto) => ConverClassClassDto(
         CreateClass(ConverToClassDtoToClassDataDto(classDto),
             classDto.Attributes.ConvertAll(x =>
-                new ClassAttributeDto(x.Name, x.ReferenceType.Name, x.InstanceType.Name, (int)x.AccessType,
+                new AddAttributeArgs(x.Name, x.ReferenceType.Name, x.InstanceType.Name, (int)x.AccessType,
                     x.Id ?? 0)),
             classDto.Methods.ConvertAll(x => new AddMethodArgs(x.Name,
                 x.IsAbstract, x.IsSealed,
@@ -32,18 +32,18 @@ public class ClassService(
             )))
     );
 
-    public Class CreateClass(ClassDataDto classData, List<ClassAttributeDto> attributes, List<AddMethodArgs> methods)
+    public Class CreateClass(AddClassInitialDataArgs addClassInitialData, List<AddAttributeArgs> attributes, List<AddMethodArgs> methods)
     {
-        if(classRepository.GetByName(classData.Name!) != null)
+        if(classRepository.GetByName(addClassInitialData.Name!) != null)
         {
             throw new BusinessException($"Class already exists, use other name.");
         }
 
         Class baseClass;
-        if(classData.BaseClass != null)
+        if(addClassInitialData.BaseClass != null)
         {
-            baseClass = classRepository.GetByName(classData.BaseClass) ?? 
-                throw new ResourceNotFoundException($"Base class {classData.BaseClass} not found.");
+            baseClass = classRepository.GetByName(addClassInitialData.BaseClass) ?? 
+                throw new ResourceNotFoundException($"Base class {addClassInitialData.BaseClass} not found.");
         }
         else
         {
@@ -51,9 +51,9 @@ public class ClassService(
         }
 
         classBuilder.Reset();
-        classBuilder.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, baseClass);
+        classBuilder.SetInitialValues(addClassInitialData.Name!, addClassInitialData.IsAbstract, addClassInitialData.IsSealed, baseClass);
 
-        foreach(ClassAttributeDto attribute in attributes)
+        foreach(AddAttributeArgs attribute in attributes)
         {
             classBuilder.AddAttribute(attribute.Name!, simulatedTypeRepository.GetByName(attribute.ReferenceType)!,
                 simulatedTypeRepository.GetByName(attribute.InstanceType)!,
@@ -112,7 +112,7 @@ public class ClassService(
         classRepository.Delete(classToDelete);
     }
 
-    public void ModifyClass(int id, ClassDataDto newData)
+    public void ModifyClass(int id, AddClassInitialDataArgs newInitialData)
     {
         Class? classEntity = classRepository.GetById(id);
         if(classEntity == null)
@@ -125,16 +125,16 @@ public class ClassService(
             throw new BusinessException("Cannot modify a class that is being use by other class.");
         }
 
-        classEntity.Name = newData.Name ?? classEntity.Name;
-        classEntity.IsAbstract = newData.IsAbstract;
-        classEntity.IsSealed = newData.IsSealed;
+        classEntity.Name = newInitialData.Name ?? classEntity.Name;
+        classEntity.IsAbstract = newInitialData.IsAbstract;
+        classEntity.IsSealed = newInitialData.IsSealed;
 
-        if(newData.BaseClass != null)
+        if(newInitialData.BaseClass != null)
         {
-            Class? baseClass = classRepository.GetByName(newData.BaseClass);
+            Class? baseClass = classRepository.GetByName(newInitialData.BaseClass);
             if(baseClass == null)
             {
-                throw new ResourceNotFoundException($"Base class {newData.BaseClass} not found.");
+                throw new ResourceNotFoundException($"Base class {newInitialData.BaseClass} not found.");
             }
 
             classEntity.BaseClass = baseClass;
@@ -257,9 +257,9 @@ public class ClassService(
         return createdMethods;
     }
 
-    private static ClassDataDto ConverToClassDtoToClassDataDto(ClassDto classDto) => classDto.BaseClass == null
-        ? new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed)
-        : new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed, classDto.BaseClass.Name);
+    private static AddClassInitialDataArgs ConverToClassDtoToClassDataDto(ClassDto classDto) => classDto.BaseClass == null
+        ? new AddClassInitialDataArgs(classDto.Name, classDto.IsAbstract, classDto.IsSealed)
+        : new AddClassInitialDataArgs(classDto.Name, classDto.IsAbstract, classDto.IsSealed, classDto.BaseClass.Name);
 
     private static ClassDto ConverClassClassDto(Class classInstance) => classInstance.BaseClass == null
         ? new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed, null, [],

@@ -13,7 +13,7 @@ public class AttributeService(
     ISimulatedTypeRepository simulatedTypeRepository)
     : IAttributeService
 {
-    public void CreateAttribute(int classId, ClassAttributeDto attribute)
+    public void CreateAttribute(int classId, AddAttributeArgs attribute)
     {
         var clase = classRepository.GetById(classId);
         if(clase == null)
@@ -70,7 +70,7 @@ public class AttributeService(
         attributeRepository.Delete(attribute);
     }
 
-    public void ModifyAttribute(ClassAttributeDto attribute)
+    public void ModifyAttribute(AddAttributeArgs attribute)
     {
         var oldAttribute = attributeRepository.GetById(attribute.Id);
         if(oldAttribute == null)

@@ -74,10 +74,10 @@ public class ClassServiceTest
     {
         // Arrange
         var baseclass = new Class("BaseClass", false, false, null);
-        var classData = new ClassDataDto("Class", false, false, baseclass.Name);
+        var classData = new AddClassInitialDataArgs("Class", false, false, baseclass.Name);
         var accessType = new Access("public");
-        var attributeDto = new ClassAttributeDto("attribute", "string", "string", accessType.Id);
-        var attributes = new List<ClassAttributeDto> { attributeDto };
+        var attributeDto = new AddAttributeArgs("attribute", "string", "string", accessType.Id);
+        var attributes = new List<AddAttributeArgs> { attributeDto };
         var methodDto = new AddMethodArgs("TestMethod", false, false, "string", accessType.Name, [], [], []);
         var methods = new List<AddMethodArgs> { methodDto };
 
@@ -156,7 +156,7 @@ public class ClassServiceTest
     public void CreateClass_ShouldThrowExceptionIfClassAlreadyExists()
     {
         // Arrange
-        var classData = new ClassDataDto("Class");
+        var classData = new AddClassInitialDataArgs("Class");
 
         _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns(new Class(classData.Name!));
 
@@ -174,7 +174,7 @@ public class ClassServiceTest
     public void CreateClass_WhenBaseClassNotFound_ShouldThrowException()
     {
         // Arrange
-        var classData = new ClassDataDto("Class", false, false, "NonExistentBaseClass");
+        var classData = new AddClassInitialDataArgs("Class", false, false, "NonExistentBaseClass");
 
         _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null).Verifiable();
         
@@ -194,10 +194,10 @@ public class ClassServiceTest
     public void CreateClass_WhenBaseClassIsNull_ShouldUseObjectClass()
     {
         // Arrange
-        var classData = new ClassDataDto("Class");
+        var classData = new AddClassInitialDataArgs("Class");
         var accessType = new Access("public");
-        var attributeDto = new ClassAttributeDto("attribute", "string", "string", accessType.Id);
-        var attributes = new List<ClassAttributeDto> { attributeDto };
+        var attributeDto = new AddAttributeArgs("attribute", "string", "string", accessType.Id);
+        var attributes = new List<AddAttributeArgs> { attributeDto };
         var methodDto = new AddMethodArgs("TestMethod", false, false, "string", accessType.Name, [], [], []);
         var methods = new List<AddMethodArgs> { methodDto };
 
@@ -345,7 +345,7 @@ public class ClassServiceTest
         // Arrange
         var baseClass = new Class("BaseClass", false, false, null);
         var @class = new Class("Class") { Id = 1, IsAbstract = false, IsSealed = false, BaseClass = null };
-        var modifiedClassData = new ClassDataDto("Class2", false, true, baseClass.Name);
+        var modifiedClassData = new AddClassInitialDataArgs("Class2", false, true, baseClass.Name);
 
         _classRepositoryMock.Setup(x => x.GetById(@class.Id)).Returns(@class).Verifiable();
 
@@ -372,7 +372,7 @@ public class ClassServiceTest
         // Arrange
         var baseClass = new Class("baseClass") { Id = 1, IsAbstract = false, IsSealed = false, BaseClass = null };
         _ = new Class("class") { Id = 2, IsAbstract = false, IsSealed = false, BaseClass = baseClass };
-        var classData = new ClassDataDto(baseClass.Name);
+        var classData = new AddClassInitialDataArgs(baseClass.Name);
 
         _classRepositoryMock.Setup(x => x.GetById(baseClass.Id)).Returns(baseClass).Verifiable();
 
@@ -392,7 +392,7 @@ public class ClassServiceTest
     {
         // Arrange
         var classId = 999;
-        var classData = new ClassDataDto("Class2");
+        var classData = new AddClassInitialDataArgs("Class2");
         _classRepositoryMock.Setup(x => x.GetById(classId)).Returns((Class?)null);
 
         // Act
@@ -407,7 +407,7 @@ public class ClassServiceTest
     {
         // Arrange
         var classId = _testClass.Id;
-        var classData = new ClassDataDto("Class2", false, false, "NonExistentBaseClass");
+        var classData = new AddClassInitialDataArgs("Class2", false, false, "NonExistentBaseClass");
 
         _classRepositoryMock.Setup(x => x.GetById(classId)).Returns(_testClass).Verifiable();
 

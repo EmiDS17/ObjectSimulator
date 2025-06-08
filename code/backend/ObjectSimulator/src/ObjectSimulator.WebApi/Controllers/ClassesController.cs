@@ -29,9 +29,9 @@ public class ClassesController(IClassService ClassService,
     [HttpPut("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public IActionResult Update(int id, [FromBody] ClassDataDto classData)
+    public IActionResult Update(int id, [FromBody] AddClassInitialDataArgs addClassInitialData)
     {
-        ClassService.ModifyClass(id, classData);
+        ClassService.ModifyClass(id, addClassInitialData);
         return NoContent();
     }
 
