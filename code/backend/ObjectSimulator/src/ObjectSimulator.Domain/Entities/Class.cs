@@ -112,7 +112,7 @@ public class Class : SimulatedType
 
     public void RemoveInterface(Interface interfaceToRemove)
     {
-        throw new NotImplementedException("Removing interfaces is not yet implemented.");
+        Interfaces.Remove(interfaceToRemove);
     }
 
     public override IReadOnlyList<Method> GetPublicOrProtectedMethods()
