@@ -122,6 +122,7 @@ public class ClassesController(IClassService ClassService,
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public IActionResult RemoveInterfaceImplementation(int id, int interfaceId)
     {
-        throw new NotImplementedException("This method is not implemented yet.");
+        ClassService.RemoveInterfaceImplementation(id, interfaceId);
+        return NoContent();
     }
 }
