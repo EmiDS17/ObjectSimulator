@@ -110,6 +110,11 @@ public class Class : SimulatedType
         Interfaces.Add(interfaceToAdd);
     }
 
+    public void RemoveInterface(Interface interfaceToRemove)
+    {
+        throw new NotImplementedException("Removing interfaces is not yet implemented.");
+    }
+
     public override IReadOnlyList<Method> GetPublicOrProtectedMethods()
     {
         List<Method> ownMethods = Methods;

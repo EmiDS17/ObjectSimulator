@@ -597,4 +597,18 @@ public class ClassTest
         _class.Methods.Should().Contain(method1);
         _class.Methods.Should().Contain(method2);
     }
+
+    [TestMethod]
+    public void RemoveInterface_WhenInterfaceIsImplemented_ShouldRemoveInterface()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+        _class.Interfaces.Add(@interface);
+
+        // Act
+        _class.RemoveInterface(@interface);
+
+        // Assert
+        _class.Interfaces.Should().NotContain(@interface);
+    }
 }
