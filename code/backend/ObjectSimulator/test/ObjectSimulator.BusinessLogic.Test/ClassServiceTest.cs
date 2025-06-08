@@ -176,7 +176,7 @@ public class ClassServiceTest
         var classData = new AddClassInitialDataArgs("Class", false, false, "NonExistentBaseClass");
 
         _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null).Verifiable();
-        
+
         _classRepositoryMock.Setup(cr => cr.GetByName(classData.BaseClass!)).Returns((Class?)null)
             .Verifiable();
 
@@ -411,7 +411,7 @@ public class ClassServiceTest
         _classRepositoryMock.Setup(x => x.GetById(classId)).Returns(_testClass).Verifiable();
 
         _classRepositoryMock.Setup(x => x.IsBeingUsed(_testClass.Id)).Returns(false).Verifiable();
-        
+
         _classRepositoryMock.Setup(x => x.GetByName(classData.BaseClass!)).Returns((Class?)null).Verifiable();
 
         // Act
@@ -419,7 +419,7 @@ public class ClassServiceTest
 
         // Assert
         act.Should().Throw<ResourceNotFoundException>()
-            .WithMessage($"Base class { classData.BaseClass } not found.");
+            .WithMessage($"Base class {classData.BaseClass} not found.");
         _classRepositoryMock.VerifyAll();
     }
 
@@ -896,5 +896,34 @@ public class ClassServiceTest
             .WithMessage($"Interface with ID {interfaceId} not found.");
         _classRepositoryMock.Verify(x => x.GetById(classId), Times.Once);
         _interfaceRepositoryMock.Verify(x => x.GetById(interfaceId), Times.Once);
+    }
+
+    [TestMethod]
+    public void RemoveInterfaceImplementation_WhenClassIsBeingUsed_ShouldThrowException()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var interfaceId = 1;
+        var @interface = new Interface("IExampleInterface");
+        _testClass.Interfaces.Add(@interface);
+
+        _classRepositoryMock.Setup(x => x.GetById(classId)).Returns(_testClass)
+            .Verifiable();
+
+        _interfaceRepositoryMock.Setup(x => x.GetById(interfaceId))
+            .Returns(@interface).Verifiable();
+
+        _classRepositoryMock.Setup(x => x.IsBeingUsed(classId)).Returns(true)
+            .Verifiable();
+
+        // Act
+        var act = () => _classService.RemoveInterfaceImplementation(classId, interfaceId);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage(
+                $"Cannot remove interface implementation from class '{_testClass.Name}' because it is being used.");
+        _classRepositoryMock.VerifyAll();
+        _interfaceRepositoryMock.VerifyAll();
     }
 }
