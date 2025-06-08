@@ -39,7 +39,30 @@ public class ClassService(
             throw new BusinessException($"Class already exists, use other name.");
         }
 
-        throw new NotImplementedException();
+        var baseClass = classRepository.GetByName(classData.BaseClass);
+
+        classBuilder.Reset();
+        classBuilder.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, baseClass);
+
+        foreach(ClassAttributeDto attribute in attributes)
+        {
+            classBuilder.AddAttribute(attribute.Name!, simulatedTypeRepository.GetByName(attribute.ReferenceType)!,
+                simulatedTypeRepository.GetByName(attribute.InstanceType)!,
+                accessTypeRepository.GetAccessById(attribute.AccessType)!);
+        }
+
+        foreach(var method in methods)
+        {
+            var methodToAdd = methodFactory.CreateMethod(classBuilder.GetClass(), method);
+
+            classBuilder.AddMethod(methodToAdd);
+        }
+
+        Class retorno = classBuilder.GetClass();
+
+        classRepository.Add(retorno);
+
+        return retorno;
     }
 
     public ClassListDto GetAllClasses()
