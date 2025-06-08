@@ -174,6 +174,7 @@ public class ClassService(
 
     public void RemoveInterfaceImplementation(int classId, int interfaceId)
     {
+        Class classInstance = GetClassFromRepository(classId);
         throw new NotImplementedException();
     }
 
