@@ -180,6 +180,11 @@ public class ClassService(
 
         var interfaceToRemove = GetInterfaceById(interfaceId);
 
+        if(classRepository.IsBeingUsed(classId))
+        {
+            throw new BusinessException($"Cannot remove interface implementation from class '{classInstance.Name}' because it is being used.");
+        }
+
         throw new NotImplementedException();
     }
 
