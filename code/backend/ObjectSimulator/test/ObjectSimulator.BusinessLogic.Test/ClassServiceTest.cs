@@ -213,9 +213,6 @@ public class ClassServiceTest
         _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null)
             .Verifiable();
 
-        _classRepositoryMock.Setup(cr => cr.GetByName(classData.BaseClass!)).Returns((Class?)null)
-            .Verifiable();
-
         _classRepositoryMock.Setup(cr => cr.GetById(Class.ObjectClassId)).Returns(_objectClass)
             .Verifiable();
 
