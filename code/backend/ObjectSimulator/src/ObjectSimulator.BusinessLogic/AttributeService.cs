@@ -38,6 +38,7 @@ public class AttributeService(
         {
             throw new ResourceNotFoundException("Attribute type not found.");
         }
+
         var instanceType = simulatedTypeRepository.GetByName(attribute.InstanceType);
         if(instanceType == null)
         {
@@ -116,6 +117,12 @@ public class AttributeService(
         oldAttribute.ReferenceType = newReferenceType;
         oldAttribute.InstanceType = newInstanceType;
         oldAttribute.AccessType = newAccessType;
+
+        if(!oldAttribute.InstanceType.CanBeInstantiatedBy(oldAttribute.ReferenceType))
+        {
+            throw new BusinessException(
+                $"The instance type '{oldAttribute.InstanceType.Name}' cannot be instantiated by the reference type '{oldAttribute.ReferenceType.Name}'.");
+        }
 
         attributeRepository.Update(oldAttribute);
     }
