@@ -1,4 +1,4 @@
-﻿using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
+﻿using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.WebApi.Test.TestData;
 public static class AttributeTestData

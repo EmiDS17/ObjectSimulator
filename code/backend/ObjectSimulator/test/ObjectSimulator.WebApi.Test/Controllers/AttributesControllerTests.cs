@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using ObjectSimulator.BusinessLogic.Abstractions;
-using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
+using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.WebApi.Controllers;
 using ObjectSimulator.WebApi.Test.TestData;
 

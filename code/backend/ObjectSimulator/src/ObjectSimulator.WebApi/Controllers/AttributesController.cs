@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ObjectSimulator.BusinessLogic.Abstractions;
-using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
+using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.WebApi.Controllers;
 

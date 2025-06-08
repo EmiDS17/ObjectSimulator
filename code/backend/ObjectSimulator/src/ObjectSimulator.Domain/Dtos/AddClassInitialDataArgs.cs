@@ -1,4 +1,4 @@
-namespace ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
+namespace ObjectSimulator.Domain.Dtos;
 
 public record AddClassInitialDataArgs
 {

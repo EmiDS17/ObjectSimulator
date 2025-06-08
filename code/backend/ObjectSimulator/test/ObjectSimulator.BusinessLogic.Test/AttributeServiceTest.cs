@@ -1,7 +1,7 @@
 using FluentAssertions;
 using Moq;
 using ObjectSimulator.DataAccess.Abstractions;
-using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
+using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Entities;
 using ObjectSimulator.Domain.Exceptions;
 
