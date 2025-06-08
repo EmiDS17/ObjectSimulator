@@ -265,16 +265,19 @@ public class ClassServiceTest
     {
         // Arrange
         var className = "Clase";
-        var Class = new Class(className) { Id = 1, IsAbstract = false, IsSealed = false, BaseClass = null };
+        var @class = new Class(className) { Id = 1, IsAbstract = false, IsSealed = false, BaseClass = null };
 
-        _classRepositoryMock.Setup(x => x.Delete(It.IsAny<Class>()));
-        _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
+        _classRepositoryMock.Setup(x => x.GetById(@class.Id)).Returns(@class).Verifiable();
+        
+        _classRepositoryMock.Setup(c => c.IsBeingUsed(@class.Id)).Returns(false).Verifiable();
+        
+        _classRepositoryMock.Setup(x => x.Delete(@class)).Verifiable();
 
         // Act
-        _classService.DeleteClass(Class.Id);
+        _classService.DeleteClass(@class.Id);
 
         // Assert
-        _classRepositoryMock.Verify(x => x.Delete(It.IsAny<Class>()), Times.Once);
+        _classRepositoryMock.VerifyAll();
     }
 
     [TestMethod]
@@ -324,18 +327,25 @@ public class ClassServiceTest
     public void ModifyClass_ShouldWork_WithCorrectCall()
     {
         // Arrange
-        var Class = new Class("Clase") { Id = 1, IsAbstract = false, IsSealed = false, BaseClass = null };
+        var @class = new Class("Clase") { Id = 1, IsAbstract = false, IsSealed = false, BaseClass = null };
         var classData = new ClassDataDto("Clase2", false, false);
-        _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
-        _classRepositoryMock.Setup(x => x.Update(It.IsAny<Class>())).Verifiable();
-        _classService.ModifyClass(Class.Id, classData);
+        
+        _classRepositoryMock.Setup(x => x.GetById(@class.Id)).Returns(@class).Verifiable();
 
-        _classRepositoryMock.Verify(x => x.Update(It.IsAny<Class>()), Times.Once);
+        _classRepositoryMock.Setup(x => x.IsBeingUsed(@class.Id)).Returns(false).Verifiable();
+        
+        _classRepositoryMock.Setup(x => x.Update(@class)).Verifiable();
+        
+        // Act
+        _classService.ModifyClass(@class.Id, classData);
+
+        //Assert
+        _classRepositoryMock.VerifyAll();
     }
 
 
     [TestMethod]
-    public void ModifyClass_ThrowsException_IfClassIsFatherAndAffectsChildrens()
+    public void ModifyClass_ThrowsException_IfClassIsFatherAndAffectsChildren()
     {
         // Arrange
         var Class = new Class("Clase") { Id = 1, IsAbstract = false, IsSealed = false, BaseClass = null };
