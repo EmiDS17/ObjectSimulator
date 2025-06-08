@@ -858,4 +858,22 @@ public class ClassServiceTest
         _classRepositoryMock.Verify(x => x.GetById(classId), Times.Once);
         _interfaceRepositoryMock.Verify(x => x.GetByName(implementInterfaceArgs.InterfaceName), Times.Once);
     }
+
+    [TestMethod]
+    public void RemoveInterfaceImplementation_WhenClassDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+        var classId = 999;
+        var interfaceId = 1;
+
+        _classRepositoryMock.Setup(x => x.GetById(classId)).Returns((Class?)null);
+
+        // Act
+        var act = () => _classService.RemoveInterfaceImplementation(classId, interfaceId);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Class with ID {classId} not found.");
+        _classRepositoryMock.Verify(x => x.GetById(classId), Times.Once);
+    }
 }

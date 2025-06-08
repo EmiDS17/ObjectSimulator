@@ -172,6 +172,11 @@ public class ClassService(
         classRepository.Update(classInstance);
     }
 
+    public void RemoveInterfaceImplementation(int classId, int interfaceId)
+    {
+        throw new NotImplementedException();
+    }
+
     private Interface GetInterface(ImplementInterfaceArgs args)
     {
         var interfaceToImplement = interfaceRepository.GetByName(args.InterfaceName);

@@ -27,4 +27,5 @@ public interface IClassService
     public ExecutedMethodResultDto ExecuteMethod(int referenceId, ExecuteMethodDto args);
 
     public void ImplementInterface(int classId, ImplementInterfaceArgs args);
+    public void RemoveInterfaceImplementation(int classId, int interfaceId);
 }
