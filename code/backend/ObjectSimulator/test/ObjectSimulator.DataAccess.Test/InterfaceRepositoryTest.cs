@@ -218,4 +218,28 @@ public class InterfaceRepositoryTest
         // Assert
         result.Should().BeTrue();
     }
+
+    [TestMethod]
+    public void IsBeingUsed_Interface_WhenInterfaceIsMethodReturnType_ShouldReturnTrue()
+    {
+        // Arrange
+        var method = new CompositeMethod(
+            name: "TestMethod",
+            isAbstract: false,
+            isSealed: false,
+            declaringSimulatedType: _testClass,
+            returnSimulatedType: _testInterface,
+            accessType: new Access(name: "public")
+        );
+        
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.AddRange(_testClass, _testInterface, method);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _interfaceRepository.IsBeingUsed(_testInterface.Id);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 }
