@@ -19,6 +19,7 @@ public class ClassServiceTest
     private Mock<IAccessTypeRepository> _accessTypeRepositoryMock = null!;
     private Mock<IMethodRepository> _methodRepositoryMock = null!;
     private Mock<ISimulatedTypeRepository> _simulatedTypeRepositoryMock = null!;
+    private Mock<ITransformersRepository> _transformersRepositoryMock = null!;
 
     private Class _testClass = null!;
     private Method _testMethod = null!;
@@ -31,8 +32,9 @@ public class ClassServiceTest
         _accessTypeRepositoryMock = new Mock<IAccessTypeRepository>();
         _methodRepositoryMock = new Mock<IMethodRepository>();
         _simulatedTypeRepositoryMock = new Mock<ISimulatedTypeRepository>();
-        _classService = new ClassService(_classRepositoryMock.Object, _classBuilderMock.Object,
-            _accessTypeRepositoryMock.Object, _methodRepositoryMock.Object, _simulatedTypeRepositoryMock.Object);
+        _transformersRepositoryMock = new Mock<ITransformersRepository>();
+        _classService = new ClassService(_classRepositoryMock.Object, _classBuilderMock.Object, _accessTypeRepositoryMock.Object,
+             _methodRepositoryMock.Object, _simulatedTypeRepositoryMock.Object, _transformersRepositoryMock.Object);
         var objectClass = new Class("Object", false, false, null);
 
         _testClass = new Class(
@@ -56,7 +58,6 @@ public class ClassServiceTest
 
         _testClass.AddMethod(_testMethod);
     }
-
 
     #region CreateClass
 
@@ -119,7 +120,7 @@ public class ClassServiceTest
         var testClass = new Class("TestClass", false, false, null);
         var methods = new List<ClassMethodDto>
         {
-            new ClassMethodDto("metodo", "string", 0, false, false, [], [], innerMethods)
+            new("metodo", "string", 0, false, false, [], [], innerMethods)
         };
         var method = new CompositeMethod(
             name: "metodo",
@@ -557,6 +558,10 @@ public class ClassServiceTest
             .Returns(objectClass).Verifiable();
         _methodRepositoryMock.Setup(repo => repo.GetById(methodId))
             .Returns(method).Verifiable();
+        var stringTransformerMock = new Mock<AbstractTransformer>();
+        stringTransformerMock.Setup(s => s.Transform(It.IsAny<string>()))
+            .Returns(new ExecutedMethodResultDto("ReferenceClass.Method()", ExecuteMethodResultTypeDto.String));
+        _transformersRepositoryMock.Setup(t => t.GetTransformerByName(null)).Returns(stringTransformerMock.Object);
 
         var referenceCall = referenceClass.Name + ".";
         var expectedString = $"{referenceCall}{method.Execute()}";
@@ -566,8 +571,12 @@ public class ClassServiceTest
 
         // Assert
         result.Should().NotBeNull();
+        result.Should().BeOfType<ExecutedMethodResultDto>();
+        result.ResultType.Should().Be(ExecuteMethodResultTypeDto.String);
         result.Result.Should().Be(expectedString);
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
+        _transformersRepositoryMock.VerifyAll();
+        stringTransformerMock.VerifyAll();
     }
 }

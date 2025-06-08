@@ -469,7 +469,7 @@ public class MethodServiceTest
         _methodRepositoryMock.VerifyAll();
         _simulatedTypeRepositoryMock.VerifyAll();
     }
-    
+
     [TestMethod]
     public void AddLocalVariable_WhenInstanceTypeNotFound_ThrowsException()
     {

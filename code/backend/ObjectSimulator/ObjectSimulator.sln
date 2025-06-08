@@ -31,6 +31,14 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.BusinessLog
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.DataAccess.Test", "test\ObjectSimulator.DataAccess.Test\ObjectSimulator.DataAccess.Test.csproj", "{B1E4FBC1-F48E-475C-897A-235096063315}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.Transformers.Test", "test\ObjectSimulator.Transformers.Test\ObjectSimulator.Transformers.Test.csproj", "{3B03C7EE-41A2-40F4-9B7F-38F56BA62F39}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Transformers", "Transformers", "{02EA681E-C7D8-13C7-8484-4AC65E1B71E8}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.Transformers.StringTransformers", "src\Transformers\StringTransformers\ObjectSimulator.Transformers.StringTransformers.csproj", "{B3892B90-E26D-C7AE-184D-57DF98982068}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ObjectSimulator.Transformers.HtmlTransformers", "src\Transformers\HtmlTransformers\ObjectSimulator.Transformers.HtmlTransformers.csproj", "{B1AA20A9-C72A-D50D-AD80-FBA9F8BA9248}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -85,6 +93,18 @@ Global
 		{B1E4FBC1-F48E-475C-897A-235096063315}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{B1E4FBC1-F48E-475C-897A-235096063315}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{B1E4FBC1-F48E-475C-897A-235096063315}.Release|Any CPU.Build.0 = Release|Any CPU
+		{3B03C7EE-41A2-40F4-9B7F-38F56BA62F39}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{3B03C7EE-41A2-40F4-9B7F-38F56BA62F39}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{3B03C7EE-41A2-40F4-9B7F-38F56BA62F39}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{3B03C7EE-41A2-40F4-9B7F-38F56BA62F39}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B3892B90-E26D-C7AE-184D-57DF98982068}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B3892B90-E26D-C7AE-184D-57DF98982068}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B3892B90-E26D-C7AE-184D-57DF98982068}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B3892B90-E26D-C7AE-184D-57DF98982068}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B1AA20A9-C72A-D50D-AD80-FBA9F8BA9248}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B1AA20A9-C72A-D50D-AD80-FBA9F8BA9248}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B1AA20A9-C72A-D50D-AD80-FBA9F8BA9248}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B1AA20A9-C72A-D50D-AD80-FBA9F8BA9248}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -102,6 +122,10 @@ Global
 		{5ECBB43B-AC16-4E05-8C31-19A82140E6C4} = {0CE0AB53-4B45-4451-9F19-C0E9B279FF88}
 		{8528C161-A7C2-49DA-8FBB-F97348993D98} = {0CE0AB53-4B45-4451-9F19-C0E9B279FF88}
 		{B1E4FBC1-F48E-475C-897A-235096063315} = {0CE0AB53-4B45-4451-9F19-C0E9B279FF88}
+		{3B03C7EE-41A2-40F4-9B7F-38F56BA62F39} = {0CE0AB53-4B45-4451-9F19-C0E9B279FF88}
+		{02EA681E-C7D8-13C7-8484-4AC65E1B71E8} = {D9F4B31C-E53F-473D-81D5-8CE6F229D6BE}
+		{B3892B90-E26D-C7AE-184D-57DF98982068} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
+		{B1AA20A9-C72A-D50D-AD80-FBA9F8BA9248} = {02EA681E-C7D8-13C7-8484-4AC65E1B71E8}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {92832A2E-F216-438C-AD94-9A088B41476D}
