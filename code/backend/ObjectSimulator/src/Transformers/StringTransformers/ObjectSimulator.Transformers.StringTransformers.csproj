@@ -10,9 +10,4 @@
     <ProjectReference Include="..\..\ObjectSimulator.Domain\ObjectSimulator.Domain.csproj" />
   </ItemGroup>
 
-  <Target Name="PostBuild" AfterTargets="PostBuildEvent">
-    <Exec Command="copy $(OutputPath)$(AssemblyName).dll $(SolutionDir)src\ObjectSimulator.WebApi\Plugins" />
-    <Exec Command="copy $(ProjectDir)$(IntermediateOutputPath)$(AssemblyName).dll $(SolutionDir)test\ObjectSimulator.DataAccess.Test\Plugins" />
-  </Target>
-
 </Project>
