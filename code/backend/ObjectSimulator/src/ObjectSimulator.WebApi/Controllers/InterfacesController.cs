@@ -10,6 +10,7 @@ public class InterfacesController(IInterfaceService interfaceService) : BaseCont
     [ProducesResponseType(typeof(int), StatusCodes.Status201Created)]
     public IActionResult Create([FromBody] AddInterfaceArgs args)
     {
-        throw new NotImplementedException("This method is not implemented yet.");
+        var interfaceId = interfaceService.AddInterface(args);
+        return CreatedAtAction(nameof(Create), new { id = interfaceId }, interfaceId);
     }
 }
