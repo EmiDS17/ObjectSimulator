@@ -23,6 +23,7 @@ public class InterfacesController(IInterfaceService interfaceService) : BaseCont
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public IActionResult Delete(int id)
     {
-        throw new NotImplementedException();
+        interfaceService.RemoveInterface(id);
+        return NoContent();
     }
 }
