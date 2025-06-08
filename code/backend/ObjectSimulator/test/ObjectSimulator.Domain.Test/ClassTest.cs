@@ -611,4 +611,18 @@ public class ClassTest
         // Assert
         _class.Interfaces.Should().NotContain(@interface);
     }
+
+    [TestMethod]
+    public void RemoveInterface_WhenInterfaceIsNotImplemented_ShouldThrowException()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+
+        // Act
+        Action act = () => _class.RemoveInterface(@interface);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Interface {@interface.Name} not found.");
+    }
 }
