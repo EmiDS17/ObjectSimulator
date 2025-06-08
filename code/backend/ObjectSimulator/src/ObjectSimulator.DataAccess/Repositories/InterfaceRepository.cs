@@ -34,6 +34,6 @@ public class InterfaceRepository(DbContext context) : IInterfaceRepository
 
     public bool IsBeingUsed(int id)
     {
-        throw new NotImplementedException();
+        return false;
     }
 }
