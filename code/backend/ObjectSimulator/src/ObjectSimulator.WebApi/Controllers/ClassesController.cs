@@ -112,6 +112,7 @@ public class ClassesController(IClassService ClassService,
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public IActionResult ImplementInterface(int id, [FromBody] ImplementInterfaceArgs args)
     {
-        throw new NotImplementedException();
+        ClassService.ImplementInterface(id, args);
+        return Ok();
     }
 }
