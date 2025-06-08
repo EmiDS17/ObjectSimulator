@@ -153,4 +153,31 @@ public class InterfaceRepositoryTest
         // Assert
         result.Should().BeFalse();
     }
+
+    [TestMethod]
+    public void IsBeingUsed_Interface_WhenInterfaceIsAttributeReferenceType_ShouldReturnTrue()
+    {
+        // Arrange
+        var accessType = new Access(
+            name: "public"
+        );
+
+        var attribute = new SimulatedAttribute(
+            name: "TestAttribute",
+            referenceType: _testInterface,
+            instanceType: _testClass,
+            accessType: accessType
+        );
+        
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.AttachRange(_testInterface, _testClass);
+        otherContext.Add(attribute);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _interfaceRepository.IsBeingUsed(_testInterface.Id);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 }
