@@ -196,9 +196,9 @@ public class ClassBuilderTest
             localVariables: [localVariable],
             innerMethods: null
         );
-        
+
         var innerMethodLink = new InnerMethodLink("test", innerMethod);
-        
+
         var methodToAdd = new CompositeMethod(
             name: name,
             isAbstract: isAbstract,

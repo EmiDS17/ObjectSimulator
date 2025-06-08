@@ -36,7 +36,8 @@ public class MethodReachabilityValidatorTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        ) { Id = 0 };
+        )
+        { Id = 0 };
 
         _testClass.Methods.Add(_testMethod);
 
@@ -50,7 +51,8 @@ public class MethodReachabilityValidatorTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        ) { Id = 1 };
+        )
+        { Id = 1 };
     }
 
     [TestMethod]
@@ -172,7 +174,7 @@ public class MethodReachabilityValidatorTest
         // Assert
         result.Should().BeTrue();
     }
-    
+
     [TestMethod]
     public void AddInnerMethodCall_WhenInnerMethodIsNotReachable_ReturnsFalse()
     {
@@ -187,11 +189,12 @@ public class MethodReachabilityValidatorTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        ) { Id = 999 };
-        
+        )
+        { Id = 999 };
+
         // Act
         var result = _validator.IsReachable(_testClass, _testMethod, unreachableInnerMethod);
-        
+
         // Assert
         result.Should().BeFalse();
     }

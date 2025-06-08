@@ -207,7 +207,7 @@ public class InterfaceServiceTest
         var interfaceToRemove = new Interface("TestInterface");
         _interfaceRepository.Setup(x => x.GetById(interfaceId))
             .Returns(interfaceToRemove);
-        
+
         _interfaceRepository.Setup(x => x.IsBeingUsed(interfaceId)).Returns(false)
             .Verifiable();
 

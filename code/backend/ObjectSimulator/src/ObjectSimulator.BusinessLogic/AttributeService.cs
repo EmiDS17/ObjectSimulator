@@ -45,7 +45,7 @@ public class AttributeService(
             throw new ResourceNotFoundException("Instance type not found.");
         }
 
-        var simulatedAttribute = new SimulatedAttribute(attribute.Name!, accessType, referenceType, instanceType);
+        var simulatedAttribute = new SimulatedAttribute(attribute.Name, accessType, referenceType, instanceType);
 
         clase.AddAttribute(simulatedAttribute);
 

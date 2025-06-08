@@ -935,7 +935,7 @@ public class ClassServiceTest
         var interfaceId = 1;
         var @interface = new Interface("IExampleInterface") { Id = interfaceId };
         _testClass.Interfaces.Add(@interface);
-        
+
         _classRepositoryMock.Setup(x => x.GetById(classId)).Returns(_testClass)
             .Verifiable();
 
@@ -947,10 +947,10 @@ public class ClassServiceTest
 
         _classRepositoryMock.Setup(x => x.Update(_testClass))
             .Verifiable();
-        
+
         // Act
         _classService.RemoveInterfaceImplementation(classId, interfaceId);
-        
+
         // Assert
         _testClass.Interfaces.Should().NotContain(@interface);
         _classRepositoryMock.VerifyAll();

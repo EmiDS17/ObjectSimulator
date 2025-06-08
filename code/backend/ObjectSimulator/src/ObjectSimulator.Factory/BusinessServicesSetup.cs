@@ -11,7 +11,7 @@ public static class BusinessServicesSetup
 {
     public static IServiceCollection BusinessServicesFactorySetup(this IServiceCollection services)
     {
-        services.TryAddScoped<IClassBuilder, ClassBuilder>();   
+        services.TryAddScoped<IClassBuilder, ClassBuilder>();
         services.TryAddScoped<IClassService, ClassService>();
         services.TryAddScoped<IAttributeService, AttributeService>();
         services.TryAddScoped<IInterfaceService, InterfaceService>();
@@ -19,7 +19,7 @@ public static class BusinessServicesSetup
         services.TryAddScoped<IMethodConstructionHelper, MethodConstructionHelper>();
         services.TryAddScoped<IMethodFactory, MethodFactory>();
         services.TryAddScoped<IMethodService, MethodService>();
-        
+
         return services;
     }
 }

@@ -49,7 +49,8 @@ public class MethodConstructionHelperTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        ) { Id = 1 };
+        )
+        { Id = 1 };
 
         _testClass.Methods.Add(_testMethod);
     }
@@ -189,10 +190,11 @@ public class MethodConstructionHelperTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        ) { Id = innerMethodId };
+        )
+        { Id = innerMethodId };
 
         _testClass.BaseClass!.AddMethod(innerMethod);
-        
+
         _methodRepository.Setup(m => m.GetById(innerMethodId))
             .Returns(innerMethod).Verifiable();
 
@@ -221,7 +223,7 @@ public class MethodConstructionHelperTest
             innerMethodId: innerMethodId,
             callerName: callerName
         );
-        
+
         _methodRepository.Setup(m => m.GetById(innerMethodId))
             .Returns(_testMethod).Verifiable();
 

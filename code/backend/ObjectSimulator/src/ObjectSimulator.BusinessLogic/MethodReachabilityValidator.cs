@@ -27,7 +27,7 @@ public class MethodReachabilityValidator : IMethodReachabilityValidator
             return false;
         }
 
-        return IsFromParameter(fromMethod, targetMethod) || IsFromLocalVariable(fromMethod, targetMethod) 
+        return IsFromParameter(fromMethod, targetMethod) || IsFromLocalVariable(fromMethod, targetMethod)
             || IsFromAttribute(fromClass, targetMethod);
     }
 

@@ -27,11 +27,13 @@ public class InterfaceRepositoryTest
             isAbstract: false,
             isSealed: false,
             baseClass: null
-        ) { Id = 1 };
+        )
+        { Id = 1 };
 
         _testInterface = new Interface(
             name: "TestInterface"
-        ) { Id = 2 };
+        )
+        { Id = 2 };
 
         _testClass.Interfaces.Add(_testInterface);
     }
@@ -166,7 +168,7 @@ public class InterfaceRepositoryTest
             instanceType: _testClass,
             accessType: accessType
         );
-        
+
         using var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.AddRange(accessType, _testInterface, _testClass, attribute);
         otherContext.SaveChanges();
@@ -177,7 +179,7 @@ public class InterfaceRepositoryTest
         // Assert
         result.Should().BeTrue();
     }
-    
+
     [TestMethod]
     public void IsBeingUsed_Interface_WhenInterfaceIsParameterReferenceType_ShouldReturnTrue()
     {
@@ -186,7 +188,7 @@ public class InterfaceRepositoryTest
             name: "TestParameter",
             simulatedType: _testInterface
         );
-        
+
         using var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.AddRange(_testClass, _testInterface, parameter);
         otherContext.SaveChanges();
@@ -207,7 +209,7 @@ public class InterfaceRepositoryTest
             referenceType: _testInterface,
             instanceType: _testClass
         );
-        
+
         using var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.AddRange(_testClass, _testInterface, localVariable);
         otherContext.SaveChanges();
@@ -231,7 +233,7 @@ public class InterfaceRepositoryTest
             returnSimulatedType: _testInterface,
             accessType: new Access(name: "public")
         );
-        
+
         using var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.AddRange(_testClass, _testInterface, method);
         otherContext.SaveChanges();
