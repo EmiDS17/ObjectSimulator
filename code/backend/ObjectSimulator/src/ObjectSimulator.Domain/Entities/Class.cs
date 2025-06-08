@@ -258,13 +258,10 @@ public class Class : SimulatedType
 
     private void AddRequiredMethods(List<Method> implementingMethods)
     {
-        foreach(var method in implementingMethods)
+        var requiredMethods = implementingMethods.Except(GetPublicMethods());
+        foreach(var method in requiredMethods)
         {
-            try
-            {
-                AddMethod(method);
-            }
-            catch(InvalidResourceException) { }
+            AddMethod(method);
         }
     }
 
