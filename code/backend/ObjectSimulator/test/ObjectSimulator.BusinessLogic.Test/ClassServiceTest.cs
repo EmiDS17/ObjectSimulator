@@ -42,8 +42,7 @@ public class ClassServiceTest
             _interfaceRepositoryMock.Object,
             _methodFactoryMock.Object);
 
-        _objectClass = new Class("Object", false, false, null)
-            { Id = Class.ObjectClassId };
+        _objectClass = new Class("Object", false, false, null) { Id = Class.ObjectClassId };
 
         _testClass = new Class(
             name: "TestClass",
@@ -196,7 +195,7 @@ public class ClassServiceTest
 
         _classRepositoryMock.Setup(cr => cr.GetByName(classData.BaseClass)).Returns((Class?)null)
             .Verifiable();
-        
+
         _classRepositoryMock.Setup(cr => cr.GetById(Class.ObjectClassId)).Returns(_objectClass)
             .Verifiable();
 
@@ -268,9 +267,9 @@ public class ClassServiceTest
         var @class = new Class(className) { Id = 1, IsAbstract = false, IsSealed = false, BaseClass = null };
 
         _classRepositoryMock.Setup(x => x.GetById(@class.Id)).Returns(@class).Verifiable();
-        
+
         _classRepositoryMock.Setup(c => c.IsBeingUsed(@class.Id)).Returns(false).Verifiable();
-        
+
         _classRepositoryMock.Setup(x => x.Delete(@class)).Verifiable();
 
         // Act
@@ -327,19 +326,26 @@ public class ClassServiceTest
     public void ModifyClass_ShouldWork_WithCorrectCall()
     {
         // Arrange
-        var @class = new Class("Clase") { Id = 1, IsAbstract = false, IsSealed = false, BaseClass = null };
-        var classData = new ClassDataDto("Clase2", false, false);
-        
+        var baseClass = new Class("BaseClass", false, false, null);
+        var @class = new Class("Class") { Id = 1, IsAbstract = false, IsSealed = false, BaseClass = null };
+        var modifiedClassData = new ClassDataDto("Class2", false, true, baseClass.Name);
+
         _classRepositoryMock.Setup(x => x.GetById(@class.Id)).Returns(@class).Verifiable();
 
         _classRepositoryMock.Setup(x => x.IsBeingUsed(@class.Id)).Returns(false).Verifiable();
-        
+
+        _classRepositoryMock.Setup(x => x.GetByName(baseClass.Name)).Returns(baseClass).Verifiable();
+
         _classRepositoryMock.Setup(x => x.Update(@class)).Verifiable();
-        
+
         // Act
-        _classService.ModifyClass(@class.Id, classData);
+        _classService.ModifyClass(@class.Id, modifiedClassData);
 
         //Assert
+        @class.Name.Should().Be(modifiedClassData.Name);
+        @class.IsAbstract.Should().Be(modifiedClassData.IsAbstract);
+        @class.IsSealed.Should().Be(modifiedClassData.IsSealed);
+        @class.BaseClass.Should().Be(baseClass);
         _classRepositoryMock.VerifyAll();
     }
 
@@ -348,19 +354,23 @@ public class ClassServiceTest
     public void ModifyClass_ThrowsException_IfClassIsFatherAndAffectsChildren()
     {
         // Arrange
-        var Class = new Class("Clase") { Id = 1, IsAbstract = false, IsSealed = false, BaseClass = null };
-        var Class2 = new Class("Clase2") { Id = 2, IsAbstract = false, IsSealed = false, BaseClass = Class };
-        var classData = new ClassDataDto("Clase2", false, false);
-        _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
+        var baseClass = new Class("baseClass") { Id = 1, IsAbstract = false, IsSealed = false, BaseClass = null };
+        _ = new Class("class") { Id = 2, IsAbstract = false, IsSealed = false, BaseClass = baseClass };
+        var classData = new ClassDataDto(baseClass.Name);
+
+        _classRepositoryMock.Setup(x => x.GetById(baseClass.Id)).Returns(baseClass).Verifiable();
+
         _classRepositoryMock.Setup(x => x.Update(It.IsAny<Class>())).Verifiable();
-        _classRepositoryMock.Setup(x => x.IsBeingUsed(Class.Id)).Returns(true);
+
+        _classRepositoryMock.Setup(x => x.IsBeingUsed(baseClass.Id)).Returns(true).Verifiable();
 
         // Act
-        Action act = () => _classService.ModifyClass(Class.Id, classData);
+        Action act = () => _classService.ModifyClass(baseClass.Id, classData);
 
         // Assert
         act.Should().Throw<BusinessException>()
             .WithMessage("Cannot modify a class that is being use by other class.");
+        _classRepositoryMock.VerifyAll();
     }
 
     [TestMethod]
@@ -368,7 +378,7 @@ public class ClassServiceTest
     {
         // Arrange
         var classId = 999;
-        var classData = new ClassDataDto("Clase2", false, false);
+        var classData = new ClassDataDto("Clase2");
         _classRepositoryMock.Setup(x => x.GetById(classId)).Returns((Class?)null);
 
         // Act
