@@ -112,7 +112,10 @@ public class Class : SimulatedType
 
     public void RemoveInterface(Interface interfaceToRemove)
     {
-        Interfaces.Remove(interfaceToRemove);
+        if(!Interfaces.Remove(interfaceToRemove))
+        {
+            throw new ResourceNotFoundException($"Interface {interfaceToRemove.Name} not found.");
+        }
     }
 
     public override IReadOnlyList<Method> GetPublicOrProtectedMethods()
