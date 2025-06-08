@@ -103,22 +103,9 @@ public class Class : SimulatedType
     {
         CheckIfIsAlreadyImplemented(interfaceToAdd);
 
-        foreach(var method in interfaceToAdd.Methods)
-        {
-            if(!GetPublicMethods().Contains(method) && !implementingMethods.Contains(method))
-            {
-                throw new BusinessException($"Interface {interfaceToAdd.Name} requires methods to be implemented.");
-            }
-        }
+        CheckRequiredMethods(interfaceToAdd, implementingMethods);
 
-        foreach(var method in implementingMethods)
-        {
-            try
-            {
-                AddMethod(method);
-            }
-            catch(InvalidResourceException) { }
-        }
+        AddRequiredMethods(implementingMethods);
 
         Interfaces.Add(interfaceToAdd);
     }
@@ -247,6 +234,29 @@ public class Class : SimulatedType
         if(Interfaces.Contains(interfaceToAdd))
         {
             throw new InvalidResourceException($"Interface {interfaceToAdd.Name} is already implemented.");
+        }
+    }
+
+    private void CheckRequiredMethods(Interface interfaceToAdd, List<Method> implementingMethods)
+    {
+        foreach(var method in interfaceToAdd.Methods)
+        {
+            if(!GetPublicMethods().Contains(method) && !implementingMethods.Contains(method))
+            {
+                throw new BusinessException($"Interface {interfaceToAdd.Name} requires methods to be implemented.");
+            }
+        }
+    }
+
+    private void AddRequiredMethods(List<Method> implementingMethods)
+    {
+        foreach(var method in implementingMethods)
+        {
+            try
+            {
+                AddMethod(method);
+            }
+            catch(InvalidResourceException) { }
         }
     }
 
