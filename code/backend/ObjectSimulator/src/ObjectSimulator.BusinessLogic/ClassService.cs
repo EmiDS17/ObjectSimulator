@@ -39,7 +39,7 @@ public class ClassService(
             throw new BusinessException($"Class already exists, use other name.");
         }
 
-        var baseClass = classRepository.GetByName(classData.BaseClass);
+        var baseClass = classRepository.GetByName(classData.BaseClass) ?? GetClassFromRepository(Class.ObjectClassId);
 
         classBuilder.Reset();
         classBuilder.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, baseClass);
