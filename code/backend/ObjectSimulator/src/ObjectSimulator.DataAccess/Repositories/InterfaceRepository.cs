@@ -31,4 +31,9 @@ public class InterfaceRepository(DbContext context) : IInterfaceRepository
             .Set<SimulatedType>().OfType<Interface>()
             .FirstOrDefault(x => x.Name == name);
     }
+
+    public bool IsBeingUsed(int id)
+    {
+        throw new NotImplementedException();
+    }
 }

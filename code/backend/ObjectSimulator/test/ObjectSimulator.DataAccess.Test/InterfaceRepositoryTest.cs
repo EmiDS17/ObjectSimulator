@@ -13,11 +13,29 @@ public class InterfaceRepositoryTest
     private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
     private IInterfaceRepository _interfaceRepository = null!;
 
+    private Class _testClass = null!;
+    private Interface _testInterface = null!;
+
     [TestInitialize]
     public void Setup()
     {
         _interfaceRepository = new InterfaceRepository(_context);
         _context.Database.EnsureCreated();
+
+        _testClass = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null
+        ) { Id = 1 };
+
+        _testInterface = new Interface(
+            name: "TestInterface"
+        ) { Id = 2 };
+
+        _testClass.Interfaces.Add(_testInterface);
+        _context.Add(_testClass);
+        _context.SaveChanges();
     }
 
     [TestCleanup]
@@ -115,5 +133,24 @@ public class InterfaceRepositoryTest
         result.Should().NotBeNull();
         result.Id.Should().Be(interfaceToGet.Id);
         result.Name.Should().Be(interfaceToGet.Name);
+    }
+
+    [TestMethod]
+    public void IsBeingUsed_Interface_ShouldReturnFalseWhenNotUsed()
+    {
+        // Arrange
+        var interfaceToCheck = new Interface(
+            name: "TestInterface"
+        );
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Add(interfaceToCheck);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _interfaceRepository.IsBeingUsed(interfaceToCheck.Id);
+
+        // Assert
+        result.Should().BeFalse();
     }
 }
