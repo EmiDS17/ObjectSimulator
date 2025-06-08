@@ -280,7 +280,7 @@ public class ClassServiceTest
     public void DeleteClass_ShouldWork_WithCorrectCall()
     {
         // Arrange
-        var className = "Clase";
+        var className = "Class";
         var @class = new Class(className) { Id = 1, IsAbstract = false, IsSealed = false, BaseClass = null };
 
         _classRepositoryMock.Setup(x => x.GetById(@class.Id)).Returns(@class).Verifiable();
@@ -300,7 +300,7 @@ public class ClassServiceTest
     public void DeleteClass_ShouldThrowException_WhenClassIsBeingUsed()
     {
         // Arrange
-        var className = "Clase";
+        var className = "Class";
         var @class = new Class(className)
         {
             Id = 1,
@@ -392,7 +392,7 @@ public class ClassServiceTest
     {
         // Arrange
         var classId = 999;
-        var classData = new ClassDataDto("Clase2");
+        var classData = new ClassDataDto("Class2");
         _classRepositoryMock.Setup(x => x.GetById(classId)).Returns((Class?)null);
 
         // Act
