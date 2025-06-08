@@ -104,4 +104,14 @@ public class ClassesController(IClassService ClassService,
         var result = ClassService.ExecuteMethod(id, args);
         return Content(result.Result, "text/plain");
     }
+
+    [HttpPost("{id}/interfaces")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public IActionResult ImplementInterface(int id, [FromBody] ImplementInterfaceArgs args)
+    {
+        throw new NotImplementedException();
+    }
 }

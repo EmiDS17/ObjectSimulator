@@ -217,4 +217,21 @@ public class ClassesControllerTests
         result.Content.Should().Be(ClassTestData.GetExecutedMethodResultDto().Result);
         _serviceMock.Verify(x => x.ExecuteMethod(classId, inputArgs), Times.Once);
     }
+
+    [TestMethod]
+    public void ImplementInterface_ShouldReturn200Ok_WhenSuccessful()
+    {
+        // Arrange
+        var classId = 1;
+        var args = new ImplementInterfaceArgs("IExampleInterface", []);
+        _serviceMock.Setup(x => x.ImplementInterface(classId, args));
+
+        // Act
+        var result = _controller.ImplementInterface(classId, args) as OkResult;
+
+        // Assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(StatusCodes.Status200OK);
+        _serviceMock.Verify(x => x.ImplementInterface(classId, args), Times.Once);
+    }
 }
