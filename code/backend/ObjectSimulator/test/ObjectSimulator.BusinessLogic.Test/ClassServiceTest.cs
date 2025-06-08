@@ -156,7 +156,7 @@ public class ClassServiceTest
     public void CreateClass_ShouldThrowExceptionIfClassAlreadyExists()
     {
         // Arrange
-        var classData = new ClassDataDto("Clase");
+        var classData = new ClassDataDto("Class");
 
         _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns(new Class(classData.Name!));
 
@@ -168,6 +168,26 @@ public class ClassServiceTest
         act.Should().Throw<BusinessException>()
             .WithMessage("Class already exists, use other name.");
         _classRepositoryMock.Verify(x => x.GetByName(classData.Name!), Times.Once);
+    }
+
+    [TestMethod]
+    public void CreateClass_WhenBaseClassNotFound_ShouldThrowException()
+    {
+        // Arrange
+        var classData = new ClassDataDto("Class", false, false, "NonExistentBaseClass");
+
+        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null).Verifiable();
+        
+        _classRepositoryMock.Setup(cr => cr.GetByName(classData.BaseClass!)).Returns((Class?)null)
+            .Verifiable();
+
+        // Act
+        Action act = () => _classService.CreateClass(classData, [], []);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Base class {classData.BaseClass} not found.");
+        _classRepositoryMock.VerifyAll();
     }
 
     [TestMethod]
@@ -284,7 +304,7 @@ public class ClassServiceTest
     {
         // Arrange
         var className = "Clase";
-        var Class = new Class(className)
+        var @class = new Class(className)
         {
             Id = 1,
             Name = className,
@@ -293,11 +313,11 @@ public class ClassServiceTest
             BaseClass = null
         };
 
-        _classRepositoryMock.Setup(x => x.GetById(Class.Id)).Returns(Class);
-        _classRepositoryMock.Setup(x => x.IsBeingUsed(Class.Id)).Returns(true);
+        _classRepositoryMock.Setup(x => x.GetById(@class.Id)).Returns(@class);
+        _classRepositoryMock.Setup(x => x.IsBeingUsed(@class.Id)).Returns(true);
 
         // Act
-        Action act = () => _classService.DeleteClass(Class.Id);
+        Action act = () => _classService.DeleteClass(@class.Id);
 
         // Assert
         act.Should().Throw<BusinessException>()
