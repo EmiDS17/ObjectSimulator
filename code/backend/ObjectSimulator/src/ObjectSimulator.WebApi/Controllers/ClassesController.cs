@@ -42,6 +42,14 @@ public class ClassesController(IClassService ClassService,
         return NoContent();
     }
 
+    [HttpDelete("{id}/methods/{methodId}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public IActionResult Delete(int id, int methodId)
+    {
+        MethodService.RemoveMethod(id, methodId);
+        return NoContent();
+    }
+
     [HttpPost("{id}/methods")]
     [ProducesResponseType(typeof(int), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -51,14 +59,6 @@ public class ClassesController(IClassService ClassService,
     {
         var methodId = MethodService.AddMethod(id, methodsArgs);
         return CreatedAtAction(nameof(Get), new { Id = id }, methodId);
-    }
-
-    [HttpDelete("{id}/methods/{methodId}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public IActionResult Delete(int id, int methodId)
-    {
-        MethodService.RemoveMethod(id, methodId);
-        return NoContent();
     }
 
     [HttpPost("{id}/methods/{methodId}/parameters")]

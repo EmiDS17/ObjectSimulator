@@ -11,9 +11,10 @@ public class ClassService(
     IClassBuilder classBuilder,
     IAccessTypeRepository accessTypeRepository,
     IMethodRepository methodRepository,
-    ISimulatedTypeRepository simulatedTypeRepository,
     IInterfaceRepository interfaceRepository,
     IMethodFactory methodFactory) : IClassService
+    ISimulatedTypeRepository simulatedTypeRepository,
+    ITransformersRepository transformerRepository) : IClassService
 {
     public ClassDto CreateClass(ClassDto classDto) => ConverClassClassDto(
         CreateClass(ConverToClassDtoToClassDataDto(classDto),
@@ -86,12 +87,7 @@ public class ClassService(
 
     public ClassDto GetClass(int classId)
     {
-        Class? classEntity = classRepository.GetById(classId);
-        if(classEntity == null)
-        {
-            throw new ResourceNotFoundException($"Class with ID {classId} not found.");
-        }
-
+        Class? classEntity = classRepository.GetById(classId) ?? throw new ResourceNotFoundException($"Class with ID {classId} not found.");
         var classDto = Class.ToDto(classEntity);
 
         return classDto ?? throw new BusinessException($"Could not convert Class to Dto for id: {classId}.");
@@ -99,12 +95,7 @@ public class ClassService(
 
     public void DeleteClass(int id)
     {
-        Class? classToDelete = classRepository.GetById(id);
-        if(classToDelete == null)
-        {
-            throw new ResourceNotFoundException("Class not found.");
-        }
-
+        Class? classToDelete = classRepository.GetById(id) ?? throw new ResourceNotFoundException("Class not found.");
         if(classRepository.IsBeingUsed(id))
         {
             throw new BusinessException("Cannot delete a class that is being used by other class.");
@@ -113,14 +104,9 @@ public class ClassService(
         classRepository.Delete(classToDelete);
     }
 
-    public void ModifyClass(int id, AddClassInitialDataArgs newInitialData)
+    public void ModifyClass(int id, ClassDataDto newData)
     {
-        Class? classEntity = classRepository.GetById(id);
-        if(classEntity == null)
-        {
-            throw new ResourceNotFoundException("Class not found.");
-        }
-
+        Class? classEntity = classRepository.GetById(id) ?? throw new ResourceNotFoundException("Class not found.");
         if(classRepository.IsBeingUsed(id))
         {
             throw new BusinessException("Cannot modify a class that is being use by other class.");
@@ -158,9 +144,9 @@ public class ClassService(
 
         var result = $"{referenceType.Name}.{method.Execute()}";
 
-        return new ExecutedMethodResultDto(result);
+        return transformerRepository.GetTransformerByName(args.TransformerName)!.Transform(result);
     }
-
+    
     public void ImplementInterface(int classId, ImplementInterfaceArgs args)
     {
         Class classInstance = GetClassFromRepository(classId);
@@ -232,16 +218,8 @@ public class ClassService(
         }
     }
 
-    private Method GetMethod(ExecuteMethodDto args)
-    {
-        var method = methodRepository.GetById(args.MethodId);
-        if(method == null)
-        {
-            throw new ResourceNotFoundException($"Method with ID {args.MethodId} not found.");
-        }
-
-        return method;
-    }
+    private Method GetMethod(ExecuteMethodDto args) => methodRepository.GetById(args.MethodId) ??
+        throw new ResourceNotFoundException($"Method with ID {args.MethodId} not found.");
 
     private static void ValidateObjectInstantiation(Class objectType, Class referenceType)
     {
@@ -252,27 +230,11 @@ public class ClassService(
         }
     }
 
-    private Class GetObjectType(int objectId)
-    {
-        var objectType = classRepository.GetById(objectId);
-        if(objectType == null)
-        {
-            throw new ResourceNotFoundException($"Object type with ID {objectId} not found.");
-        }
+    private Class GetObjectType(int objectId) => classRepository.GetById(objectId) ??
+        throw new ResourceNotFoundException($"Object type with ID {objectId} not found.");
 
-        return objectType;
-    }
-
-    private Class GetReferenceType(int referenceId)
-    {
-        var referenceType = classRepository.GetById(referenceId);
-        if(referenceType == null)
-        {
-            throw new ResourceNotFoundException($"Reference type with ID {referenceId} not found.");
-        }
-
-        return referenceType;
-    }
+    private Class GetReferenceType(int referenceId) => classRepository.GetById(referenceId) ??
+        throw new ResourceNotFoundException($"Reference type with ID {referenceId} not found.");
 
     private List<Method> CreateMethods(Class classInstance, List<AddMethodArgs> args)
     {

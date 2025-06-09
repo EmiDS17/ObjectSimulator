@@ -20,6 +20,7 @@ public class ClassServiceTest
     private Mock<IInterfaceRepository> _interfaceRepositoryMock = null!;
     private Mock<IMethodFactory> _methodFactoryMock = null!;
     private Mock<IMethodConstructionHelper> _methodConstructionHelperMock = null!;
+    private Mock<ITransformersRepository> _transformersRepositoryMock = null!;
 
     private Class _objectClass = null!;
     private Class _testClass = null!;
@@ -36,6 +37,7 @@ public class ClassServiceTest
         _interfaceRepositoryMock = new Mock<IInterfaceRepository>(MockBehavior.Strict);
         _methodFactoryMock = new Mock<IMethodFactory>(MockBehavior.Strict);
         _methodConstructionHelperMock = new Mock<IMethodConstructionHelper>(MockBehavior.Strict);
+        _transformersRepositoryMock = new Mock<ITransformersRepository>();
         _classService = new ClassService(_classRepositoryMock.Object, _classBuilderMock.Object,
             _accessTypeRepositoryMock.Object, _methodRepositoryMock.Object, _simulatedTypeRepositoryMock.Object,
             _interfaceRepositoryMock.Object,
@@ -716,6 +718,10 @@ public class ClassServiceTest
             .Returns(objectClass).Verifiable();
         _methodRepositoryMock.Setup(repo => repo.GetById(methodId))
             .Returns(method).Verifiable();
+        var stringTransformerMock = new Mock<AbstractTransformer>();
+        stringTransformerMock.Setup(s => s.Transform(It.IsAny<string>()))
+            .Returns(new ExecutedMethodResultDto("ReferenceClass.Method()", ExecuteMethodResultTypeDto.String));
+        _transformersRepositoryMock.Setup(t => t.GetTransformerByName(null)).Returns(stringTransformerMock.Object);
 
         var referenceCall = referenceClass.Name + ".";
         var expectedString = $"{referenceCall}{method.Execute()}";
@@ -725,9 +731,13 @@ public class ClassServiceTest
 
         // Assert
         result.Should().NotBeNull();
+        result.Should().BeOfType<ExecutedMethodResultDto>();
+        result.ResultType.Should().Be(ExecuteMethodResultTypeDto.String);
         result.Result.Should().Be(expectedString);
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
+        _transformersRepositoryMock.VerifyAll();
+        stringTransformerMock.VerifyAll();
     }
 
     [TestMethod]

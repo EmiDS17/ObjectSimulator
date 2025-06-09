@@ -19,6 +19,7 @@ public static class BusinessServicesSetup
         services.TryAddScoped<IMethodConstructionHelper, MethodConstructionHelper>();
         services.TryAddScoped<IMethodFactory, MethodFactory>();
         services.TryAddScoped<IMethodService, MethodService>();
+        services.TryAddScoped<ITransformersService, TransformersService>();
 
         return services;
     }

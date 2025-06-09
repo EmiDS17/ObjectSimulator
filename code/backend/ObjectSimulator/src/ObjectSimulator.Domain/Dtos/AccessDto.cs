@@ -2,7 +2,7 @@
 
 public enum AccessDto
 {
-    Internal,
+    Internal = 1,
     Public,
     Private,
     Protected

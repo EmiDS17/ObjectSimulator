@@ -5,7 +5,7 @@ namespace ObjectSimulator.WebApi.Test.TestData;
 
 public static class ClassTestData
 {
-    public static Class GetClass() => new Class("TestClass1")
+    public static Class GetClass() => new("TestClass1")
     {
         Id = 1,
         Attributes = [
@@ -18,7 +18,7 @@ public static class ClassTestData
             ]
     };
 
-    public static ClassDto GetClassDto() => new ClassDto(
+    public static ClassDto GetClassDto() => new(
             1,
             "TestClass1",
             false,
@@ -59,7 +59,7 @@ public static class ClassTestData
                 )
             ]);
 
-    public static ClassListDto GetClassListDto() => new ClassListDto(
+    public static ClassListDto GetClassListDto() => new(
         [
             new ClassBasicInfoDto(1, "TestClass1"),
             new ClassBasicInfoDto(2, "TestClass2")
@@ -93,8 +93,8 @@ public static class ClassTestData
         => new(1, "innerMethod1");
 
     public static ExecuteMethodDto GetExecuteMethodDto()
-        => new(1, 1);
+        => new(1, 1, TransformerTestData.GetTransformerNameTestData());
 
     public static ExecutedMethodResultDto GetExecutedMethodResultDto()
-        => new ExecutedMethodResultDto("TestClass1.metodo1(Clase2 obj)");
+        => new("TestClass1.metodo1(Clase2 obj)");
 }
