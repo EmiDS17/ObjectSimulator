@@ -41,7 +41,7 @@ public class ClassServiceTest
         _classService = new ClassService(_classRepositoryMock.Object, _classBuilderMock.Object,
             _accessTypeRepositoryMock.Object, _methodRepositoryMock.Object, _simulatedTypeRepositoryMock.Object,
             _interfaceRepositoryMock.Object,
-            _methodFactoryMock.Object);
+            _methodFactoryMock.Object, _transformersRepositoryMock.Object);
 
         _objectClass = new Class("Object", false, false, null) { Id = Class.ObjectClassId };
 
@@ -720,7 +720,7 @@ public class ClassServiceTest
             .Returns(method).Verifiable();
         var stringTransformerMock = new Mock<AbstractTransformer>();
         stringTransformerMock.Setup(s => s.Transform(It.IsAny<string>()))
-            .Returns(new ExecutedMethodResultDto("ReferenceClass.Method()", ExecuteMethodResultTypeDto.String));
+            .Returns(new ExecutedMethodResultDto("ReferenceClass.Method()"));
         _transformersRepositoryMock.Setup(t => t.GetTransformerByName(null)).Returns(stringTransformerMock.Object);
 
         var referenceCall = referenceClass.Name + ".";
