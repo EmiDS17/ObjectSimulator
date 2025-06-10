@@ -11,13 +11,16 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
     public int Id { get; init; }
 
     public string Name { get; set; } = null!;
+    
+    public Namespace Namespace { get; set; } = null!;
 
     public virtual List<Method> Methods { get; init; } = [];
 
-    public SimulatedType(string name)
+    public SimulatedType(string name, Namespace @namespace)
         : this()
     {
         Name = name;
+        Namespace = @namespace;
     }
 
     public virtual bool CanBeInstantiatedBy(SimulatedType referenceType)
