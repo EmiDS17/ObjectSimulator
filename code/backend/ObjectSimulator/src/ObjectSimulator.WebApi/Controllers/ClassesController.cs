@@ -96,13 +96,13 @@ public class ClassesController(IClassService ClassService,
     }
 
     [HttpPost("{id}/execute")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ExecutedMethodResultDto),StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public IActionResult ExecuteMethod(int id, [FromBody] ExecuteMethodDto args)
     {
         var result = ClassService.ExecuteMethod(id, args);
-        return Content(result.Result, "text/plain");
+        return Ok(result);
     }
 
     [HttpPost("{id}/interfaces")]
