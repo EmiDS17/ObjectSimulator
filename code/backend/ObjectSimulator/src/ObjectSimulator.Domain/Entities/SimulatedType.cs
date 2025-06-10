@@ -92,17 +92,4 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
             simulatedType.Name
         );
     }
-
-    public static SimulatedType FromDto(SimulatedTypeDto simulatedTypeDto)
-    {
-        ArgumentNullException.ThrowIfNull(simulatedTypeDto);
-        if(string.IsNullOrWhiteSpace(simulatedTypeDto.Name))
-        {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(simulatedTypeDto));
-        }
-
-        return simulatedTypeDto.Id == null
-            ? new SimulatedType(simulatedTypeDto.Name)
-            : new SimulatedType(simulatedTypeDto.Name) { Id = simulatedTypeDto.Id.Value };
-    }
 }

@@ -8,17 +8,21 @@ namespace ObjectSimulator.Domain.Test;
 public class ClassTest
 {
     private Class _class = null!;
+    private Namespace _namespace = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        var objectClass = new Class("Object", false, false, null);
+        _namespace = new Namespace("TestNamespace");
+        
+        var objectClass = new Class("Object", false, false, null, _namespace);
 
         _class = new Class(
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: objectClass
+            baseClass: objectClass,
+            @namespace: _namespace
         );
     }
 
@@ -26,7 +30,7 @@ public class ClassTest
     public void AddAttribute_ShouldAddAttribute()
     {
         // Arrange
-        var simulatedType = new SimulatedType("int");
+        var simulatedType = new SimulatedType("int", _namespace);
         var accessType = new Access("public");
         var simulatedAttribute = new SimulatedAttribute("TestAttribute", accessType, simulatedType, simulatedType);
 
@@ -44,14 +48,15 @@ public class ClassTest
     public void BaseClass_CannotBeSealed()
     {
         // Arrange
-        var objectClass = new Class("Object", false, true, null);
+        var objectClass = new Class("Object", false, true, null, _namespace);
 
         // Act
         var act = () => new Class(
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: objectClass
+            baseClass: objectClass,
+            @namespace: _namespace
         );
 
         // Assert
@@ -63,8 +68,8 @@ public class ClassTest
     public void SetBaseClass_CannotBeSealed()
     {
         // Arrange
-        var objectClass = new Class("Object", false, true, null);
-        var testClass = new Class("TestClass", false, false, null);
+        var objectClass = new Class("Object", false, true, null, _namespace);
+        var testClass = new Class("TestClass", false, false, null, _namespace);
 
         // Act
         var act = () => testClass.BaseClass = objectClass;
@@ -82,7 +87,8 @@ public class ClassTest
             name: "TestClass",
             isAbstract: true,
             isSealed: true,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         // Assert
@@ -94,7 +100,7 @@ public class ClassTest
     public void SetAbstractTrue_WhenSealed_ShouldThrowException()
     {
         // Arrange
-        var testClass = new Class("TestClass", false, true, null);
+        var testClass = new Class("TestClass", false, true, null, _namespace);
 
         // Act
         var act = () => testClass.IsAbstract = true;
@@ -108,7 +114,7 @@ public class ClassTest
     public void SetSealedTrue_WhenAbstract_ShouldThrowException()
     {
         // Arrange
-        var testClass = new Class("TestClass", true, false, null);
+        var testClass = new Class("TestClass", true, false, null, _namespace);
 
         // Act
         var act = () => testClass.IsSealed = true;
@@ -126,8 +132,8 @@ public class ClassTest
             "TestMethod",
             true,
             false,
-            new SimulatedType("Class"),
-            new SimulatedType("void"),
+            new SimulatedType("Class", _namespace),
+            new SimulatedType("void", _namespace),
             new Access("public"));
 
         // Act
@@ -146,8 +152,8 @@ public class ClassTest
             "TestMethod",
             true,
             false,
-            new SimulatedType("Class"),
-            new SimulatedType("void"),
+            new SimulatedType("Class", _namespace),
+            new SimulatedType("void", _namespace),
             new Access("public"));
 
         _class.IsSealed = true;
@@ -164,20 +170,20 @@ public class ClassTest
     public void AddMethod_CannotOverrideSealedMethod()
     {
         // Arrange
-        var baseBaseClass = new Class("BaseClass", false, false, null);
-        var baseBaseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("Class"),
-            new SimulatedType("void"),
+        var baseBaseClass = new Class("BaseClass", false, false, null, _namespace);
+        var baseBaseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("Class", _namespace),
+            new SimulatedType("void", _namespace),
             new Access("public"));
         baseBaseClass.AddMethod(baseBaseMethod);
 
-        var baseClass = new Class("BaseClass", false, false, baseBaseClass);
-        var baseMethod = new CompositeMethod("BaseMethod", false, true, new SimulatedType("SomeClass"),
-            new SimulatedType("void"), new Access("public"));
+        var baseClass = new Class("BaseClass", false, false, baseBaseClass, _namespace);
+        var baseMethod = new CompositeMethod("BaseMethod", false, true, new SimulatedType("SomeClass", _namespace),
+            new SimulatedType("void", _namespace), new Access("public"));
         baseClass.AddMethod(baseMethod);
         _class.BaseClass = baseClass;
 
-        var method = new CompositeMethod("BaseMethod", false, false, new SimulatedType("Class2"),
-            new SimulatedType("void"), new Access("public"));
+        var method = new CompositeMethod("BaseMethod", false, false, new SimulatedType("Class2", _namespace),
+            new SimulatedType("void", _namespace), new Access("public"));
 
         // Act
         var act = () => _class.AddMethod(method);
@@ -191,15 +197,15 @@ public class ClassTest
     public void GetPublicOrProtectedMethods_ShouldReturnOwnAndBaseClassMethods()
     {
         // Arrange
-        var baseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("SomeClass"),
-            new SimulatedType("void"),
+        var baseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("SomeClass", _namespace),
+            new SimulatedType("void", _namespace),
             new Access("public"));
 
-        var baseClass = new Class("BaseClass", false, false, null);
+        var baseClass = new Class("BaseClass", false, false, null, _namespace);
         baseClass.AddMethod(baseMethod);
         _class.BaseClass = baseClass;
-        var method = new CompositeMethod("TestMethod", false, false, new SimulatedType("Class2"),
-            new SimulatedType("void"), new Access("public"));
+        var method = new CompositeMethod("TestMethod", false, false, new SimulatedType("Class2", _namespace),
+            new SimulatedType("void", _namespace), new Access("public"));
         _class.AddMethod(method);
 
         // Act
@@ -215,24 +221,24 @@ public class ClassTest
     public void GetPublicOrProtectedMethods_ShouldReturnOwn_Overriden_AndBaseClassMethods()
     {
         // Arrange
-        var baseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("SomeClass"),
-            new SimulatedType("void"),
+        var baseMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("SomeClass", _namespace),
+            new SimulatedType("void", _namespace),
             new Access("public"));
 
-        var baseNotOverridenMethod = new CompositeMethod("BaseMethod2", false, false, new SimulatedType("SomeClass"),
-            new SimulatedType("void"),
+        var baseNotOverridenMethod = new CompositeMethod("BaseMethod2", false, false, new SimulatedType("SomeClass", _namespace),
+            new SimulatedType("void", _namespace),
             new Access("public"));
 
-        var baseClass = new Class("BaseClass", false, false, null);
+        var baseClass = new Class("BaseClass", false, false, null, _namespace);
         baseClass.AddMethod(baseMethod);
         baseClass.AddMethod(baseNotOverridenMethod);
         _class.BaseClass = baseClass;
 
-        var ownMethod = new CompositeMethod("TestMethod", false, false, new SimulatedType("Class"),
-            new SimulatedType("void"), new Access("public"));
+        var ownMethod = new CompositeMethod("TestMethod", false, false, new SimulatedType("Class", _namespace),
+            new SimulatedType("void", _namespace), new Access("public"));
 
-        var overridenMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("Class"),
-            new SimulatedType("void"),
+        var overridenMethod = new CompositeMethod("BaseMethod", false, false, new SimulatedType("Class", _namespace),
+            new SimulatedType("void", _namespace),
             new Access("public"));
 
         _class.AddMethod(ownMethod);
@@ -252,14 +258,14 @@ public class ClassTest
     public void GetPublicOrProtectedMethods_ShouldReturnOnlyPublicAndProtectedMethods()
     {
         // Arrange
-        var publicMethod = new CompositeMethod("PublicMethod", false, false, new SimulatedType("SomeClass"),
-            new SimulatedType("void"),
+        var publicMethod = new CompositeMethod("PublicMethod", false, false, new SimulatedType("SomeClass", _namespace),
+            new SimulatedType("void", _namespace),
             new Access("public"));
-        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, new SimulatedType("SomeClass"),
-            new SimulatedType("void"),
+        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, new SimulatedType("SomeClass", _namespace),
+            new SimulatedType("void", _namespace),
             new Access("protected"));
-        var privateMethod = new CompositeMethod("PrivateMethod", false, false, new SimulatedType("SomeClass"),
-            new SimulatedType("void"),
+        var privateMethod = new CompositeMethod("PrivateMethod", false, false, new SimulatedType("SomeClass", _namespace),
+            new SimulatedType("void", _namespace),
             new Access("private"));
 
         _class.AddMethod(publicMethod);
@@ -280,14 +286,14 @@ public class ClassTest
     public void GetPublicMethods_ShouldReturnOnlyPublicMethods()
     {
         // Arrange
-        var publicMethod = new CompositeMethod("PublicMethod", false, false, new SimulatedType("SomeClass"),
-            new SimulatedType("void"),
+        var publicMethod = new CompositeMethod("PublicMethod", false, false, new SimulatedType("SomeClass", _namespace),
+            new SimulatedType("void", _namespace),
             new Access("public"));
-        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, new SimulatedType("SomeClass"),
-            new SimulatedType("void"),
+        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, new SimulatedType("SomeClass", _namespace),
+            new SimulatedType("void", _namespace),
             new Access("protected"));
-        var privateMethod = new CompositeMethod("PrivateMethod", false, false, new SimulatedType("SomeClass"),
-            new SimulatedType("void"),
+        var privateMethod = new CompositeMethod("PrivateMethod", false, false, new SimulatedType("SomeClass", _namespace),
+            new SimulatedType("void", _namespace),
             new Access("private"));
 
         _class.AddMethod(publicMethod);
@@ -308,7 +314,7 @@ public class ClassTest
     public void AddAttribute_WhenAttributeAlreadyExists_ShouldThrowException()
     {
         // Arrange
-        var simulatedType = new SimulatedType("int");
+        var simulatedType = new SimulatedType("int", _namespace);
         var accessType = new Access("public");
         var simulatedAttribute = new SimulatedAttribute("TestAttribute", accessType, simulatedType, simulatedType);
         _class.AddAttribute(simulatedAttribute);
@@ -325,7 +331,7 @@ public class ClassTest
     public void RemoveAttribute_ShouldRemoveAttribute()
     {
         // Arrange
-        var simulatedType = new SimulatedType("int");
+        var simulatedType = new SimulatedType("int", _namespace);
         var accessType = new Access("public");
         var simulatedAttribute = new SimulatedAttribute("TestAttribute", accessType, simulatedType, simulatedType);
         _class.AddAttribute(simulatedAttribute);
@@ -341,7 +347,7 @@ public class ClassTest
     public void RemoveAttribute_WhenAttributeDoesNotExist_ShouldThrowException()
     {
         // Arrange
-        var simulatedType = new SimulatedType("int");
+        var simulatedType = new SimulatedType("int", _namespace);
         var accessType = new Access("public");
         var simulatedAttribute = new SimulatedAttribute("TestAttribute", accessType, simulatedType, simulatedType);
 
@@ -357,11 +363,11 @@ public class ClassTest
     public void AddSealedMethod_WhenMethodDoesNotOverrideBaseClassMethod_ShouldThrowException()
     {
         // Arrange
-        var baseClass = new Class("BaseClass", false, false, null);
+        var baseClass = new Class("BaseClass", false, false, null, _namespace);
         _class.BaseClass = baseClass;
 
-        var method = new CompositeMethod("TestMethod", false, true, new SimulatedType("SomeClass"),
-            new SimulatedType("void"), new Access("public"));
+        var method = new CompositeMethod("TestMethod", false, true, new SimulatedType("SomeClass", _namespace),
+            new SimulatedType("void", _namespace), new Access("public"));
 
         // Act
         var act = () => _class.AddMethod(method);
@@ -376,7 +382,7 @@ public class ClassTest
     {
         // Arrange
         var name = _class.Name;
-        var testClass = new Class(name, false, false, null);
+        var testClass = new Class(name, false, false, null, _namespace);
 
         // Act
         var result = _class.CanBeInstantiatedBy(testClass);
@@ -389,7 +395,7 @@ public class ClassTest
     public void CanBeInstantiatedBy_WhenAreNotTheSame_AndBaseClassIsNull_ShouldReturnFalse()
     {
         // Arrange
-        var testClass = new Class("OtherClass", false, false, null);
+        var testClass = new Class("OtherClass", false, false, null, _namespace);
         _class.BaseClass = null;
 
         // Act
@@ -403,7 +409,7 @@ public class ClassTest
     public void CanBeInstantiatedBy_WhenClassIsMyBaseClass_ShouldReturnTrue()
     {
         // Arrange
-        var testClass = new Class("OtherClass", false, false, null);
+        var testClass = new Class("OtherClass", false, false, null, _namespace);
         _class.BaseClass = testClass;
 
         // Act
@@ -417,9 +423,9 @@ public class ClassTest
     public void CanBeInstantiatedBy_WhenClassIsInheritedByOtherClassInTheSameHierarchy_ShouldReturnTrue()
     {
         // Arrange
-        var upperClass = new Class("UpperClass", false, false, null);
-        var testClass = new Class("OtherClass", false, false, upperClass);
-        var inheritedClass = new Class("InheritedClass", false, false, testClass);
+        var upperClass = new Class("UpperClass", false, false, null, _namespace);
+        var testClass = new Class("OtherClass", false, false, upperClass, _namespace);
+        var inheritedClass = new Class("InheritedClass", false, false, testClass, _namespace);
         _class.BaseClass = inheritedClass;
         // Act
         var result = _class.CanBeInstantiatedBy(upperClass);
@@ -490,8 +496,8 @@ public class ClassTest
     {
         // Arrange
         var @interface = new Interface("TestInterface");
-        var baseBaseClass = new Class("BaseBaseClass", false, false, null);
-        var baseClass = new Class("BaseClass", false, false, baseBaseClass);
+        var baseBaseClass = new Class("BaseBaseClass", false, false, null, _namespace);
+        var baseClass = new Class("BaseClass", false, false, baseBaseClass, _namespace);
         baseBaseClass.ImplementInterface(@interface, []);
         _class.BaseClass = baseClass;
 
@@ -522,7 +528,7 @@ public class ClassTest
     public void CanBeInstantiatedBy_WhenReferenceTypeIsSimulatedType_ShouldReturnFalse()
     {
         // Arrange
-        var referenceType = new SimulatedType("SimulatedType");
+        var referenceType = new SimulatedType("SimulatedType", _namespace);
 
         // Act
         var result = _class.CanBeInstantiatedBy(referenceType);
@@ -535,7 +541,7 @@ public class ClassTest
     public void CanBeInstantiatedBy_Class_WhenClassIsAbstract_ShouldThrowBusinessException()
     {
         // Arrange
-        var testClass = new Class("TestClass", true, false, null);
+        var testClass = new Class("TestClass", true, false, null, _namespace);
         _class.IsAbstract = true;
 
         // Act
@@ -552,9 +558,9 @@ public class ClassTest
         // Arrange
         var @interface = new Interface("TestInterface");
         var interfaceMethod1 = new CompositeMethod("Method1", false, false, null,
-            new SimulatedType("void"), new Access("public"));
+            new SimulatedType("void", _namespace), new Access("public"));
         var interfaceMethod2 = new CompositeMethod("Method2", false, false, null,
-            new SimulatedType("void"), new Access("public"));
+            new SimulatedType("void", _namespace), new Access("public"));
         @interface.Methods.Add(interfaceMethod1);
         @interface.Methods.Add(interfaceMethod2);
 
@@ -574,16 +580,16 @@ public class ClassTest
         // Arrange
         var @interface = new Interface("TestInterface");
         var interfaceMethod1 = new CompositeMethod("Method1", false, false, null,
-            new SimulatedType("void"), new Access("public"));
+            new SimulatedType("void", _namespace), new Access("public"));
         var interfaceMethod2 = new CompositeMethod("Method2", false, false, null,
-            new SimulatedType("void"), new Access("public"));
+            new SimulatedType("void", _namespace), new Access("public"));
         @interface.Methods.Add(interfaceMethod1);
         @interface.Methods.Add(interfaceMethod2);
 
         var method1 = new CompositeMethod("Method1", false, false, null,
-            new SimulatedType("void"), new Access("public"));
+            new SimulatedType("void", _namespace), new Access("public"));
         var method2 = new CompositeMethod("Method2", false, false, null,
-            new SimulatedType("void"), new Access("public"));
+            new SimulatedType("void", _namespace), new Access("public"));
         _class.AddMethod(method1);
 
         var methods = new List<Method> { method1, method2 };
