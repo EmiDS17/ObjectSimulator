@@ -21,7 +21,7 @@ public class MethodFactory(
 
         methodConstructionHelper.AddParameters(method, args.Parameters);
         methodConstructionHelper.AddLocalVariables(method, args.LocalVariables);
-        methodConstructionHelper.AddLocalVariables(method, args.LocalVariables);
+        methodConstructionHelper.AddInnerMethodCalls(declaringClass, method, args.InnerMethodCalls);
 
         return method;
     }
