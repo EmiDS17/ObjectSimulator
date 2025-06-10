@@ -1,5 +1,4 @@
 using ObjectSimulator.Domain.Dtos;
-using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
 using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.BusinessLogic.Abstractions;
@@ -9,16 +8,16 @@ public interface IClassService
     public ClassDto CreateClass(ClassDto classDto);
 
     public Class CreateClass(
-        ClassDataDto classData,
-        List<ClassAttributeDto> attributes,
-        List<ClassMethodDto> methods
+        AddClassInitialDataArgs addClassInitialData,
+        List<AddAttributeArgs> attributes,
+        List<AddMethodArgs> methods
     );
 
     public void DeleteClass(int id);
 
     public void ModifyClass(
         int id,
-        ClassDataDto newData
+        AddClassInitialDataArgs newInitialData
     );
 
     public ClassListDto GetAllClasses();
@@ -26,4 +25,7 @@ public interface IClassService
     public ClassDto GetClass(int classId);
 
     public ExecutedMethodResultDto ExecuteMethod(int referenceId, ExecuteMethodDto args);
+
+    public void ImplementInterface(int classId, ImplementInterfaceArgs args);
+    public void RemoveInterfaceImplementation(int classId, int interfaceId);
 }

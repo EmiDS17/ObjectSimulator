@@ -1,6 +1,6 @@
-namespace ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
+namespace ObjectSimulator.Domain.Dtos;
 
-public record ClassAttributeDto
+public record AddAttributeArgs
 {
     public int Id { get; set; } = default!;
     public string Name { get; set; } = null!;
@@ -9,7 +9,7 @@ public record ClassAttributeDto
 
     public string InstanceType { get; set; } = null!;
 
-    public ClassAttributeDto(string name, string referenceType, string instanceType, int accessType, int id = default!)
+    public AddAttributeArgs(string name, string referenceType, string instanceType, int accessType, int id = default!)
     {
         Id = id;
         Name = name;

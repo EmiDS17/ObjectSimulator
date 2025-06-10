@@ -20,16 +20,7 @@ public interface IClassBuilder
         Access accessType
     );
 
-    public void AddMethod(
-        string name,
-        bool isAbstract,
-        bool isSealed,
-        SimulatedType returnSimulatedType,
-        Access accessType,
-        List<Parameter> parameters,
-        List<LocalVariable> localVariables,
-        List<InnerMethodLink>? innerMethods
-    );
+    public void AddMethod(Method method);
 
     public Class GetClass();
 }

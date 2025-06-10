@@ -1,6 +1,6 @@
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
-using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
+using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Entities;
 using ObjectSimulator.Domain.Exceptions;
 
@@ -13,7 +13,7 @@ public class AttributeService(
     ISimulatedTypeRepository simulatedTypeRepository)
     : IAttributeService
 {
-    public void CreateAttribute(int classId, ClassAttributeDto attribute)
+    public void CreateAttribute(int classId, AddAttributeArgs attribute)
     {
         var clase = classRepository.GetById(classId);
         if(clase == null)
@@ -38,17 +38,18 @@ public class AttributeService(
         {
             throw new ResourceNotFoundException("Attribute type not found.");
         }
+
         var instanceType = simulatedTypeRepository.GetByName(attribute.InstanceType);
         if(instanceType == null)
         {
             throw new ResourceNotFoundException("Instance type not found.");
         }
 
-        var simulatedAttribute = new SimulatedAttribute(attribute.Name!, accessType, referenceType, instanceType);
+        var simulatedAttribute = new SimulatedAttribute(attribute.Name, accessType, referenceType, instanceType);
+
+        clase.AddAttribute(simulatedAttribute);
 
         attributeRepository.Add(simulatedAttribute);
-
-        clase.Attributes.Add(simulatedAttribute);
 
         classRepository.Update(clase);
     }
@@ -70,7 +71,7 @@ public class AttributeService(
         attributeRepository.Delete(attribute);
     }
 
-    public void ModifyAttribute(ClassAttributeDto attribute)
+    public void ModifyAttribute(AddAttributeArgs attribute)
     {
         var oldAttribute = attributeRepository.GetById(attribute.Id);
         if(oldAttribute == null)
@@ -116,6 +117,12 @@ public class AttributeService(
         oldAttribute.ReferenceType = newReferenceType;
         oldAttribute.InstanceType = newInstanceType;
         oldAttribute.AccessType = newAccessType;
+
+        if(!oldAttribute.InstanceType.CanBeInstantiatedBy(oldAttribute.ReferenceType))
+        {
+            throw new BusinessException(
+                $"The instance type '{oldAttribute.InstanceType.Name}' cannot be instantiated by the reference type '{oldAttribute.ReferenceType.Name}'.");
+        }
 
         attributeRepository.Update(oldAttribute);
     }

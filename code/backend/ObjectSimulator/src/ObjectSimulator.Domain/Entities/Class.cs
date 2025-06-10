@@ -5,6 +5,7 @@ namespace ObjectSimulator.Domain.Entities;
 
 public class Class : SimulatedType
 {
+    public static int ObjectClassId = 1;
     private bool _isAbstract;
 
     public bool IsAbstract
@@ -98,11 +99,23 @@ public class Class : SimulatedType
         base.AddMethod(method);
     }
 
-    public void AddInterface(Interface interfaceToAdd)
+    public void ImplementInterface(Interface interfaceToAdd, List<Method> implementingMethods)
     {
         CheckIfIsAlreadyImplemented(interfaceToAdd);
 
+        CheckRequiredMethods(interfaceToAdd, implementingMethods);
+
+        AddRequiredMethods(implementingMethods);
+
         Interfaces.Add(interfaceToAdd);
+    }
+
+    public void RemoveInterface(Interface interfaceToRemove)
+    {
+        if(!Interfaces.Remove(interfaceToRemove))
+        {
+            throw new ResourceNotFoundException($"Interface {interfaceToRemove.Name} not found.");
+        }
     }
 
     public override IReadOnlyList<Method> GetPublicOrProtectedMethods()
@@ -229,6 +242,26 @@ public class Class : SimulatedType
         if(Interfaces.Contains(interfaceToAdd))
         {
             throw new InvalidResourceException($"Interface {interfaceToAdd.Name} is already implemented.");
+        }
+    }
+
+    private void CheckRequiredMethods(Interface interfaceToAdd, List<Method> implementingMethods)
+    {
+        foreach(var method in interfaceToAdd.Methods)
+        {
+            if(!GetPublicMethods().Contains(method) && !implementingMethods.Contains(method))
+            {
+                throw new BusinessException($"Interface {interfaceToAdd.Name} requires methods to be implemented.");
+            }
+        }
+    }
+
+    private void AddRequiredMethods(List<Method> implementingMethods)
+    {
+        var requiredMethods = implementingMethods.Except(GetPublicMethods());
+        foreach(var method in requiredMethods)
+        {
+            AddMethod(method);
         }
     }
 

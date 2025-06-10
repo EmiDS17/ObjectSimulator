@@ -201,7 +201,7 @@ public class ClassesControllerTests
     }
 
     [TestMethod()]
-    public void ExecuteMethodTest_Ok_Returns_String_ContentResult()
+    public void ExecuteMethodTest_Ok_Returns_String_OkObjectResult()
     {
         // Arrange
         var classId = 1;
@@ -210,11 +210,49 @@ public class ClassesControllerTests
             .Returns(ClassTestData.GetExecutedMethodResultDto());
 
         // Act
-        var result = _controller.ExecuteMethod(classId, inputArgs) as ContentResult;
+        var result = _controller.ExecuteMethod(classId, inputArgs) as OkObjectResult;
 
         // Assert
         result.Should().NotBeNull();
-        result.Content.Should().Be(ClassTestData.GetExecutedMethodResultDto().Result);
+        result.StatusCode.Should().Be(StatusCodes.Status200OK);
+        var dyna = (result.Value as dynamic) as ExecutedMethodResultDto;
+        Assert.IsNotNull(dyna);
+        dyna.Result.Should().Be(ClassTestData.GetExecutedMethodResultDto().Result);
         _serviceMock.Verify(x => x.ExecuteMethod(classId, inputArgs), Times.Once);
+    }
+
+    [TestMethod]
+    public void ImplementInterface_ShouldReturn200Ok_WhenSuccessful()
+    {
+        // Arrange
+        var classId = 1;
+        var args = new ImplementInterfaceArgs("IExampleInterface", []);
+        _serviceMock.Setup(x => x.ImplementInterface(classId, args));
+
+        // Act
+        var result = _controller.ImplementInterface(classId, args) as OkResult;
+
+        // Assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(StatusCodes.Status200OK);
+        _serviceMock.Verify(x => x.ImplementInterface(classId, args), Times.Once);
+    }
+
+    [TestMethod]
+    public void RemoveInterface_ShouldReturn204NoContent_WhenSuccessful()
+    {
+        // Arrange
+        var classId = 1;
+        var interfaceId = 2;
+        _serviceMock.Setup(x => x.RemoveInterfaceImplementation(classId, interfaceId))
+            .Verifiable();
+
+        // Act
+        var result = _controller.RemoveInterfaceImplementation(classId, interfaceId) as NoContentResult;
+
+        // Assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(StatusCodes.Status204NoContent);
+        _serviceMock.VerifyAll();
     }
 }

@@ -31,6 +31,11 @@ public class InterfaceService(
     {
         var interfaceToRemove = GetInterfaceById(interfaceId);
 
+        if(interfaceRepository.IsBeingUsed(interfaceId))
+        {
+            throw new InvalidResourceException($"Cannot remove interface '{interfaceToRemove.Name}' because it is being used.");
+        }
+
         interfaceRepository.Delete(interfaceToRemove);
     }
 

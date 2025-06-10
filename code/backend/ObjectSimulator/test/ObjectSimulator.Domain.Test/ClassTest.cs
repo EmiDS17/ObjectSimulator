@@ -436,7 +436,7 @@ public class ClassTest
         _class.Interfaces.Add(@interface);
 
         // Act
-        var act = () => _class.AddInterface(@interface);
+        var act = () => _class.ImplementInterface(@interface, []);
 
         // Assert
         act.Should().Throw<InvalidResourceException>()
@@ -450,7 +450,7 @@ public class ClassTest
         var @interface = new Interface("TestInterface");
 
         // Act
-        var act = () => _class.AddInterface(@interface);
+        var act = () => _class.ImplementInterface(@interface, []);
 
         // Assert
         act.Should().NotThrow();
@@ -462,7 +462,7 @@ public class ClassTest
     {
         // Arrange
         var @interface = new Interface("TestInterface");
-        _class.AddInterface(@interface);
+        _class.ImplementInterface(@interface, []);
 
         // Act
         var result = _class.CanBeInstantiatedBy(@interface);
@@ -492,7 +492,7 @@ public class ClassTest
         var @interface = new Interface("TestInterface");
         var baseBaseClass = new Class("BaseBaseClass", false, false, null);
         var baseClass = new Class("BaseClass", false, false, baseBaseClass);
-        baseBaseClass.AddInterface(@interface);
+        baseBaseClass.ImplementInterface(@interface, []);
         _class.BaseClass = baseClass;
 
         // Act
@@ -544,5 +544,85 @@ public class ClassTest
         // Assert
         act.Should().Throw<BusinessException>()
             .WithMessage("An abstract class cannot be instantiated.");
+    }
+
+    [TestMethod]
+    public void ImplementInterface_WhenRequiredMethodsAreNotImplementedOrProvided_ShouldThrowException()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+        var interfaceMethod1 = new CompositeMethod("Method1", false, false, null,
+            new SimulatedType("void"), new Access("public"));
+        var interfaceMethod2 = new CompositeMethod("Method2", false, false, null,
+            new SimulatedType("void"), new Access("public"));
+        @interface.Methods.Add(interfaceMethod1);
+        @interface.Methods.Add(interfaceMethod2);
+
+        var methods = new List<Method>(); // No methods provided
+
+        // Act
+        var act = () => _class.ImplementInterface(@interface, methods);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage($"Interface {@interface.Name} requires methods to be implemented.");
+    }
+
+    [TestMethod]
+    public void ImplementInterface_WhenRequiredMethodsAreImplementedOrProvided_ShouldAddMethodsAndInterface()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+        var interfaceMethod1 = new CompositeMethod("Method1", false, false, null,
+            new SimulatedType("void"), new Access("public"));
+        var interfaceMethod2 = new CompositeMethod("Method2", false, false, null,
+            new SimulatedType("void"), new Access("public"));
+        @interface.Methods.Add(interfaceMethod1);
+        @interface.Methods.Add(interfaceMethod2);
+
+        var method1 = new CompositeMethod("Method1", false, false, null,
+            new SimulatedType("void"), new Access("public"));
+        var method2 = new CompositeMethod("Method2", false, false, null,
+            new SimulatedType("void"), new Access("public"));
+        _class.AddMethod(method1);
+
+        var methods = new List<Method> { method1, method2 };
+
+        // Act
+        _class.ImplementInterface(@interface, methods);
+
+        // Assert
+        _class.Interfaces.Should().Contain(@interface);
+        _class.Methods.Count.Should().Be(2);
+        _class.Methods.Should().Contain(method1);
+        _class.Methods.Should().Contain(method2);
+    }
+
+    [TestMethod]
+    public void RemoveInterface_WhenInterfaceIsImplemented_ShouldRemoveInterface()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+        _class.Interfaces.Add(@interface);
+
+        // Act
+        _class.RemoveInterface(@interface);
+
+        // Assert
+        _class.Interfaces.Should().NotContain(@interface);
+    }
+
+    [TestMethod]
+    public void RemoveInterface_WhenInterfaceIsNotImplemented_ShouldThrowException()
+    {
+        // Arrange
+        var @interface = new Interface("TestInterface");
+
+        // Act
+        Action act = () => _class.RemoveInterface(@interface);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Interface {@interface.Name} not found.");
     }
 }

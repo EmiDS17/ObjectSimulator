@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.Domain.Dtos;
-using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
 
 namespace ObjectSimulator.WebApi.Controllers;
 
@@ -29,9 +28,9 @@ public class ClassesController(IClassService ClassService,
     [HttpPut("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public IActionResult Update(int id, [FromBody] ClassDataDto classData)
+    public IActionResult Update(int id, [FromBody] AddClassInitialDataArgs addClassInitialData)
     {
-        ClassService.ModifyClass(id, classData);
+        ClassService.ModifyClass(id, addClassInitialData);
         return NoContent();
     }
 
@@ -97,12 +96,33 @@ public class ClassesController(IClassService ClassService,
     }
 
     [HttpPost("{id}/execute")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ExecutedMethodResultDto), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public IActionResult ExecuteMethod(int id, [FromBody] ExecuteMethodDto args)
     {
         var result = ClassService.ExecuteMethod(id, args);
-        return Content(result.Result, "text/plain");
+        return Ok(result);
+    }
+
+    [HttpPost("{id}/interfaces")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public IActionResult ImplementInterface(int id, [FromBody] ImplementInterfaceArgs args)
+    {
+        ClassService.ImplementInterface(id, args);
+        return Ok();
+    }
+
+    [HttpDelete("{id}/interfaces/{interfaceId}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public IActionResult RemoveInterfaceImplementation(int id, int interfaceId)
+    {
+        ClassService.RemoveInterfaceImplementation(id, interfaceId);
+        return NoContent();
     }
 }

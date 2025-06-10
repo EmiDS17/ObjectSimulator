@@ -1,5 +1,4 @@
 ﻿using ObjectSimulator.Domain.Dtos;
-using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
 using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.WebApi.Test.TestData;
@@ -66,7 +65,7 @@ public static class ClassTestData
             new ClassBasicInfoDto(2, "TestClass2")
         ]);
 
-    public static ClassDataDto GetClassDataDto() => new("TestClass1", false, false);
+    public static AddClassInitialDataArgs GetClassDataDto() => new("TestClass1", false, false);
 
     public static AddMethodArgs GetAddMethodArgs()
         => new("Method1", false, false, "string", "public",
