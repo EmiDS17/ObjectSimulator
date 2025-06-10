@@ -12,6 +12,7 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
 
     public string Name { get; set; } = null!;
     
+    public int NamespaceId { get; set; }
     public Namespace Namespace { get; set; } = null!;
 
     public virtual List<Method> Methods { get; init; } = [];

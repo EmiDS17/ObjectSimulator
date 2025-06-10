@@ -13,8 +13,8 @@ internal sealed class TestDbContext(DbContextOptions options)
     public DbSet<Parameter> Parameters { get; set; }
     public DbSet<LocalVariable> LocalVariables { get; set; }
     public DbSet<CompositeMethod> CompositeMethods { get; set; }
-
     public DbSet<InnerMethodLink> InnerMethodLink { get; set; }
+    public DbSet<Namespace> Namespaces { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -31,6 +31,7 @@ internal sealed class TestDbContext(DbContextOptions options)
         modelBuilder.Entity<Parameter>().HasKey(p => p.Id);
         modelBuilder.Entity<LocalVariable>().HasKey(lv => lv.Id);
         modelBuilder.Entity<InnerMethodLink>().HasKey(im => im.Id);
+        modelBuilder.Entity<Namespace>().HasKey(n => n.Id);
     }
 
     private static void NavigationConfigs(ModelBuilder modelBuilder)
@@ -51,6 +52,11 @@ internal sealed class TestDbContext(DbContextOptions options)
             .WithOne(m => m.DeclaringType)
             .HasForeignKey(m => m.DeclaringTypeId)
             .OnDelete(DeleteBehavior.Cascade);
+
+        modelBuilder.Entity<SimulatedType>()
+            .HasOne(st => st.Namespace)
+            .WithMany()
+            .HasForeignKey(st => st.NamespaceId);
 
         modelBuilder.Entity<Class>()
             .HasOne<Class>(c => c.BaseClass);
@@ -115,6 +121,10 @@ internal sealed class TestDbContext(DbContextOptions options)
 
         modelBuilder.Entity<Class>()
             .HasMany(c => c.Interfaces)
+            .WithMany();
+
+        modelBuilder.Entity<Namespace>()
+            .HasOne<Namespace>(n => n.Parent)
             .WithMany();
     }
 }
