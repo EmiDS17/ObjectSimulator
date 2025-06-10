@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Exceptions;
 
@@ -41,11 +42,12 @@ public class Class : SimulatedType
     public virtual List<SimulatedAttribute> Attributes { get; set; } = [];
     public virtual List<Interface> Interfaces { get; set; } = [];
 
-    public Class(string name) : base(name)
+    public Class()
     {
     }
 
-    public Class(string name, bool isAbstract, bool isSealed, Class? baseClass) : base(name)
+    public Class(string name, bool isAbstract, bool isSealed, Class? baseClass, Namespace @namespace) : base(name,
+        @namespace)
     {
         ValidateAbstractAndSealed(isAbstract, isSealed);
 
@@ -165,25 +167,6 @@ public class Class : SimulatedType
             cls.Attributes.ConvertAll(SimulatedAttribute.ToDto),
             cls.Methods.ConvertAll(Method.ToDto)
         );
-    }
-
-    public static Class FromDto(ClassDto dto)
-    {
-        ArgumentNullException.ThrowIfNull(dto);
-        if(string.IsNullOrWhiteSpace(dto.Name))
-        {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(dto));
-        }
-
-        Class? baseClass = null;
-        if(dto.BaseClass != null)
-        {
-            baseClass = new Class(dto.BaseClass.Name, false, false, null);
-        }
-
-        return dto.Id == null
-            ? new Class(dto.Name, dto.IsAbstract, dto.IsSealed, baseClass)
-            : new Class(dto.Name, dto.IsAbstract, dto.IsSealed, baseClass) { Id = dto.Id.Value };
     }
 
     #region Auxiliary Methods
