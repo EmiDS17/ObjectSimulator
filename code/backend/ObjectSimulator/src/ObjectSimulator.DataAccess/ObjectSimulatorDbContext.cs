@@ -29,6 +29,7 @@ public sealed class ObjectSimulatorDbContext : DbContext
         NavigationConfigs(modelBuilder);
 
         AccessSeedData(modelBuilder);
+        NamespacesSeedData(modelBuilder);
         BaseTypesSeedData(modelBuilder);
         ObjectClassSeedData(modelBuilder);
     }
@@ -166,18 +167,40 @@ public sealed class ObjectSimulatorDbContext : DbContext
         );
     }
 
+    private static void NamespacesSeedData(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Namespace>().HasData(
+            new Namespace("System") { Id = 1 }
+        );
+    }
+
     private static void BaseTypesSeedData(ModelBuilder modelBuilder)
     {
+        var integerType = new SimulatedType { Id = 1, Name = "int", NamespaceId = 1 };
+
+        var stringType = new SimulatedType { Id = 2, Name = "string", NamespaceId = 1 };
+
+        var booleanType = new SimulatedType { Id = 3, Name = "bool", NamespaceId = 1 };
+
         modelBuilder.Entity<SimulatedType>()
             .HasData(
-                new SimulatedType("int") { Id = 1 },
-                new SimulatedType("string") { Id = 2 },
-                new SimulatedType("bool") { Id = 3 });
+                integerType,
+                stringType,
+                booleanType
+            );
     }
 
     private static void ObjectClassSeedData(ModelBuilder modelBuilder)
     {
-        var objectClass = new Class("Object", false, false, null) { Id = 4 };
+        var objectClass = new Class
+        {
+            Id = 4,
+            Name = "Object",
+            IsAbstract = false,
+            IsSealed = false,
+            BaseClass = null,
+            NamespaceId = 1
+        };
 
         var toStringMethod = new CompositeMethod
         {
