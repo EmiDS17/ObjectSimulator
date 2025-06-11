@@ -11,19 +11,23 @@ public class MethodReachabilityValidatorTest
     private Class _testClass = null!;
     private Method _testMethod = null!;
     private Method _testInnerMethod = null!;
+    private Namespace _testNamespace = null!;
 
     [TestInitialize]
     public void Setup()
     {
         _validator = new MethodReachabilityValidator();
+        
+        _testNamespace = new Namespace("TestNamespace");
 
-        var objectClass = new Class("Object", false, false, null);
+        var objectClass = new Class("Object", false, false, null, _testNamespace);
 
         _testClass = new Class(
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: objectClass
+            baseClass: objectClass,
+            @namespace: _testNamespace
         );
 
         _testMethod = new CompositeMethod(
@@ -31,7 +35,7 @@ public class MethodReachabilityValidatorTest
             isAbstract: false,
             isSealed: false,
             declaringSimulatedType: _testClass,
-            returnSimulatedType: new SimulatedType("void"),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
             parameters: null,
             localVariables: null,
@@ -46,7 +50,7 @@ public class MethodReachabilityValidatorTest
             isAbstract: false,
             isSealed: false,
             declaringSimulatedType: null,
-            returnSimulatedType: new SimulatedType("void"),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
             parameters: null,
             localVariables: null,
@@ -100,7 +104,8 @@ public class MethodReachabilityValidatorTest
             name: "AttributeClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _testNamespace
         );
 
         attributeClass.AddMethod(_testInnerMethod);
@@ -129,7 +134,8 @@ public class MethodReachabilityValidatorTest
             name: "ParameterClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _testNamespace
         );
 
         var parameter = new Parameter(
@@ -156,7 +162,8 @@ public class MethodReachabilityValidatorTest
             name: "LocalVariableClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _testNamespace
         );
 
         var localVariable = new LocalVariable(
@@ -184,7 +191,7 @@ public class MethodReachabilityValidatorTest
             isAbstract: false,
             isSealed: false,
             declaringSimulatedType: null,
-            returnSimulatedType: new SimulatedType("void"),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
             parameters: null,
             localVariables: null,

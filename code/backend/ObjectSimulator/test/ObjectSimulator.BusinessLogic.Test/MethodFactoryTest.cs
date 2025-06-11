@@ -17,6 +17,7 @@ public class MethodFactoryTest
     private Mock<IMethodConstructionHelper> _methodConstructionHelperMock = null!;
 
     private AddMethodArgs _testMethodArgs = null!;
+    private Namespace _testNamespace = null!;
 
     [TestInitialize]
     public void Setup()
@@ -40,15 +41,17 @@ public class MethodFactoryTest
             localVariables: [],
             innerMethodCalls: []
         );
+        
+        _testNamespace = new Namespace("TestNamespace");
     }
 
     [TestMethod]
     public void CreateMethod_ShouldReturnNewMethod_WhenValidArgsProvided()
     {
         // Arrange
-        var simulatedType = new SimulatedType(_testMethodArgs.ReturnTypeName);
+        var simulatedType = new SimulatedType(_testMethodArgs.ReturnTypeName, _testNamespace);
         var accessType = new Access(_testMethodArgs.AccessTypeName);
-        var declaringClass = new Class("declaringClass");
+        var declaringClass = new Class("declaringClass", false, false, null, _testNamespace);
 
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testMethodArgs.ReturnTypeName))
             .Returns(simulatedType).Verifiable();
@@ -87,7 +90,7 @@ public class MethodFactoryTest
     public void CreateMethod_WhenReturnTypeDoesNotExist_ThrowsException()
     {
         // Arrange
-        var declaringClass = new Class("declaringClass");
+        var declaringClass = new Class("declaringClass", false, false, null, _testNamespace);
 
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testMethodArgs.ReturnTypeName))
             .Returns((SimulatedType?)null).Verifiable();
@@ -105,8 +108,8 @@ public class MethodFactoryTest
     public void CreateMethod_WhenAccessTypeDoesNotExist_ThrowsException()
     {
         // Arrange
-        var simulatedType = new SimulatedType("void");
-        var declaringClass = new Class("declaringClass");
+        var simulatedType = new SimulatedType("void", _testNamespace);
+        var declaringClass = new Class("declaringClass", false, false, null, _testNamespace);
 
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testMethodArgs.ReturnTypeName))
             .Returns(simulatedType).Verifiable();

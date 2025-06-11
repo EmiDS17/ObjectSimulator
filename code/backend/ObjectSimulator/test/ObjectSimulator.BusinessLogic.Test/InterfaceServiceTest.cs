@@ -106,6 +106,7 @@ public class InterfaceServiceTest
     public void AddInterface_WhenParameterTypeDoesNotExist_ShouldThrowException()
     {
         // Arrange
+        var @namespace = new Namespace("TestNamespace");
         var parameterArgs = new AddParameterArgs("param1", "NonExistentType");
         var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
         var args = new AddInterfaceArgs("TestInterface", [methodArgs]);
@@ -117,7 +118,7 @@ public class InterfaceServiceTest
             .Returns(new Access("public"));
 
         _simulatedTypeRepository.Setup(x => x.GetByName(methodArgs.ReturnTypeName))
-            .Returns(new SimulatedType(methodArgs.ReturnTypeName));
+            .Returns(new SimulatedType(methodArgs.ReturnTypeName, @namespace));
 
         _simulatedTypeRepository.Setup(x => x.GetByName(parameterArgs.SimulatedTypeName))
             .Returns((SimulatedType?)null);
@@ -137,6 +138,7 @@ public class InterfaceServiceTest
     public void AddInterface_WhenAllConditionsMet_ShouldAddInterface()
     {
         // Arrange
+        var @namespace = new Namespace("TestNamespace");
         var parameterArgs = new AddParameterArgs("param1", "int");
         var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
         var args = new AddInterfaceArgs("TestInterface", [methodArgs]);
@@ -148,10 +150,10 @@ public class InterfaceServiceTest
             .Returns(new Access("public"));
 
         _simulatedTypeRepository.Setup(x => x.GetByName(methodArgs.ReturnTypeName))
-            .Returns(new SimulatedType(methodArgs.ReturnTypeName));
+            .Returns(new SimulatedType(methodArgs.ReturnTypeName, @namespace));
 
         _simulatedTypeRepository.Setup(x => x.GetByName(parameterArgs.SimulatedTypeName))
-            .Returns(new SimulatedType(parameterArgs.SimulatedTypeName));
+            .Returns(new SimulatedType(parameterArgs.SimulatedTypeName, @namespace));
 
         _interfaceRepository
             .Setup(x => x.Add(It.Is<Interface>(i => MatchesExpectedInterface(i, args, methodArgs, parameterArgs))))

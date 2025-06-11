@@ -17,6 +17,7 @@ public class MethodConstructionHelperTest
     private Mock<IMethodRepository> _methodRepository = null!;
     private Class _testClass = null!;
     private Method _testMethod = null!;
+    private Namespace _testNamespace = null!;
 
     [TestInitialize]
     public void Setup()
@@ -29,14 +30,17 @@ public class MethodConstructionHelperTest
             _methodRepository.Object,
             _methodReachabilityValidatorMock.Object
         );
+        
+        _testNamespace = new Namespace("TestNamespace");
 
-        var objectClass = new Class("Object", false, false, null);
+        var objectClass = new Class("Object", false, false, null, _testNamespace);
 
         _testClass = new Class(
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: objectClass
+            baseClass: objectClass,
+            @namespace: _testNamespace
         );
 
         _testMethod = new CompositeMethod(
@@ -44,7 +48,7 @@ public class MethodConstructionHelperTest
             isAbstract: false,
             isSealed: false,
             declaringSimulatedType: null,
-            returnSimulatedType: new SimulatedType("void"),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
             parameters: null,
             localVariables: null,
@@ -83,7 +87,7 @@ public class MethodConstructionHelperTest
         var simulatedTypeName = "SimulatedType1";
         var addParameterArgs = new AddParameterArgs(parameterName, simulatedTypeName);
 
-        var simulatedType = new SimulatedType(simulatedTypeName);
+        var simulatedType = new SimulatedType(simulatedTypeName, _testNamespace);
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
             .Returns(simulatedType);
 
@@ -128,7 +132,7 @@ public class MethodConstructionHelperTest
         var addLocalVariableArgs = new AddLocalVariableArgs(localVariableName, simulatedTypeName, instanceTypeName);
 
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
-            .Returns(new SimulatedType(simulatedTypeName)).Verifiable();
+            .Returns(new SimulatedType(simulatedTypeName, _testNamespace)).Verifiable();
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(instanceTypeName))
             .Returns((SimulatedType?)null).Verifiable();
 
@@ -150,8 +154,8 @@ public class MethodConstructionHelperTest
         var instanceTypeName = "SimulatedType1";
         var addLocalVariableArgs = new AddLocalVariableArgs(localVariableName, simulatedTypeName, instanceTypeName);
 
-        var simulatedType = new SimulatedType(simulatedTypeName);
-        var instanceType = new SimulatedType(instanceTypeName);
+        var simulatedType = new SimulatedType(simulatedTypeName, _testNamespace);
+        var instanceType = new SimulatedType(instanceTypeName, _testNamespace);
 
         _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
             .Returns(simulatedType);
@@ -185,7 +189,7 @@ public class MethodConstructionHelperTest
             isAbstract: false,
             isSealed: false,
             declaringSimulatedType: null,
-            returnSimulatedType: new SimulatedType("void"),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("private"),
             parameters: null,
             localVariables: null,
@@ -214,9 +218,6 @@ public class MethodConstructionHelperTest
     public void AddInnerMethodCall_WhenInnerMethodIsReachable_AddsInnerMethodCall()
     {
         // Arrange
-        var classId = _testClass.Id;
-        var methodId = _testMethod.Id;
-
         var innerMethodId = _testMethod.Id;
         var callerName = "this";
         var args = new AddInnerMethodCallArgs(

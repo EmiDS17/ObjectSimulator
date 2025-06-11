@@ -22,6 +22,7 @@ public class MethodServiceTest
     private AddMethodArgs _testAddMethodArgs = null!;
     private SimulatedType _testSimulatedType = null!;
     private Access _testAccess = null!;
+    private Namespace _testNamespace = null!;
 
     [TestInitialize]
     public void Setup()
@@ -32,14 +33,17 @@ public class MethodServiceTest
         _methodFactoryMock = new Mock<IMethodFactory>(MockBehavior.Strict);
         _methodService = new MethodService(_classRepositoryMock.Object, _methodRepositoryMock.Object,
             _methodConstructionHelperMock.Object, _methodFactoryMock.Object);
+        
+        _testNamespace = new Namespace("TestNamespace");
 
-        var objectClass = new Class("Object", false, false, null);
+        var objectClass = new Class("Object", false, false, null, _testNamespace);
 
         _testClass = new Class(
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: objectClass
+            baseClass: objectClass,
+            @namespace: _testNamespace
         );
 
         _testMethod = new CompositeMethod(
@@ -47,7 +51,7 @@ public class MethodServiceTest
             isAbstract: false,
             isSealed: false,
             declaringSimulatedType: _testClass,
-            returnSimulatedType: new SimulatedType("void"),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
             parameters: null,
             localVariables: null,
@@ -67,7 +71,7 @@ public class MethodServiceTest
             innerMethodCalls: null
         );
 
-        _testSimulatedType = new SimulatedType("void");
+        _testSimulatedType = new SimulatedType("void", _testNamespace);
 
         _testAccess = new Access("public");
     }

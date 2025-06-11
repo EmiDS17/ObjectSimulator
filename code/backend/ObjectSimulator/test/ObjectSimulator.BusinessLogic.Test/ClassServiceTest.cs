@@ -25,6 +25,7 @@ public class ClassServiceTest
     private Class _objectClass = null!;
     private Class _testClass = null!;
     private Method _testMethod = null!;
+    private Namespace _testNamespace = null!;
 
     [TestInitialize]
     public void Setup()
@@ -42,14 +43,17 @@ public class ClassServiceTest
             _accessTypeRepositoryMock.Object, _methodRepositoryMock.Object, _simulatedTypeRepositoryMock.Object,
             _interfaceRepositoryMock.Object,
             _methodFactoryMock.Object, _transformersRepositoryMock.Object);
+        
+        _testNamespace = new Namespace("TestNamespace");
 
-        _objectClass = new Class("Object", false, false, null) { Id = Class.ObjectClassId };
+        _objectClass = new Class("Object", false, false, null, _testNamespace) { Id = Class.ObjectClassId };
 
         _testClass = new Class(
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: _objectClass
+            baseClass: _objectClass,
+            @namespace: _testNamespace
         );
 
         _testMethod = new CompositeMethod(
@@ -57,7 +61,7 @@ public class ClassServiceTest
             isAbstract: false,
             isSealed: false,
             declaringSimulatedType: null,
-            returnSimulatedType: new SimulatedType("void"),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
             parameters: null,
             localVariables: null,
@@ -74,7 +78,7 @@ public class ClassServiceTest
     public void CreateClass_ShouldWork_WithCorrectCall()
     {
         // Arrange
-        var baseclass = new Class("BaseClass", false, false, null);
+        var baseclass = new Class("BaseClass", false, false, null, _testNamespace);
         var classData = new AddClassInitialDataArgs("Class", false, false, baseclass.Name);
         var accessType = new Access("public");
         var attributeDto = new AddAttributeArgs("attribute", "string", "string", accessType.Id);
