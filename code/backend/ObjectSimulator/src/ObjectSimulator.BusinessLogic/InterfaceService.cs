@@ -17,13 +17,13 @@ public class InterfaceService(
     public int AddInterface(AddInterfaceArgs args)
     {
         ValidateInterfaceExistence(args);
-
+        
         var interfaceEntity = new Interface(args.Name);
-
+        
         AddMethodsToInterface(args, interfaceEntity);
-
+        
         interfaceRepository.Add(interfaceEntity);
-
+        
         return interfaceEntity.Id;
     }
 

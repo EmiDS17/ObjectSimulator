@@ -14,7 +14,10 @@ public class InterfaceServiceTest
     private Mock<IInterfaceRepository> _interfaceRepository = null!;
     private Mock<IAccessTypeRepository> _accessTypeRepository = null!;
     private Mock<ISimulatedTypeRepository> _simulatedTypeRepository = null!;
+    private Mock<INamespaceRepository> _namespaceRepository = null!;
     private IInterfaceService _interfaceService = null!;
+    
+    private Namespace _testNamespace = null!;
 
     [TestInitialize]
     public void Setup()
@@ -22,12 +25,36 @@ public class InterfaceServiceTest
         _interfaceRepository = new Mock<IInterfaceRepository>(MockBehavior.Strict);
         _accessTypeRepository = new Mock<IAccessTypeRepository>(MockBehavior.Strict);
         _simulatedTypeRepository = new Mock<ISimulatedTypeRepository>(MockBehavior.Strict);
+        _namespaceRepository = new Mock<INamespaceRepository>(MockBehavior.Strict);
 
         _interfaceService = new InterfaceService(
             _interfaceRepository.Object,
             _accessTypeRepository.Object,
             _simulatedTypeRepository.Object
         );
+        
+        _testNamespace = new Namespace("TestNamespace");
+    }
+    
+    [TestMethod]
+    public void AddInterface_WhenNamespaceDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+        var parameterArgs = new AddParameterArgs("param1", "int");
+        var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
+        var namespaceName = "NonExistentNamespace";
+        var args = new AddInterfaceArgs("TestInterface", namespaceName, [methodArgs]);
+
+        _namespaceRepository.Setup(x => x.GetByName(namespaceName)).Returns((Namespace?)null)
+            .Verifiable();
+
+        // Act
+        var act = () => _interfaceService.AddInterface(args);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Namespace '{args.NamespaceName}' not found.");
+        _namespaceRepository.VerifyAll();
     }
 
     [TestMethod]
@@ -36,8 +63,8 @@ public class InterfaceServiceTest
         // Arrange
         var parameterArgs = new AddParameterArgs("param1", "int");
         var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
-        var args = new AddInterfaceArgs("TestInterface", [methodArgs]);
-        var existingInterface = new Interface("TestInterface");
+        var args = new AddInterfaceArgs("TestInterface", _testNamespace.Name,[methodArgs]);
+        var existingInterface = new Interface("TestInterface", _testNamespace);
         _interfaceRepository.Setup(x => x.GetByName(args.Name))
             .Returns(existingInterface);
 
@@ -56,7 +83,7 @@ public class InterfaceServiceTest
         // Arrange
         var parameterArgs = new AddParameterArgs("param1", "int");
         var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
-        var args = new AddInterfaceArgs("TestInterface", [methodArgs]);
+        var args = new AddInterfaceArgs("TestInterface", _testNamespace.Name, [methodArgs]);
 
         _interfaceRepository.Setup(x => x.GetByName(args.Name))
             .Returns((Interface?)null);
@@ -80,7 +107,7 @@ public class InterfaceServiceTest
         // Arrange
         var parameterArgs = new AddParameterArgs("param1", "int");
         var methodArgs = new AddInterfaceMethodArgs("Method1", "NonExistentType", [parameterArgs]);
-        var args = new AddInterfaceArgs("TestInterface", [methodArgs]);
+        var args = new AddInterfaceArgs("TestInterface", _testNamespace.Name, [methodArgs]);
 
         _interfaceRepository.Setup(x => x.GetByName(args.Name))
             .Returns((Interface?)null);
@@ -109,7 +136,7 @@ public class InterfaceServiceTest
         var @namespace = new Namespace("TestNamespace");
         var parameterArgs = new AddParameterArgs("param1", "NonExistentType");
         var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
-        var args = new AddInterfaceArgs("TestInterface", [methodArgs]);
+        var args = new AddInterfaceArgs("TestInterface", _testNamespace.Name, [methodArgs]);
 
         _interfaceRepository.Setup(x => x.GetByName(args.Name))
             .Returns((Interface?)null);
@@ -141,7 +168,7 @@ public class InterfaceServiceTest
         var @namespace = new Namespace("TestNamespace");
         var parameterArgs = new AddParameterArgs("param1", "int");
         var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
-        var args = new AddInterfaceArgs("TestInterface", [methodArgs]);
+        var args = new AddInterfaceArgs("TestInterface", _testNamespace.Name,[methodArgs]);
 
         _interfaceRepository.Setup(x => x.GetByName(args.Name))
             .Returns((Interface?)null);
@@ -206,7 +233,7 @@ public class InterfaceServiceTest
     {
         // Arrange
         var interfaceId = 1;
-        var interfaceToRemove = new Interface("TestInterface");
+        var interfaceToRemove = new Interface("TestInterface", _testNamespace);
         _interfaceRepository.Setup(x => x.GetById(interfaceId))
             .Returns(interfaceToRemove);
 
@@ -229,7 +256,7 @@ public class InterfaceServiceTest
     {
         // Arrange
         var interfaceId = 1;
-        var interfaceToRemove = new Interface("TestInterface");
+        var interfaceToRemove = new Interface("TestInterface", _testNamespace);
         _interfaceRepository.Setup(x => x.GetById(interfaceId))
             .Returns(interfaceToRemove);
 

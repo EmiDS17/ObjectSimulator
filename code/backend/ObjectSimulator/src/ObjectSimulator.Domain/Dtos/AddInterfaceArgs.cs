@@ -1,7 +1,8 @@
 namespace ObjectSimulator.Domain.Dtos;
 
-public record AddInterfaceArgs(string Name, List<AddInterfaceMethodArgs> Methods)
+public record AddInterfaceArgs(string Name, string NamespaceName, List<AddInterfaceMethodArgs> Methods)
 {
     public string Name { get; set; } = Name;
+    public string NamespaceName { get; set; } = NamespaceName;
     public List<AddInterfaceMethodArgs> Methods { get; set; } = Methods;
 }
