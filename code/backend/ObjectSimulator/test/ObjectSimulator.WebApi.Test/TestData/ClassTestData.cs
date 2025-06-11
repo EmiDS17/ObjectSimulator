@@ -5,16 +5,16 @@ namespace ObjectSimulator.WebApi.Test.TestData;
 
 public static class ClassTestData
 {
-    public static Class GetClass() => new("TestClass1")
+    public static Class GetClass() => new("TestClass1", false, false, null, new Namespace("TestNamespace"))
     {
         Id = 1,
         Attributes = [
-                new() { Id = 1, Name = "Attribute1", ReferenceType = new SimulatedType("int") { Id = 1 } },
-            new() { Id = 2, Name = "Attribute2", ReferenceType = new SimulatedType("string") { Id = 2 } }
+                new() { Id = 1, Name = "Attribute1", ReferenceType = new SimulatedType("int", new Namespace("TestNamespace")) { Id = 1 } },
+            new() { Id = 2, Name = "Attribute2", ReferenceType = new SimulatedType("string", new Namespace("TestNamespace")) { Id = 2 } }
             ],
         Methods = [
-                new CompositeMethod() { Id = 1, Name = "Method1", ReturnType = new SimulatedType("void") { Id = 3 } },
-            new CompositeMethod() { Id = 2, Name = "Method2", ReturnType = new SimulatedType("int") { Id = 1 } }
+                new CompositeMethod() { Id = 1, Name = "Method1", ReturnType = new SimulatedType("void", new Namespace("TestNamespace")) { Id = 3 } },
+            new CompositeMethod() { Id = 2, Name = "Method2", ReturnType = new SimulatedType("int", new Namespace("TestNamespace")) { Id = 1 } }
             ]
     };
 
