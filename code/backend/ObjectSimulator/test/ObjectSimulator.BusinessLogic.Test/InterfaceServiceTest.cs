@@ -166,10 +166,12 @@ public class InterfaceServiceTest
     public void AddInterface_WhenAllConditionsMet_ShouldAddInterface()
     {
         // Arrange
-        var @namespace = new Namespace("TestNamespace");
         var parameterArgs = new AddParameterArgs("param1", "int");
         var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
         var args = new AddInterfaceArgs("TestInterface", _testNamespace.Name,[methodArgs]);
+        
+        _namespaceRepository.Setup(x => x.GetByName(args.NamespaceName))
+            .Returns(_testNamespace);
 
         _interfaceRepository.Setup(x => x.GetByName(args.Name))
             .Returns((Interface?)null);
@@ -178,10 +180,10 @@ public class InterfaceServiceTest
             .Returns(new Access("public"));
 
         _simulatedTypeRepository.Setup(x => x.GetByName(methodArgs.ReturnTypeName))
-            .Returns(new SimulatedType(methodArgs.ReturnTypeName, @namespace));
+            .Returns(new SimulatedType(methodArgs.ReturnTypeName, _testNamespace));
 
         _simulatedTypeRepository.Setup(x => x.GetByName(parameterArgs.SimulatedTypeName))
-            .Returns(new SimulatedType(parameterArgs.SimulatedTypeName, @namespace));
+            .Returns(new SimulatedType(parameterArgs.SimulatedTypeName, _testNamespace));
 
         _interfaceRepository
             .Setup(x => x.Add(It.Is<Interface>(i => MatchesExpectedInterface(i, args, methodArgs, parameterArgs))))
@@ -195,6 +197,7 @@ public class InterfaceServiceTest
         _interfaceRepository.VerifyAll();
         _accessTypeRepository.VerifyAll();
         _simulatedTypeRepository.VerifyAll();
+        _namespaceRepository.VerifyAll();
     }
 
     private static bool MatchesExpectedInterface(Interface i, AddInterfaceArgs args, AddInterfaceMethodArgs methodArgs,
@@ -209,7 +212,8 @@ public class InterfaceServiceTest
                i.Methods[0].Parameters[0].Name ==
                parameterArgs.ParameterName &&
                i.Methods[0].Parameters[0].SimulatedType.Name ==
-               parameterArgs.SimulatedTypeName;
+               parameterArgs.SimulatedTypeName &&
+               i.Namespace.Name == args.NamespaceName;
     }
 
     [TestMethod]
