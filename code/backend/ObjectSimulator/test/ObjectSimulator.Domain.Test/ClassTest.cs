@@ -438,7 +438,7 @@ public class ClassTest
     public void AddInterface_WhenInterfaceIsAlreadyImplemented_ShouldThrowException()
     {
         // Arrange
-        var @interface = new Interface("TestInterface");
+        var @interface = new Interface("TestInterface", _namespace);
         _class.Interfaces.Add(@interface);
 
         // Act
@@ -453,7 +453,7 @@ public class ClassTest
     public void AddInterface_WhenInterfaceIsNotImplemented_ShouldAddInterface()
     {
         // Arrange
-        var @interface = new Interface("TestInterface");
+        var @interface = new Interface("TestInterface", _namespace);
 
         // Act
         var act = () => _class.ImplementInterface(@interface, []);
@@ -467,7 +467,7 @@ public class ClassTest
     public void CanBeInstantiatedBy_Interface_WhenClassImplementsInterface_ShouldReturnTrue()
     {
         // Arrange
-        var @interface = new Interface("TestInterface");
+        var @interface = new Interface("TestInterface", _namespace);
         _class.ImplementInterface(@interface, []);
 
         // Act
@@ -481,7 +481,7 @@ public class ClassTest
     public void CanBeInstantiatedBy_Interface_WhenClassDoesNotImplementInterface_AndBaseClassIsNull_ShouldReturnFalse()
     {
         // Arrange
-        var @interface = new Interface("TestInterface");
+        var @interface = new Interface("TestInterface", _namespace);
         _class.BaseClass = null;
 
         // Act
@@ -495,7 +495,7 @@ public class ClassTest
     public void CanBeInstantiatedBy_Interface_WhenSomeBaseClassImplementsInterface_ShouldReturnTrue()
     {
         // Arrange
-        var @interface = new Interface("TestInterface");
+        var @interface = new Interface("TestInterface", _namespace);
         var baseBaseClass = new Class("BaseBaseClass", false, false, null, _namespace);
         var baseClass = new Class("BaseClass", false, false, baseBaseClass, _namespace);
         baseBaseClass.ImplementInterface(@interface, []);
@@ -512,7 +512,7 @@ public class ClassTest
     public void CanBeInstantiatedBy_Interface_WhenClassIsAbstract_ShouldThrowBusinessException()
     {
         // Arrange
-        var @interface = new Interface("TestInterface");
+        var @interface = new Interface("TestInterface", _namespace);
         _class.IsAbstract = true;
         _class.Interfaces.Add(@interface);
 
@@ -556,7 +556,7 @@ public class ClassTest
     public void ImplementInterface_WhenRequiredMethodsAreNotImplementedOrProvided_ShouldThrowException()
     {
         // Arrange
-        var @interface = new Interface("TestInterface");
+        var @interface = new Interface("TestInterface", _namespace);
         var interfaceMethod1 = new CompositeMethod("Method1", false, false, null,
             new SimulatedType("void", _namespace), new Access("public"));
         var interfaceMethod2 = new CompositeMethod("Method2", false, false, null,
@@ -578,7 +578,7 @@ public class ClassTest
     public void ImplementInterface_WhenRequiredMethodsAreImplementedOrProvided_ShouldAddMethodsAndInterface()
     {
         // Arrange
-        var @interface = new Interface("TestInterface");
+        var @interface = new Interface("TestInterface", _namespace);
         var interfaceMethod1 = new CompositeMethod("Method1", false, false, null,
             new SimulatedType("void", _namespace), new Access("public"));
         var interfaceMethod2 = new CompositeMethod("Method2", false, false, null,
@@ -608,7 +608,7 @@ public class ClassTest
     public void RemoveInterface_WhenInterfaceIsImplemented_ShouldRemoveInterface()
     {
         // Arrange
-        var @interface = new Interface("TestInterface");
+        var @interface = new Interface("TestInterface", _namespace);
         _class.Interfaces.Add(@interface);
 
         // Act
@@ -622,7 +622,7 @@ public class ClassTest
     public void RemoveInterface_WhenInterfaceIsNotImplemented_ShouldThrowException()
     {
         // Arrange
-        var @interface = new Interface("TestInterface");
+        var @interface = new Interface("TestInterface", _namespace);
 
         // Act
         Action act = () => _class.RemoveInterface(@interface);

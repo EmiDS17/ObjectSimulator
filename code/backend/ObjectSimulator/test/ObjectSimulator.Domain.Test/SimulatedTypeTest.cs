@@ -240,7 +240,8 @@ public class SimulatedTypeTest
     public void CanBeInstantiatedBy_WhenReferenceTypeIsInterface_ShouldReturnFalse()
     {
         // Arrange
-        var referenceType = new Interface("SomeInterface");
+        var @namespace = new Namespace("TestNamespace");
+        var referenceType = new Interface("SomeInterface", @namespace);
 
         // Act
         var result = _simulatedType.CanBeInstantiatedBy(referenceType);
