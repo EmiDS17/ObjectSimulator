@@ -24,7 +24,7 @@ public class InterfaceService(
         
         ValidateInterfaceExistence(args);
         
-        var interfaceEntity = new Interface(args.Name, null);
+        var interfaceEntity = new Interface(args.Name, namespaceEntity);
         
         AddMethodsToInterface(args, interfaceEntity);
         
