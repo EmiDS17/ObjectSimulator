@@ -30,7 +30,8 @@ public class ClassBuilder : IClassBuilder
             name: name,
             isAbstract: isAbstract,
             isSealed: isSealed,
-            baseClass: baseClass
+            baseClass: baseClass,
+            @namespace: @namespace
         );
     }
 
