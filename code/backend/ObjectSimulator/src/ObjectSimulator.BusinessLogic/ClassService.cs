@@ -53,7 +53,7 @@ public class ClassService(
 
         classBuilder.Reset();
         classBuilder.SetInitialValues(addClassInitialData.Name!, addClassInitialData.IsAbstract,
-            addClassInitialData.IsSealed, baseClass);
+            addClassInitialData.IsSealed, baseClass, null);
 
         foreach(AddAttributeArgs attribute in attributes)
         {

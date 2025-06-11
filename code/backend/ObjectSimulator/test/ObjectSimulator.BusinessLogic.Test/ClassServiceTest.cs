@@ -79,20 +79,21 @@ public class ClassServiceTest
     {
         // Arrange
         var baseclass = new Class("BaseClass", false, false, null, _testNamespace);
-        var classData = new AddClassInitialDataArgs("Class", false, false, baseclass.Name);
+        var classData = new AddClassInitialDataArgs("Class", false, false, baseclass.Name, _testNamespace.Name);
         var accessType = new Access("public");
         var attributeDto = new AddAttributeArgs("attribute", "string", "string", accessType.Id);
         var attributes = new List<AddAttributeArgs> { attributeDto };
         var methodDto = new AddMethodArgs("TestMethod", false, false, "string", accessType.Name, [], [], []);
         var methods = new List<AddMethodArgs> { methodDto };
 
-        var simulatedType = new SimulatedType(attributeDto.InstanceType);
+        var simulatedType = new SimulatedType(attributeDto.InstanceType, _testNamespace);
 
         var returnedClass = new Class(
             classData.Name!,
             classData.IsAbstract,
             classData.IsSealed,
-            baseclass
+            baseclass,
+            _testNamespace
         );
 
         _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null)
@@ -105,7 +106,7 @@ public class ClassServiceTest
             .Verifiable();
 
         _classBuilderMock.Setup(x =>
-                x.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, baseclass))
+                x.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, baseclass, _testNamespace))
             .Verifiable();
         _classBuilderMock.Setup(x => x.AddAttribute(attributeDto.Name, simulatedType,
             simulatedType, accessType)).Verifiable();
@@ -162,8 +163,10 @@ public class ClassServiceTest
     {
         // Arrange
         var classData = new AddClassInitialDataArgs("Class");
+        var returnedClass = new Class(classData.Name!, false, false, _objectClass, _testNamespace);
 
-        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns(new Class(classData.Name!));
+        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns(returnedClass)
+            .Verifiable();
 
         // Act
         Action act = () => _classService.CreateClass(classData, [], []);
@@ -206,13 +209,14 @@ public class ClassServiceTest
         var methodDto = new AddMethodArgs("TestMethod", false, false, "string", accessType.Name, [], [], []);
         var methods = new List<AddMethodArgs> { methodDto };
 
-        var simulatedType = new SimulatedType(attributeDto.InstanceType);
+        var simulatedType = new SimulatedType(attributeDto.InstanceType, _testNamespace);
 
         var returnedClass = new Class(
             classData.Name!,
             classData.IsAbstract,
             classData.IsSealed,
-            _objectClass
+            _objectClass,
+            _testNamespace
         );
 
         _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null)
@@ -225,7 +229,7 @@ public class ClassServiceTest
             .Verifiable();
 
         _classBuilderMock.Setup(x =>
-                x.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, _objectClass))
+                x.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, _objectClass, _testNamespace))
             .Verifiable();
         _classBuilderMock.Setup(x => x.AddAttribute(attributeDto.Name, simulatedType,
             simulatedType, accessType)).Verifiable();
@@ -286,7 +290,7 @@ public class ClassServiceTest
     {
         // Arrange
         var className = "Class";
-        var @class = new Class(className) { Id = 1, IsAbstract = false, IsSealed = false, BaseClass = null };
+        var @class = new Class(className, false, false, _objectClass, _testNamespace) { Id = 1 };
 
         _classRepositoryMock.Setup(x => x.GetById(@class.Id)).Returns(@class).Verifiable();
 
@@ -306,13 +310,9 @@ public class ClassServiceTest
     {
         // Arrange
         var className = "Class";
-        var @class = new Class(className)
+        var @class = new Class(className, false, false, _objectClass, _testNamespace)
         {
-            Id = 1,
-            Name = className,
-            IsAbstract = false,
-            IsSealed = false,
-            BaseClass = null
+            Id = 1
         };
 
         _classRepositoryMock.Setup(x => x.GetById(@class.Id)).Returns(@class);
@@ -348,8 +348,8 @@ public class ClassServiceTest
     public void ModifyClass_ShouldWork_WithCorrectCall()
     {
         // Arrange
-        var baseClass = new Class("BaseClass", false, false, null);
-        var @class = new Class("Class") { Id = 1, IsAbstract = false, IsSealed = false, BaseClass = null };
+        var baseClass = new Class("BaseClass", false, false, null, _testNamespace);
+        var @class = new Class("Class", false, false, null, _testNamespace) { Id = 1 };
         var modifiedClassData = new AddClassInitialDataArgs("Class2", false, true, baseClass.Name);
 
         _classRepositoryMock.Setup(x => x.GetById(@class.Id)).Returns(@class).Verifiable();
@@ -375,8 +375,8 @@ public class ClassServiceTest
     public void ModifyClass_ThrowsException_IfClassIsFatherAndAffectsChildren()
     {
         // Arrange
-        var baseClass = new Class("baseClass") { Id = 1, IsAbstract = false, IsSealed = false, BaseClass = null };
-        _ = new Class("class") { Id = 2, IsAbstract = false, IsSealed = false, BaseClass = baseClass };
+        var baseClass = new Class("baseClass", false, false, null, _testNamespace) { Id = 1 };
+        _ = new Class("class", false, false, baseClass, _testNamespace) { Id = 2 };
         var classData = new AddClassInitialDataArgs(baseClass.Name);
 
         _classRepositoryMock.Setup(x => x.GetById(baseClass.Id)).Returns(baseClass).Verifiable();
@@ -435,7 +435,7 @@ public class ClassServiceTest
     public void GetAllClasses_ShouldReturnAllClasses()
     {
         // Arrange
-        var anotherClass = new Class("AnotherClass", false, false, null);
+        var anotherClass = new Class("AnotherClass", false, false, null, _testNamespace);
 
         var dto1 = new ClassBasicInfoDto(_testClass.Id, _testClass.Name);
         var dto2 = new ClassBasicInfoDto(anotherClass.Id, anotherClass.Name);
@@ -476,7 +476,8 @@ public class ClassServiceTest
     {
         // Arrange
         var classId = _testClass.Id;
-        _testMethod.AddLocalVariable(new LocalVariable("localVar", new SimulatedType("int"), new SimulatedType("int")));
+        var simulatedType = new SimulatedType("int", _testNamespace);
+        _testMethod.AddLocalVariable(new LocalVariable("localVar", simulatedType, simulatedType));
         ClassDto? expectedDto = Class.ToDto(_testClass);
 
         _classRepositoryMock.Setup(repo => repo.GetById(classId))
@@ -503,7 +504,7 @@ public class ClassServiceTest
             isAbstract: false,
             isSealed: false,
             declaringSimulatedType: _testClass,
-            returnSimulatedType: new SimulatedType("void"),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
             parameters: null,
             localVariables: null,
@@ -576,7 +577,7 @@ public class ClassServiceTest
 
         var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
 
-        var referenceClass = new Class("ReferenceClass", false, false, null);
+        var referenceClass = new Class("ReferenceClass", false, false, null, _testNamespace);
 
         _classRepositoryMock.Setup(repo => repo.GetById(referenceId))
             .Returns(referenceClass).Verifiable();
@@ -602,8 +603,8 @@ public class ClassServiceTest
 
         var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
 
-        var referenceClass = new Class("ReferenceClass", false, false, null);
-        var objectClass = new Class("ObjectClass", false, false, null);
+        var referenceClass = new Class("ReferenceClass", false, false, null, _testNamespace);
+        var objectClass = new Class("ObjectClass", false, false, null, _testNamespace);
 
         _classRepositoryMock.Setup(repo => repo.GetById(referenceId))
             .Returns(referenceClass).Verifiable();
@@ -629,8 +630,8 @@ public class ClassServiceTest
 
         var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
 
-        var referenceClass = new Class("ReferenceClass", false, false, null);
-        var objectClass = new Class("ObjectClass", false, false, referenceClass);
+        var referenceClass = new Class("ReferenceClass", false, false, null, _testNamespace);
+        var objectClass = new Class("ObjectClass", false, false, referenceClass, _testNamespace);
 
         _classRepositoryMock.Setup(repo => repo.GetById(referenceId))
             .Returns(referenceClass).Verifiable();
@@ -659,14 +660,14 @@ public class ClassServiceTest
 
         var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
 
-        var referenceClass = new Class("ReferenceClass", false, false, null);
-        var objectClass = new Class("ObjectClass", false, false, referenceClass);
+        var referenceClass = new Class("ReferenceClass", false, false, null, _testNamespace);
+        var objectClass = new Class("ObjectClass", false, false, referenceClass, _testNamespace);
         var method = new CompositeMethod(
             name: "Method",
             isAbstract: false,
             isSealed: false,
             declaringSimulatedType: null,
-            returnSimulatedType: new SimulatedType("void"),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
             parameters: null,
             localVariables: null,
@@ -701,14 +702,14 @@ public class ClassServiceTest
 
         var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
 
-        var referenceClass = new Class("ReferenceClass", false, false, null);
-        var objectClass = new Class("ObjectClass", false, false, referenceClass);
+        var referenceClass = new Class("ReferenceClass", false, false, null, _testNamespace);
+        var objectClass = new Class("ObjectClass", false, false, referenceClass, _testNamespace);
         var method = new CompositeMethod(
             name: "Method",
             isAbstract: false,
             isSealed: false,
             declaringSimulatedType: null,
-            returnSimulatedType: new SimulatedType("void"),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
             parameters: null,
             localVariables: null,
@@ -750,7 +751,7 @@ public class ClassServiceTest
         // Arrange
         var classId = _testClass.Id;
         var interfaceName = "IExampleInterface";
-        var referenceType = new SimulatedType("string");
+        var referenceType = new SimulatedType("string", _testNamespace);
 
         var parameterArgs = new AddParameterArgs("param1", referenceType.Name);
         var localVariableArgs = new AddLocalVariableArgs("localVar", referenceType.Name, referenceType.Name);
@@ -784,7 +785,8 @@ public class ClassServiceTest
         );
 
         var @interface = new Interface(
-            name: interfaceName
+            name: interfaceName,
+            @namespace: _testNamespace
         );
         @interface.AddMethod(interfaceMethod);
 
@@ -918,7 +920,7 @@ public class ClassServiceTest
         // Arrange
         var classId = _testClass.Id;
         var interfaceId = 1;
-        var @interface = new Interface("IExampleInterface");
+        var @interface = new Interface("IExampleInterface", _testNamespace);
         _testClass.Interfaces.Add(@interface);
 
         _classRepositoryMock.Setup(x => x.GetById(classId)).Returns(_testClass)
@@ -947,7 +949,7 @@ public class ClassServiceTest
         // Arrange
         var classId = _testClass.Id;
         var interfaceId = 1;
-        var @interface = new Interface("IExampleInterface") { Id = interfaceId };
+        var @interface = new Interface("IExampleInterface", _testNamespace) { Id = interfaceId };
         _testClass.Interfaces.Add(@interface);
 
         _classRepositoryMock.Setup(x => x.GetById(classId)).Returns(_testClass)
