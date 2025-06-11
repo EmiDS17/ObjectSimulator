@@ -9,16 +9,18 @@ namespace ObjectSimulator.BusinessLogic.Test;
 public class ClassBuilderTest
 {
     private IClassBuilder _classBuilder = null!;
-    private Class? _baseClass;
+    private Class _baseClass = null!;
     private string _name = "";
     private bool _isAbstract;
     private bool _isSealed;
+    private Namespace _namespace = null!;
 
     [TestInitialize]
     public void Setup()
     {
+        _namespace = new Namespace("TestNamespace");
         _classBuilder = new ClassBuilder();
-        _baseClass = new Class("Object", false, false, null);
+        _baseClass = new Class("Object", false, false, null, _namespace);
         _name = "TestClass";
         _isAbstract = false;
         _isSealed = false;
@@ -36,7 +38,7 @@ public class ClassBuilderTest
 
 
         // Act
-        _classBuilder.SetInitialValues(name, isAbstract, isSealed, _baseClass);
+        _classBuilder.SetInitialValues(name, isAbstract, isSealed, _baseClass, _namespace);
 
         // Assert
         var simulatedClass = _classBuilder.GetClass();
@@ -44,6 +46,7 @@ public class ClassBuilderTest
         simulatedClass.IsAbstract.Should().Be(isAbstract);
         simulatedClass.IsSealed.Should().Be(isSealed);
         simulatedClass.BaseClass.Should().Be(_baseClass);
+        simulatedClass.Namespace.Should().Be(_namespace);
     }
 
     [TestMethod]
@@ -57,7 +60,7 @@ public class ClassBuilderTest
         var isSealed = false;
 
         // Act
-        var result = () => _classBuilder.SetInitialValues(name, isAbstract, isSealed, _baseClass);
+        var result = () => _classBuilder.SetInitialValues(name, isAbstract, isSealed, _baseClass, _namespace);
 
         // Assert
         result.Should().Throw<ArgumentException>();
@@ -71,9 +74,9 @@ public class ClassBuilderTest
     public void AddAttribute_ShouldAddAttribute()
     {
         // Arrange
-        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass);
+        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass, _namespace);
         var name = "TestAttribute";
-        var simulatedType = new SimulatedType("int");
+        var simulatedType = new SimulatedType("int", _namespace);
         var accessType = new Access("public");
 
         // Act
@@ -94,8 +97,8 @@ public class ClassBuilderTest
     public void AddAttribute_ShouldThrowExceptionIfNameIsNullOrWhiteSpace(string name)
     {
         // Arrange
-        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass);
-        var simulatedType = new SimulatedType("int");
+        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass, _namespace);
+        var simulatedType = new SimulatedType("int", _namespace);
         var accessType = new Access("public");
 
         // Act
@@ -110,10 +113,10 @@ public class ClassBuilderTest
     public void AddAttribute_ShouldThrowExceptionIfSimulatedTypeIsNull()
     {
         // Arrange
-        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass);
+        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass, _namespace);
         var name = "TestAttribute";
         var accessType = new Access("public");
-        var instanceType = new SimulatedType("int");
+        var instanceType = new SimulatedType("int", _namespace);
 
         // Act
         var result = () => _classBuilder.AddAttribute(name, null, instanceType, accessType);
@@ -126,9 +129,9 @@ public class ClassBuilderTest
     public void AddAttribute_ShouldThrowExceptionIfInstanceTypeIsNull()
     {
         // Arrange
-        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass);
+        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass, _namespace);
         var name = "TestAttribute";
-        var simulatedType = new SimulatedType("int");
+        var simulatedType = new SimulatedType("int", _namespace);
         var accessType = new Access("public");
 
         // Act
@@ -142,9 +145,9 @@ public class ClassBuilderTest
     public void AddAttribute_ShouldThrowExceptionIfAccessTypeIsNull()
     {
         // Arrange
-        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass);
+        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass, _namespace);
         var name = "TestAttribute";
-        var simulatedType = new SimulatedType("int");
+        var simulatedType = new SimulatedType("int", _namespace);
 
         // Act
         var result = () => _classBuilder.AddAttribute(name, simulatedType, simulatedType, null);
@@ -158,7 +161,7 @@ public class ClassBuilderTest
     {
         // Arrange
         var name = "TestAttribute";
-        var simulatedType = new SimulatedType("int");
+        var simulatedType = new SimulatedType("int", _namespace);
         var accessType = new Access("public");
 
         // Act
@@ -177,11 +180,11 @@ public class ClassBuilderTest
     public void AddMethod_ShouldAddMethod()
     {
         // Arrange
-        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass);
+        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass, _namespace);
         var name = "TestMethod";
         var isAbstract = false;
         var isSealed = false;
-        var returnType = new SimulatedType("int");
+        var returnType = new SimulatedType("int", _namespace);
         var accessType = new Access("public");
         var parameter = new Parameter("param1", returnType);
         var localVariable = new LocalVariable("var1", returnType, returnType);
@@ -235,7 +238,7 @@ public class ClassBuilderTest
             isAbstract: false,
             isSealed: false,
             declaringSimulatedType: null,
-            returnSimulatedType: new SimulatedType("int"),
+            returnSimulatedType: new SimulatedType("int", _namespace),
             accessType: new Access("public"),
             parameters: [],
             localVariables: [],
@@ -258,7 +261,7 @@ public class ClassBuilderTest
     public void GetClass_ShouldReturnClass()
     {
         // Arrange
-        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass);
+        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass, _namespace);
 
         // Act
         var simulatedClass = _classBuilder.GetClass();
@@ -292,7 +295,7 @@ public class ClassBuilderTest
     public void Reset_ShouldResetClassBuilder()
     {
         // Arrange
-        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass);
+        _classBuilder.SetInitialValues(_name, _isAbstract, _isSealed, _baseClass, _namespace);
 
         // Act
         _classBuilder.Reset();
