@@ -9,16 +9,22 @@ namespace ObjectSimulator.BusinessLogic;
 public class InterfaceService(
     IInterfaceRepository interfaceRepository,
     IAccessTypeRepository accessTypeRepository,
-    ISimulatedTypeRepository simulatedTypeRepository)
+    ISimulatedTypeRepository simulatedTypeRepository, INamespaceRepository namespaceRepository)
     : IInterfaceService
 {
     private const string PublicAccessTypeName = "public";
 
     public int AddInterface(AddInterfaceArgs args)
     {
+        var namespaceEntity = namespaceRepository.GetByName(args.NamespaceName);
+        if(namespaceEntity == null)
+        {
+            throw new ResourceNotFoundException($"Namespace '{args.NamespaceName}' not found.");
+        }
+        
         ValidateInterfaceExistence(args);
         
-        var interfaceEntity = new Interface(args.Name);
+        var interfaceEntity = new Interface(args.Name, null);
         
         AddMethodsToInterface(args, interfaceEntity);
         

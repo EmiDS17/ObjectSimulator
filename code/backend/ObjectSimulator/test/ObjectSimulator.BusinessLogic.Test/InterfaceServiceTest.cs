@@ -30,7 +30,8 @@ public class InterfaceServiceTest
         _interfaceService = new InterfaceService(
             _interfaceRepository.Object,
             _accessTypeRepository.Object,
-            _simulatedTypeRepository.Object
+            _simulatedTypeRepository.Object,
+            _namespaceRepository.Object
         );
         
         _testNamespace = new Namespace("TestNamespace");
