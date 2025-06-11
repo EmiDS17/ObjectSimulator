@@ -35,7 +35,8 @@ public class InterfaceRepositoryTest
         { Id = 1 };
 
         _testInterface = new Interface(
-            name: "TestInterface"
+            name: "TestInterface",
+            @namespace: _namespace
         )
         { Id = 2 };
 
@@ -53,7 +54,8 @@ public class InterfaceRepositoryTest
     {
         // Arrange
         var interfaceToAdd = new Interface(
-            name: "TestInterface"
+            name: "TestInterface",
+            @namespace: _namespace
         );
 
         // Act
@@ -78,7 +80,8 @@ public class InterfaceRepositoryTest
     {
         // Arrange
         var interfaceToDelete = new Interface(
-            name: "TestInterface"
+            name: "TestInterface",
+            @namespace: _namespace
         );
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -102,7 +105,8 @@ public class InterfaceRepositoryTest
     {
         // Arrange
         var interfaceToGet = new Interface(
-            name: "TestInterface"
+            name: "TestInterface",
+            @namespace: _namespace
         );
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -123,7 +127,8 @@ public class InterfaceRepositoryTest
     {
         // Arrange
         var interfaceToGet = new Interface(
-            name: "TestInterface"
+            name: "TestInterface",
+            @namespace: _namespace
         );
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -144,7 +149,8 @@ public class InterfaceRepositoryTest
     {
         // Arrange
         var interfaceToCheck = new Interface(
-            name: "TestInterface"
+            name: "TestInterface",
+            @namespace: _namespace
         );
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
