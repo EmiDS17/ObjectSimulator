@@ -30,11 +30,12 @@ public class AttributeRepositoryTest
     public void AddAttribute_ShouldAddAttributeToDatabase()
     {
         // Arrange
+        var @namespace = new Namespace("TestNamespace");
         var attribute = new SimulatedAttribute(
             name: "TestAttribute",
             accessType: new Access("public"),
-            referenceType: new SimulatedType("int"),
-            instanceType: new SimulatedType("int"));
+            referenceType: new SimulatedType("int", @namespace),
+            instanceType: new SimulatedType("int", @namespace));
 
         // Act
         _attributeRepository.Add(attribute);
@@ -61,11 +62,12 @@ public class AttributeRepositoryTest
     public void DeleteAttribute_ShouldRemoveAttributeFromDatabase()
     {
         // Arrange
+        var @namespace = new Namespace("TestNamespace");
         var attribute = new SimulatedAttribute(
             name: "TestAttribute",
             accessType: new Access("public"),
-            referenceType: new SimulatedType("int"),
-            instanceType: new SimulatedType("int"));
+            referenceType: new SimulatedType("int", @namespace),
+            instanceType: new SimulatedType("int", @namespace));
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.SimulatedAttributes.Add(attribute);
@@ -87,13 +89,14 @@ public class AttributeRepositoryTest
     public void UpdateAttribute_ShouldUpdateAttributeInDatabase()
     {
         // Arrange
+        var @namespace = new Namespace("TestNamespace");
         var attribute = new SimulatedAttribute(
             name: "TestAttribute",
             accessType: new Access("public"),
-            referenceType: new SimulatedType("int"),
-            instanceType: new SimulatedType("int"));
+            referenceType: new SimulatedType("int", @namespace),
+            instanceType: new SimulatedType("int", @namespace));
 
-        var newSimulatedType = new Class("NewType", false, false, null);
+        var newSimulatedType = new Class("NewType", false, false, null, @namespace);
         var newAccessType = new Access("private");
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -125,11 +128,12 @@ public class AttributeRepositoryTest
     public void GetById_ShouldReturnAttribute_WhenAttributeExists()
     {
         // Arrange
+        var @namespace = new Namespace("TestNamespace");
         var attribute = new SimulatedAttribute(
             name: "TestAttribute",
             accessType: new Access("public"),
-            referenceType: new SimulatedType("int"),
-            instanceType: new SimulatedType("int"));
+            referenceType: new SimulatedType("int", @namespace),
+            instanceType: new SimulatedType("int", @namespace));
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.SimulatedAttributes.Add(attribute);

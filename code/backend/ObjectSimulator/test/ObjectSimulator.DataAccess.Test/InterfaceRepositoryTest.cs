@@ -15,18 +15,22 @@ public class InterfaceRepositoryTest
 
     private Class _testClass = null!;
     private Interface _testInterface = null!;
+    private Namespace _namespace = null!;
 
     [TestInitialize]
     public void Setup()
     {
         _interfaceRepository = new InterfaceRepository(_context);
         _context.Database.EnsureCreated();
+        
+        _namespace = new Namespace("TestNamespace");
 
         _testClass = new Class(
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         )
         { Id = 1 };
 

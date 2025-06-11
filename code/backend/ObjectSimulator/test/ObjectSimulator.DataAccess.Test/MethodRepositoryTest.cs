@@ -12,12 +12,16 @@ public class MethodRepositoryTest
 {
     private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
     private IMethodRepository _methodRepository = null!;
+    
+    private Namespace _testNamespace = null!;
 
     [TestInitialize]
     public void Setup()
     {
         _methodRepository = new MethodRepository(_context);
         _context.Database.EnsureCreated();
+        
+        _testNamespace = new Namespace("TestNamespace");
     }
 
     [TestCleanup]
@@ -30,10 +34,10 @@ public class MethodRepositoryTest
     public void GetById_ShouldReturnMethod_WhenMethodExists()
     {
         // Arrange
-        var returnType = new Class("ReturnType", false, false, null);
-        var paramType = new Class("ParamType", false, false, null);
+        var returnType = new Class("ReturnType", false, false, null, _testNamespace);
+        var paramType = new Class("ParamType", false, false, null, _testNamespace);
         var accessType = new Access("public");
-        var declaringType = new Class("SimulatedType", false, false, null);
+        var declaringType = new Class("SimulatedType", false, false, null, _testNamespace);
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
 
@@ -83,11 +87,11 @@ public class MethodRepositoryTest
     public void Update_ShouldUpdateMethod_WhenMethodExists()
     {
         // Arrange
-        var returnType = new Class("ReturnType", false, false, null);
-        var paramType = new Class("ParamType", false, false, null);
-        var declaringType = new Class("SimulatedType", false, false, null);
-        var variableType = new Class("VariableType", false, false, null);
-        var innerMethodType = new Class("InnerMethodType", false, false, null);
+        var returnType = new Class("ReturnType", false, false, null, _testNamespace);
+        var paramType = new Class("ParamType", false, false, null, _testNamespace);
+        var declaringType = new Class("SimulatedType", false, false, null, _testNamespace);
+        var variableType = new Class("VariableType", false, false, null, _testNamespace);
+        var innerMethodType = new Class("InnerMethodType", false, false, null, _testNamespace);
         var accessType = new Access("public");
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -169,8 +173,8 @@ public class MethodRepositoryTest
     public void CheckIfIsUsed_ShouldReturnTrue_WhenMethodIsUsedInAnotherMethod()
     {
         // Arrange
-        var returnType = new Class("ReturnType", false, false, null);
-        var declaringType = new Class("SimulatedType", false, false, null);
+        var returnType = new Class("ReturnType", false, false, null, _testNamespace);
+        var declaringType = new Class("SimulatedType", false, false, null, _testNamespace);
         var accessType = new Access("public");
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
