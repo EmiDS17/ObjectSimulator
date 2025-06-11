@@ -10,7 +10,8 @@ public interface IClassBuilder
         string name,
         bool isAbstract,
         bool isSealed,
-        Class? baseClass
+        Class baseClass,
+        Namespace @namespace
     );
 
     public void AddAttribute(
