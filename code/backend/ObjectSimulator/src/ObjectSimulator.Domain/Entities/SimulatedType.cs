@@ -11,7 +11,7 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
     public int Id { get; init; }
 
     public string Name { get; set; } = null!;
-    
+
     public int NamespaceId { get; set; }
     public Namespace Namespace { get; set; } = null!;
 
@@ -75,7 +75,8 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
 
     public bool Equals(SimulatedType? other)
     {
-        return other is not null && string.Equals(Name, other.Name);
+        return other is not null && string.Equals(Name, other.Name) &&
+               Namespace.Name.Equals(other.Namespace.Name);
     }
 
     public static SimulatedTypeDto ToDto(SimulatedType? simulatedType)
