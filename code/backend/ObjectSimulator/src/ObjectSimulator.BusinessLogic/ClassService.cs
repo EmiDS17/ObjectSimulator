@@ -134,8 +134,12 @@ public class ClassService(
         if(newInitialData.NamespaceName != null)
         {
             var namespaceEntity = namespaceRepository.GetByName(newInitialData.NamespaceName);
+            if(namespaceEntity == null)
+            {
+                throw new ResourceNotFoundException($"Namespace {newInitialData.NamespaceName} not found.");
+            }
             
-            classEntity.Namespace = namespaceEntity!;
+            classEntity.Namespace = namespaceEntity;
         }
 
         classRepository.Update(classEntity);
