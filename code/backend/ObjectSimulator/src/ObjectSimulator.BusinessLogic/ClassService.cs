@@ -55,7 +55,7 @@ public class ClassService(
 
         classBuilder.Reset();
         classBuilder.SetInitialValues(addClassInitialData.Name!, addClassInitialData.IsAbstract,
-            addClassInitialData.IsSealed, baseClass, null);
+            addClassInitialData.IsSealed, baseClass, namespaceEntity!);
 
         foreach(AddAttributeArgs attribute in attributes)
         {
