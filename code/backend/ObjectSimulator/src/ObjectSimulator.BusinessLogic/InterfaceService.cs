@@ -22,8 +22,6 @@ public class InterfaceService(
             throw new ResourceNotFoundException($"Namespace '{args.NamespaceName}' not found.");
         }
         
-        ValidateInterfaceExistence(args);
-        
         var interfaceEntity = new Interface(args.Name, namespaceEntity);
         namespaceEntity.AddSimulatedType(interfaceEntity);
         
@@ -47,15 +45,6 @@ public class InterfaceService(
     }
 
     #region Private Auxiliary Methods
-
-    private void ValidateInterfaceExistence(AddInterfaceArgs args)
-    {
-        var existingInterface = interfaceRepository.GetByName(args.Name);
-        if(existingInterface != null)
-        {
-            throw new InvalidResourceException($"An interface with the name '{args.Name}' already exists.");
-        }
-    }
 
     private SimulatedType GetSimulatedTypeByName(string simulatedTypeName)
     {

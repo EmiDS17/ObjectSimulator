@@ -14,7 +14,8 @@ public class ClassService(
     ISimulatedTypeRepository simulatedTypeRepository,
     IInterfaceRepository interfaceRepository,
     IMethodFactory methodFactory,
-    ITransformersRepository transformerRepository, INamespaceRepository namespaceRepository) : IClassService
+    ITransformersRepository transformerRepository,
+    INamespaceRepository namespaceRepository) : IClassService
 {
     public ClassDto CreateClass(ClassDto classDto) => ConverClassClassDto(
         CreateClass(ConverToClassDtoToClassDataDto(classDto),
@@ -35,11 +36,6 @@ public class ClassService(
     public Class CreateClass(AddClassInitialDataArgs addClassInitialData, List<AddAttributeArgs> attributes,
         List<AddMethodArgs> methods)
     {
-        if(classRepository.GetByName(addClassInitialData.Name!) != null)
-        {
-            throw new BusinessException($"Class already exists, use other name.");
-        }
-
         Class baseClass;
         if(addClassInitialData.BaseClass != null)
         {
@@ -50,7 +46,7 @@ public class ClassService(
         {
             baseClass = GetClassFromRepository(Class.ObjectClassId);
         }
-        
+
         var namespaceEntity = namespaceRepository.GetByName(addClassInitialData.NamespaceName!);
         if(namespaceEntity == null)
         {
@@ -95,7 +91,7 @@ public class ClassService(
     public ClassDto GetClass(int classId)
     {
         Class classEntity = classRepository.GetById(classId) ??
-                             throw new ResourceNotFoundException($"Class with ID {classId} not found.");
+                            throw new ResourceNotFoundException($"Class with ID {classId} not found.");
         var classDto = Class.ToDto(classEntity);
 
         return classDto ?? throw new BusinessException($"Could not convert Class to Dto for id: {classId}.");
