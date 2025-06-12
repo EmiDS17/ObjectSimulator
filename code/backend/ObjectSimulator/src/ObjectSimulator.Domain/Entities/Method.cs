@@ -16,6 +16,8 @@ public abstract class Method() : IEquatable<Method>, IIdentifiable
     public bool IsAbstract { get; set; }
 
     public bool IsSealed { get; set; }
+    
+    public bool IsStatic { get; set; }
 
     public virtual SimulatedType ReturnType { get; set; } = null!;
     public int ReturnTypeId { get; set; }
@@ -32,7 +34,7 @@ public abstract class Method() : IEquatable<Method>, IIdentifiable
 
     public virtual List<InnerMethodLink> InnerMethods { get; set; } = null!;
 
-    protected Method(string name, bool isAbstract, bool isSealed, SimulatedType? declaringType,
+    protected Method(string name, bool isAbstract, bool isSealed, bool isStatic, SimulatedType? declaringType,
         SimulatedType returnType, Access accessType, List<Parameter>? parameters = null,
         List<LocalVariable>? localVariables = null, List<InnerMethodLink>? innerMethods = null)
         : this()
@@ -40,6 +42,7 @@ public abstract class Method() : IEquatable<Method>, IIdentifiable
         Name = name;
         IsAbstract = isAbstract;
         IsSealed = isSealed;
+        IsStatic = isStatic;
         DeclaringType = declaringType;
         DeclaringTypeId = declaringType?.Id ?? 0;
         ReturnType = returnType;
