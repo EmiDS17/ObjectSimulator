@@ -9,16 +9,21 @@ namespace ObjectSimulator.BusinessLogic;
 public class InterfaceService(
     IInterfaceRepository interfaceRepository,
     IAccessTypeRepository accessTypeRepository,
-    ISimulatedTypeRepository simulatedTypeRepository)
+    ISimulatedTypeRepository simulatedTypeRepository, INamespaceRepository namespaceRepository)
     : IInterfaceService
 {
     private const string PublicAccessTypeName = "public";
 
     public int AddInterface(AddInterfaceArgs args)
     {
-        ValidateInterfaceExistence(args);
+        var namespaceEntity = namespaceRepository.GetByName(args.NamespaceName);
+        if(namespaceEntity == null)
+        {
+            throw new ResourceNotFoundException($"Namespace '{args.NamespaceName}' not found.");
+        }
 
-        var interfaceEntity = new Interface(args.Name);
+        var interfaceEntity = new Interface(args.Name, namespaceEntity);
+        namespaceEntity.AddSimulatedType(interfaceEntity);
 
         AddMethodsToInterface(args, interfaceEntity);
 
@@ -40,15 +45,6 @@ public class InterfaceService(
     }
 
     #region Private Auxiliary Methods
-
-    private void ValidateInterfaceExistence(AddInterfaceArgs args)
-    {
-        var existingInterface = interfaceRepository.GetByName(args.Name);
-        if(existingInterface != null)
-        {
-            throw new InvalidResourceException($"An interface with the name '{args.Name}' already exists.");
-        }
-    }
 
     private SimulatedType GetSimulatedTypeByName(string simulatedTypeName)
     {

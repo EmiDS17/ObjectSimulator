@@ -17,7 +17,8 @@ public class ClassBuilder : IClassBuilder
         string name,
         bool isAbstract = false,
         bool isSealed = false,
-        Class? baseClass = null
+        Class? baseClass = null,
+        Namespace @namespace = null!
     )
     {
         if(string.IsNullOrWhiteSpace(name))
@@ -29,7 +30,8 @@ public class ClassBuilder : IClassBuilder
             name: name,
             isAbstract: isAbstract,
             isSealed: isSealed,
-            baseClass: baseClass
+            baseClass: baseClass,
+            @namespace: @namespace
         );
     }
 

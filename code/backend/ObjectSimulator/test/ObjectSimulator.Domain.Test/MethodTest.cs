@@ -7,12 +7,14 @@ namespace ObjectSimulator.Domain.Test;
 public class MethodTest
 {
     private Method _method = null!;
+    private Namespace _testNamespace = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        var simulatedInt = new SimulatedType("int");
-        var simulatedString = new SimulatedType("string");
+        _testNamespace = new Namespace("TestNamespace");
+        var simulatedInt = new SimulatedType("int", _testNamespace);
+        var simulatedString = new SimulatedType("string", _testNamespace);
         var accessType = new Access("public");
         var parameter1 = new Parameter("param1", simulatedInt);
         var parameter2 = new Parameter("param2", simulatedString);
@@ -53,8 +55,8 @@ public class MethodTest
             name: "DifferentName",
             isAbstract: false,
             isSealed: false,
-            declaringSimulatedType: new SimulatedType("string"),
-            returnSimulatedType: new SimulatedType("int"),
+            declaringSimulatedType: new SimulatedType("string", _testNamespace),
+            returnSimulatedType: new SimulatedType("int", _testNamespace),
             accessType: new Access("public"),
             parameters: null,
             localVariables: null,
@@ -76,10 +78,10 @@ public class MethodTest
             name: "TestMethod",
             isAbstract: false,
             isSealed: false,
-            declaringSimulatedType: new SimulatedType("string"),
-            returnSimulatedType: new SimulatedType("int"),
+            declaringSimulatedType: new SimulatedType("string", _testNamespace),
+            returnSimulatedType: new SimulatedType("int", _testNamespace),
             accessType: new Access("public"),
-            parameters: [new Parameter("param1", new SimulatedType("int"))],
+            parameters: [new Parameter("param1", new SimulatedType("int", _testNamespace))],
             localVariables: null,
             innerMethods: null
         );
@@ -102,8 +104,8 @@ public class MethodTest
             name: "TestMethod",
             isAbstract: false,
             isSealed: false,
-            declaringSimulatedType: new SimulatedType("string"),
-            returnSimulatedType: new SimulatedType("int"),
+            declaringSimulatedType: new SimulatedType("string", _testNamespace),
+            returnSimulatedType: new SimulatedType("int", _testNamespace),
             accessType: new Access("public"),
             parameters: [param2, param1],
             localVariables: null,
@@ -126,8 +128,8 @@ public class MethodTest
             name: name,
             isAbstract: false,
             isSealed: false,
-            declaringSimulatedType: new SimulatedType("string"),
-            returnSimulatedType: new SimulatedType("int"),
+            declaringSimulatedType: new SimulatedType("string", _testNamespace),
+            returnSimulatedType: new SimulatedType("int", _testNamespace),
             accessType: new Access("public"),
             parameters: _method.Parameters,
             localVariables: null,

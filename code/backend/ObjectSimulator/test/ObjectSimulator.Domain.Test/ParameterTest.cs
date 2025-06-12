@@ -7,11 +7,13 @@ namespace ObjectSimulator.Domain.Test;
 public class ParameterTest
 {
     private Parameter _parameter = null!;
+    private Namespace _testNamespace = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        var simulatedType = new SimulatedType("int");
+        _testNamespace = new Namespace("TestNamespace");
+        var simulatedType = new SimulatedType("int", _testNamespace);
         _parameter = new Parameter("param1", simulatedType);
     }
 
@@ -32,7 +34,7 @@ public class ParameterTest
     public void Equals_ShouldReturnFalse_When_OtherHasDifferentName()
     {
         // Arrange
-        var otherParameter = new Parameter("param2", new SimulatedType("int"));
+        var otherParameter = new Parameter("param2", new SimulatedType("int", _testNamespace));
 
         // Act
         var result = _parameter.Equals(otherParameter);
@@ -46,7 +48,7 @@ public class ParameterTest
     {
         // Arrange  
         var name = _parameter.Name ?? throw new ArgumentNullException(nameof(_parameter.Name));
-        var otherParameter = new Parameter(name, new SimulatedType("int"));
+        var otherParameter = new Parameter(name, new SimulatedType("int", _testNamespace));
 
         // Act  
         var result = _parameter.Equals(otherParameter);

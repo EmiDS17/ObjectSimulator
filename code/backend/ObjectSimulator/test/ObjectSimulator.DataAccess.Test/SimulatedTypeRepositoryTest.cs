@@ -13,11 +13,15 @@ public class SimulatedTypeRepositoryTest
     private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
     private ISimulatedTypeRepository _simulatedTypeRepository = null!;
 
+    private Namespace _testNamespace = null!;
+
     [TestInitialize]
     public void Setup()
     {
         _simulatedTypeRepository = new SimulatedTypeRepository(_context);
         _context.Database.EnsureCreated();
+
+        _testNamespace = new Namespace("TestNamespace");
     }
 
     [TestCleanup]
@@ -34,7 +38,8 @@ public class SimulatedTypeRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _testNamespace
         );
 
         // Act
@@ -72,7 +77,8 @@ public class SimulatedTypeRepositoryTest
             name: typeName,
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _testNamespace
         );
 
         var otherContext = DbContextBuilder.BuildTestDbContext();

@@ -13,11 +13,15 @@ public class ClassRepositoryTest
     private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
     private IClassRepository _classRepository = null!;
 
+    private Namespace _namespace = new Namespace("TestNamespace");
+
     [TestInitialize]
     public void Setup()
     {
         _classRepository = new ClassRepository(_context);
         _context.Database.EnsureCreated();
+
+        _namespace = new Namespace("TestNamespace");
     }
 
     [TestCleanup]
@@ -34,7 +38,8 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         // Act
@@ -64,7 +69,8 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -88,7 +94,8 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -108,19 +115,21 @@ public class ClassRepositoryTest
     public void GetAll_ShouldReturnAllClasses()
     {
         // Arrange
-        var simulatedType = new SimulatedType("TestType");
+        var simulatedType = new SimulatedType("TestType", _namespace);
 
         var class1 = new Class(
             name: "TestClass1",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
         var class2 = new Class(
             name: "TestClass2",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -146,7 +155,8 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -172,14 +182,16 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var baseClass = new Class(
             name: "BaseClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -189,8 +201,8 @@ public class ClassRepositoryTest
         var simulatedAttribute = new SimulatedAttribute(
             name: "SimulatedAttribute",
             accessType: new Access("public"),
-            referenceType: new SimulatedType("int"),
-            instanceType: new SimulatedType("int"));
+            referenceType: new SimulatedType("int", _namespace),
+            instanceType: new SimulatedType("int", _namespace));
 
         var method = new CompositeMethod(
             name: "TestMethod",
@@ -234,14 +246,16 @@ public class ClassRepositoryTest
             name: "BaseClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var derivedClass = new Class(
             name: "DerivedClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: baseClass
+            baseClass: baseClass,
+            @namespace: _namespace
         );
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -264,7 +278,8 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var simulatedAttribute = new SimulatedAttribute(
@@ -293,7 +308,8 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var method = new CompositeMethod(
@@ -327,7 +343,8 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var method = new CompositeMethod(
@@ -361,14 +378,16 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var otherClass = new Class(
             name: "OtherClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var method = new CompositeMethod(
@@ -402,14 +421,16 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var otherClass = new Class(
             name: "OtherClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var method = new CompositeMethod(
@@ -455,7 +476,8 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var simulatedAttribute = new SimulatedAttribute(

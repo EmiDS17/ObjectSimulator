@@ -15,6 +15,7 @@ public class InterfaceRepositoryTest
 
     private Class _testClass = null!;
     private Interface _testInterface = null!;
+    private Namespace _namespace = null!;
 
     [TestInitialize]
     public void Setup()
@@ -22,16 +23,20 @@ public class InterfaceRepositoryTest
         _interfaceRepository = new InterfaceRepository(_context);
         _context.Database.EnsureCreated();
 
+        _namespace = new Namespace("TestNamespace");
+
         _testClass = new Class(
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         )
         { Id = 1 };
 
         _testInterface = new Interface(
-            name: "TestInterface"
+            name: "TestInterface",
+            @namespace: _namespace
         )
         { Id = 2 };
 
@@ -49,7 +54,8 @@ public class InterfaceRepositoryTest
     {
         // Arrange
         var interfaceToAdd = new Interface(
-            name: "TestInterface"
+            name: "TestInterface",
+            @namespace: _namespace
         );
 
         // Act
@@ -74,7 +80,8 @@ public class InterfaceRepositoryTest
     {
         // Arrange
         var interfaceToDelete = new Interface(
-            name: "TestInterface"
+            name: "TestInterface",
+            @namespace: _namespace
         );
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -98,7 +105,8 @@ public class InterfaceRepositoryTest
     {
         // Arrange
         var interfaceToGet = new Interface(
-            name: "TestInterface"
+            name: "TestInterface",
+            @namespace: _namespace
         );
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -119,7 +127,8 @@ public class InterfaceRepositoryTest
     {
         // Arrange
         var interfaceToGet = new Interface(
-            name: "TestInterface"
+            name: "TestInterface",
+            @namespace: _namespace
         );
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -140,7 +149,8 @@ public class InterfaceRepositoryTest
     {
         // Arrange
         var interfaceToCheck = new Interface(
-            name: "TestInterface"
+            name: "TestInterface",
+            @namespace: _namespace
         );
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();

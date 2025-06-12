@@ -8,11 +8,13 @@ namespace ObjectSimulator.Domain.Test;
 public class LocalVariableTest
 {
     private LocalVariable _localVariable = null!;
+    private Namespace _testNamespace = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        var simulatedType = new SimulatedType("int");
+        _testNamespace = new Namespace("TestNamespace");
+        var simulatedType = new SimulatedType("int", _testNamespace);
         _localVariable = new LocalVariable("var1", simulatedType, simulatedType);
     }
 
@@ -33,7 +35,7 @@ public class LocalVariableTest
     public void Equals_ShouldReturnFalse_When_OtherHasDifferentName()
     {
         // Arrange
-        var simulatedType = new SimulatedType("int");
+        var simulatedType = new SimulatedType("int", _testNamespace);
         var otherVariable = new LocalVariable("var2", simulatedType, simulatedType);
 
         // Act
@@ -48,7 +50,7 @@ public class LocalVariableTest
     {
         // Arrange
         var name = _localVariable.Name;
-        var simulatedType = new SimulatedType("int");
+        var simulatedType = new SimulatedType("int", _testNamespace);
         var otherVariable = new LocalVariable(name, simulatedType, simulatedType);
 
         // Act
@@ -62,8 +64,8 @@ public class LocalVariableTest
     public void LocalVariable_WhenInstanceTypeCannotBeInstantiatedFromReferenceType_ShouldThrowBusinessException()
     {
         // Arrange
-        var referenceType = new SimulatedType("int");
-        var instanceType = new SimulatedType("string");
+        var referenceType = new SimulatedType("int", _testNamespace);
+        var instanceType = new SimulatedType("string", _testNamespace);
 
         // Act
         var act = () => new LocalVariable("var1", referenceType, instanceType);

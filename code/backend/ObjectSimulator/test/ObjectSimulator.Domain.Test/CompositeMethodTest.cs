@@ -8,12 +8,14 @@ namespace ObjectSimulator.Domain.Test;
 public class CompositeMethodTest
 {
     private CompositeMethod _compositeMethod = null!;
+    private Namespace _testNamespace = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        var simulatedType = new SimulatedType("int");
-        var declaringType = new SimulatedType("Integer");
+        _testNamespace = new Namespace("TestNamespace");
+        var simulatedType = new SimulatedType("int", _testNamespace);
+        var declaringType = new SimulatedType("Integer", _testNamespace);
         var accessType = new Access("public");
 
         _compositeMethod = new CompositeMethod(
@@ -34,14 +36,14 @@ public class CompositeMethodTest
     public void AddInnerMethod_ShouldAddInnerMethod()
     {
         // Arrange
-        var declaringType = new SimulatedType("String");
+        var declaringType = new SimulatedType("String", _testNamespace);
 
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
             isSealed: false,
             declaringSimulatedType: declaringType,
-            returnSimulatedType: new SimulatedType("void"),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("private"),
             parameters: null,
             localVariables: null,
@@ -63,7 +65,7 @@ public class CompositeMethodTest
     public void AddParameter_ShouldAddParameter()
     {
         // Arrange
-        var parameter = new Parameter("param1", new SimulatedType("int"));
+        var parameter = new Parameter("param1", new SimulatedType("int", _testNamespace));
 
         // Act
         _compositeMethod.AddParameter(parameter);
@@ -79,7 +81,7 @@ public class CompositeMethodTest
     public void AddLocalVariable_ShouldAddLocalVariable()
     {
         // Arrange
-        var simulatedType = new SimulatedType("int");
+        var simulatedType = new SimulatedType("int", _testNamespace);
         var localVariable = new LocalVariable("var1", simulatedType, simulatedType);
 
         // Act
@@ -96,7 +98,7 @@ public class CompositeMethodTest
     public void AddParameter_WhenParameterAlreadyExists_ShouldThrowException()
     {
         // Arrange
-        var parameter = new Parameter("param1", new SimulatedType("int"));
+        var parameter = new Parameter("param1", new SimulatedType("int", _testNamespace));
         _compositeMethod.Parameters.Add(parameter);
 
         // Act
@@ -111,7 +113,7 @@ public class CompositeMethodTest
     public void AddLocalVariable_WhenVariableAlreadyExists_ShouldThrowException()
     {
         // Arrange
-        var simulatedType = new SimulatedType("int");
+        var simulatedType = new SimulatedType("int", _testNamespace);
         var localVariable = new LocalVariable("var1", simulatedType, simulatedType);
         _compositeMethod.LocalVariables.Add(localVariable);
 
@@ -166,8 +168,8 @@ public class CompositeMethodTest
     public void Execute_WhenMethodHasParameters_ShouldIncludeTheirTypes()
     {
         // Arrange
-        var parameter1 = new Parameter("param1", new SimulatedType("int"));
-        var parameter2 = new Parameter("param2", new SimulatedType("string"));
+        var parameter1 = new Parameter("param1", new SimulatedType("int", _testNamespace));
+        var parameter2 = new Parameter("param2", new SimulatedType("string", _testNamespace));
         _compositeMethod.Parameters.Add(parameter1);
         _compositeMethod.Parameters.Add(parameter2);
 
@@ -189,16 +191,16 @@ public class CompositeMethodTest
             name: "InnerMethod",
             isAbstract: false,
             isSealed: false,
-            declaringSimulatedType: new SimulatedType("String"),
-            returnSimulatedType: new SimulatedType("void"),
+            declaringSimulatedType: new SimulatedType("String", _testNamespace),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("private"),
             parameters: null,
             localVariables: null,
             innerMethods: null
         );
 
-        var parameter1 = new Parameter("param1", new SimulatedType("bool"));
-        var parameter2 = new Parameter("param2", new SimulatedType("int"));
+        var parameter1 = new Parameter("param1", new SimulatedType("bool", _testNamespace));
+        var parameter2 = new Parameter("param2", new SimulatedType("int", _testNamespace));
 
         innerMethod.AddParameter(parameter1);
         innerMethod.AddParameter(parameter2);
