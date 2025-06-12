@@ -36,26 +36,17 @@ public class ClassService(
     public Class CreateClass(AddClassInitialDataArgs addClassInitialData, List<AddAttributeArgs> attributes,
         List<AddMethodArgs> methods)
     {
-        Class baseClass;
-        if(addClassInitialData.BaseClass != null)
-        {
-            baseClass = classRepository.GetByName(addClassInitialData.BaseClass) ??
-                        throw new ResourceNotFoundException($"Base class {addClassInitialData.BaseClass} not found.");
-        }
-        else
-        {
-            baseClass = GetClassFromRepository(Class.ObjectClassId);
-        }
+        var baseClass = addClassInitialData.BaseClass != null
+            ? GetBaseClass(addClassInitialData)
+            : GetClassFromRepository(Class.ObjectClassId);
 
-        var namespaceEntity = namespaceRepository.GetByName(addClassInitialData.NamespaceName!);
-        if(namespaceEntity == null)
-        {
-            throw new ResourceNotFoundException($"Namespace {addClassInitialData.NamespaceName} not found.");
-        }
+        var namespaceEntity = GetNamespace(addClassInitialData);
 
         classBuilder.Reset();
         classBuilder.SetInitialValues(addClassInitialData.Name!, addClassInitialData.IsAbstract,
             addClassInitialData.IsSealed, baseClass, namespaceEntity);
+
+        namespaceEntity.AddSimulatedType(classBuilder.GetClass());
 
         foreach(AddAttributeArgs attribute in attributes)
         {
@@ -72,7 +63,6 @@ public class ClassService(
         }
 
         Class retorno = classBuilder.GetClass();
-        namespaceEntity.AddSimulatedType(retorno);
 
         classRepository.Add(retorno);
 
@@ -111,6 +101,7 @@ public class ClassService(
     public void ModifyClass(int id, AddClassInitialDataArgs newInitialData)
     {
         Class classEntity = classRepository.GetById(id) ?? throw new ResourceNotFoundException("Class not found.");
+ 
         if(classRepository.IsBeingUsed(id))
         {
             throw new BusinessException("Cannot modify a class that is being use by other class.");
@@ -119,28 +110,8 @@ public class ClassService(
         classEntity.Name = newInitialData.Name ?? classEntity.Name;
         classEntity.IsAbstract = newInitialData.IsAbstract;
         classEntity.IsSealed = newInitialData.IsSealed;
-
-        if(newInitialData.BaseClass != null)
-        {
-            Class? baseClass = classRepository.GetByName(newInitialData.BaseClass);
-            if(baseClass == null)
-            {
-                throw new ResourceNotFoundException($"Base class {newInitialData.BaseClass} not found.");
-            }
-
-            classEntity.BaseClass = baseClass;
-        }
-
-        if(newInitialData.NamespaceName != null)
-        {
-            var namespaceEntity = namespaceRepository.GetByName(newInitialData.NamespaceName);
-            if(namespaceEntity == null)
-            {
-                throw new ResourceNotFoundException($"Namespace {newInitialData.NamespaceName} not found.");
-            }
-            
-            classEntity.Namespace = namespaceEntity;
-        }
+        classEntity.BaseClass = newInitialData.BaseClass == null ? classEntity.BaseClass : GetBaseClass(newInitialData);
+        classEntity.Namespace = newInitialData.NamespaceName == null ? classEntity.Namespace : GetNamespace(newInitialData);
 
         classRepository.Update(classEntity);
     }
@@ -190,6 +161,28 @@ public class ClassService(
         classInstance.RemoveInterface(interfaceToRemove);
 
         classRepository.Update(classInstance);
+    }
+
+    private Class GetBaseClass(AddClassInitialDataArgs newInitialData)
+    {
+        Class? baseClass = classRepository.GetByName(newInitialData.BaseClass!);
+        if(baseClass == null)
+        {
+            throw new ResourceNotFoundException($"Base class {newInitialData.BaseClass} not found.");
+        }
+
+        return baseClass;
+    }
+
+    private Namespace GetNamespace(AddClassInitialDataArgs newInitialData)
+    {
+        var namespaceEntity = namespaceRepository.GetByName(newInitialData.NamespaceName!);
+        if(namespaceEntity == null)
+        {
+            throw new ResourceNotFoundException($"Namespace {newInitialData.NamespaceName} not found.");
+        }
+
+        return namespaceEntity;
     }
 
     private Interface GetInterfaceById(int interfaceId)
