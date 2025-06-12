@@ -198,7 +198,7 @@ public class SimulatedTypeTest
     }
 
     [TestMethod]
-    public void Equals_WhenOtherHasSameName_ShouldReturnTrue()
+    public void Equals_WhenOtherHasSameNameAndNamespace_ShouldReturnTrue()
     {
         // Arrange
         var name = _simulatedType.Name;
