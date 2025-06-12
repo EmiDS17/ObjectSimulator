@@ -182,6 +182,20 @@ public class SimulatedTypeTest
         // Assert
         result.Should().BeFalse();
     }
+    
+    [TestMethod]
+    public void Equals_WhenOtherHasSameNameButDifferentNamespace_ShouldReturnFalse()
+    {
+        // Arrange
+        var otherNamespace = new Namespace("OtherNamespace");
+        var other = new SimulatedType(_simulatedType.Name, otherNamespace);
+
+        // Act
+        var result = _simulatedType.Equals(other);
+
+        // Assert
+        result.Should().BeFalse();
+    }
 
     [TestMethod]
     public void Equals_WhenOtherHasSameName_ShouldReturnTrue()
