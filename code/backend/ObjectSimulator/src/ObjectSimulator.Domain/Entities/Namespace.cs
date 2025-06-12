@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using ObjectSimulator.Domain.Exceptions;
 using ObjectSimulator.Domain.Interfaces;
 
 namespace ObjectSimulator.Domain.Entities;
@@ -21,6 +22,11 @@ public class Namespace() : IIdentifiable
     
     public void AddSimulatedType(SimulatedType simulatedType)
     {
-        throw new NotImplementedException();
+        if (SimulatedTypes.Any(st => st.Name.Equals(simulatedType.Name, StringComparison.OrdinalIgnoreCase)))
+        {
+            throw new InvalidResourceException($"A type with the name '{simulatedType.Name}' already exists in this namespace.");
+        }
+
+        throw new NotImplementedException("Method not implemented yet.");
     }
 }
