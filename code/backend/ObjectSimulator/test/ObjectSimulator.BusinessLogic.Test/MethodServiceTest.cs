@@ -49,7 +49,7 @@ public class MethodServiceTest
         _testMethod = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: _testClass,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -109,7 +109,7 @@ public class MethodServiceTest
             .Returns(new CompositeMethod(
                 name: _testAddMethodArgs.MethodName,
                 isAbstract: _testAddMethodArgs.IsAbstract,
-                isSealed: _testAddMethodArgs.IsSealed,
+                isSealed: _testAddMethodArgs.IsSealed, isStatic: false,
                 declaringSimulatedType: _testClass,
                 returnSimulatedType: _testSimulatedType,
                 accessType: _testAccess,
@@ -134,6 +134,7 @@ public class MethodServiceTest
         addedMethod.AccessType.Should().Be(_testAccess);
         _classRepositoryMock.VerifyAll();
         _methodFactoryMock.VerifyAll();
+        //ToDo: Add assertion for static methods
     }
 
     #endregion

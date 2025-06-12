@@ -83,6 +83,7 @@ public class MethodFactoryTest
         method.Parameters.Should().BeEmpty();
         method.LocalVariables.Should().BeEmpty();
         method.InnerMethods.Should().BeEmpty();
+        //ToDo: Add assertion for static methods
     }
 
 

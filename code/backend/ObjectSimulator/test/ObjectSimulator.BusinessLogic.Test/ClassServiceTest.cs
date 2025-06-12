@@ -61,7 +61,7 @@ public class ClassServiceTest
         _testMethod = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: null,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -536,7 +536,7 @@ public class ClassServiceTest
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: _testClass,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -699,7 +699,7 @@ public class ClassServiceTest
         var method = new CompositeMethod(
             name: "Method",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: null,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -741,7 +741,7 @@ public class ClassServiceTest
         var method = new CompositeMethod(
             name: "Method",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: null,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -811,7 +811,7 @@ public class ClassServiceTest
         var interfaceMethod = new CompositeMethod(
             name: methodArgs.MethodName,
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: null,
             returnSimulatedType: referenceType,
             accessType: new Access("public"),
@@ -827,7 +827,7 @@ public class ClassServiceTest
         var methodToImplement = new CompositeMethod(
             name: methodArgs.MethodName,
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: null,
             returnSimulatedType: referenceType,
             accessType: new Access("public"),

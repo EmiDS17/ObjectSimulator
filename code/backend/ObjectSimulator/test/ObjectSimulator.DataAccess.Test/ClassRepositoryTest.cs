@@ -207,7 +207,7 @@ public class ClassRepositoryTest
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: classToAdd,
             returnSimulatedType: classToAdd,
             accessType: new Access("public")
@@ -315,7 +315,7 @@ public class ClassRepositoryTest
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: classToAdd,
             returnSimulatedType: classToAdd,
             accessType: new Access("public")
@@ -350,7 +350,7 @@ public class ClassRepositoryTest
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: classToAdd,
             returnSimulatedType: classToAdd,
             accessType: new Access("public")
@@ -393,7 +393,7 @@ public class ClassRepositoryTest
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: otherClass,
             returnSimulatedType: classToAdd,
             accessType: new Access("public")
@@ -436,7 +436,7 @@ public class ClassRepositoryTest
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: otherClass,
             returnSimulatedType: otherClass,
             accessType: new Access("public")
@@ -447,7 +447,7 @@ public class ClassRepositoryTest
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: classToAdd,
             returnSimulatedType: classToAdd,
             accessType: new Access("public")

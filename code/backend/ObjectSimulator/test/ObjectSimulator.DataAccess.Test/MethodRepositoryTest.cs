@@ -48,7 +48,7 @@ public class MethodRepositoryTest
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: declaringType,
             returnSimulatedType: returnType,
             accessType: accessType,
@@ -118,7 +118,7 @@ public class MethodRepositoryTest
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: innerMethodType,
             returnSimulatedType: returnType,
             accessType: accessType,
@@ -130,7 +130,7 @@ public class MethodRepositoryTest
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: declaringType,
             returnSimulatedType: returnType,
             accessType: accessType,
@@ -186,7 +186,7 @@ public class MethodRepositoryTest
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: declaringType,
             returnSimulatedType: returnType,
             accessType: accessType,
@@ -198,7 +198,7 @@ public class MethodRepositoryTest
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: declaringType,
             returnSimulatedType: returnType,
             accessType: accessType,

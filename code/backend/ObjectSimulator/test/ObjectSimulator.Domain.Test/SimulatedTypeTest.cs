@@ -28,7 +28,7 @@ public class SimulatedTypeTest
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: simulatedType,
             returnSimulatedType: simulatedType,
             accessType: accessType,
@@ -60,7 +60,7 @@ public class SimulatedTypeTest
     public void AddMethod_ShouldSetDeclaringTypeToSimulatedType()
     {
         // Arrange
-        var method = new CompositeMethod("TestMethod", false, false, null,
+        var method = new CompositeMethod("TestMethod", false, false, false, null,
             new SimulatedType("void", _testNamespace), new Access("public"));
 
         // Act
@@ -75,11 +75,11 @@ public class SimulatedTypeTest
     public void GetPublicOrProtectedMethods_ShouldReturnPublicOrProtectedMethods()
     {
         // Arrange
-        var publicMethod = new CompositeMethod("PublicMethod", false, false, new SimulatedType("SomeClass", _testNamespace),
+        var publicMethod = new CompositeMethod("PublicMethod", false, false, false, new SimulatedType("SomeClass", _testNamespace),
             new SimulatedType("void", _testNamespace), new Access("public"));
-        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, new SimulatedType("SomeClass", _testNamespace),
+        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, false, new SimulatedType("SomeClass", _testNamespace),
             new SimulatedType("void", _testNamespace), new Access("protected"));
-        var privateMethod = new CompositeMethod("PrivateMethod", false, false, new SimulatedType("SomeClass", _testNamespace),
+        var privateMethod = new CompositeMethod("PrivateMethod", false, false, false, new SimulatedType("SomeClass", _testNamespace),
             new SimulatedType("void", _testNamespace), new Access("private"));
 
         _simulatedType.AddMethod(publicMethod);
@@ -100,7 +100,7 @@ public class SimulatedTypeTest
     public void AddMethod_WhenMethodAlreadyExists_ShouldThrowException()
     {
         // Arrange
-        var method = new CompositeMethod("TestMethod", false, false, new SimulatedType("void", _testNamespace),
+        var method = new CompositeMethod("TestMethod", false, false, false, new SimulatedType("void", _testNamespace),
             new SimulatedType("SomeClass", _testNamespace), new Access("public"));
         _simulatedType.AddMethod(method);
 
@@ -116,7 +116,7 @@ public class SimulatedTypeTest
     public void RemoveMethod_ShouldRemoveMethod()
     {
         // Arrange
-        var method = new CompositeMethod("TestMethod", false, false, new SimulatedType("void", _testNamespace),
+        var method = new CompositeMethod("TestMethod", false, false, false, new SimulatedType("void", _testNamespace),
             new SimulatedType("SomeClass", _testNamespace), new Access("public"));
         _simulatedType.AddMethod(method);
 
@@ -131,7 +131,7 @@ public class SimulatedTypeTest
     public void RemoveMethod_WhenMethodDoesNotExist_ShouldThrowException()
     {
         // Arrange
-        var method = new CompositeMethod("TestMethod", false, false, new SimulatedType("SomeClass", _testNamespace),
+        var method = new CompositeMethod("TestMethod", false, false, false, new SimulatedType("SomeClass", _testNamespace),
             new SimulatedType("void", _testNamespace), new Access("public"));
 
         // Act
@@ -146,13 +146,13 @@ public class SimulatedTypeTest
     public void GetPublicMethods_ShouldReturnPublicMethods()
     {
         // Arrange
-        var publicMethod = new CompositeMethod("PublicMethod", false, false, new SimulatedType("SomeClass", _testNamespace),
+        var publicMethod = new CompositeMethod("PublicMethod", false, false, false, new SimulatedType("SomeClass", _testNamespace),
             new SimulatedType("void", _testNamespace),
             new Access("public"));
-        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, new SimulatedType("SomeClass", _testNamespace),
+        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, false, new SimulatedType("SomeClass", _testNamespace),
             new SimulatedType("void", _testNamespace),
             new Access("protected"));
-        var privateMethod = new CompositeMethod("PrivateMethod", false, false, new SimulatedType("SomeClass", _testNamespace),
+        var privateMethod = new CompositeMethod("PrivateMethod", false, false, false, new SimulatedType("SomeClass", _testNamespace),
             new SimulatedType("void", _testNamespace),
             new Access("private"));
 

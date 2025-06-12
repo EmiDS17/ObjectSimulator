@@ -33,7 +33,7 @@ public class MethodReachabilityValidatorTest
         _testMethod = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: _testClass,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -48,7 +48,7 @@ public class MethodReachabilityValidatorTest
         _testInnerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: null,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -189,7 +189,7 @@ public class MethodReachabilityValidatorTest
         var unreachableInnerMethod = new CompositeMethod(
             name: "UnreachableInnerMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             declaringSimulatedType: null,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -205,4 +205,6 @@ public class MethodReachabilityValidatorTest
         // Assert
         result.Should().BeFalse();
     }
+
+    //ToDo: Add test for static methods reachability
 }
