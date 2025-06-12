@@ -4,15 +4,8 @@ using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.DataAccess.Repositories;
 
-public class NamespaceRepository : INamespaceRepository
+public class NamespaceRepository(DbContext context) : INamespaceRepository
 {
-    private readonly DbContext _context;
-
-    public NamespaceRepository(DbContext context)
-    {
-        _context = context;
-    }
-
     public Namespace? GetByName(string name)
     {
         throw new NotImplementedException();
@@ -20,6 +13,7 @@ public class NamespaceRepository : INamespaceRepository
 
     public void Add(Namespace @namespace)
     {
-        throw new NotImplementedException();
+        context.Add(@namespace);
+        context.SaveChanges();
     }
 }
