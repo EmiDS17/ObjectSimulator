@@ -85,7 +85,7 @@ public class ClassServiceTest
         var accessType = new Access("public");
         var attributeDto = new AddAttributeArgs("attribute", "string", "string", accessType.Id);
         var attributes = new List<AddAttributeArgs> { attributeDto };
-        var methodDto = new AddMethodArgs("TestMethod", false, false, "string", accessType.Name, [], [], []);
+        var methodDto = new AddMethodArgs("TestMethod", false, false, false, "string", accessType.Name, [], [], []);
         var methods = new List<AddMethodArgs> { methodDto };
 
         var simulatedType = new SimulatedType(attributeDto.InstanceType, _testNamespace);
@@ -213,7 +213,7 @@ public class ClassServiceTest
         var accessType = new Access("public");
         var attributeDto = new AddAttributeArgs("attribute", "string", "string", accessType.Id);
         var attributes = new List<AddAttributeArgs> { attributeDto };
-        var methodDto = new AddMethodArgs("TestMethod", false, false, "string", accessType.Name, [], [], []);
+        var methodDto = new AddMethodArgs("TestMethod", false, false, false, "string", accessType.Name, [], [], []);
         var methods = new List<AddMethodArgs> { methodDto };
 
         var simulatedType = new SimulatedType(attributeDto.InstanceType, _testNamespace);
@@ -794,7 +794,7 @@ public class ClassServiceTest
         var methodArgs = new AddMethodArgs(
             methodName: "Method1",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             returnTypeName: referenceType.Name,
             accessTypeName: "public",
             parameters: [parameterArgs],

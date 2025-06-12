@@ -33,14 +33,11 @@ public class MethodFactoryTest
 
         _testMethodArgs = new AddMethodArgs(
             methodName: "TestMethod",
+            isAbstract: false,
+            isSealed: false, isStatic: false,
             returnTypeName: "void",
             accessTypeName: "public",
-            isAbstract: false,
-            isSealed: false,
-            parameters: [],
-            localVariables: [],
-            innerMethodCalls: []
-        );
+            parameters: [], localVariables: [], innerMethodCalls: []);
 
         _testNamespace = new Namespace("TestNamespace");
     }

@@ -23,7 +23,7 @@ public class ClassService(
                 new AddAttributeArgs(x.Name, x.ReferenceType.Name, x.InstanceType.Name, (int)x.AccessType,
                     x.Id ?? 0)),
             classDto.Methods.ConvertAll(x => new AddMethodArgs(x.Name,
-                x.IsAbstract, x.IsSealed,
+                x.IsAbstract, x.IsSealed, x.IsStatic,
                 x.ReturnType.Name, nameof(x.AccessType),
                 x.Parameters.ConvertAll(p => new AddParameterArgs(p.Name, p.SimulatedType.Name)),
                 x.LocalVariables.ConvertAll(lv =>

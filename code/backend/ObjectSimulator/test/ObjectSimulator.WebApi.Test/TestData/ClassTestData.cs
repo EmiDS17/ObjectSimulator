@@ -69,7 +69,7 @@ public static class ClassTestData
     public static AddClassInitialDataArgs GetClassDataDto() => new("TestClass1", false, false);
 
     public static AddMethodArgs GetAddMethodArgs()
-        => new("Method1", false, false, "string", "public",
+        => new("Method1", false, false, false, "string", "public",
             [
                 new AddParameterArgs("param1", "string"),
                 new AddParameterArgs("param2", "int")

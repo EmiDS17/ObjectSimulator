@@ -63,7 +63,7 @@ public class MethodServiceTest
         _testAddMethodArgs = new AddMethodArgs(
             methodName: "methodName",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false,
             returnTypeName: "void",
             accessTypeName: "public",
             parameters: null,
