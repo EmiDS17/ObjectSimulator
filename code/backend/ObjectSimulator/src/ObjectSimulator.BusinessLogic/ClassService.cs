@@ -82,6 +82,7 @@ public class ClassService(
     {
         Class classEntity = classRepository.GetById(classId) ??
                             throw new ResourceNotFoundException($"Class with ID {classId} not found.");
+
         var classDto = Class.ToDto(classEntity);
 
         return classDto ?? throw new BusinessException($"Could not convert Class to Dto for id: {classId}.");
@@ -90,10 +91,8 @@ public class ClassService(
     public void DeleteClass(int id)
     {
         Class classToDelete = classRepository.GetById(id) ?? throw new ResourceNotFoundException("Class not found.");
-        if(classRepository.IsBeingUsed(id))
-        {
-            throw new BusinessException("Cannot delete a class that is being used by other class.");
-        }
+
+        CheckClassUsage(id, "Cannot delete a class that is being used by other class.");
 
         classRepository.Delete(classToDelete);
     }
@@ -101,19 +100,25 @@ public class ClassService(
     public void ModifyClass(int id, AddClassInitialDataArgs newInitialData)
     {
         Class classEntity = classRepository.GetById(id) ?? throw new ResourceNotFoundException("Class not found.");
- 
-        if(classRepository.IsBeingUsed(id))
-        {
-            throw new BusinessException("Cannot modify a class that is being use by other class.");
-        }
+
+        CheckClassUsage(id, "Cannot modify a class that is being used by other class.");
 
         classEntity.Name = newInitialData.Name ?? classEntity.Name;
         classEntity.IsAbstract = newInitialData.IsAbstract;
         classEntity.IsSealed = newInitialData.IsSealed;
         classEntity.BaseClass = newInitialData.BaseClass == null ? classEntity.BaseClass : GetBaseClass(newInitialData);
-        classEntity.Namespace = newInitialData.NamespaceName == null ? classEntity.Namespace : GetNamespace(newInitialData);
+        classEntity.Namespace =
+            newInitialData.NamespaceName == null ? classEntity.Namespace : GetNamespace(newInitialData);
 
         classRepository.Update(classEntity);
+    }
+
+    private void CheckClassUsage(int id, string errorMessage)
+    {
+        if(classRepository.IsBeingUsed(id))
+        {
+            throw new BusinessException(errorMessage);
+        }
     }
 
     public ExecutedMethodResultDto ExecuteMethod(int referenceId, ExecuteMethodDto args)

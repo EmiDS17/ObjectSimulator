@@ -399,7 +399,7 @@ public class ClassServiceTest
 
         // Assert
         act.Should().Throw<BusinessException>()
-            .WithMessage("Cannot modify a class that is being use by other class.");
+            .WithMessage("Cannot modify a class that is being used by other class.");
         _classRepositoryMock.VerifyAll();
     }
 
