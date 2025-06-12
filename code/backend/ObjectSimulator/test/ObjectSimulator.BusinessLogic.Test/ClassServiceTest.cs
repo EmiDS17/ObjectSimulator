@@ -159,6 +159,7 @@ public class ClassServiceTest
         ret.IsSealed.Should().Be(classData.IsSealed);
         ret.BaseClass.Should().Be(baseclass);
         ret.Namespace.Should().Be(_testNamespace);
+        _testNamespace.SimulatedTypes[0].Namespace.Should().Be(_testNamespace);
         _classBuilderMock.VerifyAll();
         _classRepositoryMock.VerifyAll();
         _simulatedTypeRepositoryMock.VerifyAll();
