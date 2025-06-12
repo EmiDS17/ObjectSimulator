@@ -14,7 +14,7 @@ public class ClassTest
     public void Setup()
     {
         _namespace = new Namespace("TestNamespace");
-        
+
         var objectClass = new Class("Object", false, false, null, _namespace);
 
         _class = new Class(

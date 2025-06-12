@@ -22,7 +22,7 @@ public class InterfaceRepositoryTest
     {
         _interfaceRepository = new InterfaceRepository(_context);
         _context.Database.EnsureCreated();
-        
+
         _namespace = new Namespace("TestNamespace");
 
         _testClass = new Class(

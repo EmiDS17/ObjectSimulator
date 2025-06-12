@@ -30,7 +30,7 @@ public class MethodConstructionHelperTest
             _methodRepository.Object,
             _methodReachabilityValidatorMock.Object
         );
-        
+
         _testNamespace = new Namespace("TestNamespace");
 
         var objectClass = new Class("Object", false, false, null, _testNamespace);

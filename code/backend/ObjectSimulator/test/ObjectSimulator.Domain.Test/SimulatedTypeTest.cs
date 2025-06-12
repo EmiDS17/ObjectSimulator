@@ -182,7 +182,7 @@ public class SimulatedTypeTest
         // Assert
         result.Should().BeFalse();
     }
-    
+
     [TestMethod]
     public void Equals_WhenOtherHasSameNameButDifferentNamespace_ShouldReturnFalse()
     {

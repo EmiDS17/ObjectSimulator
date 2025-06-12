@@ -41,7 +41,7 @@ public class MethodFactoryTest
             localVariables: [],
             innerMethodCalls: []
         );
-        
+
         _testNamespace = new Namespace("TestNamespace");
     }
 

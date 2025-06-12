@@ -17,7 +17,7 @@ public class MethodReachabilityValidatorTest
     public void Setup()
     {
         _validator = new MethodReachabilityValidator();
-        
+
         _testNamespace = new Namespace("TestNamespace");
 
         var objectClass = new Class("Object", false, false, null, _testNamespace);

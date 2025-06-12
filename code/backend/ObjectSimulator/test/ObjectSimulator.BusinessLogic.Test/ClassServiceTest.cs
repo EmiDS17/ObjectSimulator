@@ -228,7 +228,7 @@ public class ClassServiceTest
 
         _classRepositoryMock.Setup(cr => cr.GetById(Class.ObjectClassId)).Returns(_objectClass)
             .Verifiable();
-        
+
         _namespaceRepositoryMock.Setup(x => x.GetByName(classData.NamespaceName!)).Returns(_testNamespace)
             .Verifiable();
 
@@ -364,7 +364,7 @@ public class ClassServiceTest
         _classRepositoryMock.Setup(x => x.IsBeingUsed(@class.Id)).Returns(false).Verifiable();
 
         _classRepositoryMock.Setup(x => x.GetByName(baseClass.Name)).Returns(baseClass).Verifiable();
-        
+
         _namespaceRepositoryMock.Setup(x => x.GetByName(newNamespace.Name)).Returns(newNamespace).Verifiable();
 
         _classRepositoryMock.Setup(x => x.Update(@class)).Verifiable();
@@ -449,13 +449,13 @@ public class ClassServiceTest
         _classRepositoryMock.Setup(x => x.GetById(classId)).Returns(_testClass).Verifiable();
 
         _classRepositoryMock.Setup(x => x.IsBeingUsed(_testClass.Id)).Returns(false).Verifiable();
-        
+
         _namespaceRepositoryMock.Setup(nr => nr.GetByName(classData.NamespaceName!))
             .Returns((Namespace?)null).Verifiable();
-        
+
         // Act
         Action act = () => _classService.ModifyClass(classId, classData);
-        
+
         // Assert
         act.Should().Throw<ResourceNotFoundException>()
             .WithMessage($"Namespace {classData.NamespaceName} not found.");

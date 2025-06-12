@@ -17,7 +17,7 @@ public class NamespaceTest
 
         // Act
         Action act = () => namespaceObj.AddSimulatedType(new SimulatedType("TestType", namespaceObj));
-        
+
         // Assert
         act.Should().Throw<InvalidResourceException>()
             .WithMessage($"A type with the name '{simulatedType.Name}' already exists in this namespace.");
@@ -32,7 +32,7 @@ public class NamespaceTest
 
         // Act
         Action act = () => namespaceObj.AddSimulatedType(simulatedType);
-        
+
         // Assert
         act.Should().NotThrow();
         namespaceObj.SimulatedTypes.Should().Contain(simulatedType);

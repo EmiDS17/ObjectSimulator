@@ -21,14 +21,14 @@ public class InterfaceService(
         {
             throw new ResourceNotFoundException($"Namespace '{args.NamespaceName}' not found.");
         }
-        
+
         var interfaceEntity = new Interface(args.Name, namespaceEntity);
         namespaceEntity.AddSimulatedType(interfaceEntity);
-        
+
         AddMethodsToInterface(args, interfaceEntity);
-        
+
         interfaceRepository.Add(interfaceEntity);
-        
+
         return interfaceEntity.Id;
     }
 

@@ -27,7 +27,7 @@ public class AttributeServiceTest
         _simulatedTypeRepositoryMock = new Mock<ISimulatedTypeRepository>();
         _attributeService = new AttributeService(_attributeRepositoryMock.Object, _classRepositoryMock.Object,
             _accessTypeRepositoryMock.Object, _simulatedTypeRepositoryMock.Object);
-        
+
         _namespace = new Namespace("TestNamespace");
     }
 

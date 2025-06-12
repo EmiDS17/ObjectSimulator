@@ -6,14 +6,9 @@ using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.BusinessLogic;
 
-public class NamespaceService : INamespaceService
+public class NamespaceService(INamespaceRepository namespaceRepository) : INamespaceService
 {
-    private readonly INamespaceRepository _namespaceRepository;
-
-    public NamespaceService(INamespaceRepository namespaceRepository)
-    {
-        _namespaceRepository = namespaceRepository;
-    }
+    private readonly INamespaceRepository _namespaceRepository = namespaceRepository;
 
     public int CreateNamespace(AddNamespaceArgs args)
     {

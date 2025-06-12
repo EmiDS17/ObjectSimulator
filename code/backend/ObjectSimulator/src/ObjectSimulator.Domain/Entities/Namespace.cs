@@ -20,17 +20,17 @@ public class Namespace() : IIdentifiable
         Name = name;
         Parent = parent;
     }
-    
+
     public void AddSimulatedType(SimulatedType simulatedType)
     {
-        if (SimulatedTypes.Any(st => st.Name.Equals(simulatedType.Name, StringComparison.OrdinalIgnoreCase)))
+        if(SimulatedTypes.Any(st => st.Name.Equals(simulatedType.Name, StringComparison.OrdinalIgnoreCase)))
         {
             throw new InvalidResourceException($"A type with the name '{simulatedType.Name}' already exists in this namespace.");
         }
 
         SimulatedTypes.Add(simulatedType);
     }
-    
+
     public static NamespaceDto ToDto(Namespace @namespace)
     {
         ArgumentNullException.ThrowIfNull(@namespace);

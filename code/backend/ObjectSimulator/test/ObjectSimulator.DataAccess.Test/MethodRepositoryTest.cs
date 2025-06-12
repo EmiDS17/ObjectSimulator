@@ -12,7 +12,7 @@ public class MethodRepositoryTest
 {
     private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
     private IMethodRepository _methodRepository = null!;
-    
+
     private Namespace _testNamespace = null!;
 
     [TestInitialize]
@@ -20,7 +20,7 @@ public class MethodRepositoryTest
     {
         _methodRepository = new MethodRepository(_context);
         _context.Database.EnsureCreated();
-        
+
         _testNamespace = new Namespace("TestNamespace");
     }
 

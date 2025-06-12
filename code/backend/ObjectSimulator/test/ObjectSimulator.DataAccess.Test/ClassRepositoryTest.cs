@@ -12,7 +12,7 @@ public class ClassRepositoryTest
 {
     private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
     private IClassRepository _classRepository = null!;
-    
+
     private Namespace _namespace = new Namespace("TestNamespace");
 
     [TestInitialize]
@@ -20,7 +20,7 @@ public class ClassRepositoryTest
     {
         _classRepository = new ClassRepository(_context);
         _context.Database.EnsureCreated();
-        
+
         _namespace = new Namespace("TestNamespace");
     }
 

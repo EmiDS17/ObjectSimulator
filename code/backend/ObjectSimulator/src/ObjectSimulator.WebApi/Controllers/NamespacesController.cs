@@ -4,15 +4,10 @@ using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.WebApi.Controllers;
 
-public class NamespacesController : BaseController
+public class NamespacesController(INamespaceService namespaceService) : BaseController
 {
-    private readonly INamespaceService _namespaceService;
-    
-    public NamespacesController(INamespaceService namespaceService)
-    {
-        _namespaceService = namespaceService;
-    }
-    
+    private readonly INamespaceService _namespaceService = namespaceService;
+
     [HttpPost]
     [ProducesResponseType(typeof(int), StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

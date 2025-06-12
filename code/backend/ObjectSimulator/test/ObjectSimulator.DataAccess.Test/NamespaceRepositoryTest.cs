@@ -12,20 +12,20 @@ public class NamespaceRepositoryTest
 {
     private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
     private INamespaceRepository _namespaceRepository = null!;
-    
+
     [TestInitialize]
     public void Setup()
     {
         _namespaceRepository = new NamespaceRepository(_context);
         _context.Database.EnsureCreated();
     }
-    
+
     [TestCleanup]
     public void Cleanup()
     {
         _context.Database.EnsureDeleted();
     }
-    
+
     [TestMethod]
     public void Add_Namespace_ShouldAddToDatabase()
     {
@@ -40,20 +40,20 @@ public class NamespaceRepositoryTest
         using var otherContext = DbContextBuilder.BuildTestDbContext();
 
         var namespaces = otherContext.Set<Namespace>().ToList();
-        
+
         namespaces.Should().HaveCount(1);
-        
+
         var retrievedNamespace = namespaces.First();
         retrievedNamespace.Name.Should().Be("TestNamespace");
     }
-    
+
     [TestMethod]
     public void GetByName_ExistingNamespace_ShouldReturnNamespace()
     {
         // Arrange
         var namespaceName = "TestNamespace";
         var testNamespace = new Namespace(namespaceName);
-        
+
         var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.Namespaces.Add(testNamespace);
         otherContext.SaveChanges();

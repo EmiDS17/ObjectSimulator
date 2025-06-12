@@ -33,7 +33,7 @@ public class MethodServiceTest
         _methodFactoryMock = new Mock<IMethodFactory>(MockBehavior.Strict);
         _methodService = new MethodService(_classRepositoryMock.Object, _methodRepositoryMock.Object,
             _methodConstructionHelperMock.Object, _methodFactoryMock.Object);
-        
+
         _testNamespace = new Namespace("TestNamespace");
 
         var objectClass = new Class("Object", false, false, null, _testNamespace);

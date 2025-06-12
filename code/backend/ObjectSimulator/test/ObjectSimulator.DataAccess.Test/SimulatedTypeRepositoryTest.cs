@@ -12,7 +12,7 @@ public class SimulatedTypeRepositoryTest
 {
     private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
     private ISimulatedTypeRepository _simulatedTypeRepository = null!;
-    
+
     private Namespace _testNamespace = null!;
 
     [TestInitialize]
@@ -20,7 +20,7 @@ public class SimulatedTypeRepositoryTest
     {
         _simulatedTypeRepository = new SimulatedTypeRepository(_context);
         _context.Database.EnsureCreated();
-        
+
         _testNamespace = new Namespace("TestNamespace");
     }
 
