@@ -100,6 +100,7 @@ public class AttributeRepositoryTest
         var newAccessType = new Access("private");
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(newSimulatedType);
         otherContext.SimulatedAttributes.Add(attribute);
         otherContext.SaveChanges();
 
