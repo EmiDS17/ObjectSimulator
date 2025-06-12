@@ -356,13 +356,16 @@ public class ClassServiceTest
         // Arrange
         var baseClass = new Class("BaseClass", false, false, null, _testNamespace);
         var @class = new Class("Class", false, false, null, _testNamespace) { Id = 1 };
-        var modifiedClassData = new AddClassInitialDataArgs("Class2", false, true, baseClass.Name);
+        var newNamespace = new Namespace("NewNamespace");
+        var modifiedClassData = new AddClassInitialDataArgs("Class2", false, true, baseClass.Name, newNamespace.Name);
 
         _classRepositoryMock.Setup(x => x.GetById(@class.Id)).Returns(@class).Verifiable();
 
         _classRepositoryMock.Setup(x => x.IsBeingUsed(@class.Id)).Returns(false).Verifiable();
 
         _classRepositoryMock.Setup(x => x.GetByName(baseClass.Name)).Returns(baseClass).Verifiable();
+        
+        _namespaceRepositoryMock.Setup(x => x.GetByName(newNamespace.Name)).Returns(newNamespace).Verifiable();
 
         _classRepositoryMock.Setup(x => x.Update(@class)).Verifiable();
 
@@ -374,7 +377,9 @@ public class ClassServiceTest
         @class.IsAbstract.Should().Be(modifiedClassData.IsAbstract);
         @class.IsSealed.Should().Be(modifiedClassData.IsSealed);
         @class.BaseClass.Should().Be(baseClass);
+        @class.Namespace.Should().Be(newNamespace);
         _classRepositoryMock.VerifyAll();
+        _namespaceRepositoryMock.VerifyAll();
     }
 
     [TestMethod]
