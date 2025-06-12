@@ -59,31 +59,6 @@ public class InterfaceServiceTest
     }
 
     [TestMethod]
-    public void AddInterface_WhenInterfaceWithSameNameExists_ShouldThrowException()
-    {
-        // Arrange
-        var parameterArgs = new AddParameterArgs("param1", "int");
-        var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
-        var args = new AddInterfaceArgs("TestInterface", _testNamespace.Name, [methodArgs]);
-        var existingInterface = new Interface("TestInterface", _testNamespace);
-
-        _namespaceRepository.Setup(x => x.GetByName(args.NamespaceName))
-            .Returns(_testNamespace);
-
-        _interfaceRepository.Setup(x => x.GetByName(args.Name))
-            .Returns(existingInterface);
-
-        // Act
-        var act = () => _interfaceService.AddInterface(args);
-
-        // Assert
-        act.Should().Throw<InvalidResourceException>()
-            .WithMessage($"An interface with the name '{args.Name}' already exists.");
-        _interfaceRepository.VerifyAll();
-        _namespaceRepository.VerifyAll();
-    }
-
-    [TestMethod]
     public void AddInterface_WhenPublicAccessTypeNotFound_ShouldThrowException()
     {
         // Arrange
@@ -93,9 +68,6 @@ public class InterfaceServiceTest
 
         _namespaceRepository.Setup(x => x.GetByName(args.NamespaceName))
             .Returns(_testNamespace).Verifiable();
-
-        _interfaceRepository.Setup(x => x.GetByName(args.Name))
-            .Returns((Interface?)null);
 
         _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
             .Returns((Access?)null);
@@ -122,9 +94,6 @@ public class InterfaceServiceTest
         _namespaceRepository.Setup(x => x.GetByName(args.NamespaceName))
             .Returns(_testNamespace).Verifiable();
 
-        _interfaceRepository.Setup(x => x.GetByName(args.Name))
-            .Returns((Interface?)null);
-
         _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
             .Returns(new Access("public"));
 
@@ -137,7 +106,6 @@ public class InterfaceServiceTest
         // Assert
         act.Should().Throw<ResourceNotFoundException>()
             .WithMessage($"Type '{methodArgs.ReturnTypeName}' not found.");
-        _interfaceRepository.VerifyAll();
         _accessTypeRepository.VerifyAll();
         _simulatedTypeRepository.VerifyAll();
         _namespaceRepository.VerifyAll();
@@ -154,9 +122,6 @@ public class InterfaceServiceTest
 
         _namespaceRepository.Setup(x => x.GetByName(args.NamespaceName))
             .Returns(_testNamespace).Verifiable();
-
-        _interfaceRepository.Setup(x => x.GetByName(args.Name))
-            .Returns((Interface?)null);
 
         _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
             .Returns(new Access("public"));
@@ -189,9 +154,6 @@ public class InterfaceServiceTest
 
         _namespaceRepository.Setup(x => x.GetByName(args.NamespaceName))
             .Returns(_testNamespace);
-
-        _interfaceRepository.Setup(x => x.GetByName(args.Name))
-            .Returns((Interface?)null);
 
         _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
             .Returns(new Access("public"));
