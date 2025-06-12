@@ -16,12 +16,17 @@ public class NamespaceService : INamespaceService
     
     public void CreateNamespace(AddNamespaceArgs args)
     {
+        CheckNamespaceExistence(args);
+
+        throw new NotImplementedException();
+    }
+
+    private void CheckNamespaceExistence(AddNamespaceArgs args)
+    {
         var existingNamespace = _namespaceRepository.GetByName(args.NamespaceName);
         if (existingNamespace != null)
         {
             throw new InvalidResourceException($"A namespace with the name '{args.NamespaceName}' already exists.");
         }
-        
-        throw new NotImplementedException();
     }
 }
