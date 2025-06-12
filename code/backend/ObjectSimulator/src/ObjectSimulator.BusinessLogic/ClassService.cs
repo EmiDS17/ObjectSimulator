@@ -48,25 +48,16 @@ public class ClassService(
 
         namespaceEntity.AddSimulatedType(classBuilder.GetClass());
 
-        foreach(AddAttributeArgs attribute in attributes)
-        {
-            classBuilder.AddAttribute(attribute.Name, simulatedTypeRepository.GetByName(attribute.ReferenceType)!,
-                simulatedTypeRepository.GetByName(attribute.InstanceType)!,
-                accessTypeRepository.GetAccessById(attribute.AccessType)!);
-        }
+        AddAttributesToClass(attributes);
+        
+        var createdMethods = CreateMethods(classBuilder.GetClass(), methods);
+        createdMethods.ForEach(classBuilder.AddMethod);
 
-        foreach(var method in methods)
-        {
-            var methodToAdd = methodFactory.CreateMethod(classBuilder.GetClass(), method);
+        Class ret = classBuilder.GetClass();
 
-            classBuilder.AddMethod(methodToAdd);
-        }
+        classRepository.Add(ret);
 
-        Class retorno = classBuilder.GetClass();
-
-        classRepository.Add(retorno);
-
-        return retorno;
+        return ret;
     }
 
     public ClassListDto GetAllClasses()
@@ -111,14 +102,6 @@ public class ClassService(
             newInitialData.NamespaceName == null ? classEntity.Namespace : GetNamespace(newInitialData);
 
         classRepository.Update(classEntity);
-    }
-
-    private void CheckClassUsage(int id, string errorMessage)
-    {
-        if(classRepository.IsBeingUsed(id))
-        {
-            throw new BusinessException(errorMessage);
-        }
     }
 
     public ExecutedMethodResultDto ExecuteMethod(int referenceId, ExecuteMethodDto args)
@@ -166,6 +149,26 @@ public class ClassService(
         classInstance.RemoveInterface(interfaceToRemove);
 
         classRepository.Update(classInstance);
+    }
+
+    #region Private Auxiliary Methods
+    
+    private void AddAttributesToClass(List<AddAttributeArgs> attributes)
+    {
+        foreach(AddAttributeArgs attribute in attributes)
+        {
+            classBuilder.AddAttribute(attribute.Name, simulatedTypeRepository.GetByName(attribute.ReferenceType)!,
+                simulatedTypeRepository.GetByName(attribute.InstanceType)!,
+                accessTypeRepository.GetAccessById(attribute.AccessType)!);
+        }
+    }
+
+    private void CheckClassUsage(int id, string errorMessage)
+    {
+        if(classRepository.IsBeingUsed(id))
+        {
+            throw new BusinessException(errorMessage);
+        }
     }
 
     private Class GetBaseClass(AddClassInitialDataArgs newInitialData)
@@ -275,4 +278,6 @@ public class ClassService(
             [])
         : new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed,
             ConverClassClassDto(classInstance.BaseClass), [], []);
+    
+    #endregion
 }
