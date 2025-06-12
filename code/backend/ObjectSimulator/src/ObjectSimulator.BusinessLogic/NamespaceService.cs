@@ -1,6 +1,7 @@
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Entities;
 using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.BusinessLogic;
@@ -18,17 +19,10 @@ public class NamespaceService : INamespaceService
     {
         CheckNamespaceExistence(args);
 
-        var parentNamespace = args.ParentNamespaceName != null
-            ? _namespaceRepository.GetByName(args.ParentNamespaceName)
-            : null;
-        if(args.ParentNamespaceName != null && parentNamespace == null)
-        {
-            throw new ResourceNotFoundException($"Parent namespace '{args.ParentNamespaceName}' not found.");
-        }
+        var parentNamespace = GetParentNamespace(args);
 
         throw new NotImplementedException();
     }
-
     private void CheckNamespaceExistence(AddNamespaceArgs args)
     {
         var existingNamespace = _namespaceRepository.GetByName(args.NamespaceName);
@@ -37,4 +31,21 @@ public class NamespaceService : INamespaceService
             throw new InvalidResourceException($"A namespace with the name '{args.NamespaceName}' already exists.");
         }
     }
+
+    private Namespace? GetParentNamespace(AddNamespaceArgs args)
+    {
+        if (args.ParentNamespaceName == null)
+        {
+            return null;
+        }
+
+        var parentNamespace = _namespaceRepository.GetByName(args.ParentNamespaceName);
+        if (parentNamespace == null)
+        {
+            throw new ResourceNotFoundException($"Parent namespace '{args.ParentNamespaceName}' not found.");
+        }
+
+        return parentNamespace;
+    }
+
 }
