@@ -27,6 +27,6 @@ public class Namespace() : IIdentifiable
             throw new InvalidResourceException($"A type with the name '{simulatedType.Name}' already exists in this namespace.");
         }
 
-        throw new NotImplementedException("Method not implemented yet.");
+        SimulatedTypes.Add(simulatedType);
     }
 }
