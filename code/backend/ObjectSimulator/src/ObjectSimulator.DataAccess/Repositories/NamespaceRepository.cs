@@ -8,7 +8,9 @@ public class NamespaceRepository(DbContext context) : INamespaceRepository
 {
     public Namespace? GetByName(string name)
     {
-        throw new NotImplementedException();
+        return context
+            .Set<Namespace>()
+            .FirstOrDefault(n => n.Name == name);
     }
 
     public void Add(Namespace @namespace)
