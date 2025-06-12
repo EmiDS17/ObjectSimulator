@@ -77,10 +77,13 @@ public class MethodFactoryTest
         method.AccessType.Name.Should().Be(_testMethodArgs.AccessTypeName);
         method.IsAbstract.Should().BeFalse();
         method.IsSealed.Should().BeFalse();
+        method.IsStatic.Should().BeFalse();
         method.Parameters.Should().BeEmpty();
         method.LocalVariables.Should().BeEmpty();
         method.InnerMethods.Should().BeEmpty();
-        //ToDo: Add assertion for static methods
+        _simulatedTypeRepositoryMock.VerifyAll();
+        _accessRepositoryMock.VerifyAll();
+        _methodConstructionHelperMock.VerifyAll();
     }
 
 

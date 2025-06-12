@@ -17,7 +17,7 @@ public class MethodFactory(
         var returnType = GetSimulatedType(args.ReturnTypeName);
         var accessType = GetAccessType(args.AccessTypeName);
 
-        var method = new CompositeMethod(args.MethodName, args.IsAbstract, args.IsSealed, false, null, returnType, accessType);
+        var method = new CompositeMethod(args.MethodName, args.IsAbstract, args.IsSealed, true, null, returnType, accessType);
         //ToDo: Add support for static methods
 
         methodConstructionHelper.AddParameters(method, args.Parameters);
