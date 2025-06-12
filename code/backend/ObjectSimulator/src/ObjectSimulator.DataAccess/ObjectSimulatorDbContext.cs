@@ -84,8 +84,9 @@ public sealed class ObjectSimulatorDbContext : DbContext
 
         modelBuilder.Entity<SimulatedType>()
             .HasOne(st => st.Namespace)
-            .WithMany()
-            .HasForeignKey(st => st.NamespaceId);
+            .WithMany(n => n.SimulatedTypes)
+            .HasForeignKey(st => st.NamespaceId)
+            .OnDelete(DeleteBehavior.Restrict);
 
         modelBuilder.Entity<Class>()
             .HasOne<Class>(c => c.BaseClass);
