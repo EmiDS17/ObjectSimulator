@@ -4,5 +4,5 @@ namespace ObjectSimulator.BusinessLogic.Abstractions;
 
 public interface INamespaceService
 {
-    public void CreateNamespace(AddNamespaceArgs args);
+    public int CreateNamespace(AddNamespaceArgs args);
 }

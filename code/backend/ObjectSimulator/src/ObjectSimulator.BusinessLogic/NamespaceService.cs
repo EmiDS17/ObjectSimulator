@@ -15,7 +15,7 @@ public class NamespaceService : INamespaceService
         _namespaceRepository = namespaceRepository;
     }
 
-    public void CreateNamespace(AddNamespaceArgs args)
+    public int CreateNamespace(AddNamespaceArgs args)
     {
         CheckNamespaceExistence(args);
 
@@ -23,6 +23,8 @@ public class NamespaceService : INamespaceService
 
         var @namespace = new Namespace(args.NamespaceName, parentNamespace);
         _namespaceRepository.Add(@namespace);
+
+        return @namespace.Id;
     }
 
     private void CheckNamespaceExistence(AddNamespaceArgs args)
