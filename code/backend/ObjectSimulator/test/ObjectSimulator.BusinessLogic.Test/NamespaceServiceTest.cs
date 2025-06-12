@@ -39,4 +39,27 @@ public class NamespaceServiceTest
             .WithMessage($"A namespace with the name '{args.NamespaceName}' already exists.");
         _namespaceRepositoryMock.VerifyAll();
     }
+    
+    [TestMethod]
+    public void CreateNamespace_WhenParentNamespaceNotFound_ShouldThrowException()
+    {
+        // Arrange
+        var args = new AddNamespaceArgs("TestNamespace", "NonExistentParent");
+        
+        _namespaceRepositoryMock
+            .Setup(repo => repo.GetByName(args.NamespaceName))
+            .Returns((Namespace?)null).Verifiable();
+
+        _namespaceRepositoryMock
+            .Setup(repo => repo.GetByName(args.ParentNamespaceName!))
+            .Returns((Namespace?)null).Verifiable();
+        
+        // Act
+        var action = () => _namespaceService.CreateNamespace(args);
+        
+        // Assert
+        action.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Parent namespace '{args.ParentNamespaceName}' not found.");
+        _namespaceRepositoryMock.VerifyAll();
+    }
 }
