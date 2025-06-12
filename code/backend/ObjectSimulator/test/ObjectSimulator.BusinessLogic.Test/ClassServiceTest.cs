@@ -440,6 +440,29 @@ public class ClassServiceTest
         _classRepositoryMock.VerifyAll();
     }
 
+    [TestMethod]
+    public void ModifyClass_WhenNewNamespaceDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+        var classId = _testClass.Id;
+        var classData = new AddClassInitialDataArgs("Class2", false, false, null, "NonExistentNamespace");
+        _classRepositoryMock.Setup(x => x.GetById(classId)).Returns(_testClass).Verifiable();
+
+        _classRepositoryMock.Setup(x => x.IsBeingUsed(_testClass.Id)).Returns(false).Verifiable();
+        
+        _namespaceRepositoryMock.Setup(nr => nr.GetByName(classData.NamespaceName!))
+            .Returns((Namespace?)null).Verifiable();
+        
+        // Act
+        Action act = () => _classService.ModifyClass(classId, classData);
+        
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Namespace {classData.NamespaceName} not found.");
+        _classRepositoryMock.VerifyAll();
+        _namespaceRepositoryMock.VerifyAll();
+    }
+
     #endregion
 
     [TestMethod]
