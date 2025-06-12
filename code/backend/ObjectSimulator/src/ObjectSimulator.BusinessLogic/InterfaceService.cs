@@ -25,6 +25,7 @@ public class InterfaceService(
         ValidateInterfaceExistence(args);
         
         var interfaceEntity = new Interface(args.Name, namespaceEntity);
+        namespaceEntity.AddSimulatedType(interfaceEntity);
         
         AddMethodsToInterface(args, interfaceEntity);
         
