@@ -26,7 +26,7 @@ public class InterfacesControllerTest
     {
         // Arrange
         var expectedResult = 1;
-        var args = new AddInterfaceArgs("TestInterface", []);
+        var args = new AddInterfaceArgs("TestInterface", "TestNamespace",[]);
 
         _serviceMock.Setup(x => x.AddInterface(args))
             .Returns(expectedResult);
