@@ -20,6 +20,7 @@ public class NamespacesController : BaseController
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public IActionResult Create([FromBody] AddNamespaceArgs args)
     {
-        throw new NotImplementedException("This method is not implemented yet.");
+        var namespaceId = _namespaceService.CreateNamespace(args);
+        return CreatedAtAction(nameof(Create), new { id = namespaceId }, namespaceId);
     }
 }
