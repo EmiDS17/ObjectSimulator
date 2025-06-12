@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Exceptions;
 using ObjectSimulator.Domain.Interfaces;
 
@@ -28,5 +29,12 @@ public class Namespace() : IIdentifiable
         }
 
         SimulatedTypes.Add(simulatedType);
+    }
+    
+    public static NamespaceDto ToDto(Namespace @namespace)
+    {
+        ArgumentNullException.ThrowIfNull(@namespace);
+
+        return new NamespaceDto(@namespace.Id, @namespace.Name, @namespace.Parent is null ? null : ToDto(@namespace.Parent));
     }
 }

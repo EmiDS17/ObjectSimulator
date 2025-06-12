@@ -24,6 +24,7 @@ public static class ClassTestData
             false,
             false,
             null,
+            new NamespaceDto(1, "TestNamespace", null),
             [
                 new(1, AccessDto.Public, "Attribute1", new SimulatedTypeDto(1, "int"), new SimulatedTypeDto(1, "int")),
                 new(2, AccessDto.Public, "Attribute2", new SimulatedTypeDto(2, "string"), new SimulatedTypeDto(2, "string"))

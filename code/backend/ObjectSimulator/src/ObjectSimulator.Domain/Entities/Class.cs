@@ -163,7 +163,8 @@ public class Class : SimulatedType
             cls.Name,
             cls.IsAbstract,
             cls.IsSealed,
-            ToDto(cls.BaseClass)?.BaseClass ?? new ClassDto(1, "object", false, false, null, [], []),
+            ToDto(cls.BaseClass)?.BaseClass ?? new ClassDto(1, "object", false, false, null, new NamespaceDto(1,"system", null),[], []),
+            Namespace.ToDto(cls.Namespace),
             cls.Attributes.ConvertAll(SimulatedAttribute.ToDto),
             cls.Methods.ConvertAll(Method.ToDto)
         );

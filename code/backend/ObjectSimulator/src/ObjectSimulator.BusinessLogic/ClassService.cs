@@ -17,8 +17,8 @@ public class ClassService(
     ITransformersRepository transformerRepository,
     INamespaceRepository namespaceRepository) : IClassService
 {
-    public ClassDto CreateClass(ClassDto classDto) => ConverClassClassDto(
-        CreateClass(ConverToClassDtoToClassDataDto(classDto),
+    public ClassDto CreateClass(ClassDto classDto) => ConvertClassClassDto(
+        CreateClass(ConvertToClassDtoToClassDataDto(classDto),
             classDto.Attributes.ConvertAll(x =>
                 new AddAttributeArgs(x.Name, x.ReferenceType.Name, x.InstanceType.Name, (int)x.AccessType,
                     x.Id ?? 0)),
@@ -49,7 +49,7 @@ public class ClassService(
         namespaceEntity.AddSimulatedType(classBuilder.GetClass());
 
         AddAttributesToClass(attributes);
-        
+
         var createdMethods = CreateMethods(classBuilder.GetClass(), methods);
         createdMethods.ForEach(classBuilder.AddMethod);
 
@@ -152,7 +152,7 @@ public class ClassService(
     }
 
     #region Private Auxiliary Methods
-    
+
     private void AddAttributesToClass(List<AddAttributeArgs> attributes)
     {
         foreach(AddAttributeArgs attribute in attributes)
@@ -267,17 +267,19 @@ public class ClassService(
         return createdMethods;
     }
 
-    private static AddClassInitialDataArgs ConverToClassDtoToClassDataDto(ClassDto classDto) =>
+    private static AddClassInitialDataArgs ConvertToClassDtoToClassDataDto(ClassDto classDto) =>
         classDto.BaseClass == null
-            ? new AddClassInitialDataArgs(classDto.Name, classDto.IsAbstract, classDto.IsSealed)
+            ? new AddClassInitialDataArgs(classDto.Name, classDto.IsAbstract, classDto.IsSealed, null,
+                classDto.Namespace.Name)
             : new AddClassInitialDataArgs(classDto.Name, classDto.IsAbstract, classDto.IsSealed,
-                classDto.BaseClass.Name);
+                classDto.BaseClass.Name, classDto.Namespace.Name);
 
-    private static ClassDto ConverClassClassDto(Class classInstance) => classInstance.BaseClass == null
-        ? new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed, null, [],
+    private static ClassDto ConvertClassClassDto(Class classInstance) => classInstance.BaseClass == null
+        ? new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed, null,
+            Namespace.ToDto(classInstance.Namespace), [],
             [])
         : new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed,
-            ConverClassClassDto(classInstance.BaseClass), [], []);
-    
+            ConvertClassClassDto(classInstance.BaseClass), Namespace.ToDto(classInstance.Namespace), [], []);
+
     #endregion
 }
