@@ -52,10 +52,14 @@ public class ClassService(
         }
         
         var namespaceEntity = namespaceRepository.GetByName(addClassInitialData.NamespaceName!);
+        if(namespaceEntity == null)
+        {
+            throw new ResourceNotFoundException($"Namespace {addClassInitialData.NamespaceName} not found.");
+        }
 
         classBuilder.Reset();
         classBuilder.SetInitialValues(addClassInitialData.Name!, addClassInitialData.IsAbstract,
-            addClassInitialData.IsSealed, baseClass, namespaceEntity!);
+            addClassInitialData.IsSealed, baseClass, namespaceEntity);
 
         foreach(AddAttributeArgs attribute in attributes)
         {
