@@ -184,6 +184,7 @@ public class ClassBuilderTest
         var name = "TestMethod";
         var isAbstract = false;
         var isSealed = false;
+        var isStatic = false;
         var returnType = new SimulatedType("int", _namespace);
         var accessType = new Access("public");
         var parameter = new Parameter("param1", returnType);
@@ -224,10 +225,10 @@ public class ClassBuilderTest
         simulatedClass.Methods[0].Name.Should().Be(name);
         simulatedClass.Methods[0].IsAbstract.Should().Be(isAbstract);
         simulatedClass.Methods[0].IsSealed.Should().Be(isSealed);
+        simulatedClass.Methods[0].IsStatic.Should().Be(isStatic);
         simulatedClass.Methods[0].ReturnType.Should().Be(returnType);
         simulatedClass.Methods[0].AccessType.Should().Be(accessType);
         simulatedClass.Methods[0].InnerMethods[0].InnerMethod.Should().Be(innerMethod);
-        // Todo: Add assertion for static methods
     }
 
     [TestMethod]
