@@ -211,6 +211,7 @@ public class InterfaceServiceTest
 
         // Assert
         act.Should().NotThrow();
+        _testNamespace.SimulatedTypes[0].Name.Should().Be(args.Name);
         _interfaceRepository.VerifyAll();
         _accessTypeRepository.VerifyAll();
         _simulatedTypeRepository.VerifyAll();
