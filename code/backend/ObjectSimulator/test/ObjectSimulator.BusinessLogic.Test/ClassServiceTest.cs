@@ -258,6 +258,9 @@ public class ClassServiceTest
 
         _classRepositoryMock.Setup(cr => cr.GetById(Class.ObjectClassId)).Returns(_objectClass)
             .Verifiable();
+        
+        _namespaceRepositoryMock.Setup(x => x.GetByName(classData.NamespaceName!)).Returns(_testNamespace)
+            .Verifiable();
 
         _classBuilderMock.Setup(x => x.Reset())
             .Verifiable();
@@ -314,6 +317,7 @@ public class ClassServiceTest
         _simulatedTypeRepositoryMock.VerifyAll();
         _accessTypeRepositoryMock.VerifyAll();
         _methodFactoryMock.VerifyAll();
+        _namespaceRepositoryMock.VerifyAll();
     }
 
     #endregion
