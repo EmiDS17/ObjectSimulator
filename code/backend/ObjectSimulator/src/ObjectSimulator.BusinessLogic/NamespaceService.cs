@@ -13,10 +13,18 @@ public class NamespaceService : INamespaceService
     {
         _namespaceRepository = namespaceRepository;
     }
-    
+
     public void CreateNamespace(AddNamespaceArgs args)
     {
         CheckNamespaceExistence(args);
+
+        var parentNamespace = args.ParentNamespaceName != null
+            ? _namespaceRepository.GetByName(args.ParentNamespaceName)
+            : null;
+        if(args.ParentNamespaceName != null && parentNamespace == null)
+        {
+            throw new ResourceNotFoundException($"Parent namespace '{args.ParentNamespaceName}' not found.");
+        }
 
         throw new NotImplementedException();
     }
@@ -24,7 +32,7 @@ public class NamespaceService : INamespaceService
     private void CheckNamespaceExistence(AddNamespaceArgs args)
     {
         var existingNamespace = _namespaceRepository.GetByName(args.NamespaceName);
-        if (existingNamespace != null)
+        if(existingNamespace != null)
         {
             throw new InvalidResourceException($"A namespace with the name '{args.NamespaceName}' already exists.");
         }
