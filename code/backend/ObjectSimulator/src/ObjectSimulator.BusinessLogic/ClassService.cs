@@ -131,6 +131,13 @@ public class ClassService(
             classEntity.BaseClass = baseClass;
         }
 
+        if(newInitialData.NamespaceName != null)
+        {
+            var namespaceEntity = namespaceRepository.GetByName(newInitialData.NamespaceName);
+            
+            classEntity.Namespace = namespaceEntity!;
+        }
+
         classRepository.Update(classEntity);
     }
 
