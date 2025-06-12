@@ -1,0 +1,42 @@
+using FluentAssertions;
+using Moq;
+using ObjectSimulator.BusinessLogic.Abstractions;
+using ObjectSimulator.DataAccess.Abstractions;
+using ObjectSimulator.Domain.Dtos;
+using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
+
+namespace ObjectSimulator.BusinessLogic.Test;
+
+[TestClass]
+public class NamespaceServiceTest
+{
+    private INamespaceService _namespaceService = null!;
+    private Mock<INamespaceRepository> _namespaceRepositoryMock = null!;
+    
+    [TestInitialize]
+    public void Setup()
+    {
+        _namespaceRepositoryMock = new Mock<INamespaceRepository>();
+        _namespaceService = new NamespaceService(_namespaceRepositoryMock.Object);
+    }
+
+    [TestMethod]
+    public void CreateNamespace_WhenNamespaceAlreadyExists_ShouldThrowException()
+    {
+        // Arrange
+        var args = new AddNamespaceArgs("TestNamespace");
+
+        _namespaceRepositoryMock
+            .Setup(repo => repo.GetByName(args.NamespaceName))
+            .Returns(new Namespace(args.NamespaceName)).Verifiable();
+        
+        // Act
+        var action = () => _namespaceService.CreateNamespace(args);
+        
+        // Assert
+        action.Should().Throw<InvalidResourceException>()
+            .WithMessage($"A namespace with the name '{args.NamespaceName}' already exists.");
+        _namespaceRepositoryMock.VerifyAll();
+    }
+}
