@@ -30,7 +30,7 @@ public static class ClassTestData
                 new(2, AccessDto.Public, "Attribute2", new SimulatedTypeDto(2, "string"), new SimulatedTypeDto(2, "string"))
             ],
             [
-                new MethodDto(1, "Method1", false, false, new(3, "void"), AccessDto.Public,
+                new MethodDto(1, "Method1", false, false, false, new(3, "void"), AccessDto.Public,
                     [
                         new ParameterDto(1, "param1", new(2, "string")),
                         new ParameterDto(2, "param2", new(3, "paramType3"))
@@ -44,7 +44,7 @@ public static class ClassTestData
                         new Domain.Dtos.InnerMethodLinkDto(2, "source2", "innerMethod2")
                     ]
                 ),
-                new MethodDto(2, "Method2", false, false, new(1, "int"), AccessDto.Public,
+                new MethodDto(2, "Method2", false, false, false, new(1, "int"), AccessDto.Public,
                     [
                         new ParameterDto(1, "param1", new(2, "string")),
                         new ParameterDto(3, "param3", new(4, "paramType4"))

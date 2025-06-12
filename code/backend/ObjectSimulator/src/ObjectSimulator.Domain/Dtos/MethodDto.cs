@@ -5,6 +5,7 @@ public record MethodDto(
     string Name,
     bool IsAbstract,
     bool IsSealed,
+    bool IsStatic,
     SimulatedTypeDto ReturnType,
     AccessDto AccessType,
     List<ParameterDto> Parameters,

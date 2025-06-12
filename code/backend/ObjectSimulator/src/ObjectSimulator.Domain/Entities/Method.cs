@@ -84,6 +84,7 @@ public abstract class Method() : IEquatable<Method>, IIdentifiable
             method.Name,
             method.IsAbstract,
             method.IsSealed,
+            method.IsStatic,
             SimulatedType.ToDto(method.ReturnType),
             Access.ToDto(method.AccessType),
             method.Parameters.ConvertAll(Parameter.ToDto),
