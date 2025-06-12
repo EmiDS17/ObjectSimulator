@@ -21,6 +21,7 @@ public class ClassServiceTest
     private Mock<IMethodFactory> _methodFactoryMock = null!;
     private Mock<IMethodConstructionHelper> _methodConstructionHelperMock = null!;
     private Mock<ITransformersRepository> _transformersRepositoryMock = null!;
+    private Mock<INamespaceRepository> _namespaceRepositoryMock = null!;
 
     private Class _objectClass = null!;
     private Class _testClass = null!;
@@ -39,11 +40,12 @@ public class ClassServiceTest
         _methodFactoryMock = new Mock<IMethodFactory>(MockBehavior.Strict);
         _methodConstructionHelperMock = new Mock<IMethodConstructionHelper>(MockBehavior.Strict);
         _transformersRepositoryMock = new Mock<ITransformersRepository>();
+        _namespaceRepositoryMock = new Mock<INamespaceRepository>(MockBehavior.Strict);
         _classService = new ClassService(_classRepositoryMock.Object, _classBuilderMock.Object,
             _accessTypeRepositoryMock.Object, _methodRepositoryMock.Object, _simulatedTypeRepositoryMock.Object,
             _interfaceRepositoryMock.Object,
-            _methodFactoryMock.Object, _transformersRepositoryMock.Object);
-        
+            _methodFactoryMock.Object, _transformersRepositoryMock.Object, _namespaceRepositoryMock.Object);
+
         _testNamespace = new Namespace("TestNamespace");
 
         _objectClass = new Class("Object", false, false, null, _testNamespace) { Id = Class.ObjectClassId };
@@ -102,12 +104,17 @@ public class ClassServiceTest
         _classRepositoryMock.Setup(cr => cr.GetByName(classData.BaseClass!)).Returns(baseclass)
             .Verifiable();
 
+        _namespaceRepositoryMock.Setup(x => x.GetByName(classData.NamespaceName!)).Returns(_testNamespace)
+            .Verifiable();
+
         _classBuilderMock.Setup(x => x.Reset())
             .Verifiable();
 
         _classBuilderMock.Setup(x =>
-                x.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, baseclass, _testNamespace))
+                x.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, baseclass,
+                    _testNamespace))
             .Verifiable();
+
         _classBuilderMock.Setup(x => x.AddAttribute(attributeDto.Name, simulatedType,
             simulatedType, accessType)).Verifiable();
 
@@ -151,11 +158,13 @@ public class ClassServiceTest
         ret.IsAbstract.Should().Be(classData.IsAbstract);
         ret.IsSealed.Should().Be(classData.IsSealed);
         ret.BaseClass.Should().Be(baseclass);
+        ret.Namespace.Should().Be(_testNamespace);
         _classBuilderMock.VerifyAll();
         _classRepositoryMock.VerifyAll();
         _simulatedTypeRepositoryMock.VerifyAll();
         _accessTypeRepositoryMock.VerifyAll();
         _methodFactoryMock.VerifyAll();
+        _namespaceRepositoryMock.VerifyAll();
     }
 
     [TestMethod]
@@ -229,7 +238,8 @@ public class ClassServiceTest
             .Verifiable();
 
         _classBuilderMock.Setup(x =>
-                x.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, _objectClass, _testNamespace))
+                x.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, _objectClass,
+                    _testNamespace))
             .Verifiable();
         _classBuilderMock.Setup(x => x.AddAttribute(attributeDto.Name, simulatedType,
             simulatedType, accessType)).Verifiable();
@@ -310,10 +320,7 @@ public class ClassServiceTest
     {
         // Arrange
         var className = "Class";
-        var @class = new Class(className, false, false, _objectClass, _testNamespace)
-        {
-            Id = 1
-        };
+        var @class = new Class(className, false, false, _objectClass, _testNamespace) { Id = 1 };
 
         _classRepositoryMock.Setup(x => x.GetById(@class.Id)).Returns(@class);
         _classRepositoryMock.Setup(x => x.IsBeingUsed(@class.Id)).Returns(true);

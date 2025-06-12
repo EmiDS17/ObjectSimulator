@@ -14,7 +14,7 @@ public class ClassService(
     ISimulatedTypeRepository simulatedTypeRepository,
     IInterfaceRepository interfaceRepository,
     IMethodFactory methodFactory,
-    ITransformersRepository transformerRepository) : IClassService
+    ITransformersRepository transformerRepository, INamespaceRepository namespaceRepository) : IClassService
 {
     public ClassDto CreateClass(ClassDto classDto) => ConverClassClassDto(
         CreateClass(ConverToClassDtoToClassDataDto(classDto),
@@ -50,6 +50,8 @@ public class ClassService(
         {
             baseClass = GetClassFromRepository(Class.ObjectClassId);
         }
+        
+        var namespaceEntity = namespaceRepository.GetByName(addClassInitialData.NamespaceName!);
 
         classBuilder.Reset();
         classBuilder.SetInitialValues(addClassInitialData.Name!, addClassInitialData.IsAbstract,
