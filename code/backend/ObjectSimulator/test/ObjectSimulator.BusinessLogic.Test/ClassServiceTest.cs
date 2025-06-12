@@ -98,9 +98,6 @@ public class ClassServiceTest
             _testNamespace
         );
 
-        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null)
-            .Verifiable();
-
         _classRepositoryMock.Setup(cr => cr.GetByName(classData.BaseClass!)).Returns(baseclass)
             .Verifiable();
 
@@ -174,8 +171,6 @@ public class ClassServiceTest
         // Arrange
         var classData = new AddClassInitialDataArgs("Class", false, false, null, "NonExistentNamespace");
 
-        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null).Verifiable();
-
         _classRepositoryMock.Setup(cr => cr.GetById(Class.ObjectClassId)).Returns(_objectClass)
             .Verifiable();
 
@@ -193,32 +188,10 @@ public class ClassServiceTest
     }
 
     [TestMethod]
-    public void CreateClass_ShouldThrowExceptionIfClassAlreadyExists()
-    {
-        // Arrange
-        var classData = new AddClassInitialDataArgs("Class");
-        var returnedClass = new Class(classData.Name!, false, false, _objectClass, _testNamespace);
-
-        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns(returnedClass)
-            .Verifiable();
-
-        // Act
-        Action act = () => _classService.CreateClass(classData, [], []);
-
-        // Assert
-
-        act.Should().Throw<BusinessException>()
-            .WithMessage("Class already exists, use other name.");
-        _classRepositoryMock.Verify(x => x.GetByName(classData.Name!), Times.Once);
-    }
-
-    [TestMethod]
     public void CreateClass_WhenBaseClassNotFound_ShouldThrowException()
     {
         // Arrange
         var classData = new AddClassInitialDataArgs("Class", false, false, "NonExistentBaseClass");
-
-        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null).Verifiable();
 
         _classRepositoryMock.Setup(cr => cr.GetByName(classData.BaseClass!)).Returns((Class?)null)
             .Verifiable();
@@ -252,9 +225,6 @@ public class ClassServiceTest
             _objectClass,
             _testNamespace
         );
-
-        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null)
-            .Verifiable();
 
         _classRepositoryMock.Setup(cr => cr.GetById(Class.ObjectClassId)).Returns(_objectClass)
             .Verifiable();
