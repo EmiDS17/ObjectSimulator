@@ -98,8 +98,13 @@ public class ClassService(
         classEntity.IsAbstract = newInitialData.IsAbstract;
         classEntity.IsSealed = newInitialData.IsSealed;
         classEntity.BaseClass = newInitialData.BaseClass == null ? classEntity.BaseClass : GetBaseClass(newInitialData);
-        classEntity.Namespace =
-            newInitialData.NamespaceName == null ? classEntity.Namespace : GetNamespace(newInitialData);
+
+        if(newInitialData.Name != null)
+        {
+            var namespaceEntity = GetNamespace(newInitialData);
+            namespaceEntity.AddSimulatedType(classEntity);
+            classEntity.Namespace = namespaceEntity;
+        }
 
         classRepository.Update(classEntity);
     }
