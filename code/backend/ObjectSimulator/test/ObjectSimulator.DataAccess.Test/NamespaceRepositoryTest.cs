@@ -46,4 +46,24 @@ public class NamespaceRepositoryTest
         var retrievedNamespace = namespaces.First();
         retrievedNamespace.Name.Should().Be("TestNamespace");
     }
+    
+    [TestMethod]
+    public void GetByName_ExistingNamespace_ShouldReturnNamespace()
+    {
+        // Arrange
+        var namespaceName = "TestNamespace";
+        var testNamespace = new Namespace(namespaceName);
+        
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.Namespaces.Add(testNamespace);
+        otherContext.SaveChanges();
+
+        // Act
+        var retrievedNamespace = _namespaceRepository.GetByName(namespaceName);
+
+        // Assert
+        retrievedNamespace.Should().NotBeNull();
+        retrievedNamespace.Name.Should().Be(namespaceName);
+        retrievedNamespace.Id.Should().Be(testNamespace.Id);
+    }
 }
