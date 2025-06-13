@@ -53,12 +53,13 @@ public class CompositeMethodTest
         var source = "source";
 
         // Act
-        _compositeMethod.AddInnerMethod(source, innerMethod);
+        _compositeMethod.AddInnerMethod(source, innerMethod, []);
 
         // Assert
         _compositeMethod.InnerMethods.Should().HaveCount(1);
         _compositeMethod.InnerMethods[0].Source.Should().Be(source);
         _compositeMethod.InnerMethods[0].InnerMethod.Should().Be(innerMethod);
+        _compositeMethod.InnerMethods[0].ParameterInstances.Should().BeEmpty();
     }
 
     [TestMethod]
@@ -141,7 +142,7 @@ public class CompositeMethodTest
     public void Execute_WhenMethodIsInCallStack_ThrowsException()
     {
         // Arrange
-        _compositeMethod.AddInnerMethod("this", _compositeMethod);
+        _compositeMethod.AddInnerMethod("this", _compositeMethod, []);
 
         // Act
         var act = () => _compositeMethod.Execute([]);
@@ -211,14 +212,18 @@ public class CompositeMethodTest
 
         var parameter1 = new Parameter("param1", new SimulatedType("bool", _testNamespace));
         var parameter2 = new Parameter("param2", new SimulatedType("int", _testNamespace));
+        
+        var paramInstance1 = new ParameterInstance(parameter1.Name, parameter1.ReferenceType);
+        var paramInstance2 = new ParameterInstance(parameter2.Name, parameter2.ReferenceType);
+        var instances = new List<ParameterInstance> { paramInstance1, paramInstance2 };
 
         innerMethod.AddParameter(parameter1);
         innerMethod.AddParameter(parameter2);
 
         _compositeMethod.AddParameter(parameter1);
 
-        _compositeMethod.AddInnerMethod("this", innerMethod);
-        _compositeMethod.AddInnerMethod("this", innerMethod);
+        _compositeMethod.AddInnerMethod("this", innerMethod, instances);
+        _compositeMethod.AddInnerMethod("this", innerMethod, instances);
 
         var source1 = _compositeMethod.InnerMethods[0].Source;
         var source2 = _compositeMethod.InnerMethods[1].Source;
@@ -226,16 +231,16 @@ public class CompositeMethodTest
         var nl = Environment.NewLine;
 
 
-        var expectedString = $"{_compositeMethod.Name}({parameter1.ReferenceType.Name}){nl}" +
-                             $"{new string(' ', 4)}{source1}.{innerMethod.Name}({parameter1.ReferenceType.Name}, {parameter2.ReferenceType.Name}){nl}" +
-                             $"{new string(' ', 4)}{source2}.{innerMethod.Name}({parameter1.ReferenceType.Name}, {parameter2.ReferenceType.Name})";
+        var expectedString = $"{_compositeMethod.Name}({paramInstance1.InstanceType.Name}){nl}" +
+                             $"{new string(' ', 4)}{source1}.{innerMethod.Name}({paramInstance1.InstanceType.Name}, {paramInstance2.InstanceType.Name}){nl}" +
+                             $"{new string(' ', 4)}{source2}.{innerMethod.Name}({paramInstance1.InstanceType.Name}, {paramInstance2.InstanceType.Name})";
 
         // Act
-        var result = _compositeMethod.Execute([]);
-        //ToDo: fix
+        var result = _compositeMethod.Execute(instances);
 
         // Assert
         result.Should().Be(expectedString);
+        //ToDO: fix this test
     }
 
     [TestMethod]
