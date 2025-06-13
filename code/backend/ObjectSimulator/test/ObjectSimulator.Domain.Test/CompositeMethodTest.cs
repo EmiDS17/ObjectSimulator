@@ -236,11 +236,10 @@ public class CompositeMethodTest
                              $"{new string(' ', 4)}{source2}.{innerMethod.Name}({paramInstance1.InstanceType.Name}, {paramInstance2.InstanceType.Name})";
 
         // Act
-        var result = _compositeMethod.Execute(instances);
+        var result = _compositeMethod.Execute([paramInstance1]);
 
         // Assert
         result.Should().Be(expectedString);
-        //ToDO: fix this test
     }
 
     [TestMethod]
