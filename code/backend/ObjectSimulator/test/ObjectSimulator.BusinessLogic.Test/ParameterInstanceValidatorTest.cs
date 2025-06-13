@@ -63,4 +63,25 @@ public class ParameterInstanceValidatorTest
         act.Should().Throw<BusinessException>()
             .WithMessage($"Missing instance for parameter '{param2.Name}'.");
     }
+    
+    [TestMethod]
+    public void Validate_WhenParameterInstanceCannotBeInstantiatedByParameter_ThrowsException()
+    {
+        // Arrange
+        var param1 = new Parameter("param1", new SimulatedType("int", _testNamespace));
+        var param2 = new Parameter("param2", new SimulatedType("string", _testNamespace));
+        var parameters = new List<Parameter> { param1, param2 };
+        
+        var paramInstance1 = new ParameterInstance("param1", new SimulatedType("string", _testNamespace));
+        var paramInstance2 = new ParameterInstance("param2", new SimulatedType("string", _testNamespace));
+        var parameterInstances = new List<ParameterInstance> { paramInstance1, paramInstance2 };
+        
+        // Act 
+        var act = () => _parameterInstanceValidator.Validate(parameters, parameterInstances);
+        
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage($"Parameter '{param1.Name}' expects type '{param1.ReferenceType.Name}', " +
+                         $"but got '{paramInstance1.InstanceType.Name}'.");
+    }
 }
