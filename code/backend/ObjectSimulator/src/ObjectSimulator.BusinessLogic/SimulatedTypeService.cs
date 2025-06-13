@@ -12,8 +12,6 @@ public class SimulatedTypeService(
     ITransformersRepository transformerRepository, IParameterInstanceValidator parameterInstanceValidator)
     : ISimulatedTypeService
 {
-    private readonly IParameterInstanceValidator _parameterInstanceValidator = parameterInstanceValidator;
-    
     public ExecutedMethodResultDto ExecuteMethod(int referenceId, ExecuteMethodDto args)
     {
         SimulatedType referenceType = GetReferenceType(referenceId);
@@ -26,8 +24,17 @@ public class SimulatedTypeService(
 
         EnsureMethodIsAccessibleFromReferenceType(referenceType, method);
 
-        var result = $"{referenceType.Name}.{method.Execute([])}";
-        //ToDo:fix this
+        var instances = new List<ParameterInstance>();
+        foreach(var parameterInstance in args.ParameterInstances)
+        {
+            var type = simulatedTypeRepository.GetByName(parameterInstance.InstanceTypeName);
+            var instance = new ParameterInstance(parameterInstance.ParameterName, type!);
+            instances.Add(instance);
+        }
+        
+        parameterInstanceValidator.Validate(method.Parameters, instances);
+        
+        var result = $"{referenceType.Name}.{method.Execute(instances)}";
 
         return transformerRepository.GetTransformerByName(args.TransformerName)!.Transform(result);
     }
