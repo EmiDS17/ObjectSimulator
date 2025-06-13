@@ -32,6 +32,8 @@ public class AttributeRepository(DbContext context) : IAttributeRepository
 
     public List<SimulatedAttribute> GetAllPublicStaticAttributes()
     {
-        throw new NotImplementedException();
+        return context.Set<SimulatedAttribute>()
+            .Where(a => a.AccessType.Name == "public" && a.IsStatic)
+            .ToList();
     }
 }
