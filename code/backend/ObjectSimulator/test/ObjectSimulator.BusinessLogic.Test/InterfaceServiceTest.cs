@@ -89,7 +89,7 @@ public class InterfaceServiceTest
         var parameterArgs = new AddParameterArgs("param1", "int");
         var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
         var args = new AddInterfaceArgs("TestInterface", _testNamespace.Name, [methodArgs]);
-        
+
         _interfaceRepository.Setup(x => x.GetByName(args.Name))
             .Returns((Interface?)null);
 
