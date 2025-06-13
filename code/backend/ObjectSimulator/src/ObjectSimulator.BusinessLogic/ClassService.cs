@@ -20,7 +20,7 @@ public class ClassService(
     public ClassDto CreateClass(ClassDto classDto) => ConvertClassClassDto(
         CreateClass(ConvertToClassDtoToClassDataDto(classDto),
             classDto.Attributes.ConvertAll(x =>
-                new AddAttributeArgs(x.Name, x.ReferenceType.Name, x.InstanceType.Name, (int)x.AccessType,
+                new AddAttributeArgs(x.Name, x.IsStatic, x.ReferenceType.Name, x.InstanceType.Name, (int)x.AccessType,
                     x.Id ?? 0)),
             classDto.Methods.ConvertAll(x => new AddMethodArgs(x.Name,
                 x.IsAbstract, x.IsSealed, x.IsStatic,
