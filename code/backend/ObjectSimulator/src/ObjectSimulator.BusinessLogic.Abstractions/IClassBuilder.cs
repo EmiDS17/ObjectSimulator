@@ -14,12 +14,11 @@ public interface IClassBuilder
         Namespace @namespace
     );
 
-    public void AddAttribute(
-        string name,
+    public void AddAttribute(string name,
+        bool isStatic,
         SimulatedType referenceType,
         SimulatedType instanceType,
-        Access accessType
-    );
+        Access accessType);
 
     public void AddMethod(Method method);
 

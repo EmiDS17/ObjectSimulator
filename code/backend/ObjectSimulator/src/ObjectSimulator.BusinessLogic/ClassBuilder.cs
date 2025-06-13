@@ -35,12 +35,11 @@ public class ClassBuilder : IClassBuilder
         );
     }
 
-    public void AddAttribute(
-        string name,
+    public void AddAttribute(string name,
+        bool isStatic,
         SimulatedType referenceType,
         SimulatedType instanceType,
-        Access accessType
-    )
+        Access accessType)
     {
         if(string.IsNullOrWhiteSpace(name))
         {
@@ -68,7 +67,7 @@ public class ClassBuilder : IClassBuilder
         }
 
         var simulatedAttribute = new SimulatedAttribute(
-            name: name,
+            name: name, isStatic: true,
             accessType: accessType,
             referenceType: referenceType,
             instanceType: instanceType
