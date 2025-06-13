@@ -227,7 +227,7 @@ public class AttributeServiceTest
     {
         // Arrange
         var type = new SimulatedType("string", _namespace);
-        var attribute = new AddAttributeArgs("atributo", false, "string", "string", 0);
+        var attribute = new AddAttributeArgs("atributo", true, "string", "string", 0);
         var classEntity = new Class("Clase", false, false, null, _namespace);
         var attributeEntity = new SimulatedAttribute("oldatributo", false, new Access("Public"), type, type);
         classEntity.Attributes.Add(attributeEntity);
@@ -247,6 +247,7 @@ public class AttributeServiceTest
         // Assert
         act.Should().NotThrow();
         attributeEntity.Name.Should().Be("atributo");
+        attributeEntity.IsStatic.Should().BeTrue();
     }
 
 
