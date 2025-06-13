@@ -506,6 +506,48 @@ public class ClassRepositoryTest
         // Assert
         result.Should().BeTrue();
     }
+    
+    [TestMethod]
+    public void IsBeingUsed_ShouldReturnTrue_WhenClassIsLocalVariableInstanceType()
+    {
+        // Arrange
+        var interfaceToAdd = new Interface(
+            name: "TestInterface",
+            @namespace: _namespace
+        );
+        
+        var classToAdd = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null,
+            @namespace: _namespace
+        );
+        
+        classToAdd.Interfaces.Add(interfaceToAdd);
+
+        var method = new CompositeMethod(
+            name: "TestMethod",
+            isAbstract: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
+            declaringSimulatedType: interfaceToAdd,
+            returnSimulatedType: interfaceToAdd,
+            accessType: new Access("public")
+        );
+
+        method.LocalVariables.Add(new LocalVariable("localVar", interfaceToAdd, classToAdd));
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(classToAdd);
+        otherContext.Methods.Add(method);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _classRepository.IsBeingUsed(classToAdd.Id);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 
     [TestMethod]
     public void GetByAttributeId_ShouldReturnClass_WhenClassIsUsedInAttribute()
