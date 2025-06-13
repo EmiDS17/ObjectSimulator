@@ -32,9 +32,12 @@ public class ClassRepository(DbContext context) : IClassRepository
 
         var isAnyMethodBeingUsed = context.Set<InnerMethodLink>()
             .Any(iml => iml.InnerMethod.DeclaringTypeId == id);
+        
+        var isParameterInstanceType = context.Set<ParameterInstance>()
+            .Any(p => p.InstanceTypeId == id);
 
         return isBaseClass || isAttributeType || isParameterType || isLocalVariableType || isMethodReturnType ||
-               isAnyMethodBeingUsed;
+               isAnyMethodBeingUsed || isParameterInstanceType;
     }
 
     public Class? GetByName(string name)
