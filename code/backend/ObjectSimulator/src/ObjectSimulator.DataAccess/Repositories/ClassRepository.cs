@@ -25,7 +25,7 @@ public class ClassRepository(DbContext context) : IClassRepository
             .Any(p => p.ReferenceTypeId == id);
 
         var isLocalVariableType = context.Set<LocalVariable>()
-            .Any(lv => lv.ReferenceTypeId == id);
+            .Any(lv => lv.ReferenceTypeId == id || lv.InstanceTypeId == id);
 
         var isMethodReturnType = context.Set<Method>()
             .Any(m => m.ReturnTypeId == id);
