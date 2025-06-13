@@ -18,6 +18,10 @@ public class CompositeMethod : Method
         : base(name, isAbstract, isSealed, isStatic, isVirtual, isOverride, declaringSimulatedType, returnSimulatedType,
             accessType, parameters, localVariables, innerMethods)
     {
+        if(isAbstract && isSealed)
+        {
+            throw new BusinessException("A method cannot be both abstract and sealed.");
+        }
     }
 
     public override void AddInnerMethod(string source, Method innerMethod)
