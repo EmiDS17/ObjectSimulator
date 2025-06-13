@@ -376,6 +376,24 @@ public class ClassTest
         act.Should().Throw<BusinessException>()
             .WithMessage("Method cannot be sealed because it is not an override.");
     }
+    
+    [TestMethod]
+    public void AddOverrideMethod_WhenBaseClassMethodDoesNotExist_ShouldThrowException()
+    {
+        // Arrange
+        var baseClass = new Class("BaseClass", false, false, null, _namespace);
+        _class.BaseClass = baseClass;
+
+        var method = new CompositeMethod("TestMethod", false, false, false, false, true, new SimulatedType("SomeClass", _namespace),
+            new SimulatedType("void", _namespace), new Access("public"));
+
+        // Act
+        var act = () => _class.AddMethod(method);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("Cannot override a method that does not exist in the base class.");
+    }
 
     [TestMethod]
     public void CanBeInstantiatedBy_WhenAreTheSameClass_ShouldReturnTrue()
