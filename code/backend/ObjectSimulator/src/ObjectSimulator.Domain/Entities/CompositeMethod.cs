@@ -10,11 +10,12 @@ public class CompositeMethod : Method
     }
 
     public CompositeMethod(string name, bool isAbstract, bool isSealed, bool isStatic,
+        bool isVirtual, bool isOverride,
         SimulatedType? declaringSimulatedType,
         SimulatedType returnSimulatedType,
         Access accessType, List<Parameter>? parameters = null, List<LocalVariable>? localVariables = null,
         List<InnerMethodLink>? innerMethods = null)
-        : base(name, isAbstract, isSealed, isStatic, declaringSimulatedType, returnSimulatedType,
+        : base(name, isAbstract, isSealed, isStatic, isVirtual, isOverride, declaringSimulatedType, returnSimulatedType,
             accessType, parameters, localVariables, innerMethods)
     {
     }
