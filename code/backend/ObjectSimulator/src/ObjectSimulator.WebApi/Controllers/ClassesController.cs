@@ -2,6 +2,7 @@
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
+using ObjectSimulator.WebApi.Filters;
 
 namespace ObjectSimulator.WebApi.Controllers;
 
@@ -97,8 +98,10 @@ public class ClassesController(IClassService ClassService,
     }
 
     [HttpPost("{id}/execute")]
+    [ApiKeyAuth]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public IActionResult ExecuteMethod(int id, [FromBody] ExecuteMethodDto args)
     {

@@ -15,6 +15,7 @@ public sealed class ObjectSimulatorDbContext : DbContext
     public DbSet<LocalVariable> LocalVariables { get; set; }
     public DbSet<InnerMethodLink> InnerMethodLink { get; set; }
     public DbSet<CompositeMethod> CompositeMethods { get; set; }
+    public DbSet<ApiKey> ApiKeys { get; set; }
 
     public ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbContext> options) : base(options)
     {
@@ -39,6 +40,7 @@ public sealed class ObjectSimulatorDbContext : DbContext
         modelBuilder.Entity<Parameter>().ToTable("Parameters");
         modelBuilder.Entity<LocalVariable>().ToTable("LocalVariables");
         modelBuilder.Entity<InnerMethodLink>().ToTable("InnerMethodLink");
+        modelBuilder.Entity<ApiKey>().ToTable("ApiKeys");
 
         modelBuilder.Entity<SimulatedType>()
             .ToTable("SimulatedTypes")
@@ -57,6 +59,7 @@ public sealed class ObjectSimulatorDbContext : DbContext
         modelBuilder.Entity<Parameter>().HasKey(p => p.Id);
         modelBuilder.Entity<LocalVariable>().HasKey(lv => lv.Id);
         modelBuilder.Entity<InnerMethodLink>().HasKey(im => im.Id);
+        modelBuilder.Entity<ApiKey>().HasKey(ak => ak.Id);
     }
 
     private static void NavigationConfigs(ModelBuilder modelBuilder)
