@@ -28,7 +28,5 @@ public class ParameterInstanceValidator : IParameterInstanceValidator
                     $"but got '{instance.InstanceType.Name}'.");
             }
         }
-
-        throw new NotImplementedException();
     }
 }
