@@ -45,8 +45,7 @@ public class AttributeService(
             throw new ResourceNotFoundException("Instance type not found.");
         }
 
-        var simulatedAttribute = new SimulatedAttribute(attribute.Name, false, accessType, referenceType, instanceType);
-        //ToDo: test static attributes
+        var simulatedAttribute = new SimulatedAttribute(attribute.Name, attribute.IsStatic, accessType, referenceType, instanceType);
 
         clase.AddAttribute(simulatedAttribute);
 
