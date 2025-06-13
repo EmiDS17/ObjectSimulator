@@ -186,6 +186,8 @@ public class ClassBuilderTest
         var isAbstract = false;
         var isSealed = false;
         var isStatic = false;
+        var isVirtual = false;
+        var isOverride = false;
         var returnType = new SimulatedType("int", _namespace);
         var accessType = new Access("public");
         var parameter = new Parameter("param1", returnType);
@@ -193,7 +195,7 @@ public class ClassBuilderTest
         var innerMethod = new CompositeMethod(
             name: name,
             isAbstract: isAbstract,
-            isSealed: isSealed, isStatic: false, isVirtual: false, isOverride: false,
+            isSealed: isSealed, isStatic: isStatic, isVirtual: isVirtual, isOverride: isOverride,
             declaringSimulatedType: null,
             returnSimulatedType: returnType,
             accessType: accessType,
@@ -207,7 +209,7 @@ public class ClassBuilderTest
         var methodToAdd = new CompositeMethod(
             name: name,
             isAbstract: isAbstract,
-            isSealed: isSealed, isStatic: false, isVirtual: false, isOverride: false,
+            isSealed: isSealed, isStatic: isStatic, isVirtual: isVirtual, isOverride: isOverride,
             declaringSimulatedType: null,
             returnSimulatedType: returnType,
             accessType: accessType,
@@ -227,10 +229,11 @@ public class ClassBuilderTest
         simulatedClass.Methods[0].IsAbstract.Should().Be(isAbstract);
         simulatedClass.Methods[0].IsSealed.Should().Be(isSealed);
         simulatedClass.Methods[0].IsStatic.Should().Be(isStatic);
+        simulatedClass.Methods[0].IsVirtual.Should().Be(isVirtual);
+        simulatedClass.Methods[0].IsOverride.Should().Be(isOverride);
         simulatedClass.Methods[0].ReturnType.Should().Be(returnType);
         simulatedClass.Methods[0].AccessType.Should().Be(accessType);
         simulatedClass.Methods[0].InnerMethods[0].InnerMethod.Should().Be(innerMethod);
-        //ToDo: Add assertions for virtual and override properties
     }
 
     [TestMethod]
