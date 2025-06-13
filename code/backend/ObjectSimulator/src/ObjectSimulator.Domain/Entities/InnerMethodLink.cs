@@ -14,7 +14,7 @@ public class InnerMethodLink() : IIdentifiable
     public virtual Method InnerMethod { get; set; } = null!;
     public int InnerMethodId { get; set; }
 
-    public List<ParameterInstance> ParameterInstances { get; set; } = null!;
+    public virtual List<ParameterInstance> ParameterInstances { get; set; } = null!;
 
     public InnerMethodLink(string source, Method innerMethod, List<ParameterInstance> parameterInstances) : this()
     {

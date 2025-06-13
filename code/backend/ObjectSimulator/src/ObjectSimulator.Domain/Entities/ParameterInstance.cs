@@ -10,7 +10,7 @@ public class ParameterInstance() : IIdentifiable
     public int Id { get; init; }
     
     public string ParameterName { get; init; } = null!;
-    public SimulatedType InstanceType { get; init; } = null!;
+    public virtual SimulatedType InstanceType { get; init; } = null!;
     public int InstanceTypeId { get; init; }
     
     public ParameterInstance(string parameterName, SimulatedType instanceType) : this()
