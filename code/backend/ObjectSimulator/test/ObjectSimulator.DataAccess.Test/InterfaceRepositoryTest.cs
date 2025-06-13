@@ -173,11 +173,8 @@ public class InterfaceRepositoryTest
         );
 
         var attribute = new SimulatedAttribute(
-            name: "TestAttribute",
-            referenceType: _testInterface,
-            instanceType: _testClass,
-            accessType: accessType
-        );
+            name: "TestAttribute", isStatic: false,
+            accessType: accessType, referenceType: _testInterface, instanceType: _testClass);
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.AddRange(accessType, _testInterface, _testClass, attribute);
@@ -238,7 +235,7 @@ public class InterfaceRepositoryTest
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: _testClass,
             returnSimulatedType: _testInterface,
             accessType: new Access(name: "public")

@@ -33,14 +33,11 @@ public class MethodFactoryTest
 
         _testMethodArgs = new AddMethodArgs(
             methodName: "TestMethod",
+            isAbstract: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             returnTypeName: "void",
             accessTypeName: "public",
-            isAbstract: false,
-            isSealed: false,
-            parameters: [],
-            localVariables: [],
-            innerMethodCalls: []
-        );
+            parameters: [], localVariables: [], innerMethodCalls: []);
 
         _testNamespace = new Namespace("TestNamespace");
     }
@@ -80,9 +77,15 @@ public class MethodFactoryTest
         method.AccessType.Name.Should().Be(_testMethodArgs.AccessTypeName);
         method.IsAbstract.Should().BeFalse();
         method.IsSealed.Should().BeFalse();
+        method.IsStatic.Should().BeFalse();
+        method.IsVirtual.Should().BeFalse();
+        method.IsOverride.Should().BeFalse();
         method.Parameters.Should().BeEmpty();
         method.LocalVariables.Should().BeEmpty();
         method.InnerMethods.Should().BeEmpty();
+        _simulatedTypeRepositoryMock.VerifyAll();
+        _accessRepositoryMock.VerifyAll();
+        _methodConstructionHelperMock.VerifyAll();
     }
 
 

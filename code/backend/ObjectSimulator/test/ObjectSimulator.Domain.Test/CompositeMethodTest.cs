@@ -21,7 +21,7 @@ public class CompositeMethodTest
         _compositeMethod = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: declaringType,
             returnSimulatedType: simulatedType,
             accessType: accessType,
@@ -41,7 +41,7 @@ public class CompositeMethodTest
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: declaringType,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("private"),
@@ -190,7 +190,7 @@ public class CompositeMethodTest
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: new SimulatedType("String", _testNamespace),
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("private"),
@@ -225,5 +225,125 @@ public class CompositeMethodTest
 
         // Assert
         result.Should().Be(expectedString);
+    }
+
+    [TestMethod]
+    public void CompositeMethod_CannotBeAbstractAndSealed()
+    {
+        // Arrange
+        Action act = () => _ = new CompositeMethod(
+            name: "InvalidMethod",
+            isAbstract: true,
+            isSealed: true,
+            isStatic: false,
+            isVirtual: false,
+            isOverride: false,
+            declaringSimulatedType: new SimulatedType("TestType", _testNamespace),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
+            accessType: new Access("public"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        );
+
+        // Act & Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("A method cannot be both abstract and sealed.");
+    }
+
+    [TestMethod]
+    public void CompositeMethod_CannotBeAbstractAndStatic()
+    {
+        // Arrange
+        Action act = () => _ = new CompositeMethod(
+            name: "InvalidMethod",
+            isAbstract: true,
+            isSealed: false,
+            isStatic: true,
+            isVirtual: false,
+            isOverride: false,
+            declaringSimulatedType: new SimulatedType("TestType", _testNamespace),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
+            accessType: new Access("public"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        );
+
+        // Act & Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("A method cannot be both abstract and static.");
+    }
+
+    [TestMethod]
+    public void CompositeMethodCannotBeVirtualAndStatic()
+    {
+        // Arrange
+        Action act = () => _ = new CompositeMethod(
+            name: "InvalidMethod",
+            isAbstract: false,
+            isSealed: false,
+            isStatic: true,
+            isVirtual: true,
+            isOverride: false,
+            declaringSimulatedType: new SimulatedType("TestType", _testNamespace),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
+            accessType: new Access("public"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        );
+
+        // Act & Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("A method cannot be both virtual and static.");
+    }
+
+    [TestMethod]
+    public void CompositeMethod_CannotBeOverrideAndStatic()
+    {
+        // Arrange
+        Action act = () => _ = new CompositeMethod(
+            name: "InvalidMethod",
+            isAbstract: false,
+            isSealed: false,
+            isStatic: true,
+            isVirtual: false,
+            isOverride: true,
+            declaringSimulatedType: new SimulatedType("TestType", _testNamespace),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
+            accessType: new Access("public"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        );
+
+        // Act & Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("A method cannot be both override and static.");
+    }
+
+    [TestMethod]
+    public void CompositeMethod_CannotBeSealedAndVirtual()
+    {
+        // Arrange
+        Action act = () => _ = new CompositeMethod(
+            name: "InvalidMethod",
+            isAbstract: false,
+            isSealed: true,
+            isStatic: false,
+            isVirtual: true,
+            isOverride: false,
+            declaringSimulatedType: new SimulatedType("TestType", _testNamespace),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
+            accessType: new Access("public"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        );
+
+        // Act & Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("A method cannot be both sealed and virtual.");
     }
 }

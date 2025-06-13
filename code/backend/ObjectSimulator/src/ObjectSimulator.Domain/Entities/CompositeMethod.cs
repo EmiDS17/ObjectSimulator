@@ -9,13 +9,24 @@ public class CompositeMethod : Method
     {
     }
 
-    public CompositeMethod(string name, bool isAbstract, bool isSealed, SimulatedType? declaringSimulatedType,
+    public CompositeMethod(string name, bool isAbstract, bool isSealed, bool isStatic,
+        bool isVirtual, bool isOverride,
+        SimulatedType? declaringSimulatedType,
         SimulatedType returnSimulatedType,
         Access accessType, List<Parameter>? parameters = null, List<LocalVariable>? localVariables = null,
         List<InnerMethodLink>? innerMethods = null)
-        : base(name, isAbstract, isSealed, declaringSimulatedType, returnSimulatedType,
+        : base(name, isAbstract, isSealed, isStatic, isVirtual, isOverride, declaringSimulatedType, returnSimulatedType,
             accessType, parameters, localVariables, innerMethods)
     {
+        ValidateAbstractAndSealed(isAbstract, isSealed);
+
+        ValidateAbstractAndStatic(isAbstract, isStatic);
+
+        ValidateVirtualAndStatic(isStatic);
+
+        ValidateOverrideAndStatic(isStatic, isOverride);
+
+        ValidateSealedAndVirtual(isSealed, isVirtual);
     }
 
     public override void AddInnerMethod(string source, Method innerMethod)
@@ -79,4 +90,48 @@ public class CompositeMethod : Method
 
         return sb.ToString().TrimEnd();
     }
+
+    #region Auxiliary Methods
+
+    private static void ValidateAbstractAndSealed(bool isAbstract, bool isSealed)
+    {
+        if(isAbstract && isSealed)
+        {
+            throw new BusinessException("A method cannot be both abstract and sealed.");
+        }
+    }
+
+    private static void ValidateAbstractAndStatic(bool isAbstract, bool isStatic)
+    {
+        if(isAbstract && isStatic)
+        {
+            throw new BusinessException("A method cannot be both abstract and static.");
+        }
+    }
+
+    private void ValidateVirtualAndStatic(bool isStatic)
+    {
+        if(IsVirtual && isStatic)
+        {
+            throw new BusinessException("A method cannot be both virtual and static.");
+        }
+    }
+
+    private static void ValidateOverrideAndStatic(bool isStatic, bool isOverride)
+    {
+        if(isOverride && isStatic)
+        {
+            throw new BusinessException("A method cannot be both override and static.");
+        }
+    }
+
+    private static void ValidateSealedAndVirtual(bool isSealed, bool isVirtual)
+    {
+        if(isSealed && isVirtual)
+        {
+            throw new BusinessException("A method cannot be both sealed and virtual.");
+        }
+    }
+
+    #endregion
 }

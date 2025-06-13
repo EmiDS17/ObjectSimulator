@@ -17,8 +17,7 @@ public class MethodFactory(
         var returnType = GetSimulatedType(args.ReturnTypeName);
         var accessType = GetAccessType(args.AccessTypeName);
 
-        var method = new CompositeMethod(args.MethodName, args.IsAbstract, args.IsSealed, null, returnType, accessType);
-
+        var method = new CompositeMethod(args.MethodName, args.IsAbstract, args.IsSealed, args.IsStatic, args.IsVirtual, args.IsOverride, null, returnType, accessType);
         methodConstructionHelper.AddParameters(method, args.Parameters);
         methodConstructionHelper.AddLocalVariables(method, args.LocalVariables);
         methodConstructionHelper.AddInnerMethodCalls(declaringClass, method, args.InnerMethodCalls);

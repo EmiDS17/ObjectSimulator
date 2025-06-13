@@ -16,7 +16,7 @@ public class SimulatedAttributeTest
         _testNamespace = new Namespace("TestNamespace");
         var simulatedType = new SimulatedType("int", _testNamespace);
         var accessType = new Access("public");
-        _simulatedAttribute = new SimulatedAttribute("TestAttribute", accessType, simulatedType, simulatedType);
+        _simulatedAttribute = new SimulatedAttribute("TestAttribute", false, accessType, simulatedType, simulatedType);
     }
 
     [TestMethod]
@@ -39,7 +39,7 @@ public class SimulatedAttributeTest
         var simulatedType = new SimulatedType("int", _testNamespace);
         var accessType = new Access("private");
         var otherSimulatedAttribute =
-            new SimulatedAttribute("OtherAttribute", accessType, simulatedType, simulatedType);
+            new SimulatedAttribute("OtherAttribute", false, accessType, simulatedType, simulatedType);
 
         // Act
         var result = _simulatedAttribute.Equals(otherSimulatedAttribute);
@@ -56,7 +56,7 @@ public class SimulatedAttributeTest
         var simulatedType = new SimulatedType("int", _testNamespace);
         var accessType = new Access("private");
         var otherSimulatedAttribute =
-            new SimulatedAttribute(name, accessType, simulatedType, simulatedType);
+            new SimulatedAttribute(name, false, accessType, simulatedType, simulatedType);
 
         // Act
         var result = _simulatedAttribute.Equals(otherSimulatedAttribute);
@@ -74,7 +74,7 @@ public class SimulatedAttributeTest
         var instanceType = new Class("TestInstanceType", false, false, null, _testNamespace);
 
         // Act
-        var act = () => new SimulatedAttribute("TestAttribute", accessType, referenceType, instanceType);
+        var act = () => new SimulatedAttribute("TestAttribute", false, accessType, referenceType, instanceType);
 
         // Assert
         act.Should().Throw<BusinessException>()

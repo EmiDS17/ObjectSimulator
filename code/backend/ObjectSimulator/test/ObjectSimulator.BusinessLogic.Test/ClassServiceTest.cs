@@ -61,7 +61,7 @@ public class ClassServiceTest
         _testMethod = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: null,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -83,9 +83,10 @@ public class ClassServiceTest
         var baseclass = new Class("BaseClass", false, false, null, _testNamespace);
         var classData = new AddClassInitialDataArgs("Class", false, false, baseclass.Name, _testNamespace.Name);
         var accessType = new Access("public");
-        var attributeDto = new AddAttributeArgs("attribute", "string", "string", accessType.Id);
+        var isStatic = false;
+        var attributeDto = new AddAttributeArgs("attribute", false, "string", "string", accessType.Id);
         var attributes = new List<AddAttributeArgs> { attributeDto };
-        var methodDto = new AddMethodArgs("TestMethod", false, false, "string", accessType.Name, [], [], []);
+        var methodDto = new AddMethodArgs("TestMethod", false, false, false, false, false, "string", accessType.Name, [], [], []);
         var methods = new List<AddMethodArgs> { methodDto };
 
         var simulatedType = new SimulatedType(attributeDto.InstanceType, _testNamespace);
@@ -112,7 +113,7 @@ public class ClassServiceTest
                     _testNamespace))
             .Verifiable();
 
-        _classBuilderMock.Setup(x => x.AddAttribute(attributeDto.Name, simulatedType,
+        _classBuilderMock.Setup(x => x.AddAttribute(attributeDto.Name, isStatic, simulatedType,
             simulatedType, accessType)).Verifiable();
 
         _classBuilderMock.Setup(x => x.GetClass()).Returns(returnedClass)
@@ -127,7 +128,7 @@ public class ClassServiceTest
         _accessTypeRepositoryMock.Setup(x => x.GetAccessById(accessType.Id)).Returns(accessType)
             .Verifiable();
 
-        _classBuilderMock.Setup(cb => cb.AddAttribute(attributeDto.Name,
+        _classBuilderMock.Setup(cb => cb.AddAttribute(attributeDto.Name, isStatic,
                 simulatedType,
                 simulatedType,
                 accessType))
@@ -211,9 +212,9 @@ public class ClassServiceTest
         // Arrange
         var classData = new AddClassInitialDataArgs("Class");
         var accessType = new Access("public");
-        var attributeDto = new AddAttributeArgs("attribute", "string", "string", accessType.Id);
+        var attributeDto = new AddAttributeArgs("attribute", false, "string", "string", accessType.Id);
         var attributes = new List<AddAttributeArgs> { attributeDto };
-        var methodDto = new AddMethodArgs("TestMethod", false, false, "string", accessType.Name, [], [], []);
+        var methodDto = new AddMethodArgs("TestMethod", false, false, false, false, false, "string", accessType.Name, [], [], []);
         var methods = new List<AddMethodArgs> { methodDto };
 
         var simulatedType = new SimulatedType(attributeDto.InstanceType, _testNamespace);
@@ -239,7 +240,7 @@ public class ClassServiceTest
                 x.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, _objectClass,
                     _testNamespace))
             .Verifiable();
-        _classBuilderMock.Setup(x => x.AddAttribute(attributeDto.Name, simulatedType,
+        _classBuilderMock.Setup(x => x.AddAttribute(attributeDto.Name, false, simulatedType,
             simulatedType, accessType)).Verifiable();
 
         _classBuilderMock.Setup(x => x.GetClass()).Returns(returnedClass)
@@ -254,7 +255,7 @@ public class ClassServiceTest
         _accessTypeRepositoryMock.Setup(x => x.GetAccessById(accessType.Id)).Returns(accessType)
             .Verifiable();
 
-        _classBuilderMock.Setup(cb => cb.AddAttribute(attributeDto.Name,
+        _classBuilderMock.Setup(cb => cb.AddAttribute(attributeDto.Name, false,
                 simulatedType,
                 simulatedType,
                 accessType))
@@ -536,7 +537,7 @@ public class ClassServiceTest
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: _testClass,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -699,7 +700,7 @@ public class ClassServiceTest
         var method = new CompositeMethod(
             name: "Method",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: null,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -741,7 +742,7 @@ public class ClassServiceTest
         var method = new CompositeMethod(
             name: "Method",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: null,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -794,7 +795,7 @@ public class ClassServiceTest
         var methodArgs = new AddMethodArgs(
             methodName: "Method1",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             returnTypeName: referenceType.Name,
             accessTypeName: "public",
             parameters: [parameterArgs],
@@ -811,7 +812,7 @@ public class ClassServiceTest
         var interfaceMethod = new CompositeMethod(
             name: methodArgs.MethodName,
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: null,
             returnSimulatedType: referenceType,
             accessType: new Access("public"),
@@ -827,7 +828,7 @@ public class ClassServiceTest
         var methodToImplement = new CompositeMethod(
             name: methodArgs.MethodName,
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: null,
             returnSimulatedType: referenceType,
             accessType: new Access("public"),

@@ -184,6 +184,16 @@ public class Class : SimulatedType
         {
             throw new BusinessException("Cannot override a sealed method.");
         }
+
+        if(method.IsOverride && baseClassMethod is null)
+        {
+            throw new BusinessException("Cannot override a method that does not exist in the base class.");
+        }
+
+        if(method.IsOverride && baseClassMethod is not null && !baseClassMethod.IsVirtual)
+        {
+            throw new BusinessException("Cannot override a method that is not virtual in the base class.");
+        }
     }
 
     private static Class? ValidateBaseClass(Class? baseClass)

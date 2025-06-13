@@ -5,10 +5,8 @@ namespace ObjectSimulator.DataAccess.Abstractions;
 public interface IAttributeRepository
 {
     void Add(SimulatedAttribute attribute);
-
     void Delete(SimulatedAttribute attribute);
-
     void Update(SimulatedAttribute attribute);
-
     SimulatedAttribute? GetById(int attributeId);
+    List<SimulatedAttribute> GetAllPublicStaticAttributes();
 }

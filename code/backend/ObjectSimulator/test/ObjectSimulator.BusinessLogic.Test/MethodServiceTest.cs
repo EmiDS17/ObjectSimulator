@@ -49,7 +49,7 @@ public class MethodServiceTest
         _testMethod = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: _testClass,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -63,7 +63,7 @@ public class MethodServiceTest
         _testAddMethodArgs = new AddMethodArgs(
             methodName: "methodName",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             returnTypeName: "void",
             accessTypeName: "public",
             parameters: null,
@@ -109,7 +109,8 @@ public class MethodServiceTest
             .Returns(new CompositeMethod(
                 name: _testAddMethodArgs.MethodName,
                 isAbstract: _testAddMethodArgs.IsAbstract,
-                isSealed: _testAddMethodArgs.IsSealed,
+                isSealed: _testAddMethodArgs.IsSealed, isStatic: _testAddMethodArgs.IsStatic,
+                isVirtual: _testAddMethodArgs.IsVirtual, isOverride: _testAddMethodArgs.IsOverride,
                 declaringSimulatedType: _testClass,
                 returnSimulatedType: _testSimulatedType,
                 accessType: _testAccess,
@@ -130,6 +131,9 @@ public class MethodServiceTest
         addedMethod.Name.Should().Be(_testAddMethodArgs.MethodName);
         addedMethod.IsAbstract.Should().Be(_testAddMethodArgs.IsAbstract);
         addedMethod.IsSealed.Should().Be(_testAddMethodArgs.IsSealed);
+        addedMethod.IsStatic.Should().Be(_testAddMethodArgs.IsStatic);
+        addedMethod.IsVirtual.Should().Be(_testAddMethodArgs.IsVirtual);
+        addedMethod.IsOverride.Should().Be(_testAddMethodArgs.IsOverride);
         addedMethod.ReturnType.Should().Be(_testSimulatedType);
         addedMethod.AccessType.Should().Be(_testAccess);
         _classRepositoryMock.VerifyAll();

@@ -1,5 +1,7 @@
 using FluentAssertions;
+using Moq;
 using ObjectSimulator.BusinessLogic.Abstractions;
+using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.BusinessLogic.Test;
@@ -8,6 +10,7 @@ namespace ObjectSimulator.BusinessLogic.Test;
 public class MethodReachabilityValidatorTest
 {
     private IMethodReachabilityValidator _validator = null!;
+    private Mock<IAttributeRepository> _attributeRepository = null!;
     private Class _testClass = null!;
     private Method _testMethod = null!;
     private Method _testInnerMethod = null!;
@@ -16,7 +19,8 @@ public class MethodReachabilityValidatorTest
     [TestInitialize]
     public void Setup()
     {
-        _validator = new MethodReachabilityValidator();
+        _attributeRepository = new Mock<IAttributeRepository>(MockBehavior.Strict);
+        _validator = new MethodReachabilityValidator(_attributeRepository.Object);
 
         _testNamespace = new Namespace("TestNamespace");
 
@@ -33,7 +37,7 @@ public class MethodReachabilityValidatorTest
         _testMethod = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: _testClass,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -48,7 +52,7 @@ public class MethodReachabilityValidatorTest
         _testInnerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: null,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -111,7 +115,7 @@ public class MethodReachabilityValidatorTest
         attributeClass.AddMethod(_testInnerMethod);
 
         var attribute = new SimulatedAttribute(
-            name: "Attribute1",
+            name: "Attribute1", isStatic: false,
             accessType: new Access("public"),
             referenceType: attributeClass,
             instanceType: attributeClass
@@ -189,7 +193,7 @@ public class MethodReachabilityValidatorTest
         var unreachableInnerMethod = new CompositeMethod(
             name: "UnreachableInnerMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: null,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -199,10 +203,81 @@ public class MethodReachabilityValidatorTest
         )
         { Id = 999 };
 
+        _attributeRepository.Setup(repo => repo.GetAllPublicStaticAttributes())
+            .Returns([]).Verifiable();
+
         // Act
         var result = _validator.IsReachable(_testClass, _testMethod, unreachableInnerMethod);
 
         // Assert
         result.Should().BeFalse();
+        _attributeRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void IsReachable_WhenInnerMethodIsPublicAndStatic_ReturnsTrue()
+    {
+        // Arrange
+        var anotherClass = new Class(
+            name: "AnotherClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null,
+            @namespace: _testNamespace
+        );
+
+        var staticInnerMethod = new CompositeMethod(
+            name: "StaticInnerMethod",
+            isAbstract: false,
+            isSealed: false, isStatic: true, isVirtual: false, isOverride: false,
+            declaringSimulatedType: null,
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
+            accessType: new Access("public"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        )
+        { Id = 2 };
+
+        anotherClass.AddMethod(staticInnerMethod);
+
+        // Act
+        var result = _validator.IsReachable(_testClass, _testMethod, staticInnerMethod);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void IsReachable_WhenInnerMethodIsFromPublicStaticAttribute_And_IsPublic_ReturnsTrue()
+    {
+        // Arrange
+        var staticAttributeClass = new Class(
+            name: "StaticAttributeClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null,
+            @namespace: _testNamespace
+        );
+
+        staticAttributeClass.AddMethod(_testInnerMethod);
+
+        var staticAttribute = new SimulatedAttribute(
+            name: "StaticAttribute1", isStatic: true,
+            accessType: new Access("public"),
+            referenceType: staticAttributeClass,
+            instanceType: staticAttributeClass
+        );
+
+        staticAttributeClass.AddAttribute(staticAttribute);
+
+        _attributeRepository.Setup(repo => repo.GetAllPublicStaticAttributes())
+            .Returns([staticAttribute]);
+
+        // Act
+        var result = _validator.IsReachable(_testClass, _testMethod, _testInnerMethod);
+
+        // Assert
+        result.Should().BeTrue();
     }
 }

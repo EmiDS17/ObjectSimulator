@@ -20,10 +20,10 @@ public class ClassService(
     public ClassDto CreateClass(ClassDto classDto) => ConvertClassClassDto(
         CreateClass(ConvertToClassDtoToClassDataDto(classDto),
             classDto.Attributes.ConvertAll(x =>
-                new AddAttributeArgs(x.Name, x.ReferenceType.Name, x.InstanceType.Name, (int)x.AccessType,
+                new AddAttributeArgs(x.Name, x.IsStatic, x.ReferenceType.Name, x.InstanceType.Name, (int)x.AccessType,
                     x.Id ?? 0)),
             classDto.Methods.ConvertAll(x => new AddMethodArgs(x.Name,
-                x.IsAbstract, x.IsSealed,
+                x.IsAbstract, x.IsSealed, x.IsStatic, x.IsVirtual, x.IsOverride,
                 x.ReturnType.Name, nameof(x.AccessType),
                 x.Parameters.ConvertAll(p => new AddParameterArgs(p.Name, p.SimulatedType.Name)),
                 x.LocalVariables.ConvertAll(lv =>
@@ -162,7 +162,7 @@ public class ClassService(
     {
         foreach(AddAttributeArgs attribute in attributes)
         {
-            classBuilder.AddAttribute(attribute.Name, simulatedTypeRepository.GetByName(attribute.ReferenceType)!,
+            classBuilder.AddAttribute(attribute.Name, attribute.IsStatic, simulatedTypeRepository.GetByName(attribute.ReferenceType)!,
                 simulatedTypeRepository.GetByName(attribute.InstanceType)!,
                 accessTypeRepository.GetAccessById(attribute.AccessType)!);
         }
