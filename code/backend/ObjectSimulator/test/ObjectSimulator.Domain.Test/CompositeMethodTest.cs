@@ -169,17 +169,17 @@ public class CompositeMethodTest
     public void Execute_WhenMethodHasParameters_ShouldIncludeTheirInstanceTypes()
     {
         // Arrange
-        var baseType = new Class("BaseType", false,false, null, _testNamespace);
+        var baseType = new Class("BaseType", false, false, null, _testNamespace);
         var derivedType = new Class("DerivedType", false, false, baseType, _testNamespace);
-        
+
         var interfaceType = new Interface("InterfaceType", _testNamespace);
         baseType.ImplementInterface(interfaceType, []);
-        
+
         var parameter1 = new Parameter("param1", baseType);
         var parameter2 = new Parameter("param2", interfaceType);
         _compositeMethod.Parameters.Add(parameter1);
         _compositeMethod.Parameters.Add(parameter2);
-        
+
         var paramInstance1 = new ParameterInstance(parameter1.Name, derivedType);
         var paramInstance2 = new ParameterInstance(parameter2.Name, baseType);
         var instances = new List<ParameterInstance> { paramInstance1, paramInstance2 };
@@ -212,7 +212,7 @@ public class CompositeMethodTest
 
         var parameter1 = new Parameter("param1", new SimulatedType("bool", _testNamespace));
         var parameter2 = new Parameter("param2", new SimulatedType("int", _testNamespace));
-        
+
         var paramInstance1 = new ParameterInstance(parameter1.Name, parameter1.ReferenceType);
         var paramInstance2 = new ParameterInstance(parameter2.Name, parameter2.ReferenceType);
         var instances = new List<ParameterInstance> { paramInstance1, paramInstance2 };

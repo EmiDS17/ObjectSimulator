@@ -189,7 +189,7 @@ public class SimulatedTypeServiceTest
         var referenceId = 1;
         var objectId = 2;
         var methodId = 1;
-        
+
         var paramType = new SimulatedType("int", _testNamespace);
         var parameter = new Parameter("param1", paramType);
         var parameterInstance = new ParameterInstance(parameter.Name, paramType);
@@ -225,7 +225,7 @@ public class SimulatedTypeServiceTest
             innerMethods: null
         );
         objectType.ImplementInterface(referenceType, [method]);
-        
+
         var expectedResult = new ExecutedMethodResultDto($"{referenceType.Name}.{method.Name}({parameterInstance.ParameterName})");
 
         _simulatedTypeRepositoryMock.Setup(repo => repo.GetById(referenceId))
@@ -236,7 +236,7 @@ public class SimulatedTypeServiceTest
 
         _methodRepositoryMock.Setup(repo => repo.GetById(methodId))
             .Returns(method).Verifiable();
-        
+
         _simulatedTypeRepositoryMock.Setup(st => st.GetByName(parameterInstance.InstanceType.Name))
             .Returns((SimulatedType?)null).Verifiable();
 
@@ -257,7 +257,7 @@ public class SimulatedTypeServiceTest
         var referenceId = 1;
         var objectId = 2;
         var methodId = 1;
-        
+
         var paramType = new SimulatedType("int", _testNamespace);
         var parameter = new Parameter("param1", paramType);
         var parameterInstance = new ParameterInstance(parameter.Name, paramType);
@@ -293,7 +293,7 @@ public class SimulatedTypeServiceTest
             innerMethods: null
         );
         objectType.ImplementInterface(referenceType, [method]);
-        
+
         var stringTransformerMock = new Mock<AbstractTransformer>();
         var expectedResult = new ExecutedMethodResultDto($"{referenceType.Name}.{method.Name}({parameterInstance.ParameterName})");
 
@@ -310,10 +310,10 @@ public class SimulatedTypeServiceTest
             .Returns(expectedResult);
 
         _transformerRepositoryMock.Setup(t => t.GetTransformerByName(null)).Returns(stringTransformerMock.Object);
-        
+
         _simulatedTypeRepositoryMock.Setup(st => st.GetByName(parameterInstance.InstanceType.Name))
             .Returns(paramType).Verifiable();
-        
+
         _parameterInstanceValidatorMock.Setup(v => v.Validate(method.Parameters, It.Is<List<ParameterInstance>>(l =>
             l.Count == 1 &&
             l[0].ParameterName == parameterInstance.ParameterName &&

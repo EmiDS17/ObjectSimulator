@@ -107,7 +107,7 @@ public class ClassService(
         classRepository.Update(classEntity);
     }
 
-    
+
 
     public void ImplementInterface(int classId, ImplementInterfaceArgs args)
     {

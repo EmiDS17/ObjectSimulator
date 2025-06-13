@@ -80,7 +80,7 @@ public class MethodConstructionHelper(
             var instance = new ParameterInstance(parameterInstance.ParameterName, type);
             instances.Add(instance);
         }
-        
+
         parameterInstanceValidator.Validate(innerMethodToAdd.Parameters, instances);
 
         methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd, instances);

@@ -56,7 +56,8 @@ public class MethodConstructionHelperTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        ) { Id = 1 };
+        )
+        { Id = 1 };
 
         _testClass.Methods.Add(_testMethod);
     }
@@ -195,7 +196,8 @@ public class MethodConstructionHelperTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        ) { Id = innerMethodId };
+        )
+        { Id = innerMethodId };
 
         _testClass.BaseClass!.AddMethod(innerMethod);
 
@@ -228,7 +230,7 @@ public class MethodConstructionHelperTest
             parameterName: parameterInstanceArgs.ParameterName,
             instanceType: parameter.ReferenceType
         );
-        
+
         var parameterInstances = new List<ParameterInstance> { parameterInstance };
 
 

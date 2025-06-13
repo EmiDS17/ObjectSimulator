@@ -71,7 +71,7 @@ public sealed class ObjectSimulatorDbContext : DbContext
         modelBuilder.Entity<InnerMethodLink>()
             .HasMany(iml => iml.ParameterInstances)
             .WithOne();
-        
+
         modelBuilder.Entity<ParameterInstance>()
             .HasOne(pi => pi.InstanceType)
             .WithMany()

@@ -467,7 +467,7 @@ public class ClassRepositoryTest
         // Assert
         result.Should().BeTrue();
     }
-    
+
     [TestMethod]
     public void IsBeingUsed_ShouldReturnTrue_WhenClassIsAttributeInstanceType()
     {
@@ -476,7 +476,7 @@ public class ClassRepositoryTest
             name: "TestInterface",
             @namespace: _namespace
         );
-        
+
         var classToAdd = new Class(
             name: "TestClass",
             isAbstract: false,
@@ -484,7 +484,7 @@ public class ClassRepositoryTest
             baseClass: null,
             @namespace: _namespace
         );
-        
+
         classToAdd.Interfaces.Add(interfaceToAdd);
 
         var simulatedAttribute = new SimulatedAttribute(
@@ -506,7 +506,7 @@ public class ClassRepositoryTest
         // Assert
         result.Should().BeTrue();
     }
-    
+
     [TestMethod]
     public void IsBeingUsed_ShouldReturnTrue_WhenClassIsLocalVariableInstanceType()
     {
@@ -515,7 +515,7 @@ public class ClassRepositoryTest
             name: "TestInterface",
             @namespace: _namespace
         );
-        
+
         var classToAdd = new Class(
             name: "TestClass",
             isAbstract: false,
@@ -523,7 +523,7 @@ public class ClassRepositoryTest
             baseClass: null,
             @namespace: _namespace
         );
-        
+
         classToAdd.Interfaces.Add(interfaceToAdd);
 
         var method = new CompositeMethod(
@@ -548,7 +548,7 @@ public class ClassRepositoryTest
         // Assert
         result.Should().BeTrue();
     }
-    
+
     [TestMethod]
     public void IsBeingUsed_ShouldReturnTrue_WhenClassIsParameterInstanceType()
     {
@@ -557,7 +557,7 @@ public class ClassRepositoryTest
             name: "TestInterface",
             @namespace: _namespace
         );
-        
+
         var classToAdd = new Class(
             name: "TestClass",
             isAbstract: false,
@@ -565,7 +565,7 @@ public class ClassRepositoryTest
             baseClass: null,
             @namespace: _namespace
         );
-        
+
         classToAdd.Interfaces.Add(interfaceToAdd);
 
         var method = new CompositeMethod(
@@ -576,7 +576,7 @@ public class ClassRepositoryTest
             returnSimulatedType: interfaceToAdd,
             accessType: new Access("public")
         );
-        
+
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
@@ -588,7 +588,7 @@ public class ClassRepositoryTest
         innerMethod.Parameters.Add(new Parameter("param", interfaceToAdd));
 
         var parameterInstance = new ParameterInstance("param", classToAdd);
-        
+
         method.AddInnerMethod("otherClass", innerMethod, [parameterInstance]);
 
         var otherContext = DbContextBuilder.BuildTestDbContext();

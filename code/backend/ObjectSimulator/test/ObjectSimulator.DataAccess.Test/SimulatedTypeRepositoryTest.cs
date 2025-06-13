@@ -110,7 +110,8 @@ public class SimulatedTypeRepositoryTest
             isSealed: false,
             baseClass: null,
             @namespace: _testNamespace
-        ){ Id = typeId };
+        )
+        { Id = typeId };
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.SimulatedTypes.Add(simulatedType);

@@ -14,14 +14,14 @@ public class TypesControllerTest
 {
     private Mock<ISimulatedTypeService> _simulatedTypeServiceMock = null!;
     private TypesController _controller = null!;
-    
+
     [TestInitialize]
     public void Setup()
     {
-        _simulatedTypeServiceMock  = new Mock<ISimulatedTypeService>(MockBehavior.Strict);
+        _simulatedTypeServiceMock = new Mock<ISimulatedTypeService>(MockBehavior.Strict);
         _controller = new TypesController(_simulatedTypeServiceMock.Object);
     }
-    
+
     [TestMethod]
     public void ExecuteMethodTest_Ok_Returns_String_OkObjectResult()
     {

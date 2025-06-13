@@ -32,7 +32,7 @@ public class ClassRepository(DbContext context) : IClassRepository
 
         var isAnyMethodBeingUsed = context.Set<InnerMethodLink>()
             .Any(iml => iml.InnerMethod.DeclaringTypeId == id);
-        
+
         var isParameterInstanceType = context.Set<ParameterInstance>()
             .Any(p => p.InstanceTypeId == id);
 

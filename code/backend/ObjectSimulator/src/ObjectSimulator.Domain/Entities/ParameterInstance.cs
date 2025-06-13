@@ -8,18 +8,18 @@ public class ParameterInstance() : IIdentifiable
 {
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
-    
+
     public string ParameterName { get; init; } = null!;
     public virtual SimulatedType InstanceType { get; init; } = null!;
     public int InstanceTypeId { get; init; }
-    
+
     public ParameterInstance(string parameterName, SimulatedType instanceType) : this()
     {
         ParameterName = parameterName;
         InstanceType = instanceType;
         InstanceTypeId = instanceType.Id;
     }
-    
+
     public static ParameterInstanceDto ToDto(ParameterInstance parameter)
     {
         ArgumentNullException.ThrowIfNull(parameter);
