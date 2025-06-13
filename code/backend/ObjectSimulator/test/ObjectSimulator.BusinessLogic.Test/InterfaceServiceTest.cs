@@ -129,7 +129,7 @@ public class InterfaceServiceTest
         _simulatedTypeRepository.Setup(x => x.GetByName(methodArgs.ReturnTypeName))
             .Returns(new SimulatedType(methodArgs.ReturnTypeName, @namespace));
 
-        _simulatedTypeRepository.Setup(x => x.GetByName(parameterArgs.SimulatedTypeName))
+        _simulatedTypeRepository.Setup(x => x.GetByName(parameterArgs.ReferenceTypeName))
             .Returns((SimulatedType?)null);
 
         // Act
@@ -137,7 +137,7 @@ public class InterfaceServiceTest
 
         // Assert
         act.Should().Throw<ResourceNotFoundException>()
-            .WithMessage($"Type '{parameterArgs.SimulatedTypeName}' not found.");
+            .WithMessage($"Type '{parameterArgs.ReferenceTypeName}' not found.");
         _interfaceRepository.VerifyAll();
         _accessTypeRepository.VerifyAll();
         _simulatedTypeRepository.VerifyAll();
@@ -161,8 +161,8 @@ public class InterfaceServiceTest
         _simulatedTypeRepository.Setup(x => x.GetByName(methodArgs.ReturnTypeName))
             .Returns(new SimulatedType(methodArgs.ReturnTypeName, _testNamespace));
 
-        _simulatedTypeRepository.Setup(x => x.GetByName(parameterArgs.SimulatedTypeName))
-            .Returns(new SimulatedType(parameterArgs.SimulatedTypeName, _testNamespace));
+        _simulatedTypeRepository.Setup(x => x.GetByName(parameterArgs.ReferenceTypeName))
+            .Returns(new SimulatedType(parameterArgs.ReferenceTypeName, _testNamespace));
 
         _interfaceRepository
             .Setup(x => x.Add(It.Is<Interface>(i => MatchesExpectedInterface(i, args, methodArgs, parameterArgs))))
@@ -192,7 +192,7 @@ public class InterfaceServiceTest
                i.Methods[0].Parameters[0].Name ==
                parameterArgs.ParameterName &&
                i.Methods[0].Parameters[0].ReferenceType.Name ==
-               parameterArgs.SimulatedTypeName &&
+               parameterArgs.ReferenceTypeName &&
                i.Namespace.Name == args.NamespaceName;
     }
 

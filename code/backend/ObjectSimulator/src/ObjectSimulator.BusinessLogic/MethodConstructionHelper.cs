@@ -51,7 +51,7 @@ public class MethodConstructionHelper(
 
     private void AddParameter(Method method, AddParameterArgs arg)
     {
-        var type = GetSimulatedType(arg.SimulatedTypeName);
+        var type = GetSimulatedType(arg.ReferenceTypeName);
         var parameter = new Parameter(arg.ParameterName, type);
         method.AddParameter(parameter);
     }
@@ -73,6 +73,6 @@ public class MethodConstructionHelper(
             throw new BusinessException("This method call is not reachable from the current method.");
         }
 
-        methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd);
+        methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd, TODO);
     }
 }
