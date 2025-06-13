@@ -114,6 +114,7 @@ public class AttributeService(
 
 
         oldAttribute.Name = attribute.Name;
+        oldAttribute.IsStatic = attribute.IsStatic;
         oldAttribute.ReferenceType = newReferenceType;
         oldAttribute.InstanceType = newInstanceType;
         oldAttribute.AccessType = newAccessType;
