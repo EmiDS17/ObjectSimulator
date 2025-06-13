@@ -24,7 +24,7 @@ public class SimulatedTypeService(
 
         EnsureMethodIsAccessibleFromReferenceType(referenceType, method);
 
-        var result = $"{referenceType.Name}.{method.Execute()}";
+        var result = $"{referenceType.Name}.{method.Execute(TODO)}";
 
         return transformerRepository.GetTransformerByName(args.TransformerName)!.Transform(result);
     }

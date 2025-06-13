@@ -63,7 +63,8 @@ public abstract class Method() : IEquatable<Method>, IIdentifiable
     public abstract void AddInnerMethod(string source, Method innerMethod);
     public abstract void AddParameter(Parameter parameter);
     public abstract void AddLocalVariable(LocalVariable localVariable);
-    public abstract string Execute(List<int>? callStack = null, int indentationLevel = 0);
+    public abstract string Execute(List<ParameterInstance> parameterInstances, List<int>? callStack = null,
+        int indentationLevel = 0);
 
     public bool Equals(Method? other)
     {

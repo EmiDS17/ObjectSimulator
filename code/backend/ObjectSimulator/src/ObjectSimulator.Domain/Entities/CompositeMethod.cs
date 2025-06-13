@@ -55,7 +55,8 @@ public class CompositeMethod : Method
         LocalVariables.Add(localVariable);
     }
 
-    public override string Execute(List<int>? callStack = null, int indentationLevel = 0)
+    public override string Execute(List<ParameterInstance> parameterInstances, List<int>? callStack = null,
+        int indentationLevel = 0)
     {
         callStack ??= [];
         if(callStack.Contains(Id))
@@ -81,7 +82,7 @@ public class CompositeMethod : Method
                 sb.Append(new string(' ', indentationLevel * 4));
                 sb.Append(innerMethodLink.Source);
                 sb.Append('.');
-                sb.Append(innerMethodLink.InnerMethod.Execute(callStack, indentationLevel + 1));
+                sb.Append(innerMethodLink.InnerMethod.Execute(TODO, callStack, indentationLevel + 1));
                 sb.AppendLine();
             }
         }

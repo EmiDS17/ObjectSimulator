@@ -131,7 +131,7 @@ public class CompositeMethodTest
         // Arrange
 
         // Act
-        var act = () => _compositeMethod.Execute();
+        var act = () => _compositeMethod.Execute(TODO);
 
         // Assert
         act.Should().NotThrow<NullReferenceException>();
@@ -144,7 +144,7 @@ public class CompositeMethodTest
         _compositeMethod.AddInnerMethod("this", _compositeMethod);
 
         // Act
-        var act = () => _compositeMethod.Execute();
+        var act = () => _compositeMethod.Execute(TODO);
 
         // Assert
         act.Should().Throw<BusinessException>()
@@ -158,7 +158,7 @@ public class CompositeMethodTest
         var expectedMethodName = _compositeMethod.Name + "()";
 
         // Act
-        var result = _compositeMethod.Execute();
+        var result = _compositeMethod.Execute(TODO);
 
         // Assert
         result.Should().Be(expectedMethodName);
@@ -177,7 +177,7 @@ public class CompositeMethodTest
             $"{_compositeMethod.Name}({parameter1.ReferenceType.Name}, {parameter2.ReferenceType.Name})";
 
         // Act
-        var result = _compositeMethod.Execute();
+        var result = _compositeMethod.Execute(TODO);
 
         // Assert
         result.Should().Be(expectedString);
@@ -221,7 +221,7 @@ public class CompositeMethodTest
                              $"{new string(' ', 4)}{source2}.{innerMethod.Name}({parameter1.ReferenceType.Name}, {parameter2.ReferenceType.Name})";
 
         // Act
-        var result = _compositeMethod.Execute();
+        var result = _compositeMethod.Execute(TODO);
 
         // Assert
         result.Should().Be(expectedString);
