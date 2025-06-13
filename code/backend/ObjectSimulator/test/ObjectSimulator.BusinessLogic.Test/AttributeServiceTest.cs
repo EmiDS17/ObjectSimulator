@@ -38,7 +38,7 @@ public class AttributeServiceTest
     {
         // Arrange
         var className = "Clase";
-        var attribute = new AddAttributeArgs("atributo", false, "string", "string", 0);
+        var attribute = new AddAttributeArgs("atributo", true, "string", "string", 0);
         var clase = new Class(className, false, false, null, _namespace);
 
         _classRepositoryMock.Setup(x => x.GetById(clase.Id)).Returns(clase);
@@ -52,6 +52,7 @@ public class AttributeServiceTest
         // Assert
         _attributeRepositoryMock.Verify(x => x.Add(It.IsAny<SimulatedAttribute>()), Times.Once);
         clase.Attributes[0].Name.Should().Be("atributo");
+        clase.Attributes[0].IsStatic.Should().BeTrue();
         clase.Attributes[0].ReferenceType.Name.Should().Be("string");
         clase.Attributes[0].AccessType.Name.Should().Be("Public");
     }
