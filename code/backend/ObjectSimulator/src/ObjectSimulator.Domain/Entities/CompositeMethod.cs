@@ -70,7 +70,7 @@ public class CompositeMethod : Method
 
         sb.Append(Name);
         sb.Append('(');
-        sb.Append(string.Join(", ", Parameters.Select(p => p.ReferenceType.Name)));
+        sb.Append(string.Join(", ", parameterInstances.Select(p => p.InstanceType.Name)));
         sb.Append(')');
 
         if(InnerMethods.Count > 0)
