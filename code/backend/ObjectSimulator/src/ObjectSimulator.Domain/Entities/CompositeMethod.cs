@@ -24,10 +24,7 @@ public class CompositeMethod : Method
 
         ValidateVirtualAndStatic(isStatic);
 
-        if(isOverride && isStatic)
-        {
-            throw new BusinessException("A method cannot be both override and static.");
-        }
+        ValidateOverrideAndStatic(isStatic, isOverride);
     }
 
     public override void AddInnerMethod(string source, Method innerMethod)
@@ -118,5 +115,12 @@ public class CompositeMethod : Method
         }
     }
 
+    private static void ValidateOverrideAndStatic(bool isStatic, bool isOverride)
+    {
+        if(isOverride && isStatic)
+        {
+            throw new BusinessException("A method cannot be both override and static.");
+        }
+    }
     #endregion
 }
