@@ -51,7 +51,7 @@ public class SimulatedAttribute() : IEquatable<SimulatedAttribute>, IIdentifiabl
             throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(attribute));
         }
 
-        return new AttributeDto(attribute.Id, (AccessDto)attribute.Id, attribute.Name,
+        return new AttributeDto(attribute.Id, (AccessDto)attribute.Id, attribute.Name, attribute.IsStatic,
             SimulatedType.ToDto(attribute.ReferenceType), SimulatedType.ToDto(attribute.InstanceType)
         );
     }
