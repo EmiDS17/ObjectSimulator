@@ -20,10 +20,7 @@ public class CompositeMethod : Method
     {
         ValidateAbstractAndSealed(isAbstract, isSealed);
 
-        if(isAbstract && isStatic)
-        {
-            throw new BusinessException("A method cannot be both abstract and static.");
-        }
+        ValidateAbstractAndStatic(isAbstract, isStatic);
     }
 
     public override void AddInnerMethod(string source, Method innerMethod)
@@ -98,5 +95,12 @@ public class CompositeMethod : Method
         }
     }
 
+    private static void ValidateAbstractAndStatic(bool isAbstract, bool isStatic)
+    {
+        if(isAbstract && isStatic)
+        {
+            throw new BusinessException("A method cannot be both abstract and static.");
+        }
+    }
     #endregion
 }
