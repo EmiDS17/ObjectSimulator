@@ -7,12 +7,12 @@ namespace ObjectSimulator.BusinessLogic;
 public class MethodReachabilityValidator : IMethodReachabilityValidator
 {
     private readonly IAttributeRepository _attributeRepository;
-    
+
     public MethodReachabilityValidator(IAttributeRepository attributeRepository)
     {
         _attributeRepository = attributeRepository;
     }
-    
+
     public bool IsReachable(Class fromClass, Method fromMethod, Method targetMethod)
     {
         if(fromMethod.Id == targetMethod.Id)
@@ -40,14 +40,10 @@ public class MethodReachabilityValidator : IMethodReachabilityValidator
             return false;
         }
 
-        var publicStaticAttributes = _attributeRepository.GetAllPublicStaticAttributes();
-        if(publicStaticAttributes.Any(attr => attr.ReferenceType.GetPublicMethods().Contains(targetMethod)))
-        {
-            return true;
-        }
-
-        return IsFromParameter(fromMethod, targetMethod) || IsFromLocalVariable(fromMethod, targetMethod)
-            || IsFromAttribute(fromClass, targetMethod);
+        return IsFromParameter(fromMethod, targetMethod) ||
+               IsFromLocalVariable(fromMethod, targetMethod) ||
+               IsFromAttribute(fromClass, targetMethod) ||
+               IsFromStaticAttribute(targetMethod);
     }
 
     private static bool IsPublic(Method targetMethod) => targetMethod.AccessType.Name.Equals("public");
@@ -72,5 +68,11 @@ public class MethodReachabilityValidator : IMethodReachabilityValidator
     private static bool IsFromLocalVariable(Method fromMethod, Method targetMethod)
     {
         return fromMethod.LocalVariables.Any(lv => lv.ReferenceType.GetPublicMethods().Contains(targetMethod));
+    }
+
+    private bool IsFromStaticAttribute(Method targetMethod)
+    {
+        var publicStaticAttributes = _attributeRepository.GetAllPublicStaticAttributes();
+        return publicStaticAttributes.Any(attr => attr.ReferenceType.GetPublicMethods().Contains(targetMethod));
     }
 }
