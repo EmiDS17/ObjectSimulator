@@ -206,5 +206,39 @@ public class MethodReachabilityValidatorTest
         result.Should().BeFalse();
     }
 
-    //ToDo: Add test for static methods reachability
+    [TestMethod]
+    public void IsReachable_WhenInnerMethodIsPublicAndStatic_ReturnsTrue()
+    {
+        // Arrange
+        var anotherClass = new Class(
+            name: "AnotherClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null,
+            @namespace: _testNamespace
+        );
+        
+        var staticInnerMethod = new CompositeMethod(
+            name: "StaticInnerMethod",
+            isAbstract: false,
+            isSealed: false, isStatic: true,
+            declaringSimulatedType: null,
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
+            accessType: new Access("public"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        )
+        { Id = 2 };
+
+        anotherClass.AddMethod(staticInnerMethod);
+
+        // Act
+        var result = _validator.IsReachable(_testClass, _testMethod, staticInnerMethod);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    //ToDo: Add test for static attribute methods
 }
