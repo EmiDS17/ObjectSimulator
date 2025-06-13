@@ -397,6 +397,9 @@ public class ClassServiceTest
 
         _classRepositoryMock.Setup(x => x.IsBeingUsed(@class.Id)).Returns(false).Verifiable();
 
+        _classRepositoryMock.Setup(x => x.GetByName(modifiedClassData.Name!)).Returns((Class?)null)
+            .Verifiable();
+
         _classRepositoryMock.Setup(x => x.GetByName(baseClass.Name)).Returns(baseClass).Verifiable();
 
         _namespaceRepositoryMock.Setup(x => x.GetByName(newNamespace.Name)).Returns(newNamespace).Verifiable();
@@ -486,6 +489,9 @@ public class ClassServiceTest
         _classRepositoryMock.Setup(x => x.GetById(classId)).Returns(_testClass).Verifiable();
 
         _classRepositoryMock.Setup(x => x.IsBeingUsed(_testClass.Id)).Returns(false).Verifiable();
+        
+        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null)
+            .Verifiable();
 
         _classRepositoryMock.Setup(x => x.GetByName(classData.BaseClass!)).Returns((Class?)null).Verifiable();
 
@@ -507,6 +513,9 @@ public class ClassServiceTest
         _classRepositoryMock.Setup(x => x.GetById(classId)).Returns(_testClass).Verifiable();
 
         _classRepositoryMock.Setup(x => x.IsBeingUsed(_testClass.Id)).Returns(false).Verifiable();
+        
+        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null)
+            .Verifiable();
 
         _namespaceRepositoryMock.Setup(nr => nr.GetByName(classData.NamespaceName!))
             .Returns((Namespace?)null).Verifiable();
