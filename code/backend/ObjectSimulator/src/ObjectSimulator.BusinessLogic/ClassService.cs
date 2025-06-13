@@ -96,6 +96,8 @@ public class ClassService(
 
         CheckClassUsage(id, "Cannot modify a class that is being used by other class.");
 
+        ValidateClassExistence(newInitialData);
+
         classEntity.Name = newInitialData.Name ?? classEntity.Name;
         classEntity.IsAbstract = newInitialData.IsAbstract;
         classEntity.IsSealed = newInitialData.IsSealed;
@@ -148,7 +150,7 @@ public class ClassService(
     {
         if(classRepository.GetByName(addClassInitialData.Name!) != null)
         {
-            throw new BusinessException($"Class already exists, use other name.");
+            throw new BusinessException("A class with the same name already exists, use another name.");
         }
     }
 
