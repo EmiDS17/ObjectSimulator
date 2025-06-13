@@ -32,11 +32,13 @@ public class ExceptionFilter(ILogger<ExceptionFilter> logger) : IExceptionFilter
 
             #region added false to condition disable throwing in development
 
+/*
             var env = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
             if(env != null && string.Equals(env, "Development", StringComparison.OrdinalIgnoreCase) && false)
             {
                 throw;
             }
+*/
 
             #endregion
 
