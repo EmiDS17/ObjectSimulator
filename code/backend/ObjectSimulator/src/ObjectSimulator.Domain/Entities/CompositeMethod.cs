@@ -19,6 +19,11 @@ public class CompositeMethod : Method
             accessType, parameters, localVariables, innerMethods)
     {
         ValidateAbstractAndSealed(isAbstract, isSealed);
+
+        if(isAbstract && isStatic)
+        {
+            throw new BusinessException("A method cannot be both abstract and static.");
+        }
     }
 
     public override void AddInnerMethod(string source, Method innerMethod)
