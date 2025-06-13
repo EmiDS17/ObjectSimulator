@@ -9,7 +9,8 @@ namespace ObjectSimulator.BusinessLogic;
 public class SimulatedTypeService(
     ISimulatedTypeRepository simulatedTypeRepository,
     IMethodRepository methodRepository,
-    ITransformersRepository transformerRepository, IParameterInstanceValidator parameterInstanceValidator)
+    ITransformersRepository transformerRepository,
+    IParameterInstanceValidator parameterInstanceValidator)
     : ISimulatedTypeService
 {
     public ExecutedMethodResultDto ExecuteMethod(int referenceId, ExecuteMethodDto args)
@@ -24,16 +25,10 @@ public class SimulatedTypeService(
 
         EnsureMethodIsAccessibleFromReferenceType(referenceType, method);
 
-        var instances = new List<ParameterInstance>();
-        foreach(var parameterInstance in args.ParameterInstances)
-        {
-            var type = simulatedTypeRepository.GetByName(parameterInstance.InstanceTypeName);
-            var instance = new ParameterInstance(parameterInstance.ParameterName, type!);
-            instances.Add(instance);
-        }
-        
+        List<ParameterInstance> instances = CreateParameterInstances(args);
+
         parameterInstanceValidator.Validate(method.Parameters, instances);
-        
+
         var result = $"{referenceType.Name}.{method.Execute(instances)}";
 
         return transformerRepository.GetTransformerByName(args.TransformerName)!.Transform(result);
@@ -69,6 +64,19 @@ public class SimulatedTypeService(
     private SimulatedType GetReferenceType(int referenceId) => simulatedTypeRepository.GetById(referenceId) ??
                                                                throw new ResourceNotFoundException(
                                                                    $"Reference type with ID {referenceId} not found.");
+
+    private List<ParameterInstance> CreateParameterInstances(ExecuteMethodDto args)
+    {
+        var instances = new List<ParameterInstance>();
+        foreach(var parameterInstance in args.ParameterInstances)
+        {
+            var type = simulatedTypeRepository.GetByName(parameterInstance.InstanceTypeName);
+            var instance = new ParameterInstance(parameterInstance.ParameterName, type!);
+            instances.Add(instance);
+        }
+
+        return instances;
+    }
 
     #endregion
 }
