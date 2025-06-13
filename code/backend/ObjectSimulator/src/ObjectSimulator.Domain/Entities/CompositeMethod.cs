@@ -18,10 +18,7 @@ public class CompositeMethod : Method
         : base(name, isAbstract, isSealed, isStatic, isVirtual, isOverride, declaringSimulatedType, returnSimulatedType,
             accessType, parameters, localVariables, innerMethods)
     {
-        if(isAbstract && isSealed)
-        {
-            throw new BusinessException("A method cannot be both abstract and sealed.");
-        }
+        ValidateAbstractAndSealed(isAbstract, isSealed);
     }
 
     public override void AddInnerMethod(string source, Method innerMethod)
@@ -85,4 +82,16 @@ public class CompositeMethod : Method
 
         return sb.ToString().TrimEnd();
     }
+
+    #region Auxiliary Methods
+
+    private static void ValidateAbstractAndSealed(bool isAbstract, bool isSealed)
+    {
+        if(isAbstract && isSealed)
+        {
+            throw new BusinessException("A method cannot be both abstract and sealed.");
+        }
+    }
+
+    #endregion
 }
