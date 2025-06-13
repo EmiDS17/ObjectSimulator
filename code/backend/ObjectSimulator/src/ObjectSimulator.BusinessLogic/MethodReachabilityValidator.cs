@@ -55,7 +55,7 @@ public class MethodReachabilityValidator(IAttributeRepository attributeRepositor
 
     private static bool IsFromParameter(Method fromMethod, Method targetMethod)
     {
-        return fromMethod.Parameters.Any(param => param.SimulatedType.GetPublicMethods().Contains(targetMethod));
+        return fromMethod.Parameters.Any(param => param.ReferenceType.GetPublicMethods().Contains(targetMethod));
     }
 
     private static bool IsFromLocalVariable(Method fromMethod, Method targetMethod)

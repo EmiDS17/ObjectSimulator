@@ -135,9 +135,9 @@ public sealed class ObjectSimulatorDbContext : DbContext
             .HasForeignKey(st => st.AccessTypeId);
 
         modelBuilder.Entity<Parameter>()
-            .HasOne<SimulatedType>(p => p.SimulatedType)
+            .HasOne<SimulatedType>(p => p.ReferenceType)
             .WithMany()
-            .HasForeignKey(p => p.SimulatedTypeId);
+            .HasForeignKey(p => p.ReferenceTypeId);
 
         modelBuilder.Entity<LocalVariable>()
             .HasOne<SimulatedType>(lv => lv.ReferenceType)

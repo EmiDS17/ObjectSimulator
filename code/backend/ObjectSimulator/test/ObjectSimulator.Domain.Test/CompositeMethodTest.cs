@@ -74,7 +74,7 @@ public class CompositeMethodTest
         _compositeMethod.Parameters.Should().HaveCount(1);
         var addedParameter = _compositeMethod.Parameters[0];
         addedParameter.Should().Be(parameter);
-        addedParameter.SimulatedType.Should().Be(parameter.SimulatedType);
+        addedParameter.ReferenceType.Should().Be(parameter.ReferenceType);
     }
 
     [TestMethod]
@@ -174,7 +174,7 @@ public class CompositeMethodTest
         _compositeMethod.Parameters.Add(parameter2);
 
         var expectedString =
-            $"{_compositeMethod.Name}({parameter1.SimulatedType.Name}, {parameter2.SimulatedType.Name})";
+            $"{_compositeMethod.Name}({parameter1.ReferenceType.Name}, {parameter2.ReferenceType.Name})";
 
         // Act
         var result = _compositeMethod.Execute();
@@ -216,9 +216,9 @@ public class CompositeMethodTest
         var nl = Environment.NewLine;
 
 
-        var expectedString = $"{_compositeMethod.Name}({parameter1.SimulatedType.Name}){nl}" +
-                             $"{new string(' ', 4)}{source1}.{innerMethod.Name}({parameter1.SimulatedType.Name}, {parameter2.SimulatedType.Name}){nl}" +
-                             $"{new string(' ', 4)}{source2}.{innerMethod.Name}({parameter1.SimulatedType.Name}, {parameter2.SimulatedType.Name})";
+        var expectedString = $"{_compositeMethod.Name}({parameter1.ReferenceType.Name}){nl}" +
+                             $"{new string(' ', 4)}{source1}.{innerMethod.Name}({parameter1.ReferenceType.Name}, {parameter2.ReferenceType.Name}){nl}" +
+                             $"{new string(' ', 4)}{source2}.{innerMethod.Name}({parameter1.ReferenceType.Name}, {parameter2.ReferenceType.Name})";
 
         // Act
         var result = _compositeMethod.Execute();

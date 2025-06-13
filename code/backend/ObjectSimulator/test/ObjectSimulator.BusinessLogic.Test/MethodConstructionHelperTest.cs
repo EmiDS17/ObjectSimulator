@@ -97,7 +97,7 @@ public class MethodConstructionHelperTest
         // Assert
         _testMethod.Parameters.Should().HaveCount(1);
         _testMethod.Parameters[0].Name.Should().Be(parameterName);
-        _testMethod.Parameters[0].SimulatedType.Should().Be(simulatedType);
+        _testMethod.Parameters[0].ReferenceType.Should().Be(simulatedType);
         _simulatedTypeRepositoryMock.VerifyAll();
     }
 

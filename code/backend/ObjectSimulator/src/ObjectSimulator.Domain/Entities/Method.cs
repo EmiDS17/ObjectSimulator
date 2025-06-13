@@ -76,7 +76,7 @@ public abstract class Method() : IEquatable<Method>, IIdentifiable
 
         for(var i = 0; i < count; i++)
         {
-            if(!string.Equals(Parameters[i].SimulatedType.Name, other.Parameters[i].SimulatedType.Name,
+            if(!string.Equals(Parameters[i].ReferenceType.Name, other.Parameters[i].ReferenceType.Name,
                    StringComparison.Ordinal)) { return false; }
         }
 

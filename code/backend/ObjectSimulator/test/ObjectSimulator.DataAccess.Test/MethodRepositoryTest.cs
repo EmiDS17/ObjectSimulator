@@ -103,7 +103,7 @@ public class MethodRepositoryTest
 
         var parameter = new Parameter(
             name: "param",
-            simulatedType: paramType
+            referenceType: paramType
         );
 
         var localVariable = new LocalVariable(
@@ -155,8 +155,8 @@ public class MethodRepositoryTest
 
         updatedMethod.Parameters.Should().HaveCount(1);
         updatedMethod.Parameters[0].Name.Should().Be("param");
-        updatedMethod.Parameters[0].SimulatedType.Id.Should().Be(paramType.Id);
-        updatedMethod.Parameters[0].SimulatedType.Name.Should().Be("ParamType");
+        updatedMethod.Parameters[0].ReferenceType.Id.Should().Be(paramType.Id);
+        updatedMethod.Parameters[0].ReferenceType.Name.Should().Be("ParamType");
 
         updatedMethod.LocalVariables.Should().HaveCount(1);
         updatedMethod.LocalVariables[0].Name.Should().Be("localVar");

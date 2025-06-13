@@ -191,7 +191,7 @@ public class InterfaceServiceTest
                i.Methods[0].Parameters.Count == 1 &&
                i.Methods[0].Parameters[0].Name ==
                parameterArgs.ParameterName &&
-               i.Methods[0].Parameters[0].SimulatedType.Name ==
+               i.Methods[0].Parameters[0].ReferenceType.Name ==
                parameterArgs.SimulatedTypeName &&
                i.Namespace.Name == args.NamespaceName;
     }

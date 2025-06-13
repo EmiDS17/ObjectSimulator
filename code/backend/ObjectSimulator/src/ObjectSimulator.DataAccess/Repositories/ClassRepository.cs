@@ -22,7 +22,7 @@ public class ClassRepository(DbContext context) : IClassRepository
             .Any(a => a.ReferenceTypeId == id);
 
         var isParameterType = context.Set<Parameter>()
-            .Any(p => p.SimulatedTypeId == id);
+            .Any(p => p.ReferenceTypeId == id);
 
         var isLocalVariableType = context.Set<LocalVariable>()
             .Any(lv => lv.ReferenceTypeId == id);

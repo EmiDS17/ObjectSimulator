@@ -607,7 +607,7 @@ public class ClassServiceTest
 
         var parameter = new Parameter(
             name: parameterArgs.ParameterName,
-            simulatedType: referenceType
+            referenceType: referenceType
         );
         var localVariable = new LocalVariable(localVariableArgs.LocalVariableName, referenceType, referenceType);
 
@@ -663,7 +663,7 @@ public class ClassServiceTest
         var addedMethod = _testClass.Methods[1];
         addedMethod.Name.Should().Be(methodToImplement.Name);
         addedMethod.Parameters.Should()
-            .ContainSingle(p => p.Name == parameter.Name && p.SimulatedType.Name == referenceType.Name);
+            .ContainSingle(p => p.Name == parameter.Name && p.ReferenceType.Name == referenceType.Name);
         addedMethod.LocalVariables.Should().ContainSingle(lv =>
             lv.Name == localVariable.Name && lv.ReferenceType.Name == referenceType.Name);
         _classRepositoryMock.VerifyAll();
