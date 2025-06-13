@@ -6,22 +6,12 @@ using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.BusinessLogic;
 
-public class SimulatedTypeService : ISimulatedTypeService
+public class SimulatedTypeService(
+    ISimulatedTypeRepository simulatedTypeRepository,
+    IMethodRepository methodRepository,
+    ITransformersRepository transformerRepository)
+    : ISimulatedTypeService
 {
-    private ISimulatedTypeRepository _simulatedTypeRepository;
-    private IMethodRepository _methodRepository;
-    private ITransformersRepository _transformerRepository;
-    
-    public SimulatedTypeService(
-        ISimulatedTypeRepository simulatedTypeRepository,
-        IMethodRepository methodRepository,
-        ITransformersRepository transformerRepository)
-    {
-        _simulatedTypeRepository = simulatedTypeRepository;
-        _methodRepository = methodRepository;
-        _transformerRepository = transformerRepository;
-    }
-    
     public ExecutedMethodResultDto ExecuteMethod(int referenceId, ExecuteMethodDto args)
     {
         SimulatedType referenceType = GetReferenceType(referenceId);
@@ -36,9 +26,11 @@ public class SimulatedTypeService : ISimulatedTypeService
 
         var result = $"{referenceType.Name}.{method.Execute()}";
 
-        return _transformerRepository.GetTransformerByName(args.TransformerName)!.Transform(result);
+        return transformerRepository.GetTransformerByName(args.TransformerName)!.Transform(result);
     }
-    
+
+    #region Auxiliary Methods
+
     private static void EnsureMethodIsAccessibleFromReferenceType(SimulatedType referenceType, Method method)
     {
         if(!referenceType.GetPublicMethods().Contains(method))
@@ -47,7 +39,7 @@ public class SimulatedTypeService : ISimulatedTypeService
         }
     }
 
-    private Method GetMethod(ExecuteMethodDto args) => _methodRepository.GetById(args.MethodId) ??
+    private Method GetMethod(ExecuteMethodDto args) => methodRepository.GetById(args.MethodId) ??
                                                        throw new ResourceNotFoundException(
                                                            $"Method with ID {args.MethodId} not found.");
 
@@ -60,11 +52,13 @@ public class SimulatedTypeService : ISimulatedTypeService
         }
     }
 
-    private SimulatedType GetObjectType(int objectId) => _simulatedTypeRepository.GetById(objectId) ??
-                                                 throw new ResourceNotFoundException(
-                                                     $"Object type with ID {objectId} not found.");
+    private SimulatedType GetObjectType(int objectId) => simulatedTypeRepository.GetById(objectId) ??
+                                                         throw new ResourceNotFoundException(
+                                                             $"Object type with ID {objectId} not found.");
 
-    private SimulatedType GetReferenceType(int referenceId) => _simulatedTypeRepository.GetById(referenceId) ??
-                                                       throw new ResourceNotFoundException(
-                                                           $"Reference type with ID {referenceId} not found.");
+    private SimulatedType GetReferenceType(int referenceId) => simulatedTypeRepository.GetById(referenceId) ??
+                                                               throw new ResourceNotFoundException(
+                                                                   $"Reference type with ID {referenceId} not found.");
+
+    #endregion
 }
