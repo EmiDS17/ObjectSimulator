@@ -100,7 +100,7 @@ public class InterfaceService(
         var method = new CompositeMethod(
             methodArgs.MethodName,
             false,
-            false, false,
+            false, false, false, false,
             null,
             returnType,
             publicAccessType

@@ -49,7 +49,7 @@ public class MethodServiceTest
         _testMethod = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false, isStatic: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: _testClass,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -63,7 +63,7 @@ public class MethodServiceTest
         _testAddMethodArgs = new AddMethodArgs(
             methodName: "methodName",
             isAbstract: false,
-            isSealed: false, isStatic: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             returnTypeName: "void",
             accessTypeName: "public",
             parameters: null,
@@ -109,7 +109,7 @@ public class MethodServiceTest
             .Returns(new CompositeMethod(
                 name: _testAddMethodArgs.MethodName,
                 isAbstract: _testAddMethodArgs.IsAbstract,
-                isSealed: _testAddMethodArgs.IsSealed, isStatic: _testAddMethodArgs.IsStatic,
+                isSealed: _testAddMethodArgs.IsSealed, isStatic: _testAddMethodArgs.IsStatic, isVirtual: false, isOverride: false,
                 declaringSimulatedType: _testClass,
                 returnSimulatedType: _testSimulatedType,
                 accessType: _testAccess,
@@ -135,6 +135,7 @@ public class MethodServiceTest
         addedMethod.AccessType.Should().Be(_testAccess);
         _classRepositoryMock.VerifyAll();
         _methodFactoryMock.VerifyAll();
+        //ToDo: add assertions for virtual and override properties
     }
 
     #endregion

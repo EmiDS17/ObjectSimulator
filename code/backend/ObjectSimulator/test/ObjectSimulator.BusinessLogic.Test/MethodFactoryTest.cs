@@ -34,7 +34,7 @@ public class MethodFactoryTest
         _testMethodArgs = new AddMethodArgs(
             methodName: "TestMethod",
             isAbstract: false,
-            isSealed: false, isStatic: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             returnTypeName: "void",
             accessTypeName: "public",
             parameters: [], localVariables: [], innerMethodCalls: []);
@@ -84,6 +84,7 @@ public class MethodFactoryTest
         _simulatedTypeRepositoryMock.VerifyAll();
         _accessRepositoryMock.VerifyAll();
         _methodConstructionHelperMock.VerifyAll();
+        //ToDo: Add assertions for virtual and override properties
     }
 
 

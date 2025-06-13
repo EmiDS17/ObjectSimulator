@@ -17,7 +17,8 @@ public class MethodFactory(
         var returnType = GetSimulatedType(args.ReturnTypeName);
         var accessType = GetAccessType(args.AccessTypeName);
 
-        var method = new CompositeMethod(args.MethodName, args.IsAbstract, args.IsSealed, args.IsStatic, null, returnType, accessType);
+        var method = new CompositeMethod(args.MethodName, args.IsAbstract, args.IsSealed, args.IsStatic, false, false, null, returnType, accessType);
+        //ToDo: Test virtual and override properties
         methodConstructionHelper.AddParameters(method, args.Parameters);
         methodConstructionHelper.AddLocalVariables(method, args.LocalVariables);
         methodConstructionHelper.AddInnerMethodCalls(declaringClass, method, args.InnerMethodCalls);

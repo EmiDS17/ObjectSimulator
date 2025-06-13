@@ -24,7 +24,7 @@ public class MethodTest
         _method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false, isStatic: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: simulatedString,
             returnSimulatedType: simulatedInt,
             accessType: accessType,
@@ -54,7 +54,7 @@ public class MethodTest
         var otherMethod = new CompositeMethod(
             name: "DifferentName",
             isAbstract: false,
-            isSealed: false, isStatic: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: new SimulatedType("string", _testNamespace),
             returnSimulatedType: new SimulatedType("int", _testNamespace),
             accessType: new Access("public"),
@@ -77,7 +77,7 @@ public class MethodTest
         var otherMethod = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false, isStatic: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: new SimulatedType("string", _testNamespace),
             returnSimulatedType: new SimulatedType("int", _testNamespace),
             accessType: new Access("public"),
@@ -103,7 +103,7 @@ public class MethodTest
         var otherMethod = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false, isStatic: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: new SimulatedType("string", _testNamespace),
             returnSimulatedType: new SimulatedType("int", _testNamespace),
             accessType: new Access("public"),
@@ -127,7 +127,7 @@ public class MethodTest
         var otherMethod = new CompositeMethod(
             name: name,
             isAbstract: false,
-            isSealed: false, isStatic: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: new SimulatedType("string", _testNamespace),
             returnSimulatedType: new SimulatedType("int", _testNamespace),
             accessType: new Access("public"),

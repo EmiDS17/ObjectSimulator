@@ -193,7 +193,7 @@ public class ClassBuilderTest
         var innerMethod = new CompositeMethod(
             name: name,
             isAbstract: isAbstract,
-            isSealed: isSealed, isStatic: false,
+            isSealed: isSealed, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: null,
             returnSimulatedType: returnType,
             accessType: accessType,
@@ -207,7 +207,7 @@ public class ClassBuilderTest
         var methodToAdd = new CompositeMethod(
             name: name,
             isAbstract: isAbstract,
-            isSealed: isSealed, isStatic: false,
+            isSealed: isSealed, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: null,
             returnSimulatedType: returnType,
             accessType: accessType,
@@ -230,6 +230,7 @@ public class ClassBuilderTest
         simulatedClass.Methods[0].ReturnType.Should().Be(returnType);
         simulatedClass.Methods[0].AccessType.Should().Be(accessType);
         simulatedClass.Methods[0].InnerMethods[0].InnerMethod.Should().Be(innerMethod);
+        //ToDo: Add assertions for virtual and override properties
     }
 
     [TestMethod]
@@ -239,7 +240,7 @@ public class ClassBuilderTest
         var methodToAdd = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false, isStatic: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: null,
             returnSimulatedType: new SimulatedType("int", _namespace),
             accessType: new Access("public"),

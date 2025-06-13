@@ -61,7 +61,7 @@ public class ClassServiceTest
         _testMethod = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false, isStatic: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: null,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -86,7 +86,7 @@ public class ClassServiceTest
         var isStatic = false;
         var attributeDto = new AddAttributeArgs("attribute", false, "string", "string", accessType.Id);
         var attributes = new List<AddAttributeArgs> { attributeDto };
-        var methodDto = new AddMethodArgs("TestMethod", false, false, false, "string", accessType.Name, [], [], []);
+        var methodDto = new AddMethodArgs("TestMethod", false, false, false, false, false, "string", accessType.Name, [], [], []);
         var methods = new List<AddMethodArgs> { methodDto };
 
         var simulatedType = new SimulatedType(attributeDto.InstanceType, _testNamespace);
@@ -214,7 +214,7 @@ public class ClassServiceTest
         var accessType = new Access("public");
         var attributeDto = new AddAttributeArgs("attribute", false, "string", "string", accessType.Id);
         var attributes = new List<AddAttributeArgs> { attributeDto };
-        var methodDto = new AddMethodArgs("TestMethod", false, false, false, "string", accessType.Name, [], [], []);
+        var methodDto = new AddMethodArgs("TestMethod", false, false, false, false, false, "string", accessType.Name, [], [], []);
         var methods = new List<AddMethodArgs> { methodDto };
 
         var simulatedType = new SimulatedType(attributeDto.InstanceType, _testNamespace);
@@ -537,7 +537,7 @@ public class ClassServiceTest
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
-            isSealed: false, isStatic: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: _testClass,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -700,7 +700,7 @@ public class ClassServiceTest
         var method = new CompositeMethod(
             name: "Method",
             isAbstract: false,
-            isSealed: false, isStatic: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: null,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -742,7 +742,7 @@ public class ClassServiceTest
         var method = new CompositeMethod(
             name: "Method",
             isAbstract: false,
-            isSealed: false, isStatic: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: null,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
@@ -795,7 +795,7 @@ public class ClassServiceTest
         var methodArgs = new AddMethodArgs(
             methodName: "Method1",
             isAbstract: false,
-            isSealed: false, isStatic: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             returnTypeName: referenceType.Name,
             accessTypeName: "public",
             parameters: [parameterArgs],
@@ -812,7 +812,7 @@ public class ClassServiceTest
         var interfaceMethod = new CompositeMethod(
             name: methodArgs.MethodName,
             isAbstract: false,
-            isSealed: false, isStatic: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: null,
             returnSimulatedType: referenceType,
             accessType: new Access("public"),
@@ -828,7 +828,7 @@ public class ClassServiceTest
         var methodToImplement = new CompositeMethod(
             name: methodArgs.MethodName,
             isAbstract: false,
-            isSealed: false, isStatic: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: null,
             returnSimulatedType: referenceType,
             accessType: new Access("public"),

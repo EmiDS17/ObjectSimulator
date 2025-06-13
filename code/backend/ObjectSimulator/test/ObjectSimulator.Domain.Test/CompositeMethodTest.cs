@@ -21,7 +21,7 @@ public class CompositeMethodTest
         _compositeMethod = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false, isStatic: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: declaringType,
             returnSimulatedType: simulatedType,
             accessType: accessType,
@@ -41,7 +41,7 @@ public class CompositeMethodTest
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
-            isSealed: false, isStatic: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: declaringType,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("private"),
@@ -190,7 +190,7 @@ public class CompositeMethodTest
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
-            isSealed: false, isStatic: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: new SimulatedType("String", _testNamespace),
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("private"),
