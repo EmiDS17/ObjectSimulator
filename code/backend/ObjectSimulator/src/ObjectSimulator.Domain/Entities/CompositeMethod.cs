@@ -82,7 +82,7 @@ public class CompositeMethod : Method
                 sb.Append(new string(' ', indentationLevel * 4));
                 sb.Append(innerMethodLink.Source);
                 sb.Append('.');
-                sb.Append(innerMethodLink.InnerMethod.Execute(TODO, callStack, indentationLevel + 1));
+                sb.Append(innerMethodLink.InnerMethod.Execute([], callStack, indentationLevel + 1));
                 sb.AppendLine();
             }
         }
