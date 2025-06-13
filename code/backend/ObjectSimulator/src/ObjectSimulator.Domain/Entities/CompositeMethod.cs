@@ -21,6 +21,11 @@ public class CompositeMethod : Method
         ValidateAbstractAndSealed(isAbstract, isSealed);
 
         ValidateAbstractAndStatic(isAbstract, isStatic);
+
+        if(IsVirtual && isStatic)
+        {
+            throw new BusinessException("A method cannot be both virtual and static.");
+        }
     }
 
     public override void AddInnerMethod(string source, Method innerMethod)
