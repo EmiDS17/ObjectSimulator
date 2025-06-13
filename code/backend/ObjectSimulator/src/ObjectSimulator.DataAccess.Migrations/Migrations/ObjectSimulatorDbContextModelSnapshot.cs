@@ -158,6 +158,9 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                     b.Property<bool>("IsSealed")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsStatic")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -253,6 +256,9 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                     b.Property<int>("InstanceTypeId")
                         .HasColumnType("int");
 
+                    b.Property<bool>("IsStatic")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -338,6 +344,7 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                             DeclaringTypeId = 4,
                             IsAbstract = false,
                             IsSealed = false,
+                            IsStatic = false,
                             Name = "ToString",
                             ReturnTypeId = 2
                         },
@@ -348,6 +355,7 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                             DeclaringTypeId = 4,
                             IsAbstract = false,
                             IsSealed = false,
+                            IsStatic = false,
                             Name = "Equals",
                             ReturnTypeId = 3
                         });
