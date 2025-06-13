@@ -11,14 +11,16 @@ public class InnerMethodLink() : IIdentifiable
 
     public string Source { get; set; } = null!;
 
+    public virtual Method InnerMethod { get; set; } = null!;
     public int InnerMethodId { get; set; }
 
-    public virtual Method InnerMethod { get; set; } = null!;
+    public List<ParameterInstance> ParameterInstances { get; set; } = null!;
 
-    public InnerMethodLink(string source, Method innerMethod) : this()
+    public InnerMethodLink(string source, Method innerMethod, List<ParameterInstance> parameterInstances) : this()
     {
         Source = source;
         InnerMethod = innerMethod;
+        ParameterInstances = parameterInstances;
     }
 
     public static InnerMethodLinkDto ToDto(InnerMethodLink innerMethodLink)

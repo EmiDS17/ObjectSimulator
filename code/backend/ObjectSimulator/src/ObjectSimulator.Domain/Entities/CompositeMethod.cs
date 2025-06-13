@@ -29,9 +29,9 @@ public class CompositeMethod : Method
         ValidateSealedAndVirtual(isSealed, isVirtual);
     }
 
-    public override void AddInnerMethod(string source, Method innerMethod)
+    public override void AddInnerMethod(string source, Method innerMethod, List<ParameterInstance> parameterInstances)
     {
-        var innerMethodLink = new InnerMethodLink(source, innerMethod);
+        var innerMethodLink = new InnerMethodLink(source, innerMethod, parameterInstances);
         InnerMethods.Add(innerMethodLink);
     }
 
