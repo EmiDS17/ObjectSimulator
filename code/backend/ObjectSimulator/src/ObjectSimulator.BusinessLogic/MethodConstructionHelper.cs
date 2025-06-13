@@ -73,6 +73,16 @@ public class MethodConstructionHelper(
             throw new BusinessException("This method call is not reachable from the current method.");
         }
 
-        methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd, TODO);
+        var instances = new List<ParameterInstance>();
+        foreach(var parameterInstance in args.ParameterInstances)
+        {
+            var type = GetSimulatedType(parameterInstance.InstanceTypeName);
+            var instance = new ParameterInstance(parameterInstance.ParameterName, type);
+            instances.Add(instance);
+        }
+        
+        parameterInstanceValidator.Validate(innerMethodToAdd.Parameters, instances);
+
+        methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd, instances);
     }
 }
