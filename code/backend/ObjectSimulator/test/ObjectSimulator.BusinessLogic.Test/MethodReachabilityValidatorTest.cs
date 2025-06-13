@@ -203,11 +203,15 @@ public class MethodReachabilityValidatorTest
         )
         { Id = 999 };
 
+        _attributeRepository.Setup(repo => repo.GetAllPublicStaticAttributes())
+            .Returns([]).Verifiable();
+
         // Act
         var result = _validator.IsReachable(_testClass, _testMethod, unreachableInnerMethod);
 
         // Assert
         result.Should().BeFalse();
+        _attributeRepository.VerifyAll();
     }
 
     [TestMethod]
