@@ -41,4 +41,26 @@ public class ParameterInstanceValidatorTest
         act.Should().Throw<BusinessException>()
             .WithMessage("The amount of parameter instances does not match the amount of parameters.");
     }
+    
+    [TestMethod]
+    public void Validate_WhenParameterInstancesHasAMissingParameter_ThrowsException()
+    {
+        // Arrange
+        var param1 = new Parameter("param1", new SimulatedType("int", _testNamespace));
+        var param2 = new Parameter("param2", new SimulatedType("string", _testNamespace));
+        var parameters = new List<Parameter> { param1, param2 };
+        
+        var parameterInstances = new List<ParameterInstance>
+        {
+            new("param1", new SimulatedType("int", _testNamespace)),
+            new("param777", new SimulatedType("string", _testNamespace))
+        };
+        
+        // Act 
+        var act = () => _parameterInstanceValidator.Validate(parameters, parameterInstances);
+        
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage($"Missing instance for parameter '{param2.Name}'.");
+    }
 }
