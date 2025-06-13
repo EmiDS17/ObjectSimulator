@@ -183,6 +183,74 @@ public class SimulatedTypeServiceTest
     }
 
     [TestMethod]
+    public void ExecuteMethod_WhenParameterInstanceTypeNotFound_ShouldThrowException()
+    {
+        // Arrange
+        var referenceId = 1;
+        var objectId = 2;
+        var methodId = 1;
+        
+        var paramType = new SimulatedType("int", _testNamespace);
+        var parameter = new Parameter("param1", paramType);
+        var parameterInstance = new ParameterInstance(parameter.Name, paramType);
+        var parameterInstanceArgs = new AddParameterInstanceArgs(parameterInstance.ParameterName, parameterInstance.InstanceType.Name);
+
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId, [parameterInstanceArgs]);
+
+        var interfaceMethod = new CompositeMethod(
+            name: "Method",
+            isAbstract: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
+            declaringSimulatedType: null,
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
+            accessType: new Access("public"),
+            parameters: [parameter],
+            localVariables: null,
+            innerMethods: null
+        );
+
+        var referenceType = new Interface("TestReferenceClass", _testNamespace);
+        referenceType.AddMethod(interfaceMethod);
+
+        var objectType = new Class("ObjectClass", false, false, null, _testNamespace);
+        var method = new CompositeMethod(
+            name: "Method",
+            isAbstract: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
+            declaringSimulatedType: null,
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
+            accessType: new Access("public"),
+            parameters: [parameter],
+            localVariables: null,
+            innerMethods: null
+        );
+        objectType.ImplementInterface(referenceType, [method]);
+        
+        var expectedResult = new ExecutedMethodResultDto($"{referenceType.Name}.{method.Name}({parameterInstance.ParameterName})");
+
+        _simulatedTypeRepositoryMock.Setup(repo => repo.GetById(referenceId))
+            .Returns(referenceType).Verifiable();
+
+        _simulatedTypeRepositoryMock.Setup(repo => repo.GetById(objectId))
+            .Returns(objectType).Verifiable();
+
+        _methodRepositoryMock.Setup(repo => repo.GetById(methodId))
+            .Returns(method).Verifiable();
+        
+        _simulatedTypeRepositoryMock.Setup(st => st.GetByName(parameterInstance.InstanceType.Name))
+            .Returns((SimulatedType?)null).Verifiable();
+
+        // Act
+        var act = () => _simulatedTypeService.ExecuteMethod(referenceId, executeMethodDto);
+
+        // Assert
+        act.Should().Throw<ResourceNotFoundException>()
+            .WithMessage($"Type with name {parameterInstance.InstanceType.Name} not found.");
+        _simulatedTypeRepositoryMock.VerifyAll();
+        _methodRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
     public void ExecuteMethod_WhenDataIsValid_ShouldReturnExecutedMethodResultDto()
     {
         // Arrange
