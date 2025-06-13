@@ -196,11 +196,14 @@ public sealed class ObjectSimulatorDbContext : DbContext
 
         var booleanType = new SimulatedType { Id = 3, Name = "bool", NamespaceId = 1 };
 
+        var voidType = new SimulatedType { Id = 5, Name = "void", NamespaceId = 1 };
+
         modelBuilder.Entity<SimulatedType>()
             .HasData(
                 integerType,
                 stringType,
-                booleanType
+                booleanType,
+                voidType
             );
     }
 

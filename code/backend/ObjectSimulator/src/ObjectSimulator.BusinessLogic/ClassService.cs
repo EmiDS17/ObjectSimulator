@@ -27,13 +27,17 @@ public class ClassService(
                 x.LocalVariables.ConvertAll(lv =>
                     new AddLocalVariableArgs(lv.Name, lv.ReferenceType.Name, lv.InstanceType.Name)),
                 x.InnerMethods.ConvertAll(im =>
-                    new AddInnerMethodCallArgs(im.Id ?? 0, im.Source, im.ParameterInstances.ConvertAll(p => new AddParameterInstanceArgs(p.Name, p.InstanceType.Name))))
+                    new AddInnerMethodCallArgs(im.Id ?? 0, im.Source,
+                        im.ParameterInstances.ConvertAll(p =>
+                            new AddParameterInstanceArgs(p.Name, p.InstanceType.Name))))
             )))
     );
 
     public Class CreateClass(AddClassInitialDataArgs addClassInitialData, List<AddAttributeArgs> attributes,
         List<AddMethodArgs> methods)
     {
+        ValidateClassExistence(addClassInitialData);
+
         var baseClass = addClassInitialData.BaseClass != null
             ? GetBaseClass(addClassInitialData)
             : GetClassFromRepository(Class.ObjectClassId);
@@ -92,6 +96,8 @@ public class ClassService(
 
         CheckClassUsage(id, "Cannot modify a class that is being used by other class.");
 
+        ValidateClassExistence(newInitialData);
+
         classEntity.Name = newInitialData.Name ?? classEntity.Name;
         classEntity.IsAbstract = newInitialData.IsAbstract;
         classEntity.IsSealed = newInitialData.IsSealed;
@@ -106,7 +112,6 @@ public class ClassService(
 
         classRepository.Update(classEntity);
     }
-
 
 
     public void ImplementInterface(int classId, ImplementInterfaceArgs args)
@@ -141,11 +146,20 @@ public class ClassService(
 
     #region Private Auxiliary Methods
 
+    private void ValidateClassExistence(AddClassInitialDataArgs addClassInitialData)
+    {
+        if(classRepository.GetByName(addClassInitialData.Name!) != null)
+        {
+            throw new BusinessException("A class with the same name already exists, use another name.");
+        }
+    }
+
     private void AddAttributesToClass(List<AddAttributeArgs> attributes)
     {
         foreach(AddAttributeArgs attribute in attributes)
         {
-            classBuilder.AddAttribute(attribute.Name, attribute.IsStatic, simulatedTypeRepository.GetByName(attribute.ReferenceType)!,
+            classBuilder.AddAttribute(attribute.Name, attribute.IsStatic,
+                simulatedTypeRepository.GetByName(attribute.ReferenceType)!,
                 simulatedTypeRepository.GetByName(attribute.InstanceType)!,
                 accessTypeRepository.GetAccessById(attribute.AccessType)!);
         }

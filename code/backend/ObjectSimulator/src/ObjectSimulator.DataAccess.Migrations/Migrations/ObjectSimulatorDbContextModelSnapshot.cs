@@ -360,6 +360,12 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                             Id = 3,
                             Name = "bool",
                             NamespaceId = 1
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "void",
+                            NamespaceId = 1
                         });
                 });
 

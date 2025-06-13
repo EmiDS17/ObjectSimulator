@@ -100,6 +100,9 @@ public class ClassServiceTest
             _testNamespace
         );
 
+        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null)
+            .Verifiable();
+
         _classRepositoryMock.Setup(cr => cr.GetByName(classData.BaseClass!)).Returns(baseclass)
             .Verifiable();
 
@@ -168,10 +171,32 @@ public class ClassServiceTest
     }
 
     [TestMethod]
+    public void CreateClass_ShouldThrowExceptionIfClassAlreadyExists()
+    {
+        // Arrange
+        var classData = new AddClassInitialDataArgs("Class");
+
+        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns(new Class(classData.Name!, false, false, _objectClass, _testNamespace))
+            .Verifiable();
+
+        // Act
+        Action act = () => _classService.CreateClass(classData, [], []);
+
+        // Assert
+
+        act.Should().Throw<BusinessException>()
+            .WithMessage("A class with the same name already exists, use another name.");
+        _classRepositoryMock.Verify(x => x.GetByName(classData.Name!), Times.Once);
+    }
+
+    [TestMethod]
     public void CreateClass_WhenNamespaceNotFound_ShouldThrowException()
     {
         // Arrange
         var classData = new AddClassInitialDataArgs("Class", false, false, null, "NonExistentNamespace");
+
+        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null)
+            .Verifiable();
 
         _classRepositoryMock.Setup(cr => cr.GetById(Class.ObjectClassId)).Returns(_objectClass)
             .Verifiable();
@@ -194,6 +219,9 @@ public class ClassServiceTest
     {
         // Arrange
         var classData = new AddClassInitialDataArgs("Class", false, false, "NonExistentBaseClass");
+
+        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null)
+            .Verifiable();
 
         _classRepositoryMock.Setup(cr => cr.GetByName(classData.BaseClass!)).Returns((Class?)null)
             .Verifiable();
@@ -228,6 +256,9 @@ public class ClassServiceTest
             _objectClass,
             _testNamespace
         );
+
+        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null)
+            .Verifiable();
 
         _classRepositoryMock.Setup(cr => cr.GetById(Class.ObjectClassId)).Returns(_objectClass)
             .Verifiable();
@@ -366,6 +397,9 @@ public class ClassServiceTest
 
         _classRepositoryMock.Setup(x => x.IsBeingUsed(@class.Id)).Returns(false).Verifiable();
 
+        _classRepositoryMock.Setup(x => x.GetByName(modifiedClassData.Name!)).Returns((Class?)null)
+            .Verifiable();
+
         _classRepositoryMock.Setup(x => x.GetByName(baseClass.Name)).Returns(baseClass).Verifiable();
 
         _namespaceRepositoryMock.Setup(x => x.GetByName(newNamespace.Name)).Returns(newNamespace).Verifiable();
@@ -383,6 +417,30 @@ public class ClassServiceTest
         @class.Namespace.Should().Be(newNamespace);
         _classRepositoryMock.VerifyAll();
         _namespaceRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void ModifyClass_WhenClassWithSameNewNameExists_ShouldThrowException()
+    {
+        // Arrange
+        var baseClass = new Class("BaseClass", false, false, null, _testNamespace);
+        var classData = new AddClassInitialDataArgs("Class2");
+        var existingClass = new Class(classData.Name!, false, false, null, _testNamespace) { Id = 2 };
+
+        _classRepositoryMock.Setup(x => x.GetById(baseClass.Id)).Returns(baseClass);
+
+        _classRepositoryMock.Setup(x => x.IsBeingUsed(baseClass.Id)).Returns(false).Verifiable();
+
+        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns(existingClass)
+            .Verifiable();
+
+        // Act
+        Action act = () => _classService.ModifyClass(_testClass.Id, classData);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("A class with the same name already exists, use another name.");
+        _classRepositoryMock.VerifyAll();
     }
 
     [TestMethod]
@@ -432,6 +490,9 @@ public class ClassServiceTest
 
         _classRepositoryMock.Setup(x => x.IsBeingUsed(_testClass.Id)).Returns(false).Verifiable();
 
+        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null)
+            .Verifiable();
+
         _classRepositoryMock.Setup(x => x.GetByName(classData.BaseClass!)).Returns((Class?)null).Verifiable();
 
         // Act
@@ -452,6 +513,9 @@ public class ClassServiceTest
         _classRepositoryMock.Setup(x => x.GetById(classId)).Returns(_testClass).Verifiable();
 
         _classRepositoryMock.Setup(x => x.IsBeingUsed(_testClass.Id)).Returns(false).Verifiable();
+
+        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns((Class?)null)
+            .Verifiable();
 
         _namespaceRepositoryMock.Setup(nr => nr.GetByName(classData.NamespaceName!))
             .Returns((Namespace?)null).Verifiable();
