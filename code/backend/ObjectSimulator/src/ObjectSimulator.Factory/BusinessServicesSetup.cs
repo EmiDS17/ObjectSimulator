@@ -22,6 +22,7 @@ public static class BusinessServicesSetup
         services.TryAddScoped<ITransformersService, TransformersService>();
         services.TryAddScoped<INamespaceService, NamespaceService>();
         services.TryAddScoped<ISimulatedTypeService, SimulatedTypeService>();
+        services.TryAddScoped<IParameterInstanceValidator, ParameterInstanceValidator>();
 
         return services;
     }
