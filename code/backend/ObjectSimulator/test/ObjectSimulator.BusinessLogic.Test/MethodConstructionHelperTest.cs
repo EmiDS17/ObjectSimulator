@@ -14,6 +14,7 @@ public class MethodConstructionHelperTest
     private IMethodConstructionHelper _methodConstructionHelper = null!;
     private Mock<ISimulatedTypeRepository> _simulatedTypeRepositoryMock = null!;
     private Mock<IMethodReachabilityValidator> _methodReachabilityValidatorMock = null!;
+    private Mock<IParameterInstanceValidator> _parameterInstanceValidatorMock = null!;
     private Mock<IMethodRepository> _methodRepository = null!;
     private Class _testClass = null!;
     private Method _testMethod = null!;
@@ -25,10 +26,12 @@ public class MethodConstructionHelperTest
         _simulatedTypeRepositoryMock = new Mock<ISimulatedTypeRepository>(MockBehavior.Strict);
         _methodRepository = new Mock<IMethodRepository>(MockBehavior.Strict);
         _methodReachabilityValidatorMock = new Mock<IMethodReachabilityValidator>(MockBehavior.Strict);
+        _parameterInstanceValidatorMock = new Mock<IParameterInstanceValidator>(MockBehavior.Strict);
         _methodConstructionHelper = new MethodConstructionHelper(
             _simulatedTypeRepositoryMock.Object,
             _methodRepository.Object,
-            _methodReachabilityValidatorMock.Object
+            _methodReachabilityValidatorMock.Object,
+            _parameterInstanceValidatorMock.Object
         );
 
         _testNamespace = new Namespace("TestNamespace");
@@ -53,8 +56,7 @@ public class MethodConstructionHelperTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        )
-        { Id = 1 };
+        ) { Id = 1 };
 
         _testClass.Methods.Add(_testMethod);
     }
@@ -181,8 +183,7 @@ public class MethodConstructionHelperTest
         var callerName = "base";
         var args = new AddInnerMethodCallArgs(
             innerMethodId: innerMethodId,
-            callerName: callerName
-        );
+            callerName: callerName, parameterInstances: []);
 
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
@@ -194,8 +195,7 @@ public class MethodConstructionHelperTest
             parameters: null,
             localVariables: null,
             innerMethods: null
-        )
-        { Id = innerMethodId };
+        ) { Id = innerMethodId };
 
         _testClass.BaseClass!.AddMethod(innerMethod);
 
@@ -220,10 +220,21 @@ public class MethodConstructionHelperTest
         // Arrange
         var innerMethodId = _testMethod.Id;
         var callerName = "this";
+        var parameter = new Parameter("param1", new SimulatedType("int", _testNamespace));
+        _testMethod.AddParameter(parameter);
+
+        var parameterInstanceArgs = new AddParameterInstanceArgs(parameter.Name, parameter.ReferenceType.Name);
+        var parameterInstance = new ParameterInstance(
+            parameterName: parameterInstanceArgs.ParameterName,
+            instanceType: parameter.ReferenceType
+        );
+        
+        var parameterInstances = new List<ParameterInstance> { parameterInstance };
+
+
         var args = new AddInnerMethodCallArgs(
             innerMethodId: innerMethodId,
-            callerName: callerName
-        );
+            callerName: callerName, parameterInstances: [parameterInstanceArgs]);
 
         _methodRepository.Setup(m => m.GetById(innerMethodId))
             .Returns(_testMethod).Verifiable();
@@ -231,6 +242,16 @@ public class MethodConstructionHelperTest
         _methodReachabilityValidatorMock.Setup(mv =>
                 mv.IsReachable(_testClass, _testMethod, _testMethod))
             .Returns(true).Verifiable();
+
+        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(parameterInstanceArgs.InstanceTypeName))
+            .Returns(parameter.ReferenceType).Verifiable();
+
+        _parameterInstanceValidatorMock.Setup(p =>
+            p.Validate(_testMethod.Parameters, It.Is<List<ParameterInstance>>(l =>
+                l.Count == 1 &&
+                l[0].ParameterName == parameterInstance.ParameterName &&
+                l[0].InstanceType == parameterInstance.InstanceType
+            ))).Verifiable();
 
         // Act
         var act = () => _methodConstructionHelper.AddInnerMethodCalls(_testClass, _testMethod, [args]);
@@ -242,5 +263,7 @@ public class MethodConstructionHelperTest
         addedInnerMethod.InnerMethod.Should().Be(_testMethod);
         addedInnerMethod.Source.Should().Be(callerName);
         _methodReachabilityValidatorMock.VerifyAll();
+        _simulatedTypeRepositoryMock.VerifyAll();
+        _parameterInstanceValidatorMock.VerifyAll();
     }
 }

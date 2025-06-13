@@ -8,7 +8,7 @@ namespace ObjectSimulator.BusinessLogic;
 
 public class MethodConstructionHelper(
     ISimulatedTypeRepository simulatedTypeRepository,
-    IMethodRepository methodRepository, IMethodReachabilityValidator methodReachabilityValidator) : IMethodConstructionHelper
+    IMethodRepository methodRepository, IMethodReachabilityValidator methodReachabilityValidator, IParameterInstanceValidator parameterInstanceValidator) : IMethodConstructionHelper
 {
     public void AddParameters(Method method, List<AddParameterArgs> args)
     {

@@ -13,5 +13,6 @@ public record AddInnerMethodCallArgs()
     {
         InnerMethodId = innerMethodId;
         CallerName = callerName;
+        ParameterInstances = parameterInstances;
     }
 }
