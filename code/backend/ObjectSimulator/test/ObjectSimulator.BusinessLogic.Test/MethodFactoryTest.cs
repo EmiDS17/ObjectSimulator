@@ -78,13 +78,14 @@ public class MethodFactoryTest
         method.IsAbstract.Should().BeFalse();
         method.IsSealed.Should().BeFalse();
         method.IsStatic.Should().BeFalse();
+        method.IsVirtual.Should().BeFalse();
+        method.IsOverride.Should().BeFalse();
         method.Parameters.Should().BeEmpty();
         method.LocalVariables.Should().BeEmpty();
         method.InnerMethods.Should().BeEmpty();
         _simulatedTypeRepositoryMock.VerifyAll();
         _accessRepositoryMock.VerifyAll();
         _methodConstructionHelperMock.VerifyAll();
-        //ToDo: Add assertions for virtual and override properties
     }
 
 
