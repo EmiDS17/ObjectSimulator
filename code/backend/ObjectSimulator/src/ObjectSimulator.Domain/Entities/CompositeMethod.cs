@@ -26,10 +26,7 @@ public class CompositeMethod : Method
 
         ValidateOverrideAndStatic(isStatic, isOverride);
 
-        if(isSealed && isVirtual)
-        {
-            throw new BusinessException("A method cannot be both sealed and virtual.");
-        }
+        ValidateSealedAndVirtual(isSealed, isVirtual);
     }
 
     public override void AddInnerMethod(string source, Method innerMethod)
@@ -125,6 +122,14 @@ public class CompositeMethod : Method
         if(isOverride && isStatic)
         {
             throw new BusinessException("A method cannot be both override and static.");
+        }
+    }
+
+    private static void ValidateSealedAndVirtual(bool isSealed, bool isVirtual)
+    {
+        if(isSealed && isVirtual)
+        {
+            throw new BusinessException("A method cannot be both sealed and virtual.");
         }
     }
 
