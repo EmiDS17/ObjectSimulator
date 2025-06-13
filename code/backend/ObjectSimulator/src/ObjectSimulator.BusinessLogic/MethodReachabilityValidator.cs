@@ -12,6 +12,11 @@ public class MethodReachabilityValidator : IMethodReachabilityValidator
             return true;
         }
 
+        if(IsPublic(targetMethod) && targetMethod.IsStatic)
+        {
+            return true;
+        }
+
         if(fromClass.Methods.Contains(targetMethod))
         {
             return true;
