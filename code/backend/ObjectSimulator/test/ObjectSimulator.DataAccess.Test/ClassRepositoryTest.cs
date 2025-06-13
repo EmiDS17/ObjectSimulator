@@ -467,6 +467,45 @@ public class ClassRepositoryTest
         // Assert
         result.Should().BeTrue();
     }
+    
+    [TestMethod]
+    public void IsBeingUsed_ShouldReturnTrue_WhenClassIsAttributeInstanceType()
+    {
+        // Arrange
+        var interfaceToAdd = new Interface(
+            name: "TestInterface",
+            @namespace: _namespace
+        );
+        
+        var classToAdd = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null,
+            @namespace: _namespace
+        );
+        
+        classToAdd.Interfaces.Add(interfaceToAdd);
+
+        var simulatedAttribute = new SimulatedAttribute(
+            name: "SimulatedAttribute", isStatic: false,
+            accessType: new Access("public"),
+            referenceType: interfaceToAdd,
+            instanceType: classToAdd);
+
+        classToAdd.Attributes.Add(simulatedAttribute);
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(classToAdd);
+        otherContext.SimulatedAttributes.Add(simulatedAttribute);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _classRepository.IsBeingUsed(classToAdd.Id);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 
     [TestMethod]
     public void GetByAttributeId_ShouldReturnClass_WhenClassIsUsedInAttribute()
