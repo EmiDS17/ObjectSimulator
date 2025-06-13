@@ -4,15 +4,8 @@ using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.BusinessLogic;
 
-public class MethodReachabilityValidator : IMethodReachabilityValidator
+public class MethodReachabilityValidator(IAttributeRepository attributeRepository) : IMethodReachabilityValidator
 {
-    private readonly IAttributeRepository _attributeRepository;
-
-    public MethodReachabilityValidator(IAttributeRepository attributeRepository)
-    {
-        _attributeRepository = attributeRepository;
-    }
-
     public bool IsReachable(Class fromClass, Method fromMethod, Method targetMethod)
     {
         if(fromMethod.Id == targetMethod.Id)
@@ -72,7 +65,7 @@ public class MethodReachabilityValidator : IMethodReachabilityValidator
 
     private bool IsFromStaticAttribute(Method targetMethod)
     {
-        var publicStaticAttributes = _attributeRepository.GetAllPublicStaticAttributes();
+        var publicStaticAttributes = attributeRepository.GetAllPublicStaticAttributes();
         return publicStaticAttributes.Any(attr => attr.ReferenceType.GetPublicMethods().Contains(targetMethod));
     }
 }
