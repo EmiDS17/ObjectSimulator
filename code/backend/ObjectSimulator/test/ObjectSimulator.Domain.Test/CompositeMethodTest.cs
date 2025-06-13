@@ -298,4 +298,28 @@ public class CompositeMethodTest
         act.Should().Throw<BusinessException>()
             .WithMessage("A method cannot be both virtual and static.");
     }
+    
+    [TestMethod]
+    public void CompositeMethod_CannotBeOverrideAndStatic()
+    {
+        // Arrange
+        Action act = () => _ = new CompositeMethod(
+            name: "InvalidMethod",
+            isAbstract: false,
+            isSealed: false,
+            isStatic: true,
+            isVirtual: false,
+            isOverride: true,
+            declaringSimulatedType: new SimulatedType("TestType", _testNamespace),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
+            accessType: new Access("public"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        );
+
+        // Act & Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("A method cannot be both override and static.");
+    }
 }
