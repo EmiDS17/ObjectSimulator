@@ -394,6 +394,28 @@ public class ClassTest
         act.Should().Throw<BusinessException>()
             .WithMessage("Cannot override a method that does not exist in the base class.");
     }
+    
+    [TestMethod]
+    public void AddOverrideMethod_WhenBaseClassMethodIsNotVirtual_ShouldThrowException()
+    {
+        // Arrange
+        var baseMethod = new CompositeMethod("TestMethod", false, false, false, false, false, new SimulatedType("SomeClass", _namespace),
+            new SimulatedType("void", _namespace), new Access("public"));
+
+        var baseClass = new Class("BaseClass", false, false, null, _namespace);
+        baseClass.AddMethod(baseMethod);
+        _class.BaseClass = baseClass;
+
+        var method = new CompositeMethod("TestMethod", false, false, false, false, true, new SimulatedType("SomeClass", _namespace),
+            new SimulatedType("void", _namespace), new Access("public"));
+
+        // Act
+        var act = () => _class.AddMethod(method);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("Cannot override a method that is not virtual in the base class.");
+    }
 
     [TestMethod]
     public void CanBeInstantiatedBy_WhenAreTheSameClass_ShouldReturnTrue()
