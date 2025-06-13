@@ -226,4 +226,28 @@ public class CompositeMethodTest
         // Assert
         result.Should().Be(expectedString);
     }
+
+    [TestMethod]
+    public void CompositeMethod_CannotBeAbstractAndSealed()
+    {
+        // Arrange
+        Action act = () => _ = new CompositeMethod(
+            name: "InvalidMethod",
+            isAbstract: true,
+            isSealed: true,
+            isStatic: false,
+            isVirtual: false,
+            isOverride: false,
+            declaringSimulatedType: new SimulatedType("TestType", _testNamespace),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
+            accessType: new Access("public"),
+            parameters: null,
+            localVariables: null,
+            innerMethods: null
+        );
+
+        // Act & Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("A method cannot be both abstract and sealed.");
+    }
 }
