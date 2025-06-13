@@ -380,7 +380,7 @@ public class MethodServiceTest
         var methodId = 1;
         var args = new AddInnerMethodCallArgs(
             innerMethodId: _testMethod.Id,
-            callerName: "this");
+            callerName: "this", parameterInstances: []);
 
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns((Class?)null).Verifiable();
@@ -405,8 +405,7 @@ public class MethodServiceTest
         var callerName = "caller";
         var args = new AddInnerMethodCallArgs(
             innerMethodId: innerMethodId,
-            callerName: callerName
-        );
+            callerName: callerName, parameterInstances: []);
 
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns(_testClass).Verifiable();
@@ -437,8 +436,7 @@ public class MethodServiceTest
         var callerName = "caller";
         var args = new AddInnerMethodCallArgs(
             innerMethodId: innerMethodId,
-            callerName: callerName
-        );
+            callerName: callerName, parameterInstances: []);
 
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns(_testClass).Verifiable();
@@ -467,8 +465,7 @@ public class MethodServiceTest
         var callerName = "this";
         var args = new AddInnerMethodCallArgs(
             innerMethodId: innerMethodId,
-            callerName: callerName
-        );
+            callerName: callerName, parameterInstances: []);
 
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns(_testClass).Verifiable();

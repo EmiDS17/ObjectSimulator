@@ -592,7 +592,7 @@ public class ClassServiceTest
 
         var parameterArgs = new AddParameterArgs("param1", referenceType.Name);
         var localVariableArgs = new AddLocalVariableArgs("localVar", referenceType.Name, referenceType.Name);
-        var innerMethodCallArgs = new AddInnerMethodCallArgs(_testMethod.Id, "this");
+        var innerMethodCallArgs = new AddInnerMethodCallArgs(_testMethod.Id, "this", []);
 
         var methodArgs = new AddMethodArgs(
             methodName: "Method1",
