@@ -24,9 +24,9 @@ public class SimulatedTypeService : ISimulatedTypeService
     
     public ExecutedMethodResultDto ExecuteMethod(int referenceId, ExecuteMethodDto args)
     {
-        Class referenceType = GetReferenceType(referenceId);
+        SimulatedType referenceType = GetReferenceType(referenceId);
 
-        Class objectType = GetObjectType(args.ObjectId);
+        SimulatedType objectType = GetObjectType(args.ObjectId);
 
         ValidateObjectInstantiation(objectType, referenceType);
 
@@ -39,7 +39,7 @@ public class SimulatedTypeService : ISimulatedTypeService
         return _transformerRepository.GetTransformerByName(args.TransformerName)!.Transform(result);
     }
     
-    private static void EnsureMethodIsAccessibleFromReferenceType(Class referenceType, Method method)
+    private static void EnsureMethodIsAccessibleFromReferenceType(SimulatedType referenceType, Method method)
     {
         if(!referenceType.GetPublicMethods().Contains(method))
         {
@@ -51,7 +51,7 @@ public class SimulatedTypeService : ISimulatedTypeService
                                                        throw new ResourceNotFoundException(
                                                            $"Method with ID {args.MethodId} not found.");
 
-    private static void ValidateObjectInstantiation(Class objectType, Class referenceType)
+    private static void ValidateObjectInstantiation(SimulatedType objectType, SimulatedType referenceType)
     {
         if(!objectType.CanBeInstantiatedBy(referenceType))
         {
@@ -60,11 +60,11 @@ public class SimulatedTypeService : ISimulatedTypeService
         }
     }
 
-    private Class GetObjectType(int objectId) => classRepository.GetById(objectId) ??
+    private SimulatedType GetObjectType(int objectId) => _simulatedTypeRepository.GetById(objectId) ??
                                                  throw new ResourceNotFoundException(
                                                      $"Object type with ID {objectId} not found.");
 
-    private Class GetReferenceType(int referenceId) => classRepository.GetById(referenceId) ??
+    private SimulatedType GetReferenceType(int referenceId) => _simulatedTypeRepository.GetById(referenceId) ??
                                                        throw new ResourceNotFoundException(
                                                            $"Reference type with ID {referenceId} not found.");
 }
