@@ -9,9 +9,11 @@ namespace ObjectSimulator.BusinessLogic;
 public class SimulatedTypeService(
     ISimulatedTypeRepository simulatedTypeRepository,
     IMethodRepository methodRepository,
-    ITransformersRepository transformerRepository)
+    ITransformersRepository transformerRepository, IParameterInstanceValidator parameterInstanceValidator)
     : ISimulatedTypeService
 {
+    private readonly IParameterInstanceValidator _parameterInstanceValidator = parameterInstanceValidator;
+    
     public ExecutedMethodResultDto ExecuteMethod(int referenceId, ExecuteMethodDto args)
     {
         SimulatedType referenceType = GetReferenceType(referenceId);

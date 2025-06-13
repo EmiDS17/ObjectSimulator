@@ -1,5 +1,6 @@
 using FluentAssertions;
 using Moq;
+using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Entities;
@@ -13,6 +14,7 @@ public class SimulatedTypeServiceTest
     private Mock<ISimulatedTypeRepository> _simulatedTypeRepositoryMock = null!;
     private Mock<IMethodRepository> _methodRepositoryMock = null!;
     private Mock<ITransformersRepository> _transformerRepositoryMock = null!;
+    private Mock<IParameterInstanceValidator> _parameterInstanceValidatorMock = null!;
     private SimulatedTypeService _simulatedTypeService = null!;
 
     private Namespace _testNamespace = null!;
@@ -23,10 +25,11 @@ public class SimulatedTypeServiceTest
         _simulatedTypeRepositoryMock = new Mock<ISimulatedTypeRepository>(MockBehavior.Strict);
         _methodRepositoryMock = new Mock<IMethodRepository>(MockBehavior.Strict);
         _transformerRepositoryMock = new Mock<ITransformersRepository>(MockBehavior.Strict);
+        _parameterInstanceValidatorMock = new Mock<IParameterInstanceValidator>(MockBehavior.Strict);
         _simulatedTypeService = new SimulatedTypeService(
             _simulatedTypeRepositoryMock.Object,
             _methodRepositoryMock.Object,
-            _transformerRepositoryMock.Object);
+            _transformerRepositoryMock.Object, _parameterInstanceValidatorMock.Object);
 
         _testNamespace = new Namespace("TestNamespace");
     }
@@ -39,7 +42,7 @@ public class SimulatedTypeServiceTest
         var objectId = 1;
         var methodId = 1;
 
-        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId, []);
 
         _simulatedTypeRepositoryMock.Setup(repo => repo.GetById(referenceId))
             .Returns((SimulatedType?)null).Verifiable();
@@ -61,7 +64,7 @@ public class SimulatedTypeServiceTest
         var objectId = 999;
         var methodId = 1;
 
-        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId, []);
 
         var referenceType = new SimulatedType("ReferenceClass", _testNamespace);
 
@@ -87,7 +90,7 @@ public class SimulatedTypeServiceTest
         var objectId = 2;
         var methodId = 1;
 
-        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId, []);
 
         var referenceType = new Interface("ReferenceInterface", _testNamespace);
         var objectType = new Class("ObjectClass", false, false, null, _testNamespace);
@@ -114,7 +117,7 @@ public class SimulatedTypeServiceTest
         var objectId = 2;
         var methodId = 999;
 
-        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId, []);
 
         var referenceClass = new Interface("ReferenceClass", _testNamespace);
         var objectClass = new Class("ObjectClass", false, false, null, _testNamespace);
@@ -145,7 +148,7 @@ public class SimulatedTypeServiceTest
         var objectId = 2;
         var methodId = 1;
 
-        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId, []);
 
         var referenceClass = new Class("ReferenceClass", false, false, null, _testNamespace);
         var objectClass = new Class("ObjectClass", false, false, referenceClass, _testNamespace);
@@ -186,8 +189,13 @@ public class SimulatedTypeServiceTest
         var referenceId = 1;
         var objectId = 2;
         var methodId = 1;
+        
+        var paramType = new SimulatedType("int", _testNamespace);
+        var parameter = new Parameter("param1", paramType);
+        var parameterInstance = new ParameterInstance(parameter.Name, paramType);
+        var parameterInstanceArgs = new AddParameterInstanceArgs(parameterInstance.ParameterName, parameterInstance.InstanceType.Name);
 
-        var executeMethodDto = new ExecuteMethodDto(objectId, methodId);
+        var executeMethodDto = new ExecuteMethodDto(objectId, methodId, [parameterInstanceArgs]);
 
         var interfaceMethod = new CompositeMethod(
             name: "Method",
@@ -196,7 +204,7 @@ public class SimulatedTypeServiceTest
             declaringSimulatedType: null,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
-            parameters: null,
+            parameters: [parameter],
             localVariables: null,
             innerMethods: null
         );
@@ -212,14 +220,14 @@ public class SimulatedTypeServiceTest
             declaringSimulatedType: null,
             returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
-            parameters: null,
+            parameters: [parameter],
             localVariables: null,
             innerMethods: null
         );
         objectType.ImplementInterface(referenceType, [method]);
         
         var stringTransformerMock = new Mock<AbstractTransformer>();
-        var expectedResult = new ExecutedMethodResultDto($"{referenceType.Name}.{method.Name}()");
+        var expectedResult = new ExecutedMethodResultDto($"{referenceType.Name}.{method.Name}({parameterInstance.ParameterName})");
 
         _simulatedTypeRepositoryMock.Setup(repo => repo.GetById(referenceId))
             .Returns(referenceType).Verifiable();
@@ -234,6 +242,15 @@ public class SimulatedTypeServiceTest
             .Returns(expectedResult);
 
         _transformerRepositoryMock.Setup(t => t.GetTransformerByName(null)).Returns(stringTransformerMock.Object);
+        
+        _simulatedTypeRepositoryMock.Setup(st => st.GetByName(parameterInstance.InstanceType.Name))
+            .Returns(paramType).Verifiable();
+        
+        _parameterInstanceValidatorMock.Setup(v => v.Validate(method.Parameters, It.Is<List<ParameterInstance>>(l =>
+            l.Count == 1 &&
+            l[0].ParameterName == parameterInstance.ParameterName &&
+            l[0].InstanceType == parameterInstance.InstanceType
+        ))).Verifiable();
 
         // Act
         var result = _simulatedTypeService.ExecuteMethod(referenceId, executeMethodDto);
@@ -247,5 +264,6 @@ public class SimulatedTypeServiceTest
         _methodRepositoryMock.VerifyAll();
         _transformerRepositoryMock.VerifyAll();
         stringTransformerMock.VerifyAll();
+        _parameterInstanceValidatorMock.VerifyAll();
     }
 }

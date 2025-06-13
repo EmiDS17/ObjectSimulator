@@ -94,7 +94,7 @@ public static class ClassTestData
         => new(1, "innerMethod1", []);
 
     public static ExecuteMethodDto GetExecuteMethodDto()
-        => new(1, 1, TransformerTestData.GetTransformerNameTestData());
+        => new(1, 1, [], TransformerTestData.GetTransformerNameTestData());
 
     public static ExecutedMethodResultDto GetExecutedMethodResultDto()
         => new("TestClass1.metodo1(Clase2 obj)");
