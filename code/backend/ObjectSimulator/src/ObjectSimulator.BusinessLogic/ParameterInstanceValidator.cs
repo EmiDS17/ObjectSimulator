@@ -13,6 +13,15 @@ public class ParameterInstanceValidator : IParameterInstanceValidator
             throw new BusinessException("The amount of parameter instances does not match the amount of parameters.");
         }
 
+        foreach(var parameter in parameters)
+        {
+            var instance = parameterInstances.FirstOrDefault(i => i.ParameterName == parameter.Name);
+            if(instance is null)
+            {
+                throw new BusinessException($"Missing instance for parameter '{parameter.Name}'.");
+            }
+        }
+
         throw new NotImplementedException();
     }
 }
