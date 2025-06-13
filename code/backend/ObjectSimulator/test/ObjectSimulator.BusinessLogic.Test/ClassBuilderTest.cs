@@ -80,12 +80,13 @@ public class ClassBuilderTest
         var accessType = new Access("public");
 
         // Act
-        _classBuilder.AddAttribute(name, simulatedType, simulatedType, accessType);
+        _classBuilder.AddAttribute(name, false, simulatedType, simulatedType, accessType);
 
         // Assert
         var simulatedClass = _classBuilder.GetClass();
         simulatedClass.Attributes.Should().HaveCount(1);
         simulatedClass.Attributes[0].Name.Should().Be(name);
+        simulatedClass.Attributes[0].IsStatic.Should().BeFalse();
         simulatedClass.Attributes[0].ReferenceType.Should().Be(simulatedType);
         simulatedClass.Attributes[0].AccessType.Should().Be(accessType);
     }
@@ -102,7 +103,7 @@ public class ClassBuilderTest
         var accessType = new Access("public");
 
         // Act
-        var result = () => _classBuilder.AddAttribute(name, simulatedType, simulatedType, accessType);
+        var result = () => _classBuilder.AddAttribute(name, false, simulatedType, simulatedType, accessType);
 
         // Assert
         result.Should().Throw<BusinessException>();
@@ -119,7 +120,7 @@ public class ClassBuilderTest
         var instanceType = new SimulatedType("int", _namespace);
 
         // Act
-        var result = () => _classBuilder.AddAttribute(name, null, instanceType, accessType);
+        var result = () => _classBuilder.AddAttribute(name, false, null, instanceType, accessType);
 
         // Assert
         result.Should().Throw<ResourceNotFoundException>();
@@ -135,7 +136,7 @@ public class ClassBuilderTest
         var accessType = new Access("public");
 
         // Act
-        var result = () => _classBuilder.AddAttribute(name, simulatedType, null, accessType);
+        var result = () => _classBuilder.AddAttribute(name, false, simulatedType, null, accessType);
 
         // Assert
         result.Should().Throw<ResourceNotFoundException>();
@@ -150,7 +151,7 @@ public class ClassBuilderTest
         var simulatedType = new SimulatedType("int", _namespace);
 
         // Act
-        var result = () => _classBuilder.AddAttribute(name, simulatedType, simulatedType, null);
+        var result = () => _classBuilder.AddAttribute(name, false, simulatedType, simulatedType, null);
 
         // Assert
         result.Should().Throw<ResourceNotFoundException>();
@@ -165,7 +166,7 @@ public class ClassBuilderTest
         var accessType = new Access("public");
 
         // Act
-        var result = () => _classBuilder.AddAttribute(name, simulatedType, simulatedType, accessType);
+        var result = () => _classBuilder.AddAttribute(name, false, simulatedType, simulatedType, accessType);
 
         // Assert
         result.Should().Throw<NullReferenceException>()
