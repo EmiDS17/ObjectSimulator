@@ -1,5 +1,7 @@
 using FluentAssertions;
+using Moq;
 using ObjectSimulator.BusinessLogic.Abstractions;
+using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.BusinessLogic.Test;
@@ -8,6 +10,7 @@ namespace ObjectSimulator.BusinessLogic.Test;
 public class MethodReachabilityValidatorTest
 {
     private IMethodReachabilityValidator _validator = null!;
+    private Mock<IAttributeRepository> _attributeRepository = null!;
     private Class _testClass = null!;
     private Method _testMethod = null!;
     private Method _testInnerMethod = null!;
@@ -16,7 +19,8 @@ public class MethodReachabilityValidatorTest
     [TestInitialize]
     public void Setup()
     {
-        _validator = new MethodReachabilityValidator();
+        _attributeRepository = new Mock<IAttributeRepository>(MockBehavior.Strict);
+        _validator = new MethodReachabilityValidator(_attributeRepository.Object);
 
         _testNamespace = new Namespace("TestNamespace");
 
@@ -240,5 +244,36 @@ public class MethodReachabilityValidatorTest
         result.Should().BeTrue();
     }
 
-    //ToDo: Add test for static attribute methods
+    [TestMethod]
+    public void IsReachable_WhenInnerMethodIsFromPublicStaticAttribute_And_IsPublic_ReturnsTrue()
+    {
+        // Arrange
+        var staticAttributeClass = new Class(
+            name: "StaticAttributeClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null,
+            @namespace: _testNamespace
+        );
+
+        staticAttributeClass.AddMethod(_testInnerMethod);
+
+        var staticAttribute = new SimulatedAttribute(
+            name: "StaticAttribute1", isStatic: true,
+            accessType: new Access("public"),
+            referenceType: staticAttributeClass,
+            instanceType: staticAttributeClass
+        );
+        
+        staticAttributeClass.AddAttribute(staticAttribute);
+
+        _attributeRepository.Setup(repo => repo.GetAllPublicStaticAttributes())
+            .Returns([staticAttribute]);
+
+        // Act
+        var result = _validator.IsReachable(_testClass, _testMethod, _testInnerMethod);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 }

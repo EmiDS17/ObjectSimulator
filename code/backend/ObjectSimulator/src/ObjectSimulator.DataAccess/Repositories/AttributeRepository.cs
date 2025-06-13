@@ -6,29 +6,32 @@ namespace ObjectSimulator.DataAccess.Repositories;
 
 public class AttributeRepository(DbContext context) : IAttributeRepository
 {
-    private readonly DbContext _context = context;
-
     public void Add(SimulatedAttribute attribute)
     {
-        _context.Add(attribute);
-        _context.SaveChanges();
+        context.Add(attribute);
+        context.SaveChanges();
     }
 
     public void Delete(SimulatedAttribute attribute)
     {
-        _context.Remove(attribute);
-        _context.SaveChanges();
+        context.Remove(attribute);
+        context.SaveChanges();
     }
 
     public void Update(SimulatedAttribute attribute)
     {
-        _context.Update(attribute);
-        _context.SaveChanges();
+        context.Update(attribute);
+        context.SaveChanges();
     }
 
     public SimulatedAttribute? GetById(int attributeId)
     {
-        return _context.Set<SimulatedAttribute>()
+        return context.Set<SimulatedAttribute>()
             .FirstOrDefault(a => a.Id == attributeId);
+    }
+
+    public List<SimulatedAttribute> GetAllPublicStaticAttributes()
+    {
+        throw new NotImplementedException();
     }
 }
