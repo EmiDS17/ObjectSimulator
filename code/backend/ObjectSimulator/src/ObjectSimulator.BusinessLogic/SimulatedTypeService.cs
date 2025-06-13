@@ -70,8 +70,10 @@ public class SimulatedTypeService(
         var instances = new List<ParameterInstance>();
         foreach(var parameterInstance in args.ParameterInstances)
         {
-            var type = simulatedTypeRepository.GetByName(parameterInstance.InstanceTypeName);
-            var instance = new ParameterInstance(parameterInstance.ParameterName, type!);
+            var type = simulatedTypeRepository.GetByName(parameterInstance.InstanceTypeName) ??
+                       throw new ResourceNotFoundException(
+                           $"Type with name {parameterInstance.InstanceTypeName} not found.");
+            var instance = new ParameterInstance(parameterInstance.ParameterName, type);
             instances.Add(instance);
         }
 
