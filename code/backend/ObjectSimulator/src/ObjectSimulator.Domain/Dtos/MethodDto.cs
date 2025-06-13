@@ -6,6 +6,8 @@ public record MethodDto(
     bool IsAbstract,
     bool IsSealed,
     bool IsStatic,
+    bool IsVirtual,
+    bool IsOverride,
     SimulatedTypeDto ReturnType,
     AccessDto AccessType,
     List<ParameterDto> Parameters,

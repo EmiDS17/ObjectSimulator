@@ -91,6 +91,8 @@ public abstract class Method() : IEquatable<Method>, IIdentifiable
             method.IsAbstract,
             method.IsSealed,
             method.IsStatic,
+            method.IsVirtual,
+            method.IsOverride,
             SimulatedType.ToDto(method.ReturnType),
             Access.ToDto(method.AccessType),
             method.Parameters.ConvertAll(Parameter.ToDto),
