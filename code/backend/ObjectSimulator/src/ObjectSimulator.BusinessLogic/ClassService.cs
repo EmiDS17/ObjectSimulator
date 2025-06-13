@@ -34,6 +34,11 @@ public class ClassService(
     public Class CreateClass(AddClassInitialDataArgs addClassInitialData, List<AddAttributeArgs> attributes,
         List<AddMethodArgs> methods)
     {
+        if(classRepository.GetByName(addClassInitialData.Name!) != null)
+        {
+            throw new BusinessException($"Class already exists, use other name.");
+        }
+ 
         var baseClass = addClassInitialData.BaseClass != null
             ? GetBaseClass(addClassInitialData)
             : GetClassFromRepository(Class.ObjectClassId);
