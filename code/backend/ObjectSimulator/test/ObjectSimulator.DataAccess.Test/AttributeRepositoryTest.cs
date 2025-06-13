@@ -147,4 +147,34 @@ public class AttributeRepositoryTest
         result.Should().NotBeNull();
         result.Name.Should().Be(attribute.Name);
     }
+
+    [TestMethod]
+    public void GetAllPublicStaticAttributes_ShouldReturnPublicStaticAttributes()
+    {
+        // Arrange
+        var @namespace = new Namespace("TestNamespace");
+        var publicStaticAttribute = new SimulatedAttribute(
+            name: "PublicStaticAttribute", isStatic: true,
+            accessType: new Access("public"),
+            referenceType: new SimulatedType("int", @namespace),
+            instanceType: new SimulatedType("int", @namespace));
+
+        var privateNonStaticAttribute = new SimulatedAttribute(
+            name: "PrivateNonStaticAttribute", isStatic: false,
+            accessType: new Access("private"),
+            referenceType: new SimulatedType("int", @namespace),
+            instanceType: new SimulatedType("int", @namespace));
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedAttributes.Add(publicStaticAttribute);
+        otherContext.SimulatedAttributes.Add(privateNonStaticAttribute);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _attributeRepository.GetAllPublicStaticAttributes();
+
+        // Assert
+        result.Should().ContainSingle(a => a.Name == publicStaticAttribute.Name);
+        result.Should().NotContain(a => a.Name == privateNonStaticAttribute.Name);
+    }
 }
