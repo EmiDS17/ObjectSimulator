@@ -13,6 +13,8 @@ public class SimulatedAttribute() : IEquatable<SimulatedAttribute>, IIdentifiabl
     public int Id { get; init; }
 
     public string Name { get; set; } = null!;
+    
+    public bool IsStatic { get; set; }
 
     public virtual SimulatedType ReferenceType { get; set; } = null!;
     public int ReferenceTypeId { get; set; }
@@ -23,12 +25,13 @@ public class SimulatedAttribute() : IEquatable<SimulatedAttribute>, IIdentifiabl
     public virtual Access AccessType { get; set; } = null!;
     public int AccessTypeId { get; set; }
 
-    public SimulatedAttribute(string name, Access accessType, SimulatedType referenceType,
+    public SimulatedAttribute(string name, bool isStatic, Access accessType, SimulatedType referenceType,
         SimulatedType instanceType) : this()
     {
         ValidateInstanceCompatibility(referenceType, instanceType);
 
         Name = name;
+        IsStatic = isStatic;
         AccessType = accessType;
         ReferenceType = referenceType;
         InstanceType = instanceType;
