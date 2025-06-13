@@ -55,6 +55,8 @@ public class Class : SimulatedType
         BaseClass = ValidateBaseClass(baseClass);
     }
 
+    #region Instantiation logic
+
     public override bool CanBeInstantiatedBy(SimulatedType referenceType)
     {
         return referenceType.CanInstantiate(this);
@@ -77,6 +79,10 @@ public class Class : SimulatedType
         return Interfaces.Contains(interfaceToAdd) || BaseClass?.ImplementsInterface(interfaceToAdd) == true;
     }
 
+    #endregion
+
+    #region Attributes logic
+
     public void AddAttribute(SimulatedAttribute simulatedAttribute)
     {
         ValidateAttributeExistence(simulatedAttribute);
@@ -92,13 +98,9 @@ public class Class : SimulatedType
         }
     }
 
-    public override void AddMethod(Method method)
-    {
-        ValidateSealedMethodOverride(method);
-        ValidateAbstractMethod(method);
+    #endregion
 
-        base.AddMethod(method);
-    }
+    #region Interfaces logic
 
     public void ImplementInterface(Interface interfaceToAdd, List<Method> implementingMethods)
     {
@@ -117,6 +119,18 @@ public class Class : SimulatedType
         {
             throw new ResourceNotFoundException($"Interface {interfaceToRemove.Name} not found.");
         }
+    }
+
+    #endregion
+
+    #region Methods logic
+
+    public override void AddMethod(Method method)
+    {
+        ValidateSealedMethodOverride(method);
+        ValidateAbstractMethod(method);
+
+        base.AddMethod(method);
     }
 
     public override IReadOnlyList<Method> GetPublicOrProtectedMethods()
@@ -145,6 +159,8 @@ public class Class : SimulatedType
             .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase)).ToList();
     }
 
+    #endregion
+
     public static ClassDto? ToDto(Class? cls)
     {
         if(cls == null)
@@ -162,7 +178,8 @@ public class Class : SimulatedType
             cls.Name,
             cls.IsAbstract,
             cls.IsSealed,
-            ToDto(cls.BaseClass)?.BaseClass ?? new ClassDto(1, "object", false, false, null, new NamespaceDto(1, "system", null), [], []),
+            ToDto(cls.BaseClass)?.BaseClass ?? new ClassDto(1, "object", false, false, null,
+                new NamespaceDto(1, "system", null), [], []),
             Namespace.ToDto(cls.Namespace),
             cls.Attributes.ConvertAll(SimulatedAttribute.ToDto),
             cls.Methods.ConvertAll(Method.ToDto)
