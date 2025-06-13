@@ -155,10 +155,16 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                     b.Property<bool>("IsAbstract")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsOverride")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsSealed")
                         .HasColumnType("bit");
 
                     b.Property<bool>("IsStatic")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsVirtual")
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
@@ -343,8 +349,10 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                             AccessTypeId = 1,
                             DeclaringTypeId = 4,
                             IsAbstract = false,
+                            IsOverride = false,
                             IsSealed = false,
                             IsStatic = false,
+                            IsVirtual = false,
                             Name = "ToString",
                             ReturnTypeId = 2
                         },
@@ -354,8 +362,10 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                             AccessTypeId = 1,
                             DeclaringTypeId = 4,
                             IsAbstract = false,
+                            IsOverride = false,
                             IsSealed = false,
                             IsStatic = false,
+                            IsVirtual = false,
                             Name = "Equals",
                             ReturnTypeId = 3
                         });
