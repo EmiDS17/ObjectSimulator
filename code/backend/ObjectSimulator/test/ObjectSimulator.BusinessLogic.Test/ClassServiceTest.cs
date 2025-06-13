@@ -185,7 +185,7 @@ public class ClassServiceTest
         // Assert
 
         act.Should().Throw<BusinessException>()
-            .WithMessage("Class already exists, use other name.");
+            .WithMessage("A class with the same name already exists, use another name.");
         _classRepositoryMock.Verify(x => x.GetByName(classData.Name!), Times.Once);
     }
 
@@ -414,6 +414,30 @@ public class ClassServiceTest
         @class.Namespace.Should().Be(newNamespace);
         _classRepositoryMock.VerifyAll();
         _namespaceRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
+    public void ModifyClass_WhenClassWithSameNewNameExists_ShouldThrowException()
+    {
+        // Arrange
+        var baseClass = new Class("BaseClass", false, false, null, _testNamespace);
+        var classData = new AddClassInitialDataArgs("Class2");
+        var existingClass = new Class(classData.Name!, false, false, null, _testNamespace) { Id = 2 };
+        
+        _classRepositoryMock.Setup(x => x.GetById(baseClass.Id)).Returns(baseClass);
+        
+        _classRepositoryMock.Setup(x => x.IsBeingUsed(baseClass.Id)).Returns(false).Verifiable();
+        
+        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns(existingClass)
+            .Verifiable();
+        
+        // Act
+        Action act = () => _classService.ModifyClass(_testClass.Id, classData);
+        
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("A class with the same name already exists, use another name.");
+        _classRepositoryMock.VerifyAll();
     }
 
     [TestMethod]
