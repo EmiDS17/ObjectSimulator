@@ -67,7 +67,7 @@ public class ClassBuilder : IClassBuilder
         }
 
         var simulatedAttribute = new SimulatedAttribute(
-            name: name, isStatic: true,
+            name: name, isStatic: isStatic,
             accessType: accessType,
             referenceType: referenceType,
             instanceType: instanceType
