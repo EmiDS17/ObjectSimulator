@@ -40,6 +40,12 @@ public class MethodReachabilityValidator : IMethodReachabilityValidator
             return false;
         }
 
+        var publicStaticAttributes = _attributeRepository.GetAllPublicStaticAttributes();
+        if(publicStaticAttributes.Any(attr => attr.ReferenceType.GetPublicMethods().Contains(targetMethod)))
+        {
+            return true;
+        }
+
         return IsFromParameter(fromMethod, targetMethod) || IsFromLocalVariable(fromMethod, targetMethod)
             || IsFromAttribute(fromClass, targetMethod);
     }
