@@ -173,11 +173,8 @@ public class InterfaceRepositoryTest
         );
 
         var attribute = new SimulatedAttribute(
-            name: "TestAttribute",
-            referenceType: _testInterface,
-            instanceType: _testClass,
-            accessType: accessType
-        );
+            name: "TestAttribute", isStatic: false,
+            accessType: accessType, referenceType: _testInterface, instanceType: _testClass);
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.AddRange(accessType, _testInterface, _testClass, attribute);

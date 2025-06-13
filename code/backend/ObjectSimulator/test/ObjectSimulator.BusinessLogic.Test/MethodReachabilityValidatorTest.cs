@@ -111,7 +111,7 @@ public class MethodReachabilityValidatorTest
         attributeClass.AddMethod(_testInnerMethod);
 
         var attribute = new SimulatedAttribute(
-            name: "Attribute1",
+            name: "Attribute1", isStatic: false,
             accessType: new Access("public"),
             referenceType: attributeClass,
             instanceType: attributeClass

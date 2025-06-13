@@ -32,7 +32,7 @@ public class AttributeRepositoryTest
         // Arrange
         var @namespace = new Namespace("TestNamespace");
         var attribute = new SimulatedAttribute(
-            name: "TestAttribute",
+            name: "TestAttribute", isStatic: false,
             accessType: new Access("public"),
             referenceType: new SimulatedType("int", @namespace),
             instanceType: new SimulatedType("int", @namespace));
@@ -64,7 +64,7 @@ public class AttributeRepositoryTest
         // Arrange
         var @namespace = new Namespace("TestNamespace");
         var attribute = new SimulatedAttribute(
-            name: "TestAttribute",
+            name: "TestAttribute", isStatic: false,
             accessType: new Access("public"),
             referenceType: new SimulatedType("int", @namespace),
             instanceType: new SimulatedType("int", @namespace));
@@ -91,7 +91,7 @@ public class AttributeRepositoryTest
         // Arrange
         var @namespace = new Namespace("TestNamespace");
         var attribute = new SimulatedAttribute(
-            name: "TestAttribute",
+            name: "TestAttribute", isStatic: false,
             accessType: new Access("public"),
             referenceType: new SimulatedType("int", @namespace),
             instanceType: new SimulatedType("int", @namespace));
@@ -131,7 +131,7 @@ public class AttributeRepositoryTest
         // Arrange
         var @namespace = new Namespace("TestNamespace");
         var attribute = new SimulatedAttribute(
-            name: "TestAttribute",
+            name: "TestAttribute", isStatic: false,
             accessType: new Access("public"),
             referenceType: new SimulatedType("int", @namespace),
             instanceType: new SimulatedType("int", @namespace));

@@ -83,7 +83,7 @@ public class ClassServiceTest
         var baseclass = new Class("BaseClass", false, false, null, _testNamespace);
         var classData = new AddClassInitialDataArgs("Class", false, false, baseclass.Name, _testNamespace.Name);
         var accessType = new Access("public");
-        var attributeDto = new AddAttributeArgs("attribute", "string", "string", accessType.Id);
+        var attributeDto = new AddAttributeArgs("attribute", false, "string", "string", accessType.Id);
         var attributes = new List<AddAttributeArgs> { attributeDto };
         var methodDto = new AddMethodArgs("TestMethod", false, false, false, "string", accessType.Name, [], [], []);
         var methods = new List<AddMethodArgs> { methodDto };
@@ -211,7 +211,7 @@ public class ClassServiceTest
         // Arrange
         var classData = new AddClassInitialDataArgs("Class");
         var accessType = new Access("public");
-        var attributeDto = new AddAttributeArgs("attribute", "string", "string", accessType.Id);
+        var attributeDto = new AddAttributeArgs("attribute", false, "string", "string", accessType.Id);
         var attributes = new List<AddAttributeArgs> { attributeDto };
         var methodDto = new AddMethodArgs("TestMethod", false, false, false, "string", accessType.Name, [], [], []);
         var methods = new List<AddMethodArgs> { methodDto };

@@ -32,7 +32,7 @@ public class ClassTest
         // Arrange
         var simulatedType = new SimulatedType("int", _namespace);
         var accessType = new Access("public");
-        var simulatedAttribute = new SimulatedAttribute("TestAttribute", accessType, simulatedType, simulatedType);
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", false, accessType, simulatedType, simulatedType);
 
         // Act
         _class.AddAttribute(simulatedAttribute);
@@ -316,7 +316,7 @@ public class ClassTest
         // Arrange
         var simulatedType = new SimulatedType("int", _namespace);
         var accessType = new Access("public");
-        var simulatedAttribute = new SimulatedAttribute("TestAttribute", accessType, simulatedType, simulatedType);
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", false, accessType, simulatedType, simulatedType);
         _class.AddAttribute(simulatedAttribute);
 
         // Act
@@ -333,7 +333,7 @@ public class ClassTest
         // Arrange
         var simulatedType = new SimulatedType("int", _namespace);
         var accessType = new Access("public");
-        var simulatedAttribute = new SimulatedAttribute("TestAttribute", accessType, simulatedType, simulatedType);
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", false, accessType, simulatedType, simulatedType);
         _class.AddAttribute(simulatedAttribute);
 
         // Act
@@ -349,7 +349,7 @@ public class ClassTest
         // Arrange
         var simulatedType = new SimulatedType("int", _namespace);
         var accessType = new Access("public");
-        var simulatedAttribute = new SimulatedAttribute("TestAttribute", accessType, simulatedType, simulatedType);
+        var simulatedAttribute = new SimulatedAttribute("TestAttribute", false, accessType, simulatedType, simulatedType);
 
         // Act
         Action act = () => _class.RemoveAttribute(simulatedAttribute);

@@ -199,7 +199,7 @@ public class ClassRepositoryTest
         otherContext.SaveChanges();
 
         var simulatedAttribute = new SimulatedAttribute(
-            name: "SimulatedAttribute",
+            name: "SimulatedAttribute", isStatic: false,
             accessType: new Access("public"),
             referenceType: new SimulatedType("int", _namespace),
             instanceType: new SimulatedType("int", _namespace));
@@ -283,7 +283,7 @@ public class ClassRepositoryTest
         );
 
         var simulatedAttribute = new SimulatedAttribute(
-            name: "SimulatedAttribute",
+            name: "SimulatedAttribute", isStatic: false,
             accessType: new Access("public"),
             referenceType: classToAdd,
             instanceType: classToAdd);
@@ -481,7 +481,7 @@ public class ClassRepositoryTest
         );
 
         var simulatedAttribute = new SimulatedAttribute(
-            name: "SimulatedAttribute",
+            name: "SimulatedAttribute", isStatic: false,
             accessType: new Access("public"),
             referenceType: classToAdd,
             instanceType: classToAdd);
