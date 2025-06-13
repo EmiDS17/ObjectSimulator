@@ -5,7 +5,10 @@ public record AddInnerMethodCallArgs()
     public int InnerMethodId { get; init; }
     public string CallerName { get; init; } = null!;
 
-    public AddInnerMethodCallArgs(int innerMethodId, string callerName)
+    public List<AddParameterInstanceArgs> ParameterInstances { get; init; } = null!;
+
+    public AddInnerMethodCallArgs(int innerMethodId, string callerName,
+        List<AddParameterInstanceArgs> parameterInstances)
         : this()
     {
         InnerMethodId = innerMethodId;

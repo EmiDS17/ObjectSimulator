@@ -27,7 +27,7 @@ public class ClassService(
                 x.LocalVariables.ConvertAll(lv =>
                     new AddLocalVariableArgs(lv.Name, lv.ReferenceType.Name, lv.InstanceType.Name)),
                 x.InnerMethods.ConvertAll(im =>
-                    new AddInnerMethodCallArgs(im.Id ?? 0, im.Source))
+                    new AddInnerMethodCallArgs(im.Id ?? 0, im.Source, im.ParameterInstances.ConvertAll(p => new AddParameterInstanceArgs(p.Name, p.InstanceType.Name))))
             )))
     );
 

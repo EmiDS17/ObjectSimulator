@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations.Schema;
+using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Interfaces;
 
 namespace ObjectSimulator.Domain.Entities;
@@ -17,5 +18,17 @@ public class ParameterInstance() : IIdentifiable
         ParameterName = parameterName;
         InstanceType = instanceType;
         InstanceTypeId = instanceType.Id;
+    }
+    
+    public static ParameterInstanceDto ToDto(ParameterInstance parameter)
+    {
+        ArgumentNullException.ThrowIfNull(parameter);
+
+        if(string.IsNullOrWhiteSpace(parameter.ParameterName))
+        {
+            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(parameter));
+        }
+
+        return new ParameterInstanceDto(parameter.Id, parameter.ParameterName, SimulatedType.ToDto(parameter.InstanceType));
     }
 }

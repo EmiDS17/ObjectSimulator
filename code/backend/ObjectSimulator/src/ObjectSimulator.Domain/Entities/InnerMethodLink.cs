@@ -25,6 +25,7 @@ public class InnerMethodLink() : IIdentifiable
 
     public static InnerMethodLinkDto ToDto(InnerMethodLink innerMethodLink)
     {
-        return new InnerMethodLinkDto(innerMethodLink.Id, innerMethodLink.Source, innerMethodLink.InnerMethod.Name);
+        return new InnerMethodLinkDto(innerMethodLink.Id, innerMethodLink.Source, innerMethodLink.InnerMethod.Name,
+            innerMethodLink.ParameterInstances.ConvertAll(ParameterInstance.ToDto));
     }
 }
