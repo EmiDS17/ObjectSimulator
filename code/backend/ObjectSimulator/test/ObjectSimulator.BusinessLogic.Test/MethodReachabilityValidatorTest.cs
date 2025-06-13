@@ -225,7 +225,7 @@ public class MethodReachabilityValidatorTest
             baseClass: null,
             @namespace: _testNamespace
         );
-        
+
         var staticInnerMethod = new CompositeMethod(
             name: "StaticInnerMethod",
             isAbstract: false,
@@ -268,7 +268,7 @@ public class MethodReachabilityValidatorTest
             referenceType: staticAttributeClass,
             instanceType: staticAttributeClass
         );
-        
+
         staticAttributeClass.AddAttribute(staticAttribute);
 
         _attributeRepository.Setup(repo => repo.GetAllPublicStaticAttributes())

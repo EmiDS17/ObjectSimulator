@@ -298,7 +298,7 @@ public class CompositeMethodTest
         act.Should().Throw<BusinessException>()
             .WithMessage("A method cannot be both virtual and static.");
     }
-    
+
     [TestMethod]
     public void CompositeMethod_CannotBeOverrideAndStatic()
     {
@@ -322,7 +322,7 @@ public class CompositeMethodTest
         act.Should().Throw<BusinessException>()
             .WithMessage("A method cannot be both override and static.");
     }
-    
+
     [TestMethod]
     public void CompositeMethod_CannotBeSealedAndVirtual()
     {

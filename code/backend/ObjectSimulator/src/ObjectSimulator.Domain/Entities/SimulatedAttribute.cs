@@ -13,7 +13,7 @@ public class SimulatedAttribute() : IEquatable<SimulatedAttribute>, IIdentifiabl
     public int Id { get; init; }
 
     public string Name { get; set; } = null!;
-    
+
     public bool IsStatic { get; set; }
 
     public virtual SimulatedType ReferenceType { get; set; } = null!;

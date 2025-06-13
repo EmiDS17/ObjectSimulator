@@ -376,7 +376,7 @@ public class ClassTest
         act.Should().Throw<BusinessException>()
             .WithMessage("Method cannot be sealed because it is not an override.");
     }
-    
+
     [TestMethod]
     public void AddOverrideMethod_WhenBaseClassMethodDoesNotExist_ShouldThrowException()
     {
@@ -394,7 +394,7 @@ public class ClassTest
         act.Should().Throw<BusinessException>()
             .WithMessage("Cannot override a method that does not exist in the base class.");
     }
-    
+
     [TestMethod]
     public void AddOverrideMethod_WhenBaseClassMethodIsNotVirtual_ShouldThrowException()
     {
