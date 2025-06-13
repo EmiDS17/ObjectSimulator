@@ -146,7 +146,7 @@ public class MethodRepositoryTest
         // Act
         method.AddParameter(parameter);
         method.AddLocalVariable(localVariable);
-        method.AddInnerMethod("base", innerMethod);
+        method.AddInnerMethod("base", innerMethod, []);
         _methodRepository.Update(method);
         _context.SaveChanges();
 
@@ -207,7 +207,7 @@ public class MethodRepositoryTest
             innerMethods: []
         );
 
-        method.AddInnerMethod("this", innerMethod);
+        method.AddInnerMethod("this", innerMethod, []);
 
         otherContext.Methods.Add(method);
         otherContext.Methods.Add(innerMethod);

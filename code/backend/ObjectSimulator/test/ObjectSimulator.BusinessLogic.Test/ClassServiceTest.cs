@@ -548,7 +548,7 @@ public class ClassServiceTest
             innerMethods: null
         );
 
-        _testMethod.AddInnerMethod("source", innerMethod);
+        _testMethod.AddInnerMethod("source", innerMethod, []);
         ClassDto? expectedDto = Class.ToDto(_testClass);
 
         _classRepositoryMock.Setup(repo => repo.GetById(classId))
@@ -637,7 +637,7 @@ public class ClassServiceTest
             parameters: [parameter],
             localVariables: [localVariable]
         );
-        methodToImplement.AddInnerMethod("this", _testMethod);
+        methodToImplement.AddInnerMethod("this", _testMethod, []);
 
         var implementInterfaceArgs = new ImplementInterfaceArgs(
             interfaceName: interfaceName,

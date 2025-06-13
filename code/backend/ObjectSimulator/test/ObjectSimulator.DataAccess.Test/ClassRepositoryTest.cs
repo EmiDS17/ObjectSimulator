@@ -453,7 +453,7 @@ public class ClassRepositoryTest
             accessType: new Access("public")
         );
 
-        method.AddInnerMethod("otherClass", innerMethod);
+        method.AddInnerMethod("otherClass", innerMethod, []);
         classToAdd.Methods.Add(innerMethod);
 
         var otherContext = DbContextBuilder.BuildTestDbContext();

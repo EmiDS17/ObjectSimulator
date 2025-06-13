@@ -191,6 +191,7 @@ public class ClassBuilderTest
         var returnType = new SimulatedType("int", _namespace);
         var accessType = new Access("public");
         var parameter = new Parameter("param1", returnType);
+        var parameterInstance = new ParameterInstance("param1", returnType);
         var localVariable = new LocalVariable("var1", returnType, returnType);
         var innerMethod = new CompositeMethod(
             name: name,
@@ -204,7 +205,7 @@ public class ClassBuilderTest
             innerMethods: null
         );
 
-        var innerMethodLink = new InnerMethodLink("test", innerMethod);
+        var innerMethodLink = new InnerMethodLink("test", innerMethod, [parameterInstance]);
 
         var methodToAdd = new CompositeMethod(
             name: name,
