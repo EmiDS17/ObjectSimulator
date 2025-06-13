@@ -193,7 +193,7 @@ public class InterfaceRepositoryTest
         // Arrange
         var parameter = new Parameter(
             name: "TestParameter",
-            simulatedType: _testInterface
+            referenceType: _testInterface
         );
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();

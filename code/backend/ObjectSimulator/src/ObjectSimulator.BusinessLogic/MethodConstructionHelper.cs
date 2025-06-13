@@ -8,7 +8,7 @@ namespace ObjectSimulator.BusinessLogic;
 
 public class MethodConstructionHelper(
     ISimulatedTypeRepository simulatedTypeRepository,
-    IMethodRepository methodRepository, IMethodReachabilityValidator methodReachabilityValidator) : IMethodConstructionHelper
+    IMethodRepository methodRepository, IMethodReachabilityValidator methodReachabilityValidator, IParameterInstanceValidator parameterInstanceValidator) : IMethodConstructionHelper
 {
     public void AddParameters(Method method, List<AddParameterArgs> args)
     {
@@ -51,7 +51,7 @@ public class MethodConstructionHelper(
 
     private void AddParameter(Method method, AddParameterArgs arg)
     {
-        var type = GetSimulatedType(arg.SimulatedTypeName);
+        var type = GetSimulatedType(arg.ReferenceTypeName);
         var parameter = new Parameter(arg.ParameterName, type);
         method.AddParameter(parameter);
     }
@@ -73,6 +73,16 @@ public class MethodConstructionHelper(
             throw new BusinessException("This method call is not reachable from the current method.");
         }
 
-        methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd);
+        var instances = new List<ParameterInstance>();
+        foreach(var parameterInstance in args.ParameterInstances)
+        {
+            var type = GetSimulatedType(parameterInstance.InstanceTypeName);
+            var instance = new ParameterInstance(parameterInstance.ParameterName, type);
+            instances.Add(instance);
+        }
+
+        parameterInstanceValidator.Validate(innerMethodToAdd.Parameters, instances);
+
+        methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd, instances);
     }
 }

@@ -38,7 +38,7 @@ public class InterfaceRepository(DbContext context) : IInterfaceRepository
             .Any(a => a.ReferenceTypeId == id);
 
         var isParameterReferenceType = context.Set<Parameter>()
-            .Any(p => p.SimulatedTypeId == id);
+            .Any(p => p.ReferenceTypeId == id);
 
         var isLocalVariableReferenceType = context.Set<LocalVariable>()
             .Any(lv => lv.ReferenceTypeId == id);

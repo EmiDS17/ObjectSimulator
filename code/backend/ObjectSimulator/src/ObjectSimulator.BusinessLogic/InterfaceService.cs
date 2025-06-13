@@ -78,7 +78,7 @@ public class InterfaceService(
 
     private void AddParameterToMethod(AddParameterArgs parameterArgs, CompositeMethod method)
     {
-        var parameterType = GetSimulatedTypeByName(parameterArgs.SimulatedTypeName);
+        var parameterType = GetSimulatedTypeByName(parameterArgs.ReferenceTypeName);
 
         method.AddParameter(new Parameter(parameterArgs.ParameterName, parameterType));
     }

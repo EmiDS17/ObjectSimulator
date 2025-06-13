@@ -10,11 +10,9 @@ public class ClassService(
     IClassRepository classRepository,
     IClassBuilder classBuilder,
     IAccessTypeRepository accessTypeRepository,
-    IMethodRepository methodRepository,
     ISimulatedTypeRepository simulatedTypeRepository,
     IInterfaceRepository interfaceRepository,
     IMethodFactory methodFactory,
-    ITransformersRepository transformerRepository,
     INamespaceRepository namespaceRepository) : IClassService
 {
     public ClassDto CreateClass(ClassDto classDto) => ConvertClassClassDto(
@@ -29,7 +27,7 @@ public class ClassService(
                 x.LocalVariables.ConvertAll(lv =>
                     new AddLocalVariableArgs(lv.Name, lv.ReferenceType.Name, lv.InstanceType.Name)),
                 x.InnerMethods.ConvertAll(im =>
-                    new AddInnerMethodCallArgs(im.Id ?? 0, im.Source))
+                    new AddInnerMethodCallArgs(im.Id ?? 0, im.Source, im.ParameterInstances.ConvertAll(p => new AddParameterInstanceArgs(p.Name, p.InstanceType.Name))))
             )))
     );
 
@@ -109,22 +107,7 @@ public class ClassService(
         classRepository.Update(classEntity);
     }
 
-    public ExecutedMethodResultDto ExecuteMethod(int referenceId, ExecuteMethodDto args)
-    {
-        Class referenceType = GetReferenceType(referenceId);
 
-        Class objectType = GetObjectType(args.ObjectId);
-
-        ValidateObjectInstantiation(objectType, referenceType);
-
-        Method method = GetMethod(args);
-
-        EnsureMethodIsAccessibleFromReferenceType(referenceType, method);
-
-        var result = $"{referenceType.Name}.{method.Execute()}";
-
-        return transformerRepository.GetTransformerByName(args.TransformerName)!.Transform(result);
-    }
 
     public void ImplementInterface(int classId, ImplementInterfaceArgs args)
     {
@@ -230,35 +213,6 @@ public class ClassService(
 
         return classInstance;
     }
-
-    private static void EnsureMethodIsAccessibleFromReferenceType(Class referenceType, Method method)
-    {
-        if(!referenceType.GetPublicMethods().Contains(method))
-        {
-            throw new BusinessException($"This method is not accessible from {referenceType.Name}.");
-        }
-    }
-
-    private Method GetMethod(ExecuteMethodDto args) => methodRepository.GetById(args.MethodId) ??
-                                                       throw new ResourceNotFoundException(
-                                                           $"Method with ID {args.MethodId} not found.");
-
-    private static void ValidateObjectInstantiation(Class objectType, Class referenceType)
-    {
-        if(!objectType.CanBeInstantiatedBy(referenceType))
-        {
-            throw new BusinessException(
-                $"Cannot initialize an object of type {objectType.Name} from {referenceType.Name}.");
-        }
-    }
-
-    private Class GetObjectType(int objectId) => classRepository.GetById(objectId) ??
-                                                 throw new ResourceNotFoundException(
-                                                     $"Object type with ID {objectId} not found.");
-
-    private Class GetReferenceType(int referenceId) => classRepository.GetById(referenceId) ??
-                                                       throw new ResourceNotFoundException(
-                                                           $"Reference type with ID {referenceId} not found.");
 
     private List<Method> CreateMethods(Class classInstance, List<AddMethodArgs> args)
     {

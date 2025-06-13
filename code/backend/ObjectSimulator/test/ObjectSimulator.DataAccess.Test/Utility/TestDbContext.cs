@@ -15,6 +15,7 @@ internal sealed class TestDbContext(DbContextOptions options)
     public DbSet<CompositeMethod> CompositeMethods { get; set; }
     public DbSet<InnerMethodLink> InnerMethodLink { get; set; }
     public DbSet<Namespace> Namespaces { get; set; }
+    public DbSet<ParameterInstance> ParameterInstances { get; set; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -32,10 +33,21 @@ internal sealed class TestDbContext(DbContextOptions options)
         modelBuilder.Entity<LocalVariable>().HasKey(lv => lv.Id);
         modelBuilder.Entity<InnerMethodLink>().HasKey(im => im.Id);
         modelBuilder.Entity<Namespace>().HasKey(n => n.Id);
+        modelBuilder.Entity<ParameterInstance>().HasKey(pi => pi.Id);
     }
 
     private static void NavigationConfigs(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<InnerMethodLink>()
+            .HasMany(iml => iml.ParameterInstances)
+            .WithOne();
+
+        modelBuilder.Entity<ParameterInstance>()
+            .HasOne(pi => pi.InstanceType)
+            .WithMany()
+            .HasForeignKey(pi => pi.InstanceTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         modelBuilder.Entity<Method>()
             .HasMany(m => m.InnerMethods)
             .WithOne()
@@ -105,9 +117,9 @@ internal sealed class TestDbContext(DbContextOptions options)
             .HasForeignKey(st => st.AccessTypeId);
 
         modelBuilder.Entity<Parameter>()
-            .HasOne<SimulatedType>(p => p.SimulatedType)
+            .HasOne<SimulatedType>(p => p.ReferenceType)
             .WithMany()
-            .HasForeignKey(p => p.SimulatedTypeId);
+            .HasForeignKey(p => p.ReferenceTypeId);
 
         modelBuilder.Entity<LocalVariable>()
             .HasOne<SimulatedType>(lv => lv.ReferenceType)

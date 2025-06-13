@@ -49,7 +49,7 @@ public class SimulatedTypeTest
         addedMethod.AccessType.Should().Be(method.AccessType);
         addedMethod.Parameters.Should().HaveCount(1);
         addedMethod.Parameters[0].Name.Should().Be(parameter.Name);
-        addedMethod.Parameters[0].SimulatedType.Should().Be(parameter.SimulatedType);
+        addedMethod.Parameters[0].ReferenceType.Should().Be(parameter.ReferenceType);
         addedMethod.LocalVariables.Should().HaveCount(1);
         addedMethod.LocalVariables[0].Name.Should().Be(variable.Name);
         addedMethod.LocalVariables[0].ReferenceType.Should().Be(variable.ReferenceType);

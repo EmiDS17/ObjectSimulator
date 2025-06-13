@@ -453,12 +453,147 @@ public class ClassRepositoryTest
             accessType: new Access("public")
         );
 
-        method.AddInnerMethod("otherClass", innerMethod);
+        method.AddInnerMethod("otherClass", innerMethod, []);
         classToAdd.Methods.Add(innerMethod);
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.SimulatedTypes.Add(classToAdd);
         otherContext.SimulatedTypes.Add(otherClass);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _classRepository.IsBeingUsed(classToAdd.Id);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void IsBeingUsed_ShouldReturnTrue_WhenClassIsAttributeInstanceType()
+    {
+        // Arrange
+        var interfaceToAdd = new Interface(
+            name: "TestInterface",
+            @namespace: _namespace
+        );
+
+        var classToAdd = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null,
+            @namespace: _namespace
+        );
+
+        classToAdd.Interfaces.Add(interfaceToAdd);
+
+        var simulatedAttribute = new SimulatedAttribute(
+            name: "SimulatedAttribute", isStatic: false,
+            accessType: new Access("public"),
+            referenceType: interfaceToAdd,
+            instanceType: classToAdd);
+
+        classToAdd.Attributes.Add(simulatedAttribute);
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(classToAdd);
+        otherContext.SimulatedAttributes.Add(simulatedAttribute);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _classRepository.IsBeingUsed(classToAdd.Id);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void IsBeingUsed_ShouldReturnTrue_WhenClassIsLocalVariableInstanceType()
+    {
+        // Arrange
+        var interfaceToAdd = new Interface(
+            name: "TestInterface",
+            @namespace: _namespace
+        );
+
+        var classToAdd = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null,
+            @namespace: _namespace
+        );
+
+        classToAdd.Interfaces.Add(interfaceToAdd);
+
+        var method = new CompositeMethod(
+            name: "TestMethod",
+            isAbstract: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
+            declaringSimulatedType: interfaceToAdd,
+            returnSimulatedType: interfaceToAdd,
+            accessType: new Access("public")
+        );
+
+        method.LocalVariables.Add(new LocalVariable("localVar", interfaceToAdd, classToAdd));
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(classToAdd);
+        otherContext.Methods.Add(method);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _classRepository.IsBeingUsed(classToAdd.Id);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void IsBeingUsed_ShouldReturnTrue_WhenClassIsParameterInstanceType()
+    {
+        // Arrange
+        var interfaceToAdd = new Interface(
+            name: "TestInterface",
+            @namespace: _namespace
+        );
+
+        var classToAdd = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null,
+            @namespace: _namespace
+        );
+
+        classToAdd.Interfaces.Add(interfaceToAdd);
+
+        var method = new CompositeMethod(
+            name: "TestMethod",
+            isAbstract: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
+            declaringSimulatedType: interfaceToAdd,
+            returnSimulatedType: interfaceToAdd,
+            accessType: new Access("public")
+        );
+
+        var innerMethod = new CompositeMethod(
+            name: "InnerMethod",
+            isAbstract: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
+            declaringSimulatedType: interfaceToAdd,
+            returnSimulatedType: interfaceToAdd,
+            accessType: new Access("public")
+        );
+        innerMethod.Parameters.Add(new Parameter("param", interfaceToAdd));
+
+        var parameterInstance = new ParameterInstance("param", classToAdd);
+
+        method.AddInnerMethod("otherClass", innerMethod, [parameterInstance]);
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(classToAdd);
+        otherContext.Methods.Add(method);
         otherContext.SaveChanges();
 
         // Act

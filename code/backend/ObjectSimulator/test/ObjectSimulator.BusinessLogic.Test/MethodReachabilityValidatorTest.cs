@@ -144,7 +144,7 @@ public class MethodReachabilityValidatorTest
 
         var parameter = new Parameter(
             name: "parameter1",
-            simulatedType: parameterClass
+            referenceType: parameterClass
         );
 
         parameterClass.AddMethod(_testInnerMethod);

@@ -16,6 +16,7 @@ public sealed class ObjectSimulatorDbContext : DbContext
     public DbSet<InnerMethodLink> InnerMethodLink { get; set; }
     public DbSet<CompositeMethod> CompositeMethods { get; set; }
     public DbSet<Namespace> Namespaces { get; set; }
+    public DbSet<ParameterInstance> ParameterInstances { get; set; }
 
     public ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbContext> options) : base(options)
     {
@@ -42,6 +43,7 @@ public sealed class ObjectSimulatorDbContext : DbContext
         modelBuilder.Entity<LocalVariable>().ToTable("LocalVariables");
         modelBuilder.Entity<InnerMethodLink>().ToTable("InnerMethodLink");
         modelBuilder.Entity<Namespace>().ToTable("Namespaces");
+        modelBuilder.Entity<ParameterInstance>().ToTable("ParameterInstances");
 
         modelBuilder.Entity<SimulatedType>()
             .ToTable("SimulatedTypes")
@@ -61,10 +63,21 @@ public sealed class ObjectSimulatorDbContext : DbContext
         modelBuilder.Entity<LocalVariable>().HasKey(lv => lv.Id);
         modelBuilder.Entity<InnerMethodLink>().HasKey(im => im.Id);
         modelBuilder.Entity<Namespace>().HasKey(n => n.Id);
+        modelBuilder.Entity<ParameterInstance>().HasKey(pi => pi.Id);
     }
 
     private static void NavigationConfigs(ModelBuilder modelBuilder)
     {
+        modelBuilder.Entity<InnerMethodLink>()
+            .HasMany(iml => iml.ParameterInstances)
+            .WithOne();
+
+        modelBuilder.Entity<ParameterInstance>()
+            .HasOne(pi => pi.InstanceType)
+            .WithMany()
+            .HasForeignKey(pi => pi.InstanceTypeId)
+            .OnDelete(DeleteBehavior.Restrict);
+
         modelBuilder.Entity<Method>()
             .HasMany(m => m.InnerMethods)
             .WithOne()
@@ -135,9 +148,9 @@ public sealed class ObjectSimulatorDbContext : DbContext
             .HasForeignKey(st => st.AccessTypeId);
 
         modelBuilder.Entity<Parameter>()
-            .HasOne<SimulatedType>(p => p.SimulatedType)
+            .HasOne<SimulatedType>(p => p.ReferenceType)
             .WithMany()
-            .HasForeignKey(p => p.SimulatedTypeId);
+            .HasForeignKey(p => p.ReferenceTypeId);
 
         modelBuilder.Entity<LocalVariable>()
             .HasOne<SimulatedType>(lv => lv.ReferenceType)

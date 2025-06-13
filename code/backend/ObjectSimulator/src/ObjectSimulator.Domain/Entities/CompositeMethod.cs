@@ -29,9 +29,9 @@ public class CompositeMethod : Method
         ValidateSealedAndVirtual(isSealed, isVirtual);
     }
 
-    public override void AddInnerMethod(string source, Method innerMethod)
+    public override void AddInnerMethod(string source, Method innerMethod, List<ParameterInstance> parameterInstances)
     {
-        var innerMethodLink = new InnerMethodLink(source, innerMethod);
+        var innerMethodLink = new InnerMethodLink(source, innerMethod, parameterInstances);
         InnerMethods.Add(innerMethodLink);
     }
 
@@ -55,7 +55,8 @@ public class CompositeMethod : Method
         LocalVariables.Add(localVariable);
     }
 
-    public override string Execute(List<int>? callStack = null, int indentationLevel = 0)
+    public override string Execute(List<ParameterInstance> parameterInstances, List<int>? callStack = null,
+        int indentationLevel = 0)
     {
         callStack ??= [];
         if(callStack.Contains(Id))
@@ -69,7 +70,7 @@ public class CompositeMethod : Method
 
         sb.Append(Name);
         sb.Append('(');
-        sb.Append(string.Join(", ", Parameters.Select(p => p.SimulatedType.Name)));
+        sb.Append(string.Join(", ", parameterInstances.Select(p => p.InstanceType.Name)));
         sb.Append(')');
 
         if(InnerMethods.Count > 0)
@@ -81,7 +82,7 @@ public class CompositeMethod : Method
                 sb.Append(new string(' ', indentationLevel * 4));
                 sb.Append(innerMethodLink.Source);
                 sb.Append('.');
-                sb.Append(innerMethodLink.InnerMethod.Execute(callStack, indentationLevel + 1));
+                sb.Append(innerMethodLink.InnerMethod.Execute(innerMethodLink.ParameterInstances, callStack, indentationLevel + 1));
                 sb.AppendLine();
             }
         }

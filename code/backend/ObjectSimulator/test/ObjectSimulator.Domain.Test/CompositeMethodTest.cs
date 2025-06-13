@@ -53,12 +53,13 @@ public class CompositeMethodTest
         var source = "source";
 
         // Act
-        _compositeMethod.AddInnerMethod(source, innerMethod);
+        _compositeMethod.AddInnerMethod(source, innerMethod, []);
 
         // Assert
         _compositeMethod.InnerMethods.Should().HaveCount(1);
         _compositeMethod.InnerMethods[0].Source.Should().Be(source);
         _compositeMethod.InnerMethods[0].InnerMethod.Should().Be(innerMethod);
+        _compositeMethod.InnerMethods[0].ParameterInstances.Should().BeEmpty();
     }
 
     [TestMethod]
@@ -74,7 +75,7 @@ public class CompositeMethodTest
         _compositeMethod.Parameters.Should().HaveCount(1);
         var addedParameter = _compositeMethod.Parameters[0];
         addedParameter.Should().Be(parameter);
-        addedParameter.SimulatedType.Should().Be(parameter.SimulatedType);
+        addedParameter.ReferenceType.Should().Be(parameter.ReferenceType);
     }
 
     [TestMethod]
@@ -131,7 +132,7 @@ public class CompositeMethodTest
         // Arrange
 
         // Act
-        var act = () => _compositeMethod.Execute();
+        var act = () => _compositeMethod.Execute([]);
 
         // Assert
         act.Should().NotThrow<NullReferenceException>();
@@ -141,10 +142,10 @@ public class CompositeMethodTest
     public void Execute_WhenMethodIsInCallStack_ThrowsException()
     {
         // Arrange
-        _compositeMethod.AddInnerMethod("this", _compositeMethod);
+        _compositeMethod.AddInnerMethod("this", _compositeMethod, []);
 
         // Act
-        var act = () => _compositeMethod.Execute();
+        var act = () => _compositeMethod.Execute([]);
 
         // Assert
         act.Should().Throw<BusinessException>()
@@ -158,26 +159,36 @@ public class CompositeMethodTest
         var expectedMethodName = _compositeMethod.Name + "()";
 
         // Act
-        var result = _compositeMethod.Execute();
+        var result = _compositeMethod.Execute([]);
 
         // Assert
         result.Should().Be(expectedMethodName);
     }
 
     [TestMethod]
-    public void Execute_WhenMethodHasParameters_ShouldIncludeTheirTypes()
+    public void Execute_WhenMethodHasParameters_ShouldIncludeTheirInstanceTypes()
     {
         // Arrange
-        var parameter1 = new Parameter("param1", new SimulatedType("int", _testNamespace));
-        var parameter2 = new Parameter("param2", new SimulatedType("string", _testNamespace));
+        var baseType = new Class("BaseType", false, false, null, _testNamespace);
+        var derivedType = new Class("DerivedType", false, false, baseType, _testNamespace);
+
+        var interfaceType = new Interface("InterfaceType", _testNamespace);
+        baseType.ImplementInterface(interfaceType, []);
+
+        var parameter1 = new Parameter("param1", baseType);
+        var parameter2 = new Parameter("param2", interfaceType);
         _compositeMethod.Parameters.Add(parameter1);
         _compositeMethod.Parameters.Add(parameter2);
 
+        var paramInstance1 = new ParameterInstance(parameter1.Name, derivedType);
+        var paramInstance2 = new ParameterInstance(parameter2.Name, baseType);
+        var instances = new List<ParameterInstance> { paramInstance1, paramInstance2 };
+
         var expectedString =
-            $"{_compositeMethod.Name}({parameter1.SimulatedType.Name}, {parameter2.SimulatedType.Name})";
+            $"{_compositeMethod.Name}({paramInstance1.InstanceType.Name}, {paramInstance2.InstanceType.Name})";
 
         // Act
-        var result = _compositeMethod.Execute();
+        var result = _compositeMethod.Execute(instances);
 
         // Assert
         result.Should().Be(expectedString);
@@ -202,13 +213,17 @@ public class CompositeMethodTest
         var parameter1 = new Parameter("param1", new SimulatedType("bool", _testNamespace));
         var parameter2 = new Parameter("param2", new SimulatedType("int", _testNamespace));
 
+        var paramInstance1 = new ParameterInstance(parameter1.Name, parameter1.ReferenceType);
+        var paramInstance2 = new ParameterInstance(parameter2.Name, parameter2.ReferenceType);
+        var instances = new List<ParameterInstance> { paramInstance1, paramInstance2 };
+
         innerMethod.AddParameter(parameter1);
         innerMethod.AddParameter(parameter2);
 
         _compositeMethod.AddParameter(parameter1);
 
-        _compositeMethod.AddInnerMethod("this", innerMethod);
-        _compositeMethod.AddInnerMethod("this", innerMethod);
+        _compositeMethod.AddInnerMethod("this", innerMethod, instances);
+        _compositeMethod.AddInnerMethod("this", innerMethod, instances);
 
         var source1 = _compositeMethod.InnerMethods[0].Source;
         var source2 = _compositeMethod.InnerMethods[1].Source;
@@ -216,12 +231,12 @@ public class CompositeMethodTest
         var nl = Environment.NewLine;
 
 
-        var expectedString = $"{_compositeMethod.Name}({parameter1.SimulatedType.Name}){nl}" +
-                             $"{new string(' ', 4)}{source1}.{innerMethod.Name}({parameter1.SimulatedType.Name}, {parameter2.SimulatedType.Name}){nl}" +
-                             $"{new string(' ', 4)}{source2}.{innerMethod.Name}({parameter1.SimulatedType.Name}, {parameter2.SimulatedType.Name})";
+        var expectedString = $"{_compositeMethod.Name}({paramInstance1.InstanceType.Name}){nl}" +
+                             $"{new string(' ', 4)}{source1}.{innerMethod.Name}({paramInstance1.InstanceType.Name}, {paramInstance2.InstanceType.Name}){nl}" +
+                             $"{new string(' ', 4)}{source2}.{innerMethod.Name}({paramInstance1.InstanceType.Name}, {paramInstance2.InstanceType.Name})";
 
         // Act
-        var result = _compositeMethod.Execute();
+        var result = _compositeMethod.Execute([paramInstance1]);
 
         // Assert
         result.Should().Be(expectedString);

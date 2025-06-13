@@ -60,10 +60,11 @@ public abstract class Method() : IEquatable<Method>, IIdentifiable
         InnerMethods = innerMethods ?? [];
     }
 
-    public abstract void AddInnerMethod(string source, Method innerMethod);
+    public abstract void AddInnerMethod(string source, Method innerMethod, List<ParameterInstance> parameterInstances);
     public abstract void AddParameter(Parameter parameter);
     public abstract void AddLocalVariable(LocalVariable localVariable);
-    public abstract string Execute(List<int>? callStack = null, int indentationLevel = 0);
+    public abstract string Execute(List<ParameterInstance> parameterInstances, List<int>? callStack = null,
+        int indentationLevel = 0);
 
     public bool Equals(Method? other)
     {
@@ -76,7 +77,7 @@ public abstract class Method() : IEquatable<Method>, IIdentifiable
 
         for(var i = 0; i < count; i++)
         {
-            if(!string.Equals(Parameters[i].SimulatedType.Name, other.Parameters[i].SimulatedType.Name,
+            if(!string.Equals(Parameters[i].ReferenceType.Name, other.Parameters[i].ReferenceType.Name,
                    StringComparison.Ordinal)) { return false; }
         }
 

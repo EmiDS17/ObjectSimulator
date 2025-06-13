@@ -40,8 +40,8 @@ public static class ClassTestData
                         new LocalVariableDto(2, "localVar2", new(4, "localVarType1"), new(4, "localVarType1"))
                     ],
                     [
-                        new Domain.Dtos.InnerMethodLinkDto(1, "source1", "innerMethod1"),
-                        new Domain.Dtos.InnerMethodLinkDto(2, "source2", "innerMethod2")
+                        new Domain.Dtos.InnerMethodLinkDto(1, "source1", "innerMethod1", []),
+                        new Domain.Dtos.InnerMethodLinkDto(2, "source2", "innerMethod2", [])
                     ]
                 ),
                 new MethodDto(2, "Method2", false, false, false, false,false, new(1, "int"), AccessDto.Public,
@@ -54,8 +54,8 @@ public static class ClassTestData
                         new LocalVariableDto(3, "localVar3", new(4, "localVarType3"), new(4, "localVarType3"))
                     ],
                     [
-                        new Domain.Dtos.InnerMethodLinkDto(1, "source1", "innerMethod1"),
-                        new Domain.Dtos.InnerMethodLinkDto(3, "source3", "innerMethod3")
+                        new Domain.Dtos.InnerMethodLinkDto(1, "source1", "innerMethod1", []),
+                        new Domain.Dtos.InnerMethodLinkDto(3, "source3", "innerMethod3", [])
                     ]
                 )
             ]);
@@ -79,8 +79,8 @@ public static class ClassTestData
                 new AddLocalVariableArgs("localVar2", "string", "string")
             ],
             [
-                new AddInnerMethodCallArgs(1, "innerMethod1"),
-                new AddInnerMethodCallArgs(2, "innerMethod2")
+                new AddInnerMethodCallArgs(1, "innerMethod1", []),
+                new AddInnerMethodCallArgs(2, "innerMethod2", [])
             ]
         );
 
@@ -91,10 +91,10 @@ public static class ClassTestData
         => new("localVar1", "int", "int");
 
     public static AddInnerMethodCallArgs GetAddInnerMethodCallArgs()
-        => new(1, "innerMethod1");
+        => new(1, "innerMethod1", []);
 
     public static ExecuteMethodDto GetExecuteMethodDto()
-        => new(1, 1, TransformerTestData.GetTransformerNameTestData());
+        => new(1, 1, [], TransformerTestData.GetTransformerNameTestData());
 
     public static ExecutedMethodResultDto GetExecutedMethodResultDto()
         => new("TestClass1.metodo1(Clase2 obj)");
