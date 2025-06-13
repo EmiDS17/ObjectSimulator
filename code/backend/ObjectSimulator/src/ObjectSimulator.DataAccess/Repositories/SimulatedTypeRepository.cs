@@ -18,4 +18,9 @@ public class SimulatedTypeRepository(DbContext context) : ISimulatedTypeReposito
             .Set<SimulatedType>()
             .FirstOrDefault(s => s.Name == name);
     }
+
+    public SimulatedType? GetById(int id)
+    {
+        throw new NotImplementedException();
+    }
 }
