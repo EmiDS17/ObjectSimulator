@@ -8,18 +8,20 @@ namespace ObjectSimulator.Domain.Test;
 public class InterfaceTest
 {
     private Interface _interface = null!;
+    private Namespace _namespace = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        _interface = new Interface("TestInterface");
+        _namespace = new Namespace("TestNamespace");
+        _interface = new Interface("TestInterface", _namespace);
     }
 
     [TestMethod]
     public void CanBeInstantiatedBy_ShouldThrowBusinessException()
     {
         // Arrange
-        var simulatedType = new SimulatedType("SimulatedType");
+        var simulatedType = new SimulatedType("SimulatedType", _namespace);
 
         // Act
         var act = () => _interface.CanBeInstantiatedBy(simulatedType);

@@ -6,4 +6,5 @@ public interface ISimulatedTypeRepository
 {
     public void Add(SimulatedType simulatedType);
     public SimulatedType? GetByName(string name);
+    public SimulatedType? GetById(int id);
 }

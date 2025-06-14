@@ -19,13 +19,13 @@ public class ClassRepository(DbContext context) : IClassRepository
             .Any(c => c.BaseClass != null && c.BaseClass.Id == id);
 
         var isAttributeType = context.Set<SimulatedAttribute>()
-            .Any(a => a.ReferenceTypeId == id);
+            .Any(a => a.ReferenceTypeId == id || a.InstanceTypeId == id);
 
         var isParameterType = context.Set<Parameter>()
-            .Any(p => p.SimulatedTypeId == id);
+            .Any(p => p.ReferenceTypeId == id);
 
         var isLocalVariableType = context.Set<LocalVariable>()
-            .Any(lv => lv.ReferenceTypeId == id);
+            .Any(lv => lv.ReferenceTypeId == id || lv.InstanceTypeId == id);
 
         var isMethodReturnType = context.Set<Method>()
             .Any(m => m.ReturnTypeId == id);
@@ -33,8 +33,11 @@ public class ClassRepository(DbContext context) : IClassRepository
         var isAnyMethodBeingUsed = context.Set<InnerMethodLink>()
             .Any(iml => iml.InnerMethod.DeclaringTypeId == id);
 
+        var isParameterInstanceType = context.Set<ParameterInstance>()
+            .Any(p => p.InstanceTypeId == id);
+
         return isBaseClass || isAttributeType || isParameterType || isLocalVariableType || isMethodReturnType ||
-               isAnyMethodBeingUsed;
+               isAnyMethodBeingUsed || isParameterInstanceType;
     }
 
     public Class? GetByName(string name)

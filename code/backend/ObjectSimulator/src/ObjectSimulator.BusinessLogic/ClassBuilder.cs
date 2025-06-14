@@ -17,7 +17,8 @@ public class ClassBuilder : IClassBuilder
         string name,
         bool isAbstract = false,
         bool isSealed = false,
-        Class? baseClass = null
+        Class? baseClass = null,
+        Namespace @namespace = null!
     )
     {
         if(string.IsNullOrWhiteSpace(name))
@@ -29,16 +30,16 @@ public class ClassBuilder : IClassBuilder
             name: name,
             isAbstract: isAbstract,
             isSealed: isSealed,
-            baseClass: baseClass
+            baseClass: baseClass,
+            @namespace: @namespace
         );
     }
 
-    public void AddAttribute(
-        string name,
+    public void AddAttribute(string name,
+        bool isStatic,
         SimulatedType referenceType,
         SimulatedType instanceType,
-        Access accessType
-    )
+        Access accessType)
     {
         if(string.IsNullOrWhiteSpace(name))
         {
@@ -66,7 +67,7 @@ public class ClassBuilder : IClassBuilder
         }
 
         var simulatedAttribute = new SimulatedAttribute(
-            name: name,
+            name: name, isStatic: isStatic,
             accessType: accessType,
             referenceType: referenceType,
             instanceType: instanceType
@@ -75,65 +76,14 @@ public class ClassBuilder : IClassBuilder
         _class.AddAttribute(simulatedAttribute);
     }
 
-    public void AddMethod(
-        string name,
-        bool isAbstract,
-        bool isSealed,
-        SimulatedType returnSimulatedType,
-        Access accessType,
-        List<Parameter> parameters,
-        List<LocalVariable> localVariables,
-        List<InnerMethodLink>? innerMethods
-    )
+    public void AddMethod(Method methodToAdd)
     {
         if(_class == null)
         {
             throw new NullReferenceException("Class not initialized. Please call setInitialValues first.");
         }
 
-        if(string.IsNullOrWhiteSpace(name))
-        {
-            throw new BusinessException("Method name cannot be null or whitespace.");
-        }
-
-        if(returnSimulatedType == null)
-        {
-            throw new ResourceNotFoundException("Return type cannot be null.");
-        }
-
-        if(accessType == null)
-        {
-            throw new ResourceNotFoundException("Access type cannot be null.");
-        }
-
-        var method = new CompositeMethod(
-            name: name,
-            isAbstract: isAbstract,
-            isSealed: isSealed,
-            declaringSimulatedType: null,
-            returnSimulatedType: returnSimulatedType,
-            accessType: accessType,
-            parameters: [],
-            localVariables: [],
-            innerMethods: []
-        );
-
-        foreach(var parameter in parameters)
-        {
-            method.AddParameter(parameter);
-        }
-
-        foreach(var localVariable in localVariables)
-        {
-            method.AddLocalVariable(localVariable);
-        }
-
-        foreach(var innerMethod in innerMethods)
-        {
-            method.AddInnerMethod(innerMethod.Source, innerMethod.InnerMethod);
-        }
-
-        _class.AddMethod(method);
+        _class.AddMethod(methodToAdd);
     }
 
     public Class GetClass()

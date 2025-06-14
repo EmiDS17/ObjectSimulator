@@ -14,40 +14,44 @@ public class MethodServiceTest
     private IMethodService _methodService = null!;
     private Mock<IClassRepository> _classRepositoryMock = null!;
     private Mock<IMethodRepository> _methodRepositoryMock = null!;
-    private Mock<ISimulatedTypeRepository> _simulatedTypeRepositoryMock = null!;
-    private Mock<IAccessTypeRepository> _accessRepositoryMock = null!;
+    private Mock<IMethodConstructionHelper> _methodConstructionHelperMock = null!;
+    private Mock<IMethodFactory> _methodFactoryMock = null!;
 
     private Class _testClass = null!;
     private Method _testMethod = null!;
     private AddMethodArgs _testAddMethodArgs = null!;
     private SimulatedType _testSimulatedType = null!;
     private Access _testAccess = null!;
+    private Namespace _testNamespace = null!;
 
     [TestInitialize]
     public void Setup()
     {
         _classRepositoryMock = new Mock<IClassRepository>(MockBehavior.Strict);
         _methodRepositoryMock = new Mock<IMethodRepository>(MockBehavior.Strict);
-        _simulatedTypeRepositoryMock = new Mock<ISimulatedTypeRepository>(MockBehavior.Strict);
-        _accessRepositoryMock = new Mock<IAccessTypeRepository>(MockBehavior.Strict);
+        _methodConstructionHelperMock = new Mock<IMethodConstructionHelper>(MockBehavior.Strict);
+        _methodFactoryMock = new Mock<IMethodFactory>(MockBehavior.Strict);
         _methodService = new MethodService(_classRepositoryMock.Object, _methodRepositoryMock.Object,
-            _simulatedTypeRepositoryMock.Object, _accessRepositoryMock.Object);
+            _methodConstructionHelperMock.Object, _methodFactoryMock.Object);
 
-        var objectClass = new Class("Object", false, false, null);
+        _testNamespace = new Namespace("TestNamespace");
+
+        var objectClass = new Class("Object", false, false, null, _testNamespace);
 
         _testClass = new Class(
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: objectClass
+            baseClass: objectClass,
+            @namespace: _testNamespace
         );
 
         _testMethod = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: _testClass,
-            returnSimulatedType: new SimulatedType("void"),
+            returnSimulatedType: new SimulatedType("void", _testNamespace),
             accessType: new Access("public"),
             parameters: null,
             localVariables: null,
@@ -59,7 +63,7 @@ public class MethodServiceTest
         _testAddMethodArgs = new AddMethodArgs(
             methodName: "methodName",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             returnTypeName: "void",
             accessTypeName: "public",
             parameters: null,
@@ -67,7 +71,7 @@ public class MethodServiceTest
             innerMethodCalls: null
         );
 
-        _testSimulatedType = new SimulatedType("void");
+        _testSimulatedType = new SimulatedType("void", _testNamespace);
 
         _testAccess = new Access("public");
     }
@@ -93,54 +97,6 @@ public class MethodServiceTest
     }
 
     [TestMethod]
-    public void AddMethod_WhenReturnTypeDoesNotExist_ThrowsException()
-    {
-        // Arrange
-        var classId = _testClass.Id;
-
-        _classRepositoryMock.Setup(c => c.GetById(classId))
-            .Returns(_testClass).Verifiable();
-
-        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testAddMethodArgs.ReturnTypeName))
-            .Returns((SimulatedType?)null).Verifiable();
-
-        // Act
-        var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
-
-        // Assert
-        act.Should().Throw<ResourceNotFoundException>()
-            .WithMessage($"Type '{_testAddMethodArgs.ReturnTypeName}' not found.");
-        _classRepositoryMock.VerifyAll();
-        _simulatedTypeRepositoryMock.VerifyAll();
-    }
-
-    [TestMethod]
-    public void AddMethod_WhenAccessTypeDoesNotExist_ThrowsException()
-    {
-        // Arrange
-        var classId = _testClass.Id;
-
-        _classRepositoryMock.Setup(c => c.GetById(classId))
-            .Returns(_testClass).Verifiable();
-
-        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testAddMethodArgs.ReturnTypeName))
-            .Returns(_testSimulatedType).Verifiable();
-
-        _accessRepositoryMock.Setup(a => a.GetAccessByName(_testAddMethodArgs.AccessTypeName))
-            .Returns((Access?)null).Verifiable();
-
-        // Act
-        var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
-
-        // Assert
-        act.Should().Throw<ResourceNotFoundException>()
-            .WithMessage($"Access type '{_testAddMethodArgs.AccessTypeName}' not found.");
-        _classRepositoryMock.VerifyAll();
-        _simulatedTypeRepositoryMock.VerifyAll();
-        _accessRepositoryMock.VerifyAll();
-    }
-
-    [TestMethod]
     public void AddMethod_ShouldAddMethodToClass()
     {
         // Arrange
@@ -149,11 +105,19 @@ public class MethodServiceTest
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns(_testClass).Verifiable();
 
-        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testAddMethodArgs.ReturnTypeName))
-            .Returns(_testSimulatedType).Verifiable();
-
-        _accessRepositoryMock.Setup(a => a.GetAccessByName(_testAddMethodArgs.AccessTypeName))
-            .Returns(_testAccess).Verifiable();
+        _methodFactoryMock.Setup(mf => mf.CreateMethod(_testClass, _testAddMethodArgs))
+            .Returns(new CompositeMethod(
+                name: _testAddMethodArgs.MethodName,
+                isAbstract: _testAddMethodArgs.IsAbstract,
+                isSealed: _testAddMethodArgs.IsSealed, isStatic: _testAddMethodArgs.IsStatic,
+                isVirtual: _testAddMethodArgs.IsVirtual, isOverride: _testAddMethodArgs.IsOverride,
+                declaringSimulatedType: _testClass,
+                returnSimulatedType: _testSimulatedType,
+                accessType: _testAccess,
+                parameters: [],
+                localVariables: [],
+                innerMethods: []
+            )).Verifiable();
 
         _classRepositoryMock.Setup(c => c.Update(_testClass)).Verifiable();
 
@@ -167,149 +131,13 @@ public class MethodServiceTest
         addedMethod.Name.Should().Be(_testAddMethodArgs.MethodName);
         addedMethod.IsAbstract.Should().Be(_testAddMethodArgs.IsAbstract);
         addedMethod.IsSealed.Should().Be(_testAddMethodArgs.IsSealed);
+        addedMethod.IsStatic.Should().Be(_testAddMethodArgs.IsStatic);
+        addedMethod.IsVirtual.Should().Be(_testAddMethodArgs.IsVirtual);
+        addedMethod.IsOverride.Should().Be(_testAddMethodArgs.IsOverride);
         addedMethod.ReturnType.Should().Be(_testSimulatedType);
         addedMethod.AccessType.Should().Be(_testAccess);
         _classRepositoryMock.VerifyAll();
-        _simulatedTypeRepositoryMock.VerifyAll();
-        _accessRepositoryMock.VerifyAll();
-    }
-
-    [TestMethod]
-    public void AddMethod_ShouldAddParametersToMethod()
-    {
-        // Arrange
-        var classId = _testClass.Id;
-        var parameterName = "param1";
-        var parameterName2 = "param2";
-
-        var simulatedTypeName = "SimulatedType1";
-        var parameterSimulatedType = new SimulatedType(simulatedTypeName);
-
-        _testAddMethodArgs.Parameters.Add(new AddParameterArgs(parameterName, simulatedTypeName));
-        _testAddMethodArgs.Parameters.Add(new AddParameterArgs(parameterName2, simulatedTypeName));
-
-        _classRepositoryMock.Setup(c => c.GetById(classId))
-            .Returns(_testClass).Verifiable();
-
-        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testAddMethodArgs.ReturnTypeName))
-            .Returns(_testSimulatedType).Verifiable();
-
-        _accessRepositoryMock.Setup(a => a.GetAccessByName(_testAddMethodArgs.AccessTypeName))
-            .Returns(_testAccess).Verifiable();
-
-        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
-            .Returns(parameterSimulatedType).Verifiable();
-
-        _classRepositoryMock.Setup(c => c.Update(_testClass)).Verifiable();
-
-        // Act
-        var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
-
-        // Assert
-        act.Should().NotThrow();
-        _testClass.Methods.Should().HaveCount(2);
-        var addedMethod = _testClass.Methods[1];
-        addedMethod.Parameters.Should().HaveCount(2);
-        var addedParameter = addedMethod.Parameters[0];
-        addedParameter.Name.Should().Be(parameterName);
-        addedParameter.SimulatedType.Should().Be(parameterSimulatedType);
-        var addedParameter2 = addedMethod.Parameters[1];
-        addedParameter2.Name.Should().Be(parameterName2);
-        addedParameter2.SimulatedType.Should().Be(parameterSimulatedType);
-        _classRepositoryMock.VerifyAll();
-        _simulatedTypeRepositoryMock.VerifyAll();
-        _accessRepositoryMock.VerifyAll();
-    }
-
-    [TestMethod]
-    public void AddMethod_ShouldAddLocalVariablesToMethod()
-    {
-        // Arrange
-        var classId = _testClass.Id;
-        var localVariableName = "localVar1";
-        var localVariableName2 = "localVar2";
-
-        var simulatedTypeName = "SimulatedType1";
-        var localVariableSimulatedType = new SimulatedType(simulatedTypeName);
-
-        _testAddMethodArgs.LocalVariables.Add(new AddLocalVariableArgs(localVariableName, simulatedTypeName, simulatedTypeName));
-        _testAddMethodArgs.LocalVariables.Add(new AddLocalVariableArgs(localVariableName2, simulatedTypeName, simulatedTypeName));
-
-        _classRepositoryMock.Setup(c => c.GetById(classId))
-            .Returns(_testClass).Verifiable();
-
-        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testAddMethodArgs.ReturnTypeName))
-            .Returns(_testSimulatedType).Verifiable();
-
-        _accessRepositoryMock.Setup(a => a.GetAccessByName(_testAddMethodArgs.AccessTypeName))
-            .Returns(_testAccess).Verifiable();
-
-        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
-            .Returns(localVariableSimulatedType).Verifiable();
-
-        _classRepositoryMock.Setup(c => c.Update(_testClass)).Verifiable();
-
-        // Act
-        var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
-
-        // Assert
-        act.Should().NotThrow();
-        _testClass.Methods.Should().HaveCount(2);
-        var addedMethod = _testClass.Methods[1];
-        addedMethod.LocalVariables.Should().HaveCount(2);
-        var addedLocalVariable = addedMethod.LocalVariables[0];
-        addedLocalVariable.Name.Should().Be(localVariableName);
-        addedLocalVariable.ReferenceType.Should().Be(localVariableSimulatedType);
-        var addedLocalVariable2 = addedMethod.LocalVariables[1];
-        addedLocalVariable2.Name.Should().Be(localVariableName2);
-        addedLocalVariable2.ReferenceType.Should().Be(localVariableSimulatedType);
-        _classRepositoryMock.VerifyAll();
-        _simulatedTypeRepositoryMock.VerifyAll();
-        _accessRepositoryMock.VerifyAll();
-    }
-
-    [TestMethod]
-    public void AddMethod_ShouldAddInnerMethodsToMethod()
-    {
-        // Arrange
-        var classId = _testClass.Id;
-        var innerMethodId = _testMethod.Id;
-
-        _testAddMethodArgs.InnerMethodCalls.Add(new AddInnerMethodCallArgs(innerMethodId, "this"));
-        _testAddMethodArgs.InnerMethodCalls.Add(new AddInnerMethodCallArgs(innerMethodId, "this"));
-
-        _classRepositoryMock.Setup(c => c.GetById(classId))
-            .Returns(_testClass).Verifiable();
-
-        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(_testAddMethodArgs.ReturnTypeName))
-            .Returns(_testSimulatedType).Verifiable();
-
-        _accessRepositoryMock.Setup(a => a.GetAccessByName(_testAddMethodArgs.AccessTypeName))
-            .Returns(_testAccess).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
-            .Returns(_testMethod).Verifiable();
-
-        _classRepositoryMock.Setup(c => c.Update(_testClass)).Verifiable();
-
-        // Act
-        var act = () => _methodService.AddMethod(classId, _testAddMethodArgs);
-
-        // Assert
-        act.Should().NotThrow();
-        _testClass.Methods.Should().HaveCount(2);
-        var addedMethod = _testClass.Methods[1];
-        addedMethod.InnerMethods.Should().HaveCount(2);
-        var addedInnerMethod = addedMethod.InnerMethods[0];
-        addedInnerMethod.InnerMethod.Should().Be(_testMethod);
-        addedInnerMethod.Source.Should().Be("this");
-        var addedInnerMethod2 = addedMethod.InnerMethods[1];
-        addedInnerMethod2.InnerMethod.Should().Be(_testMethod);
-        addedInnerMethod2.Source.Should().Be("this");
-        _classRepositoryMock.VerifyAll();
-        _simulatedTypeRepositoryMock.VerifyAll();
-        _accessRepositoryMock.VerifyAll();
-        _methodRepositoryMock.VerifyAll();
+        _methodFactoryMock.VerifyAll();
     }
 
     #endregion
@@ -317,19 +145,20 @@ public class MethodServiceTest
     #region AddParameter
 
     [TestMethod]
-    public void AddParameter_ValidInput_AddsParameter()
+    public void AddParameter_ValidInput_ShouldNotThrow()
     {
         // Arrange
         var methodId = _testMethod.Id;
         var parameterName = "param1";
         var simulatedTypeName = "SimulatedType1";
-        var simulatedType = new SimulatedType(simulatedTypeName);
         var addParameterArgs = new AddParameterArgs(parameterName, simulatedTypeName);
 
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
             .Returns(_testMethod).Verifiable();
-        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
-            .Returns(simulatedType);
+
+        _methodConstructionHelperMock.Setup(mch =>
+                mch.AddParameters(_testMethod, new List<AddParameterArgs> { addParameterArgs }))
+            .Verifiable();
 
         _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
 
@@ -338,12 +167,8 @@ public class MethodServiceTest
 
         // Assert
         act.Should().NotThrow();
-        _testMethod.Parameters.Should().HaveCount(1);
-        var addedParameter = _testMethod.Parameters[0];
-        addedParameter.Name.Should().Be(parameterName);
-        addedParameter.SimulatedType.Should().Be(simulatedType);
         _methodRepositoryMock.VerifyAll();
-        _simulatedTypeRepositoryMock.VerifyAll();
+        _methodConstructionHelperMock.VerifyAll();
     }
 
     [TestMethod]
@@ -367,48 +192,25 @@ public class MethodServiceTest
         _methodRepositoryMock.VerifyAll();
     }
 
-    [TestMethod]
-    public void AddParameter_WhenSimulatedTypeNotFound_ThrowsException()
-    {
-        // Arrange
-        var methodId = _testMethod.Id;
-        var parameterName = "param1";
-        var simulatedTypeName = "SimulatedType1";
-        var addParameterArgs = new AddParameterArgs(parameterName, simulatedTypeName);
-
-        _methodRepositoryMock.Setup(m => m.GetById(methodId))
-            .Returns(_testMethod).Verifiable();
-        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
-            .Returns((SimulatedType?)null);
-
-        // Act
-        var act = () => _methodService.AddParameter(methodId, addParameterArgs);
-
-        // Assert
-        act.Should().Throw<ResourceNotFoundException>()
-            .WithMessage($"Type '{simulatedTypeName}' not found.");
-        _methodRepositoryMock.VerifyAll();
-        _simulatedTypeRepositoryMock.VerifyAll();
-    }
-
     #endregion
 
     #region AddLocalVariable
 
     [TestMethod]
-    public void AddLocalVariable_ValidInput_AddsLocalVariable()
+    public void AddLocalVariable_ValidInput_ShouldNotThrow()
     {
         // Arrange
         var methodId = _testMethod.Id;
         var localVariableName = "localVar1";
         var simulatedTypeName = "SimulatedType1";
-        var simulatedType = new SimulatedType(simulatedTypeName);
         var addLocalVariableArgs = new AddLocalVariableArgs(localVariableName, simulatedTypeName, simulatedTypeName);
 
         _methodRepositoryMock.Setup(m => m.GetById(methodId))
             .Returns(_testMethod).Verifiable();
-        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
-            .Returns(simulatedType);
+
+        _methodConstructionHelperMock.Setup(mch =>
+                mch.AddLocalVariables(_testMethod, new List<AddLocalVariableArgs> { addLocalVariableArgs }))
+            .Verifiable();
 
         _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
 
@@ -417,12 +219,8 @@ public class MethodServiceTest
 
         // Assert
         act.Should().NotThrow();
-        _testMethod.LocalVariables.Should().HaveCount(1);
-        var addedLocalVariable = _testMethod.LocalVariables[0];
-        addedLocalVariable.Name.Should().Be(localVariableName);
-        addedLocalVariable.ReferenceType.Should().Be(simulatedType);
         _methodRepositoryMock.VerifyAll();
-        _simulatedTypeRepositoryMock.VerifyAll();
+        _methodConstructionHelperMock.VerifyAll();
     }
 
     [TestMethod]
@@ -444,57 +242,6 @@ public class MethodServiceTest
         act.Should().Throw<ResourceNotFoundException>()
             .WithMessage("Method not found.");
         _methodRepositoryMock.VerifyAll();
-    }
-
-    [TestMethod]
-    public void AddLocalVariable_WhenSimulatedTypeNotFound_ThrowsException()
-    {
-        // Arrange
-        var methodId = _testMethod.Id;
-        var localVariableName = "localVar1";
-        var simulatedTypeName = "SimulatedType1";
-        var addLocalVariableArgs = new AddLocalVariableArgs(localVariableName, simulatedTypeName, simulatedTypeName);
-
-        _methodRepositoryMock.Setup(m => m.GetById(methodId))
-            .Returns(_testMethod).Verifiable();
-        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
-            .Returns((SimulatedType?)null);
-
-        // Act
-        var act = () => _methodService.AddLocalVariable(methodId, addLocalVariableArgs);
-
-        // Assert
-        act.Should().Throw<ResourceNotFoundException>()
-            .WithMessage($"Type '{simulatedTypeName}' not found.");
-        _methodRepositoryMock.VerifyAll();
-        _simulatedTypeRepositoryMock.VerifyAll();
-    }
-
-    [TestMethod]
-    public void AddLocalVariable_WhenInstanceTypeNotFound_ThrowsException()
-    {
-        // Arrange
-        var methodId = _testMethod.Id;
-        var localVariableName = "localVar1";
-        var simulatedTypeName = "SimulatedType1";
-        var instanceTypeName = "InstanceType";
-        var addLocalVariableArgs = new AddLocalVariableArgs(localVariableName, simulatedTypeName, instanceTypeName);
-
-        _methodRepositoryMock.Setup(m => m.GetById(methodId))
-            .Returns(_testMethod).Verifiable();
-        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(simulatedTypeName))
-            .Returns(new SimulatedType(simulatedTypeName)).Verifiable();
-        _simulatedTypeRepositoryMock.Setup(s => s.GetByName(instanceTypeName))
-            .Returns((SimulatedType?)null).Verifiable();
-
-        // Act
-        var act = () => _methodService.AddLocalVariable(methodId, addLocalVariableArgs);
-
-        // Assert
-        act.Should().Throw<ResourceNotFoundException>()
-            .WithMessage($"Type '{instanceTypeName}' not found.");
-        _methodRepositoryMock.VerifyAll();
-        _simulatedTypeRepositoryMock.VerifyAll();
     }
 
     #endregion
@@ -633,7 +380,7 @@ public class MethodServiceTest
         var methodId = 1;
         var args = new AddInnerMethodCallArgs(
             innerMethodId: _testMethod.Id,
-            callerName: "this");
+            callerName: "this", parameterInstances: []);
 
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns((Class?)null).Verifiable();
@@ -658,8 +405,7 @@ public class MethodServiceTest
         var callerName = "caller";
         var args = new AddInnerMethodCallArgs(
             innerMethodId: innerMethodId,
-            callerName: callerName
-        );
+            callerName: callerName, parameterInstances: []);
 
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns(_testClass).Verifiable();
@@ -690,8 +436,7 @@ public class MethodServiceTest
         var callerName = "caller";
         var args = new AddInnerMethodCallArgs(
             innerMethodId: innerMethodId,
-            callerName: callerName
-        );
+            callerName: callerName, parameterInstances: []);
 
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns(_testClass).Verifiable();
@@ -710,40 +455,7 @@ public class MethodServiceTest
     }
 
     [TestMethod]
-    public void AddInnerMethodCall_WhenInnerMethodDoesNotExist_ThrowsException()
-    {
-        // Arrange
-        var classId = _testClass.Id;
-        var methodId = _testMethod.Id;
-
-        var innerMethodId = 9999;
-        var callerName = "caller";
-        var args = new AddInnerMethodCallArgs(
-            innerMethodId: innerMethodId,
-            callerName: callerName
-        );
-
-        _classRepositoryMock.Setup(c => c.GetById(classId))
-            .Returns(_testClass).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.GetById(methodId))
-            .Returns(_testMethod).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
-            .Returns((Method?)null).Verifiable();
-
-        // Act
-        var act = () => _methodService.AddInnerMethodCall(classId, methodId, args);
-
-        // Assert
-        act.Should().Throw<ResourceNotFoundException>()
-            .WithMessage("Inner method not found.");
-        _classRepositoryMock.VerifyAll();
-        _methodRepositoryMock.VerifyAll();
-    }
-
-    [TestMethod]
-    public void AddInnerMethodCall_WhenInnerMethodIsSameMethod_AddsInnerMethod()
+    public void AddInnerMethodCall_ValidInput_AddsInnerMethodCall()
     {
         // Arrange
         var classId = _testClass.Id;
@@ -753,8 +465,7 @@ public class MethodServiceTest
         var callerName = "this";
         var args = new AddInnerMethodCallArgs(
             innerMethodId: innerMethodId,
-            callerName: callerName
-        );
+            callerName: callerName, parameterInstances: []);
 
         _classRepositoryMock.Setup(c => c.GetById(classId))
             .Returns(_testClass).Verifiable();
@@ -767,371 +478,18 @@ public class MethodServiceTest
 
         _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
 
-        // Act
-        var act = () => _methodService.AddInnerMethodCall(classId, methodId, args);
-
-        // Assert
-        act.Should().NotThrow();
-        _testMethod.InnerMethods.Should().HaveCount(1);
-        var addedInnerMethod = _testMethod.InnerMethods[0];
-        addedInnerMethod.InnerMethod.Should().Be(_testMethod);
-        addedInnerMethod.Source.Should().Be(callerName);
-        _classRepositoryMock.VerifyAll();
-        _methodRepositoryMock.VerifyAll();
-    }
-
-    [TestMethod]
-    public void AddInnerMethodCall_WhenInnerMethodBelongsToMethodClass_AddsInnerMethod()
-    {
-        // Arrange
-        var classId = _testClass.Id;
-        var methodId = _testMethod.Id;
-
-        var innerMethodId = 9999;
-        var callerName = "this";
-        var args = new AddInnerMethodCallArgs(
-            innerMethodId: innerMethodId,
-            callerName: callerName
-        );
-
-        var innerMethod = new CompositeMethod(
-            name: "InnerMethod",
-            isAbstract: false,
-            isSealed: false,
-            declaringSimulatedType: null,
-            returnSimulatedType: new SimulatedType("void"),
-            accessType: new Access("public"),
-            parameters: null,
-            localVariables: null,
-            innerMethods: null
-        )
-        { Id = innerMethodId };
-
-        _testClass.AddMethod(innerMethod);
-
-        _classRepositoryMock.Setup(c => c.GetById(classId))
-            .Returns(_testClass).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.GetById(methodId))
-            .Returns(_testMethod).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
-            .Returns(innerMethod).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
+        _methodConstructionHelperMock.Setup(mch =>
+                mch.AddInnerMethodCalls(_testClass, _testMethod, new List<AddInnerMethodCallArgs> { args }))
+            .Verifiable();
 
         // Act
         var act = () => _methodService.AddInnerMethodCall(classId, methodId, args);
 
         // Assert
         act.Should().NotThrow();
-        _testMethod.InnerMethods.Should().HaveCount(1);
-        var addedInnerMethod = _testMethod.InnerMethods[0];
-        addedInnerMethod.InnerMethod.Should().Be(innerMethod);
-        addedInnerMethod.Source.Should().Be(callerName);
+        _methodConstructionHelperMock.Verify();
         _classRepositoryMock.VerifyAll();
         _methodRepositoryMock.VerifyAll();
-    }
-
-    [TestMethod]
-    public void AddInnerMethodCall_WhenMethodBelongsToClassHierarchy_And_IsPublicOrProtected_AddsInnerMethod()
-    {
-        // Arrange
-        var classId = _testClass.Id;
-        var methodId = _testMethod.Id;
-
-        var innerMethodId = 9999;
-        var callerName = "this";
-        var args = new AddInnerMethodCallArgs(
-            innerMethodId: innerMethodId,
-            callerName: callerName
-        );
-
-        var innerMethod = new CompositeMethod(
-            name: "InnerMethod",
-            isAbstract: false,
-            isSealed: false,
-            declaringSimulatedType: null,
-            returnSimulatedType: new SimulatedType("void"),
-            accessType: new Access("public"),
-            parameters: null,
-            localVariables: null,
-            innerMethods: null
-        )
-        { Id = innerMethodId };
-
-        _testClass.BaseClass!.AddMethod(innerMethod);
-
-        _classRepositoryMock.Setup(c => c.GetById(classId))
-            .Returns(_testClass).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.GetById(methodId))
-            .Returns(_testMethod).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
-            .Returns(innerMethod).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
-
-        // Act
-        var act = () => _methodService.AddInnerMethodCall(classId, methodId, args);
-
-        // Assert
-        act.Should().NotThrow();
-        _testMethod.InnerMethods.Should().HaveCount(1);
-        var addedInnerMethod = _testMethod.InnerMethods[0];
-        addedInnerMethod.InnerMethod.Should().Be(innerMethod);
-        addedInnerMethod.Source.Should().Be(callerName);
-        _classRepositoryMock.VerifyAll();
-        _methodRepositoryMock.VerifyAll();
-    }
-
-    [TestMethod]
-    public void AddInnerMethodCall_WhenInnerMethodIsFromClassAttribute_And_IsPublic_AddsInnerMethod()
-    {
-        // Arrange
-        var classId = _testClass.Id;
-        var methodId = _testMethod.Id;
-
-        var innerMethodId = 9999;
-        var callerName = "Attribute1";
-        var args = new AddInnerMethodCallArgs(
-            innerMethodId: innerMethodId,
-            callerName: callerName
-        );
-
-        var innerMethod = new CompositeMethod(
-            name: "InnerMethod",
-            isAbstract: false,
-            isSealed: false,
-            declaringSimulatedType: null,
-            returnSimulatedType: new SimulatedType("void"),
-            accessType: new Access("public"),
-            parameters: null,
-            localVariables: null,
-            innerMethods: null
-        )
-        { Id = innerMethodId };
-
-        var attributeClass = new Class(
-            name: "AttributeClass",
-            isAbstract: false,
-            isSealed: false,
-            baseClass: null
-        );
-
-        attributeClass.AddMethod(innerMethod);
-
-        var attribute = new SimulatedAttribute(
-            name: "Attribute1",
-            accessType: new Access("public"),
-            referenceType: attributeClass,
-            instanceType: attributeClass
-        );
-
-        _testClass.AddAttribute(attribute);
-
-        _classRepositoryMock.Setup(c => c.GetById(classId))
-            .Returns(_testClass).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.GetById(methodId))
-            .Returns(_testMethod).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
-            .Returns(innerMethod).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
-
-        // Act
-        var act = () => _methodService.AddInnerMethodCall(classId, methodId, args);
-
-        // Assert
-        act.Should().NotThrow();
-        _testMethod.InnerMethods.Should().HaveCount(1);
-        var addedInnerMethod = _testMethod.InnerMethods[0];
-        addedInnerMethod.InnerMethod.Should().Be(innerMethod);
-        addedInnerMethod.Source.Should().Be(callerName);
-        _classRepositoryMock.VerifyAll();
-        _methodRepositoryMock.VerifyAll();
-    }
-
-    [TestMethod]
-    public void AddInnerMethodCall_WhenInnerMethodIsFromMethodParameter_And_IsPublic_AddsInnerMethod()
-    {
-        // Arrange
-        var classId = _testClass.Id;
-        var methodId = _testMethod.Id;
-
-        var innerMethodId = 9999;
-        var callerName = "parameter1";
-        var args = new AddInnerMethodCallArgs(
-            innerMethodId: innerMethodId,
-            callerName: callerName
-        );
-
-        var innerMethod = new CompositeMethod(
-            name: "InnerMethod",
-            isAbstract: false,
-            isSealed: false,
-            declaringSimulatedType: null,
-            returnSimulatedType: new SimulatedType("void"),
-            accessType: new Access("public"),
-            parameters: null,
-            localVariables: null,
-            innerMethods: null
-        )
-        { Id = innerMethodId };
-
-        var parameterClass = new Class(
-            name: "ParameterClass",
-            isAbstract: false,
-            isSealed: false,
-            baseClass: null
-        );
-
-        var parameter = new Parameter(
-            name: "parameter1",
-            simulatedType: parameterClass
-        );
-
-        parameterClass.AddMethod(innerMethod);
-        _testMethod.AddParameter(parameter);
-
-        _classRepositoryMock.Setup(c => c.GetById(classId))
-            .Returns(_testClass).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.GetById(methodId))
-            .Returns(_testMethod).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
-            .Returns(innerMethod).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
-
-        // Act
-        var act = () => _methodService.AddInnerMethodCall(classId, methodId, args);
-
-        // Assert
-        act.Should().NotThrow();
-        _testMethod.InnerMethods.Should().HaveCount(1);
-        var addedInnerMethod = _testMethod.InnerMethods[0];
-        addedInnerMethod.InnerMethod.Should().Be(innerMethod);
-        addedInnerMethod.Source.Should().Be(callerName);
-        _classRepositoryMock.VerifyAll();
-        _methodRepositoryMock.VerifyAll();
-    }
-
-    [TestMethod]
-    public void AddInnerMethodCall_WhenInnerMethodIsFromMethodLocalVariable_And_IsPublic_AddsInnerMethod()
-    {
-        // Arrange
-        var classId = _testClass.Id;
-        var methodId = _testMethod.Id;
-
-        var innerMethodId = 9999;
-        var callerName = "localVariable1";
-        var args = new AddInnerMethodCallArgs(
-            innerMethodId: innerMethodId,
-            callerName: callerName
-        );
-
-        var innerMethod = new CompositeMethod(
-            name: "InnerMethod",
-            isAbstract: false,
-            isSealed: false,
-            declaringSimulatedType: null,
-            returnSimulatedType: new SimulatedType("void"),
-            accessType: new Access("public"),
-            parameters: null,
-            localVariables: null,
-            innerMethods: null
-        )
-        { Id = innerMethodId };
-
-        var localVariableClass = new Class(
-            name: "LocalVariableClass",
-            isAbstract: false,
-            isSealed: false,
-            baseClass: null
-        );
-
-        var localVariable = new LocalVariable(
-            name: "localVariable1",
-            referenceType: localVariableClass,
-            instanceType: localVariableClass
-        );
-
-        localVariableClass.AddMethod(innerMethod);
-        _testMethod.AddLocalVariable(localVariable);
-
-        _classRepositoryMock.Setup(c => c.GetById(classId))
-            .Returns(_testClass).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.GetById(methodId))
-            .Returns(_testMethod).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
-            .Returns(innerMethod).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.Update(_testMethod)).Verifiable();
-
-        // Act
-        var act = () => _methodService.AddInnerMethodCall(classId, methodId, args);
-
-        // Assert
-        act.Should().NotThrow();
-        _testMethod.InnerMethods.Should().HaveCount(1);
-        var addedInnerMethod = _testMethod.InnerMethods[0];
-        addedInnerMethod.InnerMethod.Should().Be(innerMethod);
-        addedInnerMethod.Source.Should().Be(callerName);
-        _classRepositoryMock.VerifyAll();
-        _methodRepositoryMock.VerifyAll();
-    }
-
-    [TestMethod]
-    public void AddInnerMethodCall_WhenInnerMethodIsNotReachable_ThrowsException()
-    {
-        // Arrange
-        var classId = _testClass.Id;
-        var methodId = _testMethod.Id;
-
-        var innerMethodId = 9999;
-        var callerName = "base";
-        var args = new AddInnerMethodCallArgs(
-            innerMethodId: innerMethodId,
-            callerName: callerName
-        );
-
-        var innerMethod = new CompositeMethod(
-            name: "InnerMethod",
-            isAbstract: false,
-            isSealed: false,
-            declaringSimulatedType: null,
-            returnSimulatedType: new SimulatedType("void"),
-            accessType: new Access("private"),
-            parameters: null,
-            localVariables: null,
-            innerMethods: null
-        )
-        { Id = innerMethodId };
-
-        _testClass.BaseClass!.AddMethod(innerMethod);
-
-        _classRepositoryMock.Setup(c => c.GetById(classId))
-            .Returns(_testClass).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.GetById(methodId))
-            .Returns(_testMethod).Verifiable();
-
-        _methodRepositoryMock.Setup(m => m.GetById(innerMethodId))
-            .Returns(innerMethod).Verifiable();
-
-        // Act
-        var act = () => _methodService.AddInnerMethodCall(classId, methodId, args);
-
-        // Assert
-        act.Should().Throw<BusinessException>()
-            .WithMessage("This method call is not reachable from the current method.");
     }
 
     #endregion

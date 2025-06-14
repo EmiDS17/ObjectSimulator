@@ -1,7 +1,6 @@
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.DataAccess.Abstractions;
 using ObjectSimulator.Domain.Dtos;
-using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
 using ObjectSimulator.Domain.Entities;
 using ObjectSimulator.Domain.Exceptions;
 
@@ -11,135 +10,56 @@ public class ClassService(
     IClassRepository classRepository,
     IClassBuilder classBuilder,
     IAccessTypeRepository accessTypeRepository,
-    IMethodRepository methodRepository,
     ISimulatedTypeRepository simulatedTypeRepository,
-    ITransformersRepository transformerRepository) : IClassService
+    IInterfaceRepository interfaceRepository,
+    IMethodFactory methodFactory,
+    INamespaceRepository namespaceRepository) : IClassService
 {
-    public ClassDto CreateClass(ClassDto classDto) => ConverClassClassDto(
-        CreateClass(ConverToClassDtoToClassDataDto(classDto),
+    public ClassDto CreateClass(ClassDto classDto) => ConvertClassClassDto(
+        CreateClass(ConvertToClassDtoToClassDataDto(classDto),
             classDto.Attributes.ConvertAll(x =>
-                new ClassAttributeDto(x.Name, x.ReferenceType.Name, x.InstanceType.Name, (int)x.AccessType, x.Id == null ? 0 : x.Id.Value)),
-            classDto.Methods.ConvertAll(x => new ClassMethodDto(x.Name, x.ReturnType.Name, (int)x.AccessType,
-                x.IsAbstract, x.IsSealed,
-                x.Parameters.ConvertAll(x => new MethodParameterDto(x.Name, x.SimulatedType.Name)),
-                x.LocalVariables.ConvertAll(x => new MethodLocalVariableDto(x.Name, x.ReferenceType.Name, x.InstanceType.Name)),
-                x.InnerMethods.ConvertAll(x =>
-                    new Domain.Dtos.ClassServiceDTOs.InnerMethodLinkDto(x.Source, x.Id == null ? 0 : x.Id.Value))
+                new AddAttributeArgs(x.Name, x.IsStatic, x.ReferenceType.Name, x.InstanceType.Name, (int)x.AccessType,
+                    x.Id ?? 0)),
+            classDto.Methods.ConvertAll(x => new AddMethodArgs(x.Name,
+                x.IsAbstract, x.IsSealed, x.IsStatic, x.IsVirtual, x.IsOverride,
+                x.ReturnType.Name, nameof(x.AccessType),
+                x.Parameters.ConvertAll(p => new AddParameterArgs(p.Name, p.SimulatedType.Name)),
+                x.LocalVariables.ConvertAll(lv =>
+                    new AddLocalVariableArgs(lv.Name, lv.ReferenceType.Name, lv.InstanceType.Name)),
+                x.InnerMethods.ConvertAll(im =>
+                    new AddInnerMethodCallArgs(im.Id ?? 0, im.Source,
+                        im.ParameterInstances.ConvertAll(p =>
+                            new AddParameterInstanceArgs(p.Name, p.InstanceType.Name))))
             )))
     );
 
-    public Class CreateClass(ClassDataDto classData, List<ClassAttributeDto> attributes, List<ClassMethodDto> methods)
+    public Class CreateClass(AddClassInitialDataArgs addClassInitialData, List<AddAttributeArgs> attributes,
+        List<AddMethodArgs> methods)
     {
+        ValidateClassExistence(addClassInitialData);
+
+        var baseClass = addClassInitialData.BaseClass != null
+            ? GetBaseClass(addClassInitialData)
+            : GetClassFromRepository(Class.ObjectClassId);
+
+        var namespaceEntity = GetNamespace(addClassInitialData);
+
         classBuilder.Reset();
+        classBuilder.SetInitialValues(addClassInitialData.Name!, addClassInitialData.IsAbstract,
+            addClassInitialData.IsSealed, baseClass, namespaceEntity);
 
-        if(classRepository.GetByName(classData.Name!) != null)
-        {
-            throw new BusinessException($"Class already exists, use other name.");
-        }
+        namespaceEntity.AddSimulatedType(classBuilder.GetClass());
 
-        var baseClass = classRepository.GetByName(classData.BaseClass);
+        AddAttributesToClass(attributes);
 
-        classBuilder.SetInitialValues(classData.Name!, classData.IsAbstract, classData.IsSealed, baseClass);
+        var createdMethods = CreateMethods(classBuilder.GetClass(), methods);
+        createdMethods.ForEach(classBuilder.AddMethod);
 
-        foreach(ClassAttributeDto attribute in attributes)
-        {
-            classBuilder.AddAttribute(attribute.Name!, simulatedTypeRepository.GetByName(attribute.ReferenceType)!,
-                simulatedTypeRepository.GetByName(attribute.InstanceType)!,
-                accessTypeRepository.GetAccessById(attribute.AccessType)!);
-        }
+        Class ret = classBuilder.GetClass();
 
-        foreach(var method in methods)
-        {
-            var parameters = method.Parameters
-                .Select(parameterDto => new Parameter
-                {
-                    Name = parameterDto.Name,
-                    SimulatedType = simulatedTypeRepository.GetByName(parameterDto.SimulatedType) ??
-                                    throw new ResourceNotFoundException(
-                                        $"Could not find {parameterDto.SimulatedType} SimulatedType."),
-                })
-                .ToList();
-            var localVariables = method.LocalVariables.Select(localvariableDto => new LocalVariable
-            {
-                Name = localvariableDto.Name,
-                ReferenceType = simulatedTypeRepository.GetByName(localvariableDto.ReferenceType) ??
-                                throw new ResourceNotFoundException(
-                                    $"Could not find {localvariableDto.ReferenceType} SimulatedType."),
-                InstanceType = simulatedTypeRepository.GetByName(localvariableDto.InstanceType) ??
-                               throw new ResourceNotFoundException(
-                                   $"Could not find {localvariableDto.InstanceType} SimulatedType.")
-            }).ToList();
-            var innerMethodLinks = method.InnerMethods!.Select(innerMethodLinkDto => new InnerMethodLink
-            {
-                Source = innerMethodLinkDto.Source,
-                InnerMethod = methodRepository.GetById(innerMethodLinkDto.innerMethodId)!,
-                InnerMethodId = innerMethodLinkDto.innerMethodId
-            }).ToList();
+        classRepository.Add(ret);
 
-            foreach(var inner in innerMethodLinks)
-            {
-                var isValid = false;
-
-                foreach(var local in localVariables)
-                {
-                    if(local.Name == inner.Source && local.ReferenceType.GetPublicMethods().Contains(inner.InnerMethod))
-                    {
-                        isValid = true;
-                    }
-                }
-
-                foreach(var parameter in parameters)
-                {
-                    if(parameter.Name == inner.Source &&
-                       parameter.SimulatedType.GetPublicMethods().Contains(inner.InnerMethod))
-                    {
-                        isValid = true;
-                    }
-                }
-
-                if(classBuilder.GetClass().Attributes.Count > 0)
-                {
-                    foreach(var attribute in classBuilder.GetClass().Attributes)
-                    {
-                        if(attribute.Name == inner.Source &&
-                           attribute.ReferenceType.GetPublicMethods().Contains(inner.InnerMethod))
-                        {
-                            isValid = true;
-                        }
-                    }
-                }
-
-                if(inner.Source == "this")
-                {
-                    foreach(var met in classBuilder.GetClass().Methods)
-                    {
-                        if(met.Id == inner.InnerMethodId) { isValid = true; }
-                    }
-
-                    if(classBuilder.GetClass().GetPublicOrProtectedMethods().Contains(inner.InnerMethod))
-                    {
-                        isValid = true;
-                    }
-                }
-
-                if(!isValid)
-                {
-                    throw new BusinessException("A inner method is unreachable.");
-                }
-            }
-
-
-            classBuilder.AddMethod(method.Name!, method.IsAbstract, method.IsSealed,
-                simulatedTypeRepository.GetByName(method.SimulatedType)!,
-                accessTypeRepository.GetAccessById(method.AccessType)!,
-                parameters, localVariables, innerMethodLinks);
-        }
-
-        Class retorno = classBuilder.GetClass();
-
-        classRepository.Add(retorno);
-
-        return retorno;
+        return ret;
     }
 
     public ClassListDto GetAllClasses()
@@ -153,7 +73,9 @@ public class ClassService(
 
     public ClassDto GetClass(int classId)
     {
-        Class? classEntity = classRepository.GetById(classId) ?? throw new ResourceNotFoundException($"Class with ID {classId} not found.");
+        Class classEntity = classRepository.GetById(classId) ??
+                            throw new ResourceNotFoundException($"Class with ID {classId} not found.");
+
         var classDto = Class.ToDto(classEntity);
 
         return classDto ?? throw new BusinessException($"Could not convert Class to Dto for id: {classId}.");
@@ -161,79 +83,176 @@ public class ClassService(
 
     public void DeleteClass(int id)
     {
-        Class? classToDelete = classRepository.GetById(id) ?? throw new ResourceNotFoundException("Class not found.");
-        if(classRepository.IsBeingUsed(id))
-        {
-            throw new BusinessException("Cannot delete a class that is being used by other class.");
-        }
+        Class classToDelete = classRepository.GetById(id) ?? throw new ResourceNotFoundException("Class not found.");
+
+        CheckClassUsage(id, "Cannot delete a class that is being used by other class.");
 
         classRepository.Delete(classToDelete);
     }
 
-    public void ModifyClass(int id, ClassDataDto newData)
+    public void ModifyClass(int id, AddClassInitialDataArgs newInitialData)
     {
-        Class? classEntity = classRepository.GetById(id) ?? throw new ResourceNotFoundException("Class not found.");
-        if(classRepository.IsBeingUsed(id))
+        Class classEntity = classRepository.GetById(id) ?? throw new ResourceNotFoundException("Class not found.");
+
+        CheckClassUsage(id, "Cannot modify a class that is being used by other class.");
+
+        ValidateClassExistence(newInitialData);
+
+        classEntity.Name = newInitialData.Name ?? classEntity.Name;
+        classEntity.IsAbstract = newInitialData.IsAbstract;
+        classEntity.IsSealed = newInitialData.IsSealed;
+        classEntity.BaseClass = newInitialData.BaseClass == null ? classEntity.BaseClass : GetBaseClass(newInitialData);
+
+        if(newInitialData.Name != null)
         {
-            throw new BusinessException("Cannot modify a class that is being use by other class.");
+            var namespaceEntity = GetNamespace(newInitialData);
+            namespaceEntity.AddSimulatedType(classEntity);
+            classEntity.Namespace = namespaceEntity;
         }
 
-        classEntity.Name = newData.Name ?? classEntity.Name;
-        classEntity.IsAbstract = newData.IsAbstract;
-        classEntity.IsSealed = newData.IsSealed;
         classRepository.Update(classEntity);
     }
 
-    public ExecutedMethodResultDto ExecuteMethod(int referenceId, ExecuteMethodDto args)
+
+    public void ImplementInterface(int classId, ImplementInterfaceArgs args)
     {
-        Class referenceType = GetReferenceType(referenceId);
+        Class classInstance = GetClassFromRepository(classId);
 
-        Class objectType = GetObjectType(args.ObjectId);
+        Interface interfaceToImplement = GetInterfaceByName(args);
 
-        ValidateObjectInstantiation(objectType, referenceType);
+        var methodsToImplement = CreateMethods(classInstance, args.Methods);
 
-        Method method = GetMethod(args);
+        classInstance.ImplementInterface(interfaceToImplement, methodsToImplement);
 
-        EnsureMethodIsAccessibleFromReferenceType(referenceType, method);
-
-        var result = $"{referenceType.Name}.{method.Execute()}";
-
-        return transformerRepository.GetTransformerByName(args.TransformerName)!.Transform(result);
+        classRepository.Update(classInstance);
     }
 
-    private static void EnsureMethodIsAccessibleFromReferenceType(Class referenceType, Method method)
+    public void RemoveInterfaceImplementation(int classId, int interfaceId)
     {
-        if(!referenceType.GetPublicMethods().Contains(method))
-        {
-            throw new BusinessException($"This method is not accessible from {referenceType.Name}.");
-        }
-    }
+        var classInstance = GetClassFromRepository(classId);
 
-    private Method GetMethod(ExecuteMethodDto args) => methodRepository.GetById(args.MethodId) ??
-        throw new ResourceNotFoundException($"Method with ID {args.MethodId} not found.");
+        var interfaceToRemove = GetInterfaceById(interfaceId);
 
-    private static void ValidateObjectInstantiation(Class objectType, Class referenceType)
-    {
-        if(!objectType.CanBeInstantiatedBy(referenceType))
+        if(classRepository.IsBeingUsed(classId))
         {
             throw new BusinessException(
-                $"Cannot initialize an object of type {objectType.Name} from {referenceType.Name}.");
+                $"Cannot remove interface implementation from class '{classInstance.Name}' because it is being used.");
+        }
+
+        classInstance.RemoveInterface(interfaceToRemove);
+
+        classRepository.Update(classInstance);
+    }
+
+    #region Private Auxiliary Methods
+
+    private void ValidateClassExistence(AddClassInitialDataArgs addClassInitialData)
+    {
+        if(classRepository.GetByName(addClassInitialData.Name!) != null)
+        {
+            throw new BusinessException("A class with the same name already exists, use another name.");
         }
     }
 
-    private Class GetObjectType(int objectId) => classRepository.GetById(objectId) ??
-        throw new ResourceNotFoundException($"Object type with ID {objectId} not found.");
+    private void AddAttributesToClass(List<AddAttributeArgs> attributes)
+    {
+        foreach(AddAttributeArgs attribute in attributes)
+        {
+            classBuilder.AddAttribute(attribute.Name, attribute.IsStatic,
+                simulatedTypeRepository.GetByName(attribute.ReferenceType)!,
+                simulatedTypeRepository.GetByName(attribute.InstanceType)!,
+                accessTypeRepository.GetAccessById(attribute.AccessType)!);
+        }
+    }
 
-    private Class GetReferenceType(int referenceId) => classRepository.GetById(referenceId) ??
-        throw new ResourceNotFoundException($"Reference type with ID {referenceId} not found.");
+    private void CheckClassUsage(int id, string errorMessage)
+    {
+        if(classRepository.IsBeingUsed(id))
+        {
+            throw new BusinessException(errorMessage);
+        }
+    }
 
-    private static ClassDataDto ConverToClassDtoToClassDataDto(ClassDto classDto) => classDto.BaseClass == null
-        ? new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed)
-        : new ClassDataDto(classDto.Name, classDto.IsAbstract, classDto.IsSealed, classDto.BaseClass.Name);
+    private Class GetBaseClass(AddClassInitialDataArgs newInitialData)
+    {
+        Class? baseClass = classRepository.GetByName(newInitialData.BaseClass!);
+        if(baseClass == null)
+        {
+            throw new ResourceNotFoundException($"Base class {newInitialData.BaseClass} not found.");
+        }
 
-    private static ClassDto ConverClassClassDto(Class classInstance) => classInstance.BaseClass == null
-        ? new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed, null, [],
+        return baseClass;
+    }
+
+    private Namespace GetNamespace(AddClassInitialDataArgs newInitialData)
+    {
+        var namespaceEntity = namespaceRepository.GetByName(newInitialData.NamespaceName!);
+        if(namespaceEntity == null)
+        {
+            throw new ResourceNotFoundException($"Namespace {newInitialData.NamespaceName} not found.");
+        }
+
+        return namespaceEntity;
+    }
+
+    private Interface GetInterfaceById(int interfaceId)
+    {
+        var interfaceToRemove = interfaceRepository.GetById(interfaceId);
+        if(interfaceToRemove == null)
+        {
+            throw new ResourceNotFoundException($"Interface with ID {interfaceId} not found.");
+        }
+
+        return interfaceToRemove;
+    }
+
+    private Interface GetInterfaceByName(ImplementInterfaceArgs args)
+    {
+        var interfaceToImplement = interfaceRepository.GetByName(args.InterfaceName);
+        if(interfaceToImplement == null)
+        {
+            throw new ResourceNotFoundException($"Interface {args.InterfaceName} not found.");
+        }
+
+        return interfaceToImplement;
+    }
+
+    private Class GetClassFromRepository(int classId)
+    {
+        var classInstance = classRepository.GetById(classId);
+        if(classInstance == null)
+        {
+            throw new ResourceNotFoundException($"Class with ID {classId} not found.");
+        }
+
+        return classInstance;
+    }
+
+    private List<Method> CreateMethods(Class classInstance, List<AddMethodArgs> args)
+    {
+        var createdMethods = new List<Method>();
+        foreach(var m in args)
+        {
+            var method = methodFactory.CreateMethod(classInstance, m);
+            createdMethods.Add(method);
+        }
+
+        return createdMethods;
+    }
+
+    private static AddClassInitialDataArgs ConvertToClassDtoToClassDataDto(ClassDto classDto) =>
+        classDto.BaseClass == null
+            ? new AddClassInitialDataArgs(classDto.Name, classDto.IsAbstract, classDto.IsSealed, null,
+                classDto.Namespace.Name)
+            : new AddClassInitialDataArgs(classDto.Name, classDto.IsAbstract, classDto.IsSealed,
+                classDto.BaseClass.Name, classDto.Namespace.Name);
+
+    private static ClassDto ConvertClassClassDto(Class classInstance) => classInstance.BaseClass == null
+        ? new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed, null,
+            Namespace.ToDto(classInstance.Namespace), [],
             [])
         : new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed,
-            ConverClassClassDto(classInstance.BaseClass), [], []);
+            ConvertClassClassDto(classInstance.BaseClass), Namespace.ToDto(classInstance.Namespace), [], []);
+
+    #endregion
 }

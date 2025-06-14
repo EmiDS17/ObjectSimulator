@@ -9,7 +9,7 @@ namespace ObjectSimulator.BusinessLogic;
 public class InterfaceService(
     IInterfaceRepository interfaceRepository,
     IAccessTypeRepository accessTypeRepository,
-    ISimulatedTypeRepository simulatedTypeRepository)
+    ISimulatedTypeRepository simulatedTypeRepository, INamespaceRepository namespaceRepository)
     : IInterfaceService
 {
     private const string PublicAccessTypeName = "public";
@@ -18,7 +18,14 @@ public class InterfaceService(
     {
         ValidateInterfaceExistence(args);
 
-        var interfaceEntity = new Interface(args.Name);
+        var namespaceEntity = namespaceRepository.GetByName(args.NamespaceName);
+        if(namespaceEntity == null)
+        {
+            throw new ResourceNotFoundException($"Namespace '{args.NamespaceName}' not found.");
+        }
+
+        var interfaceEntity = new Interface(args.Name, namespaceEntity);
+        namespaceEntity.AddSimulatedType(interfaceEntity);
 
         AddMethodsToInterface(args, interfaceEntity);
 
@@ -30,6 +37,11 @@ public class InterfaceService(
     public void RemoveInterface(int interfaceId)
     {
         var interfaceToRemove = GetInterfaceById(interfaceId);
+
+        if(interfaceRepository.IsBeingUsed(interfaceId))
+        {
+            throw new InvalidResourceException($"Cannot remove interface '{interfaceToRemove.Name}' because it is being used.");
+        }
 
         interfaceRepository.Delete(interfaceToRemove);
     }
@@ -77,7 +89,7 @@ public class InterfaceService(
 
     private void AddParameterToMethod(AddParameterArgs parameterArgs, CompositeMethod method)
     {
-        var parameterType = GetSimulatedTypeByName(parameterArgs.SimulatedTypeName);
+        var parameterType = GetSimulatedTypeByName(parameterArgs.ReferenceTypeName);
 
         method.AddParameter(new Parameter(parameterArgs.ParameterName, parameterType));
     }
@@ -99,7 +111,7 @@ public class InterfaceService(
         var method = new CompositeMethod(
             methodArgs.MethodName,
             false,
-            false,
+            false, false, false, false,
             null,
             returnType,
             publicAccessType

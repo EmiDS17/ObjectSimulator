@@ -8,25 +8,27 @@ namespace ObjectSimulator.Domain.Test;
 public class SimulatedTypeTest
 {
     private SimulatedType _simulatedType = null!;
+    private Namespace _testNamespace = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        _simulatedType = new SimulatedType("TestType");
+        _testNamespace = new Namespace("TestNamespace");
+        _simulatedType = new SimulatedType("TestType", _testNamespace);
     }
 
     [TestMethod]
     public void AddMethod_ShouldAddMethod()
     {
         // Arrange
-        var simulatedType = new SimulatedType("int");
+        var simulatedType = new SimulatedType("int", _testNamespace);
         var accessType = new Access("public");
         var parameter = new Parameter("param1", simulatedType);
         var variable = new LocalVariable("var1", simulatedType, simulatedType);
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: simulatedType,
             returnSimulatedType: simulatedType,
             accessType: accessType,
@@ -47,7 +49,7 @@ public class SimulatedTypeTest
         addedMethod.AccessType.Should().Be(method.AccessType);
         addedMethod.Parameters.Should().HaveCount(1);
         addedMethod.Parameters[0].Name.Should().Be(parameter.Name);
-        addedMethod.Parameters[0].SimulatedType.Should().Be(parameter.SimulatedType);
+        addedMethod.Parameters[0].ReferenceType.Should().Be(parameter.ReferenceType);
         addedMethod.LocalVariables.Should().HaveCount(1);
         addedMethod.LocalVariables[0].Name.Should().Be(variable.Name);
         addedMethod.LocalVariables[0].ReferenceType.Should().Be(variable.ReferenceType);
@@ -58,8 +60,8 @@ public class SimulatedTypeTest
     public void AddMethod_ShouldSetDeclaringTypeToSimulatedType()
     {
         // Arrange
-        var method = new CompositeMethod("TestMethod", false, false, null,
-            new SimulatedType("void"), new Access("public"));
+        var method = new CompositeMethod("TestMethod", false, false, false, false, false, null,
+            new SimulatedType("void", _testNamespace), new Access("public"));
 
         // Act
         _simulatedType.AddMethod(method);
@@ -73,12 +75,12 @@ public class SimulatedTypeTest
     public void GetPublicOrProtectedMethods_ShouldReturnPublicOrProtectedMethods()
     {
         // Arrange
-        var publicMethod = new CompositeMethod("PublicMethod", false, false, new SimulatedType("SomeClass"),
-            new SimulatedType("void"), new Access("public"));
-        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, new SimulatedType("SomeClass"),
-            new SimulatedType("void"), new Access("protected"));
-        var privateMethod = new CompositeMethod("PrivateMethod", false, false, new SimulatedType("SomeClass"),
-            new SimulatedType("void"), new Access("private"));
+        var publicMethod = new CompositeMethod("PublicMethod", false, false, false, false, false, new SimulatedType("SomeClass", _testNamespace),
+            new SimulatedType("void", _testNamespace), new Access("public"));
+        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, false, false, false, new SimulatedType("SomeClass", _testNamespace),
+            new SimulatedType("void", _testNamespace), new Access("protected"));
+        var privateMethod = new CompositeMethod("PrivateMethod", false, false, false, false, false, new SimulatedType("SomeClass", _testNamespace),
+            new SimulatedType("void", _testNamespace), new Access("private"));
 
         _simulatedType.AddMethod(publicMethod);
         _simulatedType.AddMethod(protectedMethod);
@@ -98,8 +100,8 @@ public class SimulatedTypeTest
     public void AddMethod_WhenMethodAlreadyExists_ShouldThrowException()
     {
         // Arrange
-        var method = new CompositeMethod("TestMethod", false, false, new SimulatedType("void"),
-            new SimulatedType("SomeClass"), new Access("public"));
+        var method = new CompositeMethod("TestMethod", false, false, false, false, false, new SimulatedType("void", _testNamespace),
+            new SimulatedType("SomeClass", _testNamespace), new Access("public"));
         _simulatedType.AddMethod(method);
 
         // Act
@@ -114,8 +116,8 @@ public class SimulatedTypeTest
     public void RemoveMethod_ShouldRemoveMethod()
     {
         // Arrange
-        var method = new CompositeMethod("TestMethod", false, false, new SimulatedType("void"),
-            new SimulatedType("SomeClass"), new Access("public"));
+        var method = new CompositeMethod("TestMethod", false, false, false, false, false, new SimulatedType("void", _testNamespace),
+            new SimulatedType("SomeClass", _testNamespace), new Access("public"));
         _simulatedType.AddMethod(method);
 
         // Act
@@ -129,8 +131,8 @@ public class SimulatedTypeTest
     public void RemoveMethod_WhenMethodDoesNotExist_ShouldThrowException()
     {
         // Arrange
-        var method = new CompositeMethod("TestMethod", false, false, new SimulatedType("SomeClass"),
-            new SimulatedType("void"), new Access("public"));
+        var method = new CompositeMethod("TestMethod", false, false, false, false, false, new SimulatedType("SomeClass", _testNamespace),
+            new SimulatedType("void", _testNamespace), new Access("public"));
 
         // Act
         var act = () => _simulatedType.RemoveMethod(method);
@@ -144,14 +146,14 @@ public class SimulatedTypeTest
     public void GetPublicMethods_ShouldReturnPublicMethods()
     {
         // Arrange
-        var publicMethod = new CompositeMethod("PublicMethod", false, false, new SimulatedType("SomeClass"),
-            new SimulatedType("void"),
+        var publicMethod = new CompositeMethod("PublicMethod", false, false, false, false, false, new SimulatedType("SomeClass", _testNamespace),
+            new SimulatedType("void", _testNamespace),
             new Access("public"));
-        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, new SimulatedType("SomeClass"),
-            new SimulatedType("void"),
+        var protectedMethod = new CompositeMethod("ProtectedMethod", false, false, false, false, false, new SimulatedType("SomeClass", _testNamespace),
+            new SimulatedType("void", _testNamespace),
             new Access("protected"));
-        var privateMethod = new CompositeMethod("PrivateMethod", false, false, new SimulatedType("SomeClass"),
-            new SimulatedType("void"),
+        var privateMethod = new CompositeMethod("PrivateMethod", false, false, false, false, false, new SimulatedType("SomeClass", _testNamespace),
+            new SimulatedType("void", _testNamespace),
             new Access("private"));
 
         _simulatedType.AddMethod(publicMethod);
@@ -182,11 +184,25 @@ public class SimulatedTypeTest
     }
 
     [TestMethod]
-    public void Equals_WhenOtherHasSameName_ShouldReturnTrue()
+    public void Equals_WhenOtherHasSameNameButDifferentNamespace_ShouldReturnFalse()
+    {
+        // Arrange
+        var otherNamespace = new Namespace("OtherNamespace");
+        var other = new SimulatedType(_simulatedType.Name, otherNamespace);
+
+        // Act
+        var result = _simulatedType.Equals(other);
+
+        // Assert
+        result.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void Equals_WhenOtherHasSameNameAndNamespace_ShouldReturnTrue()
     {
         // Arrange
         var name = _simulatedType.Name;
-        var other = new SimulatedType(name);
+        var other = new SimulatedType(name, _testNamespace);
 
         // Act
         var result = _simulatedType.Equals(other);
@@ -199,7 +215,7 @@ public class SimulatedTypeTest
     public void CanBeInstantiatedBy_WhenReferenceTypeIsSimulatedType_AndIsEqual_ShouldReturnTrue()
     {
         // Arrange
-        var referenceType = new SimulatedType(_simulatedType.Name);
+        var referenceType = new SimulatedType(_simulatedType.Name, _testNamespace);
 
         // Act
         var result = _simulatedType.CanBeInstantiatedBy(referenceType);
@@ -212,7 +228,7 @@ public class SimulatedTypeTest
     public void CanBeInstantiatedBy_WhenReferenceTypeIsSimulatedType_AndIsNotEqual_ShouldReturnFalse()
     {
         // Arrange
-        var referenceType = new SimulatedType("DifferentType");
+        var referenceType = new SimulatedType("DifferentType", _testNamespace);
 
         // Act
         var result = _simulatedType.CanBeInstantiatedBy(referenceType);
@@ -225,7 +241,7 @@ public class SimulatedTypeTest
     public void CanBeInstantiatedBy_WhenReferenceTypeIsClass_ShouldReturnFalse()
     {
         // Arrange
-        var referenceType = new Class("SomeClass");
+        var referenceType = new Class("SomeClass", false, false, null, _testNamespace);
 
         // Act
         var result = _simulatedType.CanBeInstantiatedBy(referenceType);
@@ -238,7 +254,8 @@ public class SimulatedTypeTest
     public void CanBeInstantiatedBy_WhenReferenceTypeIsInterface_ShouldReturnFalse()
     {
         // Arrange
-        var referenceType = new Interface("SomeInterface");
+        var @namespace = new Namespace("TestNamespace");
+        var referenceType = new Interface("SomeInterface", @namespace);
 
         // Act
         var result = _simulatedType.CanBeInstantiatedBy(referenceType);

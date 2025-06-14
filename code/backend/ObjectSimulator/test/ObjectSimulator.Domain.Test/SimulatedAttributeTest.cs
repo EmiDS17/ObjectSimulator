@@ -8,13 +8,15 @@ namespace ObjectSimulator.Domain.Test;
 public class SimulatedAttributeTest
 {
     private SimulatedAttribute _simulatedAttribute = null!;
+    private Namespace _testNamespace = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        var simulatedType = new SimulatedType("int");
+        _testNamespace = new Namespace("TestNamespace");
+        var simulatedType = new SimulatedType("int", _testNamespace);
         var accessType = new Access("public");
-        _simulatedAttribute = new SimulatedAttribute("TestAttribute", accessType, simulatedType, simulatedType);
+        _simulatedAttribute = new SimulatedAttribute("TestAttribute", false, accessType, simulatedType, simulatedType);
     }
 
     [TestMethod]
@@ -34,10 +36,10 @@ public class SimulatedAttributeTest
     public void Equals_ShouldReturnFalse_When_OtherHasDifferentName()
     {
         // Arrange
-        var simulatedType = new SimulatedType("int");
+        var simulatedType = new SimulatedType("int", _testNamespace);
         var accessType = new Access("private");
         var otherSimulatedAttribute =
-            new SimulatedAttribute("OtherAttribute", accessType, simulatedType, simulatedType);
+            new SimulatedAttribute("OtherAttribute", false, accessType, simulatedType, simulatedType);
 
         // Act
         var result = _simulatedAttribute.Equals(otherSimulatedAttribute);
@@ -51,10 +53,10 @@ public class SimulatedAttributeTest
     {
         // Arrange
         var name = _simulatedAttribute.Name;
-        var simulatedType = new SimulatedType("int");
+        var simulatedType = new SimulatedType("int", _testNamespace);
         var accessType = new Access("private");
         var otherSimulatedAttribute =
-            new SimulatedAttribute(name, accessType, simulatedType, simulatedType);
+            new SimulatedAttribute(name, false, accessType, simulatedType, simulatedType);
 
         // Act
         var result = _simulatedAttribute.Equals(otherSimulatedAttribute);
@@ -68,11 +70,11 @@ public class SimulatedAttributeTest
     {
         // Arrange
         var accessType = new Access("public");
-        var referenceType = new SimulatedType("string");
-        var instanceType = new Class("TestInstanceType");
+        var referenceType = new SimulatedType("string", _testNamespace);
+        var instanceType = new Class("TestInstanceType", false, false, null, _testNamespace);
 
         // Act
-        var act = () => new SimulatedAttribute("TestAttribute", accessType, referenceType, instanceType);
+        var act = () => new SimulatedAttribute("TestAttribute", false, accessType, referenceType, instanceType);
 
         // Assert
         act.Should().Throw<BusinessException>()

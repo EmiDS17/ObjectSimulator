@@ -14,6 +14,8 @@ public class SimulatedAttribute() : IEquatable<SimulatedAttribute>, IIdentifiabl
 
     public string Name { get; set; } = null!;
 
+    public bool IsStatic { get; set; }
+
     public virtual SimulatedType ReferenceType { get; set; } = null!;
     public int ReferenceTypeId { get; set; }
 
@@ -23,12 +25,13 @@ public class SimulatedAttribute() : IEquatable<SimulatedAttribute>, IIdentifiabl
     public virtual Access AccessType { get; set; } = null!;
     public int AccessTypeId { get; set; }
 
-    public SimulatedAttribute(string name, Access accessType, SimulatedType referenceType,
+    public SimulatedAttribute(string name, bool isStatic, Access accessType, SimulatedType referenceType,
         SimulatedType instanceType) : this()
     {
         ValidateInstanceCompatibility(referenceType, instanceType);
 
         Name = name;
+        IsStatic = isStatic;
         AccessType = accessType;
         ReferenceType = referenceType;
         InstanceType = instanceType;
@@ -48,7 +51,7 @@ public class SimulatedAttribute() : IEquatable<SimulatedAttribute>, IIdentifiabl
             throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(attribute));
         }
 
-        return new AttributeDto(attribute.Id, (AccessDto)attribute.Id, attribute.Name,
+        return new AttributeDto(attribute.Id, (AccessDto)attribute.Id, attribute.Name, attribute.IsStatic,
             SimulatedType.ToDto(attribute.ReferenceType), SimulatedType.ToDto(attribute.InstanceType)
         );
     }

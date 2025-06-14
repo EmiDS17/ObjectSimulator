@@ -13,11 +13,15 @@ public class ClassRepositoryTest
     private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
     private IClassRepository _classRepository = null!;
 
+    private Namespace _namespace = new Namespace("TestNamespace");
+
     [TestInitialize]
     public void Setup()
     {
         _classRepository = new ClassRepository(_context);
         _context.Database.EnsureCreated();
+
+        _namespace = new Namespace("TestNamespace");
     }
 
     [TestCleanup]
@@ -34,7 +38,8 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         // Act
@@ -64,7 +69,8 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -88,7 +94,8 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -108,19 +115,21 @@ public class ClassRepositoryTest
     public void GetAll_ShouldReturnAllClasses()
     {
         // Arrange
-        var simulatedType = new SimulatedType("TestType");
+        var simulatedType = new SimulatedType("TestType", _namespace);
 
         var class1 = new Class(
             name: "TestClass1",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
         var class2 = new Class(
             name: "TestClass2",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -146,7 +155,8 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -172,14 +182,16 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var baseClass = new Class(
             name: "BaseClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -187,15 +199,15 @@ public class ClassRepositoryTest
         otherContext.SaveChanges();
 
         var simulatedAttribute = new SimulatedAttribute(
-            name: "SimulatedAttribute",
+            name: "SimulatedAttribute", isStatic: false,
             accessType: new Access("public"),
-            referenceType: new SimulatedType("int"),
-            instanceType: new SimulatedType("int"));
+            referenceType: new SimulatedType("int", _namespace),
+            instanceType: new SimulatedType("int", _namespace));
 
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: classToAdd,
             returnSimulatedType: classToAdd,
             accessType: new Access("public")
@@ -234,14 +246,16 @@ public class ClassRepositoryTest
             name: "BaseClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var derivedClass = new Class(
             name: "DerivedClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: baseClass
+            baseClass: baseClass,
+            @namespace: _namespace
         );
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -264,11 +278,12 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var simulatedAttribute = new SimulatedAttribute(
-            name: "SimulatedAttribute",
+            name: "SimulatedAttribute", isStatic: false,
             accessType: new Access("public"),
             referenceType: classToAdd,
             instanceType: classToAdd);
@@ -293,13 +308,14 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: classToAdd,
             returnSimulatedType: classToAdd,
             accessType: new Access("public")
@@ -327,13 +343,14 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: classToAdd,
             returnSimulatedType: classToAdd,
             accessType: new Access("public")
@@ -361,20 +378,22 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var otherClass = new Class(
             name: "OtherClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: otherClass,
             returnSimulatedType: classToAdd,
             accessType: new Access("public")
@@ -402,20 +421,22 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var otherClass = new Class(
             name: "OtherClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: otherClass,
             returnSimulatedType: otherClass,
             accessType: new Access("public")
@@ -426,18 +447,153 @@ public class ClassRepositoryTest
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: classToAdd,
             returnSimulatedType: classToAdd,
             accessType: new Access("public")
         );
 
-        method.AddInnerMethod("otherClass", innerMethod);
+        method.AddInnerMethod("otherClass", innerMethod, []);
         classToAdd.Methods.Add(innerMethod);
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.SimulatedTypes.Add(classToAdd);
         otherContext.SimulatedTypes.Add(otherClass);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _classRepository.IsBeingUsed(classToAdd.Id);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void IsBeingUsed_ShouldReturnTrue_WhenClassIsAttributeInstanceType()
+    {
+        // Arrange
+        var interfaceToAdd = new Interface(
+            name: "TestInterface",
+            @namespace: _namespace
+        );
+
+        var classToAdd = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null,
+            @namespace: _namespace
+        );
+
+        classToAdd.Interfaces.Add(interfaceToAdd);
+
+        var simulatedAttribute = new SimulatedAttribute(
+            name: "SimulatedAttribute", isStatic: false,
+            accessType: new Access("public"),
+            referenceType: interfaceToAdd,
+            instanceType: classToAdd);
+
+        classToAdd.Attributes.Add(simulatedAttribute);
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(classToAdd);
+        otherContext.SimulatedAttributes.Add(simulatedAttribute);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _classRepository.IsBeingUsed(classToAdd.Id);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void IsBeingUsed_ShouldReturnTrue_WhenClassIsLocalVariableInstanceType()
+    {
+        // Arrange
+        var interfaceToAdd = new Interface(
+            name: "TestInterface",
+            @namespace: _namespace
+        );
+
+        var classToAdd = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null,
+            @namespace: _namespace
+        );
+
+        classToAdd.Interfaces.Add(interfaceToAdd);
+
+        var method = new CompositeMethod(
+            name: "TestMethod",
+            isAbstract: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
+            declaringSimulatedType: interfaceToAdd,
+            returnSimulatedType: interfaceToAdd,
+            accessType: new Access("public")
+        );
+
+        method.LocalVariables.Add(new LocalVariable("localVar", interfaceToAdd, classToAdd));
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(classToAdd);
+        otherContext.Methods.Add(method);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _classRepository.IsBeingUsed(classToAdd.Id);
+
+        // Assert
+        result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void IsBeingUsed_ShouldReturnTrue_WhenClassIsParameterInstanceType()
+    {
+        // Arrange
+        var interfaceToAdd = new Interface(
+            name: "TestInterface",
+            @namespace: _namespace
+        );
+
+        var classToAdd = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null,
+            @namespace: _namespace
+        );
+
+        classToAdd.Interfaces.Add(interfaceToAdd);
+
+        var method = new CompositeMethod(
+            name: "TestMethod",
+            isAbstract: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
+            declaringSimulatedType: interfaceToAdd,
+            returnSimulatedType: interfaceToAdd,
+            accessType: new Access("public")
+        );
+
+        var innerMethod = new CompositeMethod(
+            name: "InnerMethod",
+            isAbstract: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
+            declaringSimulatedType: interfaceToAdd,
+            returnSimulatedType: interfaceToAdd,
+            accessType: new Access("public")
+        );
+        innerMethod.Parameters.Add(new Parameter("param", interfaceToAdd));
+
+        var parameterInstance = new ParameterInstance("param", classToAdd);
+
+        method.AddInnerMethod("otherClass", innerMethod, [parameterInstance]);
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(classToAdd);
+        otherContext.Methods.Add(method);
         otherContext.SaveChanges();
 
         // Act
@@ -455,11 +611,12 @@ public class ClassRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _namespace
         );
 
         var simulatedAttribute = new SimulatedAttribute(
-            name: "SimulatedAttribute",
+            name: "SimulatedAttribute", isStatic: false,
             accessType: new Access("public"),
             referenceType: classToAdd,
             instanceType: classToAdd);
