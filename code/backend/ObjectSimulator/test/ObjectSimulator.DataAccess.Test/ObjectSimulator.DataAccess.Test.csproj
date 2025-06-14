@@ -31,8 +31,15 @@
     <ItemGroup>
       <ProjectReference Include="..\..\src\ObjectSimulator.DataAccess.Abstractions\ObjectSimulator.DataAccess.Abstractions.csproj" />
       <ProjectReference Include="..\..\src\ObjectSimulator.DataAccess\ObjectSimulator.DataAccess.csproj" />
-      <ProjectReference Include="..\..\src\Transformers\HtmlTransformers\ObjectSimulator.Transformers.HtmlTransformers.csproj" />
-      <ProjectReference Include="..\..\src\Transformers\StringTransformers\ObjectSimulator.Transformers.StringTransformers.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+      <Reference Include="ObjectSimulator.Transformers.HtmlTransformers">
+        <HintPath>Plugins\ObjectSimulator.Transformers.HtmlTransformers.dll</HintPath>
+      </Reference>
+      <Reference Include="ObjectSimulator.Transformers.StringTransformers">
+        <HintPath>Plugins\ObjectSimulator.Transformers.StringTransformers.dll</HintPath>
+      </Reference>
     </ItemGroup>
 
     <ItemGroup>

@@ -7,7 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\ObjectSimulator.Domain\ObjectSimulator.Domain.csproj" />
+    <Reference Include="ObjectSimulator.Domain">
+      <HintPath>..\ObjectSimulator.Domain.dll</HintPath>
+    </Reference>
   </ItemGroup>
   
 </Project>
