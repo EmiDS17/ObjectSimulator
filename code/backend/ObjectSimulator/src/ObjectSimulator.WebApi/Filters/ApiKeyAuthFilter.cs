@@ -6,10 +6,12 @@ namespace ObjectSimulator.WebApi.Filters;
 
 public class ApiKeyAuthFilter(IApiKeyService apiKeyService) : IAsyncAuthorizationFilter
 {
+    private const string API_KEY_HEADER_NAME = "X-Api-Key";
+
     public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
     {
         _ = apiKeyService;
-        if(!context.HttpContext.Request.Headers.TryGetValue("Api-Key", out var extractedApiKey))
+        if(!context.HttpContext.Request.Headers.TryGetValue(API_KEY_HEADER_NAME, out var extractedApiKey))
         {
             context.Result = await Task.FromResult(new JsonResult(new { Message = "API Key is missing" }) { StatusCode = 401 });
         }
