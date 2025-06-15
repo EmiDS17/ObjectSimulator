@@ -9,6 +9,10 @@ public class ApiKeyAuthFilter(IApiKeyService apiKeyService) : IAsyncAuthorizatio
     public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
     {
         _ = apiKeyService;
-        context.Result = await Task.FromResult(new NoContentResult());
+        if(!context.HttpContext.Request.Headers.TryGetValue("Api-Key", out var extractedApiKey))
+        {
+            context.Result = await Task.FromResult(new JsonResult(new { Message = "API Key is missing" }) { StatusCode = 401 });
+        }
+        _ = extractedApiKey;
     }
 }
