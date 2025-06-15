@@ -21,9 +21,10 @@ public class ApiKeyAuthFilter(IApiKeyService apiKeyService) : IAsyncAuthorizatio
         }
         else
         {
-            if(!await apiKeyService.ValidateApiKeyAsync(apiKeyValue))
+            var isValid = await apiKeyService.ValidateApiKeyAsync(apiKeyValue);
+            if(!isValid)
             {
-                context.Result = new UnauthorizedResult();
+                context.Result = new JsonResult(new { Message = "Invalid API Key" }) { StatusCode = 401 };
             }
         }
     }
