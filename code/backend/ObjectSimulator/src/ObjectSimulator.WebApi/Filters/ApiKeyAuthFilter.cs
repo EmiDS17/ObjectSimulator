@@ -15,6 +15,10 @@ public class ApiKeyAuthFilter(IApiKeyService apiKeyService) : IAsyncAuthorizatio
         {
             context.Result = await Task.FromResult(new JsonResult(new { Message = "API Key is missing" }) { StatusCode = 401 });
         }
-        _ = extractedApiKey;
+        else if(!Guid.TryParse(extractedApiKey, out var apiKeyValue))
+        {
+            context.Result = new JsonResult(new { Message = "Invalid API Key format" }) { StatusCode = 401 };
+            _ = apiKeyValue;
+        }
     }
 }
