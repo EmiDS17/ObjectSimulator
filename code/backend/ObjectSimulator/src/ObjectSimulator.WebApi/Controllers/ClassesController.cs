@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.Domain.Dtos;
-using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
 
 namespace ObjectSimulator.WebApi.Controllers;
 
@@ -29,9 +28,9 @@ public class ClassesController(IClassService ClassService,
     [HttpPut("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public IActionResult Update(int id, [FromBody] ClassDataDto classData)
+    public IActionResult Update(int id, [FromBody] AddClassInitialDataArgs addClassInitialData)
     {
-        ClassService.ModifyClass(id, classData);
+        ClassService.ModifyClass(id, addClassInitialData);
         return NoContent();
     }
 
@@ -40,6 +39,14 @@ public class ClassesController(IClassService ClassService,
     public IActionResult Delete(int id)
     {
         ClassService.DeleteClass(id);
+        return NoContent();
+    }
+
+    [HttpDelete("{id}/methods/{methodId}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    public IActionResult Delete(int id, int methodId)
+    {
+        MethodService.RemoveMethod(id, methodId);
         return NoContent();
     }
 
@@ -52,14 +59,6 @@ public class ClassesController(IClassService ClassService,
     {
         var methodId = MethodService.AddMethod(id, methodsArgs);
         return CreatedAtAction(nameof(Get), new { Id = id }, methodId);
-    }
-
-    [HttpDelete("{id}/methods/{methodId}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    public IActionResult Delete(int id, int methodId)
-    {
-        MethodService.RemoveMethod(id, methodId);
-        return NoContent();
     }
 
     [HttpPost("{id}/methods/{methodId}/parameters")]
@@ -96,13 +95,24 @@ public class ClassesController(IClassService ClassService,
         return Created();
     }
 
-    [HttpPost("{id}/execute")]
+    [HttpPost("{id}/interfaces")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public IActionResult ExecuteMethod(int id, [FromBody] ExecuteMethodDto args)
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public IActionResult ImplementInterface(int id, [FromBody] ImplementInterfaceArgs args)
     {
-        var result = ClassService.ExecuteMethod(id, args);
-        return Content(result.Result, "text/plain");
+        ClassService.ImplementInterface(id, args);
+        return Ok();
+    }
+
+    [HttpDelete("{id}/interfaces/{interfaceId}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    public IActionResult RemoveInterfaceImplementation(int id, int interfaceId)
+    {
+        ClassService.RemoveInterfaceImplementation(id, interfaceId);
+        return NoContent();
     }
 }

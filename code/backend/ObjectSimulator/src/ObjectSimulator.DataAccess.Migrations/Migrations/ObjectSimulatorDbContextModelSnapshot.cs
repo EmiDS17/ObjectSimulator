@@ -109,6 +109,9 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("InstanceTypeId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("MethodId")
                         .HasColumnType("int");
 
@@ -116,14 +119,16 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("SimulatedTypeId")
+                    b.Property<int>("ReferenceTypeId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("InstanceTypeId");
+
                     b.HasIndex("MethodId");
 
-                    b.HasIndex("SimulatedTypeId");
+                    b.HasIndex("ReferenceTypeId");
 
                     b.ToTable("LocalVariables", (string)null);
                 });
@@ -150,7 +155,16 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                     b.Property<bool>("IsAbstract")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsOverride")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsSealed")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsStatic")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsVirtual")
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
@@ -175,6 +189,35 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                     b.UseTphMappingStrategy();
                 });
 
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.Namespace", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ParentId");
+
+                    b.ToTable("Namespaces", (string)null);
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Name = "System"
+                        });
+                });
+
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.Parameter", b =>
                 {
                     b.Property<int>("Id")
@@ -190,16 +233,43 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("SimulatedTypeId")
+                    b.Property<int>("ReferenceTypeId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
                     b.HasIndex("MethodId");
 
-                    b.HasIndex("SimulatedTypeId");
+                    b.HasIndex("ReferenceTypeId");
 
                     b.ToTable("Parameters", (string)null);
+                });
+
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.ParameterInstance", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("InnerMethodLinkId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("InstanceTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ParameterName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InnerMethodLinkId");
+
+                    b.HasIndex("InstanceTypeId");
+
+                    b.ToTable("ParameterInstances", (string)null);
                 });
 
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.SimulatedAttribute", b =>
@@ -216,11 +286,17 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                     b.Property<int?>("ClassId")
                         .HasColumnType("int");
 
+                    b.Property<int>("InstanceTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsStatic")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("SimulatedTypeId")
+                    b.Property<int>("ReferenceTypeId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
@@ -229,7 +305,9 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
 
                     b.HasIndex("ClassId");
 
-                    b.HasIndex("SimulatedTypeId");
+                    b.HasIndex("InstanceTypeId");
+
+                    b.HasIndex("ReferenceTypeId");
 
                     b.ToTable("SimulatedAttributes", (string)null);
                 });
@@ -251,7 +329,12 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<int>("NamespaceId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("NamespaceId");
 
                     b.ToTable("SimulatedTypes", (string)null);
 
@@ -263,17 +346,26 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                         new
                         {
                             Id = 1,
-                            Name = "int"
+                            Name = "int",
+                            NamespaceId = 1
                         },
                         new
                         {
                             Id = 2,
-                            Name = "string"
+                            Name = "string",
+                            NamespaceId = 1
                         },
                         new
                         {
                             Id = 3,
-                            Name = "bool"
+                            Name = "bool",
+                            NamespaceId = 1
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "void",
+                            NamespaceId = 1
                         });
                 });
 
@@ -290,7 +382,10 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                             AccessTypeId = 1,
                             DeclaringTypeId = 4,
                             IsAbstract = false,
+                            IsOverride = false,
                             IsSealed = false,
+                            IsStatic = false,
+                            IsVirtual = false,
                             Name = "ToString",
                             ReturnTypeId = 2
                         },
@@ -300,7 +395,10 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                             AccessTypeId = 1,
                             DeclaringTypeId = 4,
                             IsAbstract = false,
+                            IsOverride = false,
                             IsSealed = false,
+                            IsStatic = false,
+                            IsVirtual = false,
                             Name = "Equals",
                             ReturnTypeId = 3
                         });
@@ -328,6 +426,7 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                         {
                             Id = 4,
                             Name = "Object",
+                            NamespaceId = 1,
                             IsAbstract = false,
                             IsSealed = false
                         });
@@ -372,17 +471,25 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
 
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.LocalVariable", b =>
                 {
+                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "InstanceType")
+                        .WithMany()
+                        .HasForeignKey("InstanceTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
                     b.HasOne("ObjectSimulator.Domain.Entities.Method", null)
                         .WithMany("LocalVariables")
                         .HasForeignKey("MethodId");
 
-                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "SimulatedType")
+                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "ReferenceType")
                         .WithMany()
-                        .HasForeignKey("SimulatedTypeId")
+                        .HasForeignKey("ReferenceTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("SimulatedType");
+                    b.Navigation("InstanceType");
+
+                    b.Navigation("ReferenceType");
                 });
 
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.Method", b =>
@@ -412,19 +519,43 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                     b.Navigation("ReturnType");
                 });
 
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.Namespace", b =>
+                {
+                    b.HasOne("ObjectSimulator.Domain.Entities.Namespace", "Parent")
+                        .WithMany()
+                        .HasForeignKey("ParentId");
+
+                    b.Navigation("Parent");
+                });
+
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.Parameter", b =>
                 {
                     b.HasOne("ObjectSimulator.Domain.Entities.Method", null)
                         .WithMany("Parameters")
                         .HasForeignKey("MethodId");
 
-                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "SimulatedType")
+                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "ReferenceType")
                         .WithMany()
-                        .HasForeignKey("SimulatedTypeId")
+                        .HasForeignKey("ReferenceTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("SimulatedType");
+                    b.Navigation("ReferenceType");
+                });
+
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.ParameterInstance", b =>
+                {
+                    b.HasOne("ObjectSimulator.Domain.Entities.InnerMethodLink", null)
+                        .WithMany("ParameterInstances")
+                        .HasForeignKey("InnerMethodLinkId");
+
+                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "InstanceType")
+                        .WithMany()
+                        .HasForeignKey("InstanceTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("InstanceType");
                 });
 
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.SimulatedAttribute", b =>
@@ -439,15 +570,34 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                         .WithMany("Attributes")
                         .HasForeignKey("ClassId");
 
-                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "SimulatedType")
+                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "InstanceType")
                         .WithMany()
-                        .HasForeignKey("SimulatedTypeId")
+                        .HasForeignKey("InstanceTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ObjectSimulator.Domain.Entities.SimulatedType", "ReferenceType")
+                        .WithMany()
+                        .HasForeignKey("ReferenceTypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("AccessType");
 
-                    b.Navigation("SimulatedType");
+                    b.Navigation("InstanceType");
+
+                    b.Navigation("ReferenceType");
+                });
+
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.SimulatedType", b =>
+                {
+                    b.HasOne("ObjectSimulator.Domain.Entities.Namespace", "Namespace")
+                        .WithMany("SimulatedTypes")
+                        .HasForeignKey("NamespaceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Namespace");
                 });
 
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.Class", b =>
@@ -459,6 +609,11 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                     b.Navigation("BaseClass");
                 });
 
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.InnerMethodLink", b =>
+                {
+                    b.Navigation("ParameterInstances");
+                });
+
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.Method", b =>
                 {
                     b.Navigation("InnerMethods");
@@ -466,6 +621,11 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                     b.Navigation("LocalVariables");
 
                     b.Navigation("Parameters");
+                });
+
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.Namespace", b =>
+                {
+                    b.Navigation("SimulatedTypes");
                 });
 
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.SimulatedType", b =>

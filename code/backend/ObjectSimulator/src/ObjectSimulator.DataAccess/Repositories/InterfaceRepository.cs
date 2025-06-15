@@ -31,4 +31,22 @@ public class InterfaceRepository(DbContext context) : IInterfaceRepository
             .Set<SimulatedType>().OfType<Interface>()
             .FirstOrDefault(x => x.Name == name);
     }
+
+    public bool IsBeingUsed(int id)
+    {
+        var isAttributeReferenceType = context.Set<SimulatedAttribute>()
+            .Any(a => a.ReferenceTypeId == id);
+
+        var isParameterReferenceType = context.Set<Parameter>()
+            .Any(p => p.ReferenceTypeId == id);
+
+        var isLocalVariableReferenceType = context.Set<LocalVariable>()
+            .Any(lv => lv.ReferenceTypeId == id);
+
+        var isMethodReturnType = context.Set<Method>()
+            .Any(m => m.ReturnTypeId == id);
+
+        return isAttributeReferenceType || isParameterReferenceType || isLocalVariableReferenceType
+               || isMethodReturnType;
+    }
 }

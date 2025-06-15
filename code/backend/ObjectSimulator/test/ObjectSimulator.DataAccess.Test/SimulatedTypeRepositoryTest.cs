@@ -13,11 +13,15 @@ public class SimulatedTypeRepositoryTest
     private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
     private ISimulatedTypeRepository _simulatedTypeRepository = null!;
 
+    private Namespace _testNamespace = null!;
+
     [TestInitialize]
     public void Setup()
     {
         _simulatedTypeRepository = new SimulatedTypeRepository(_context);
         _context.Database.EnsureCreated();
+
+        _testNamespace = new Namespace("TestNamespace");
     }
 
     [TestCleanup]
@@ -34,7 +38,8 @@ public class SimulatedTypeRepositoryTest
             name: "TestClass",
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _testNamespace
         );
 
         // Act
@@ -72,7 +77,8 @@ public class SimulatedTypeRepositoryTest
             name: typeName,
             isAbstract: false,
             isSealed: false,
-            baseClass: null
+            baseClass: null,
+            @namespace: _testNamespace
         );
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -85,6 +91,38 @@ public class SimulatedTypeRepositoryTest
         // Assert
         result.Should().NotBeNull();
         result.Name.Should().Be(typeName);
+        result.Id.Should().Be(simulatedType.Id);
+        result.Methods.Should().BeEmpty();
+        result.Attributes.Should().BeEmpty();
+        result.IsAbstract.Should().BeFalse();
+        result.IsSealed.Should().BeFalse();
+        result.BaseClass.Should().BeNull();
+    }
+
+    [TestMethod]
+    public void GetById_WhenTypeExists_ShouldReturnSimulatedType()
+    {
+        // Arrange
+        var typeId = 1;
+        var simulatedType = new Class(
+            name: "TestClass",
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null,
+            @namespace: _testNamespace
+        )
+        { Id = typeId };
+
+        var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(simulatedType);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _simulatedTypeRepository.GetById(typeId) as Class;
+
+        // Assert
+        result.Should().NotBeNull();
+        result.Name.Should().Be(simulatedType.Name);
         result.Id.Should().Be(simulatedType.Id);
         result.Methods.Should().BeEmpty();
         result.Attributes.Should().BeEmpty();

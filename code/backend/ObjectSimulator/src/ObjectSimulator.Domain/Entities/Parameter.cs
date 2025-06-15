@@ -13,14 +13,14 @@ public class Parameter() : IEquatable<Parameter>, IIdentifiable
 
     public string Name { get; init; } = null!;
 
-    public virtual SimulatedType SimulatedType { get; init; } = null!;
-    public int SimulatedTypeId { get; init; }
+    public virtual SimulatedType ReferenceType { get; init; } = null!;
+    public int ReferenceTypeId { get; init; }
 
-    public Parameter(string name, SimulatedType simulatedType) : this()
+    public Parameter(string name, SimulatedType referenceType) : this()
     {
         Name = name;
-        SimulatedType = simulatedType;
-        SimulatedTypeId = simulatedType.Id;
+        ReferenceType = referenceType;
+        ReferenceTypeId = referenceType.Id;
     }
 
     public bool Equals(Parameter? other)
@@ -42,6 +42,6 @@ public class Parameter() : IEquatable<Parameter>, IIdentifiable
             throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(parameter));
         }
 
-        return new ParameterDto(parameter.Id, parameter.Name, SimulatedType.ToDto(parameter.SimulatedType));
+        return new ParameterDto(parameter.Id, parameter.Name, SimulatedType.ToDto(parameter.ReferenceType));
     }
 }

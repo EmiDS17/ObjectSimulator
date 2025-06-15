@@ -30,10 +30,12 @@ public class AttributeRepositoryTest
     public void AddAttribute_ShouldAddAttributeToDatabase()
     {
         // Arrange
+        var @namespace = new Namespace("TestNamespace");
         var attribute = new SimulatedAttribute(
-            name: "TestAttribute",
-            simulatedType: new SimulatedType("int"),
-            accessType: new Access("public"));
+            name: "TestAttribute", isStatic: false,
+            accessType: new Access("public"),
+            referenceType: new SimulatedType("int", @namespace),
+            instanceType: new SimulatedType("int", @namespace));
 
         // Act
         _attributeRepository.Add(attribute);
@@ -50,8 +52,8 @@ public class AttributeRepositoryTest
         addedAttribute.Should().NotBeNull();
         addedAttribute.Id.Should().Be(attribute.Id);
         addedAttribute.Name.Should().Be(attribute.Name);
-        addedAttribute.SimulatedType.Should().NotBeNull();
-        addedAttribute.SimulatedType.Name.Should().Be(attribute.SimulatedType.Name);
+        addedAttribute.ReferenceType.Should().NotBeNull();
+        addedAttribute.ReferenceType.Name.Should().Be(attribute.ReferenceType.Name);
         addedAttribute.AccessType.Should().NotBeNull();
         addedAttribute.AccessType.Name.Should().Be(attribute.AccessType.Name);
     }
@@ -60,10 +62,12 @@ public class AttributeRepositoryTest
     public void DeleteAttribute_ShouldRemoveAttributeFromDatabase()
     {
         // Arrange
+        var @namespace = new Namespace("TestNamespace");
         var attribute = new SimulatedAttribute(
-            name: "TestAttribute",
-            simulatedType: new SimulatedType("int"),
-            accessType: new Access("public"));
+            name: "TestAttribute", isStatic: false,
+            accessType: new Access("public"),
+            referenceType: new SimulatedType("int", @namespace),
+            instanceType: new SimulatedType("int", @namespace));
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.SimulatedAttributes.Add(attribute);
@@ -85,20 +89,23 @@ public class AttributeRepositoryTest
     public void UpdateAttribute_ShouldUpdateAttributeInDatabase()
     {
         // Arrange
+        var @namespace = new Namespace("TestNamespace");
         var attribute = new SimulatedAttribute(
-            name: "TestAttribute",
-            simulatedType: new SimulatedType("int"),
-            accessType: new Access("public"));
+            name: "TestAttribute", isStatic: false,
+            accessType: new Access("public"),
+            referenceType: new SimulatedType("int", @namespace),
+            instanceType: new SimulatedType("int", @namespace));
 
-        var newSimulatedType = new Class("NewType", false, false, null);
+        var newSimulatedType = new Class("NewType", false, false, null, @namespace);
         var newAccessType = new Access("private");
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedTypes.Add(newSimulatedType);
         otherContext.SimulatedAttributes.Add(attribute);
         otherContext.SaveChanges();
 
         attribute.Name = "UpdatedAttribute";
-        attribute.SimulatedType = newSimulatedType;
+        attribute.ReferenceType = newSimulatedType;
         attribute.AccessType = newAccessType;
 
         // Act
@@ -112,8 +119,8 @@ public class AttributeRepositoryTest
 
         updatedAttribute.Should().NotBeNull();
         updatedAttribute.Name.Should().Be("UpdatedAttribute");
-        updatedAttribute.SimulatedType.Should().NotBeNull();
-        updatedAttribute.SimulatedType.Name.Should().Be(newSimulatedType.Name);
+        updatedAttribute.ReferenceType.Should().NotBeNull();
+        updatedAttribute.ReferenceType.Name.Should().Be(newSimulatedType.Name);
         updatedAttribute.AccessType.Should().NotBeNull();
         updatedAttribute.AccessType.Name.Should().Be(newAccessType.Name);
     }
@@ -122,10 +129,12 @@ public class AttributeRepositoryTest
     public void GetById_ShouldReturnAttribute_WhenAttributeExists()
     {
         // Arrange
+        var @namespace = new Namespace("TestNamespace");
         var attribute = new SimulatedAttribute(
-            name: "TestAttribute",
-            simulatedType: new SimulatedType("int"),
-            accessType: new Access("public"));
+            name: "TestAttribute", isStatic: false,
+            accessType: new Access("public"),
+            referenceType: new SimulatedType("int", @namespace),
+            instanceType: new SimulatedType("int", @namespace));
 
         using var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.SimulatedAttributes.Add(attribute);
@@ -137,5 +146,35 @@ public class AttributeRepositoryTest
         // Assert
         result.Should().NotBeNull();
         result.Name.Should().Be(attribute.Name);
+    }
+
+    [TestMethod]
+    public void GetAllPublicStaticAttributes_ShouldReturnPublicStaticAttributes()
+    {
+        // Arrange
+        var @namespace = new Namespace("TestNamespace");
+        var publicStaticAttribute = new SimulatedAttribute(
+            name: "PublicStaticAttribute", isStatic: true,
+            accessType: new Access("public"),
+            referenceType: new SimulatedType("int", @namespace),
+            instanceType: new SimulatedType("int", @namespace));
+
+        var privateNonStaticAttribute = new SimulatedAttribute(
+            name: "PrivateNonStaticAttribute", isStatic: false,
+            accessType: new Access("private"),
+            referenceType: new SimulatedType("int", @namespace),
+            instanceType: new SimulatedType("int", @namespace));
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.SimulatedAttributes.Add(publicStaticAttribute);
+        otherContext.SimulatedAttributes.Add(privateNonStaticAttribute);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _attributeRepository.GetAllPublicStaticAttributes();
+
+        // Assert
+        result.Should().ContainSingle(a => a.Name == publicStaticAttribute.Name);
+        result.Should().NotContain(a => a.Name == privateNonStaticAttribute.Name);
     }
 }
