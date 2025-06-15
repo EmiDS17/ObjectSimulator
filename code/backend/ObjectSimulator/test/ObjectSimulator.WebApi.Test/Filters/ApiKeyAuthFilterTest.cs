@@ -43,4 +43,20 @@ public class ApiKeyAuthFilterTest
         result?.StatusCode.Should().Be(401);
         result?.Value?.Equals(new { Message = "API Key is missing" });
     }
+
+    [TestMethod]
+    public async Task OnAuthorizationAsync_InvalidApiKeyFormat_Returns401()
+    {
+        // Arrange
+        _context.HttpContext.Request.Headers["X-Api-Key"] = "invalid-guid";
+
+        // Act
+        await _filter.OnAuthorizationAsync(_context);
+
+        // Assert
+        _context.Result.Should().BeOfType<JsonResult>();
+        var result = _context.Result as JsonResult;
+        result?.StatusCode.Should().Be(401);
+        result?.Value?.Equals(new { Message = "Invalid API Key format" });
+    }
 }
