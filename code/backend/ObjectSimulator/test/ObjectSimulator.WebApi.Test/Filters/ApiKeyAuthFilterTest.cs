@@ -77,4 +77,19 @@ public class ApiKeyAuthFilterTest
         result?.StatusCode.Should().Be(401);
         result?.Value?.Equals(new { Message = "Invalid API Key format" });
     }
+
+    [TestMethod]
+    public async Task OnAuthorizationAsync_ValidApiKey_Ok()
+    {
+        // Arrange
+        var apiKey = Guid.NewGuid();
+        _context.HttpContext.Request.Headers["X-Api-Key"] = apiKey.ToString();
+        _apiKeyServiceMock.Setup(x => x.ValidateApiKeyAsync(apiKey)).ReturnsAsync(true);
+
+        // Act
+        await _filter.OnAuthorizationAsync(_context);
+
+        // Assert
+        _context.Result.Should().BeNull();
+    }
 }
