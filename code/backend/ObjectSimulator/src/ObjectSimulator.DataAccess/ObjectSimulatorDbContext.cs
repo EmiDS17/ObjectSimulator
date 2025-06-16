@@ -17,6 +17,7 @@ public sealed class ObjectSimulatorDbContext : DbContext
     public DbSet<CompositeMethod> CompositeMethods { get; set; }
     public DbSet<Namespace> Namespaces { get; set; }
     public DbSet<ParameterInstance> ParameterInstances { get; set; }
+    public DbSet<ApiKey> ApiKeys { get; set; }
 
     public ObjectSimulatorDbContext(DbContextOptions<ObjectSimulatorDbContext> options) : base(options)
     {
