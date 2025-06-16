@@ -1,6 +1,7 @@
 using FluentAssertions;
 using Microsoft.EntityFrameworkCore;
 using ObjectSimulator.DataAccess.Repositories;
+using ObjectSimulator.Domain.Entities;
 
 namespace ObjectSimulator.DataAccess.Test;
 
@@ -29,6 +30,21 @@ public class ApiKeyRepositoryTest
 
         // Act
         var result = await _repository.GetByKeyAsync(nonExistentKey);
+
+        // Assert
+        result.Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task GetByKeyAsync_KeyExistsButInactive_ReturnsNull()
+    {
+        // Arrange
+        var apiKey = new ApiKey() { Key = Guid.NewGuid(), IsActive = false };
+        _context.ApiKeys.Add(apiKey);
+        await _context.SaveChangesAsync();
+
+        // Act
+        var result = await _repository.GetByKeyAsync(apiKey.Key);
 
         // Assert
         result.Should().BeNull();
