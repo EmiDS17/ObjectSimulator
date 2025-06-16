@@ -74,6 +74,28 @@ namespace ObjectSimulator.DataAccess.Migrations.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ObjectSimulator.Domain.Entities.ApiKey", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("int");
+
+                SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                b.Property<DateTime>("CreatedAt")
+                    .HasColumnType("datetime2");
+
+                b.Property<bool>("IsActive")
+                    .HasColumnType("bit");
+
+                b.Property<Guid>("Key")
+                    .HasColumnType("uniqueidentifier");
+
+                b.HasKey("Id");
+
+                b.ToTable("ApiKeys", (string)null);
+            });
+
             modelBuilder.Entity("ObjectSimulator.Domain.Entities.InnerMethodLink", b =>
                 {
                     b.Property<int>("Id")

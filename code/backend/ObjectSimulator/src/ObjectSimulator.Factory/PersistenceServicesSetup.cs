@@ -31,6 +31,7 @@ public static class ContextSetup
         services.TryAddScoped<IInterfaceRepository, InterfaceRepository>();
         services.TryAddScoped<ITransformersRepository, TransformersRepository>();
         services.TryAddScoped<INamespaceRepository, NamespaceRepository>();
+        services.TryAddScoped<IApiKeyRepository, ApiKeyRepository>();
 
         return services;
     }

@@ -23,6 +23,7 @@ public static class BusinessServicesSetup
         services.TryAddScoped<INamespaceService, NamespaceService>();
         services.TryAddScoped<ISimulatedTypeService, SimulatedTypeService>();
         services.TryAddScoped<IParameterInstanceValidator, ParameterInstanceValidator>();
+        services.TryAddScoped<IApiKeyService, ApiKeyService>();
 
         return services;
     }
