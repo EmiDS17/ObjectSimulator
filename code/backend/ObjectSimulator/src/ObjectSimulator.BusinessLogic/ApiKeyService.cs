@@ -5,10 +5,10 @@ namespace ObjectSimulator.BusinessLogic;
 
 public class ApiKeyService(IApiKeyRepository apiKeyRepository) : IApiKeyService
 {
-    public Task<bool> ValidateApiKeyAsync(Guid apiKey)
+    public async Task<bool> ValidateApiKeyAsync(Guid apiKey)
     {
-        _ = apiKeyRepository;
+        _ = await apiKeyRepository.GetByKeyAsync(apiKey);
         _ = apiKey;
-        return Task.FromResult(true);
+        return true;
     }
 }
