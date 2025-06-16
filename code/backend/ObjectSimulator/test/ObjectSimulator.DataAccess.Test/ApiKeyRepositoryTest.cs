@@ -23,6 +23,23 @@ public class ApiKeyRepositoryTest
     }
 
     [TestMethod]
+    public async Task GetByKeyAsync_KeyExists_ReturnsApiKey()
+    {
+        // Arrange
+        var apiKey = new ApiKey() { Key = Guid.NewGuid(), IsActive = true };
+        _context.ApiKeys.Add(apiKey);
+        await _context.SaveChangesAsync();
+
+        // Act
+        var result = await _repository.GetByKeyAsync(apiKey.Key);
+
+        // Assert
+        result.Should().NotBeNull();
+        result.Key.Should().Be(apiKey.Key);
+        result.IsActive.Should().BeTrue();
+    }
+
+    [TestMethod]
     public async Task GetByKeyAsync_KeyDoesNotExist_ReturnsNull()
     {
         // Arrange
