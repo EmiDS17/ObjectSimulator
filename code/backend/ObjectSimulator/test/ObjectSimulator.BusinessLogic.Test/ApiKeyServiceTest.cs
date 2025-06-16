@@ -33,4 +33,19 @@ public class ApiKeyServiceTest
         result.Should().BeTrue();
         _apiKeyRepositoryMock.Verify(x => x.GetByKeyAsync(apiKey), Times.Once);
     }
+
+    [TestMethod]
+    public async Task ValidateApiKeyAsync_KeyDoesNotExist_ReturnsFalse()
+    {
+        // Arrange
+        var apiKey = Guid.NewGuid();
+        _apiKeyRepositoryMock.Setup(x => x.GetByKeyAsync(apiKey)).ReturnsAsync((ApiKey)null);
+
+        // Act
+        var result = await _apiKeyService.ValidateApiKeyAsync(apiKey);
+
+        // Assert
+        result.Should().BeFalse();
+        _apiKeyRepositoryMock.Verify(x => x.GetByKeyAsync(apiKey), Times.Once);
+    }
 }
