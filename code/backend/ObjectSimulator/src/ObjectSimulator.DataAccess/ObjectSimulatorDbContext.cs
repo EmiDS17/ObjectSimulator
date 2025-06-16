@@ -48,6 +48,7 @@ public sealed class ObjectSimulatorDbContext : DbContext
         modelBuilder.Entity<InnerMethodLink>().ToTable("InnerMethodLink");
         modelBuilder.Entity<Namespace>().ToTable("Namespaces");
         modelBuilder.Entity<ParameterInstance>().ToTable("ParameterInstances");
+        modelBuilder.Entity<ApiKey>().ToTable("ApiKeys");
 
         modelBuilder.Entity<SimulatedType>()
             .ToTable("SimulatedTypes")
@@ -68,6 +69,7 @@ public sealed class ObjectSimulatorDbContext : DbContext
         modelBuilder.Entity<InnerMethodLink>().HasKey(im => im.Id);
         modelBuilder.Entity<Namespace>().HasKey(n => n.Id);
         modelBuilder.Entity<ParameterInstance>().HasKey(pi => pi.Id);
+        modelBuilder.Entity<ApiKey>().HasKey(ak => ak.Id);
     }
 
     private static void NavigationConfigs(ModelBuilder modelBuilder)
