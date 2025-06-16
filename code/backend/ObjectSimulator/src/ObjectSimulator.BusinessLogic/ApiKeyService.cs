@@ -7,8 +7,7 @@ public class ApiKeyService(IApiKeyRepository apiKeyRepository) : IApiKeyService
 {
     public async Task<bool> ValidateApiKeyAsync(Guid apiKey)
     {
-        _ = await apiKeyRepository.GetByKeyAsync(apiKey);
-        _ = apiKey;
-        return true;
+        var key = await apiKeyRepository.GetByKeyAsync(apiKey);
+        return key != null;
     }
 }
