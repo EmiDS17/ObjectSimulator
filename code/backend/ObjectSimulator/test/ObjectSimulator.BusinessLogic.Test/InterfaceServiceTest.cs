@@ -96,7 +96,7 @@ public class InterfaceServiceTest
         _namespaceRepository.Setup(x => x.GetByName(args.NamespaceName))
             .Returns(_testNamespace).Verifiable();
 
-        _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
+        _accessTypeRepository.Setup(x => x.GetAccessById(Access.PublicAccessId))
             .Returns((Access?)null);
 
         // Act
