@@ -5,7 +5,7 @@ namespace ObjectSimulator.Domain.Entities;
 
 public class Class : SimulatedType
 {
-    public static int ObjectClassId = 1;
+    public static int ObjectClassId = 4;
     private bool _isAbstract;
 
     public bool IsAbstract
