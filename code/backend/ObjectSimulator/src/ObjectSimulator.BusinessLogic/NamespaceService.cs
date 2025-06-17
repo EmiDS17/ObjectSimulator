@@ -8,8 +8,6 @@ namespace ObjectSimulator.BusinessLogic;
 
 public class NamespaceService(INamespaceRepository namespaceRepository) : INamespaceService
 {
-    private readonly INamespaceRepository _namespaceRepository = namespaceRepository;
-
     public int CreateNamespace(AddNamespaceArgs args)
     {
         CheckNamespaceExistence(args);
@@ -17,14 +15,14 @@ public class NamespaceService(INamespaceRepository namespaceRepository) : INames
         var parentNamespace = GetParentNamespace(args);
 
         var @namespace = new Namespace(args.NamespaceName, parentNamespace);
-        _namespaceRepository.Add(@namespace);
+        namespaceRepository.Add(@namespace);
 
         return @namespace.Id;
     }
 
     private void CheckNamespaceExistence(AddNamespaceArgs args)
     {
-        var existingNamespace = _namespaceRepository.GetByName(args.NamespaceName);
+        var existingNamespace = namespaceRepository.GetByName(args.NamespaceName);
         if(existingNamespace != null)
         {
             throw new InvalidResourceException($"A namespace with the name '{args.NamespaceName}' already exists.");
@@ -33,12 +31,12 @@ public class NamespaceService(INamespaceRepository namespaceRepository) : INames
 
     private Namespace? GetParentNamespace(AddNamespaceArgs args)
     {
-        if(args.ParentNamespaceName == null)
+        if(String.IsNullOrWhiteSpace(args.ParentNamespaceName))
         {
             return null;
         }
 
-        var parentNamespace = _namespaceRepository.GetByName(args.ParentNamespaceName);
+        var parentNamespace = namespaceRepository.GetByName(args.ParentNamespaceName);
         if(parentNamespace == null)
         {
             throw new ResourceNotFoundException($"Parent namespace '{args.ParentNamespaceName}' not found.");

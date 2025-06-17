@@ -38,7 +38,7 @@ public class ClassService(
     {
         ValidateClassExistence(addClassInitialData);
 
-        var baseClass = addClassInitialData.BaseClass != null
+        var baseClass = !String.IsNullOrWhiteSpace(addClassInitialData.BaseClass)
             ? GetBaseClass(addClassInitialData)
             : GetClassFromRepository(Class.ObjectClassId);
 
