@@ -124,8 +124,8 @@ public class InterfaceServiceTest
         _namespaceRepository.Setup(x => x.GetByName(args.NamespaceName))
             .Returns(_testNamespace).Verifiable();
 
-        _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
-            .Returns(new Access("public"));
+        _accessTypeRepository.Setup(x => x.GetAccessById(Access.PublicAccessId))
+            .Returns(new Access("public") { Id = Access.PublicAccessId });
 
         _simulatedTypeRepository.Setup(x => x.GetByName(methodArgs.ReturnTypeName))
             .Returns((SimulatedType?)null);
@@ -156,8 +156,8 @@ public class InterfaceServiceTest
         _namespaceRepository.Setup(x => x.GetByName(args.NamespaceName))
             .Returns(_testNamespace).Verifiable();
 
-        _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
-            .Returns(new Access("public"));
+        _accessTypeRepository.Setup(x => x.GetAccessById(Access.PublicAccessId))
+            .Returns(new Access("public") { Id = Access.PublicAccessId });
 
         _simulatedTypeRepository.Setup(x => x.GetByName(methodArgs.ReturnTypeName))
             .Returns(new SimulatedType(methodArgs.ReturnTypeName, @namespace));
@@ -191,8 +191,8 @@ public class InterfaceServiceTest
         _namespaceRepository.Setup(x => x.GetByName(args.NamespaceName))
             .Returns(_testNamespace);
 
-        _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
-            .Returns(new Access("public"));
+        _accessTypeRepository.Setup(x => x.GetAccessById(Access.PublicAccessId))
+            .Returns(new Access("public") { Id = Access.PublicAccessId });
 
         _simulatedTypeRepository.Setup(x => x.GetByName(methodArgs.ReturnTypeName))
             .Returns(new SimulatedType(methodArgs.ReturnTypeName, _testNamespace));
