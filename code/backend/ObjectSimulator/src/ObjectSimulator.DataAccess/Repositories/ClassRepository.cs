@@ -57,7 +57,7 @@ public class ClassRepository(DbContext context) : IClassRepository
     public List<Class> GetAll()
     {
         return context
-            .Set<SimulatedType>()
+            .Set<SimulatedType>().OfType<Class>()
             .ToList();
     }
 
