@@ -9,11 +9,10 @@ namespace ObjectSimulator.BusinessLogic;
 public class InterfaceService(
     IInterfaceRepository interfaceRepository,
     IAccessTypeRepository accessTypeRepository,
-    ISimulatedTypeRepository simulatedTypeRepository, INamespaceRepository namespaceRepository)
+    ISimulatedTypeRepository simulatedTypeRepository,
+    INamespaceRepository namespaceRepository)
     : IInterfaceService
 {
-    private const string PublicAccessTypeName = "public";
-
     public int AddInterface(AddInterfaceArgs args)
     {
         ValidateInterfaceExistence(args);
@@ -40,7 +39,8 @@ public class InterfaceService(
 
         if(interfaceRepository.IsBeingUsed(interfaceId))
         {
-            throw new InvalidResourceException($"Cannot remove interface '{interfaceToRemove.Name}' because it is being used.");
+            throw new InvalidResourceException(
+                $"Cannot remove interface '{interfaceToRemove.Name}' because it is being used.");
         }
 
         interfaceRepository.Delete(interfaceToRemove);
@@ -70,10 +70,10 @@ public class InterfaceService(
 
     private Access GetPublicAccessType()
     {
-        var publicAccessType = accessTypeRepository.GetAccessByName(PublicAccessTypeName);
+        var publicAccessType = accessTypeRepository.GetAccessById(Access.PublicAccessId);
         if(publicAccessType == null)
         {
-            throw new ResourceNotFoundException($"Access type '{PublicAccessTypeName}' not found.");
+            throw new ResourceNotFoundException("Access type 'public' not found.");
         }
 
         return publicAccessType;
