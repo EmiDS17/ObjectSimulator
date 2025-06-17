@@ -54,7 +54,7 @@ public class ClassRepository(DbContext context) : IClassRepository
             .FirstOrDefault(c => c.Id == id);
     }
 
-    public List<SimulatedType> GetAll()
+    public List<Class> GetAll()
     {
         return context
             .Set<SimulatedType>()
