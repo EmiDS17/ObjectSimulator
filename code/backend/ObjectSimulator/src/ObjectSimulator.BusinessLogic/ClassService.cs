@@ -64,7 +64,7 @@ public class ClassService(
 
     public ClassListDto GetAllClasses()
     {
-        List<SimulatedType> classes = classRepository.GetAll();
+        List<Class> classes = classRepository.GetAll();
 
         var classDtos = classes.Select(c => new ClassBasicInfoDto { ClassId = c.Id, ClassName = c.Name }).ToList();
 
