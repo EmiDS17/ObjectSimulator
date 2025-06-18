@@ -49,15 +49,7 @@ public class InterfaceService(
     public List<AddInterfaceArgs> GetAllInterfaces()
     {
         var interfaces = interfaceRepository.GetAll();
-        return interfaces.Select(i => new AddInterfaceArgs(
-            i.Name,
-            i.Namespace.Name,
-            i.Methods.Select(m => new AddInterfaceMethodArgs(
-                m.Name,
-                m.ReturnType.Name,
-                m.Parameters.Select(p => new AddParameterArgs(p.Name, p.ReferenceType.Name)).ToList()
-            )).ToList()
-        )).ToList();
+        return ConvertInterfacesToAddArgsList(interfaces);
     }
 
     #region Private Auxiliary Methods
@@ -70,6 +62,20 @@ public class InterfaceService(
             throw new InvalidResourceException($"An interface with the name '{args.Name}' already exists.");
         }
     }
+
+    private static List<AddInterfaceArgs> ConvertInterfacesToAddArgsList(List<Interface> interfaces)
+    {
+        return interfaces.Select(i => new AddInterfaceArgs(
+            i.Name,
+            i.Namespace.Name,
+            i.Methods.Select(m => new AddInterfaceMethodArgs(
+                m.Name,
+                m.ReturnType.Name,
+                m.Parameters.Select(p => new AddParameterArgs(p.Name, p.ReferenceType.Name)).ToList()
+            )).ToList()
+        )).ToList();
+    }
+
 
     private SimulatedType GetSimulatedTypeByName(string simulatedTypeName)
     {
