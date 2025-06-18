@@ -97,4 +97,5 @@ export interface ClassCreateModel {
 
     attributes: Attribute[];
     methods: Method[];
+    interfaces: InterfaceDto[];
 }

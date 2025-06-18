@@ -9,6 +9,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { MethodModifierComponent } from '../../components/method-modifier/method-modifier.component';
 import { AttributeService } from '../../../backend/services/attribute/attribute.service';
 import { AttributeEditorComponent } from '../../components/attribute-editor/attribute-editor.component';
+import { getAccessTypeText } from '../../utils/access-type.util';
 
 @Component({
   selector: 'app-class-detail',
@@ -31,12 +32,12 @@ import { AttributeEditorComponent } from '../../components/attribute-editor/attr
         <!-- Class Details -->
         <div *ngIf="classDetails && !loading" class="class-details">
           <div class="class-header">
-            <h3>{{ classDetails.name }}</h3>
+            <h3>{{ classDetails.name }} (ID: {{ classDetails.id }})</h3>
             <div class="class-modifiers">
               <span>Abstract : {{ classDetails.isAbstract }}</span>
               <span>Sealed : {{ classDetails.isSealed }}</span>
-              <span>Extends: {{ classDetails.baseClass?.name }}</span>
-              <span>Namespace: {{ classDetails.namespace?.name }}</span>
+              <span>Extends: {{ classDetails.baseClass.name }}</span>
+              <span>Namespace: {{ classDetails.namespace.name }}</span>
             </div>
           </div>
 
@@ -83,12 +84,29 @@ import { AttributeEditorComponent } from '../../components/attribute-editor/attr
             </div>
           </div>
 
+          <!-- Interfaces Section -->
+          <div class="section">
+            <h4>Interfaces</h4>
+            <ul>
+              <li *ngFor="let iface of classDetails.interfaces">
+                {{ iface.name }}
+                <app-button 
+                  text="Delete"
+                  className="danger"
+                  [onClick]="deleteInterface.bind(this, iface.id)"
+                  [disabled]="isDeletingInterface === iface.id">
+                  <i>delete</i>
+                </app-button>
+              </li>
+            </ul>
+          </div>
+
           <!-- Methods Section -->
           <div class="section">
             <h4>Methods</h4>
             <div *ngFor="let method of classDetails.methods" class="method-card">
               <div class="method-header">
-                <h5>{{ method.name }}</h5>
+                <h5>{{ method.name }} (ID: {{ method.id }})</h5>
                 <div class="method-modifiers">
                   <p>Abstract: {{ method.isAbstract}}</p>
                   <p>Sealed: {{ method.isSealed}}</p>
@@ -209,6 +227,7 @@ export class ClassDetailComponent implements OnInit {
   error: string | null = null;
   isDeletingAttribute: number | null = null;
   isDeletingMethod: number | null = null;
+  isDeletingInterface: number | null = null;
   isLoading = false;
   editingMethodId: number | null = null;
   editingType: 'parameter' | 'variable' | 'innerMethod' | null = null;
@@ -321,6 +340,27 @@ export class ClassDetailComponent implements OnInit {
     }
   }
 
+  deleteInterface(interfaceId: number): void {
+    if (!this.classDetails) return;
+    const classId = this.classDetails.id;
+    if (confirm('Are you sure you want to delete this interface?')) {
+      this.isDeletingInterface = interfaceId;
+      this.classService.removeInterface(classId, interfaceId).subscribe({
+        next: () => {
+          if (this.classDetails) {
+            this.classDetails.interfaces = this.classDetails.interfaces.filter(i => i.id !== interfaceId);
+          }
+          this.isDeletingInterface = null;
+        },
+        error: (error) => {
+          this.error = error.error?.message || 'Error deleting interface';
+          this.isDeletingInterface = null;
+          console.error('Error deleting interface:', error);
+        }
+      });
+    }
+  }
+
   showAddParameter(methodId: number) {
     this.editingMethodId = methodId;
     this.editingType = 'parameter';
@@ -402,14 +442,7 @@ export class ClassDetailComponent implements OnInit {
     }
   }
 
-  
-
   getAccessTypeText(value: number): string {
-    const accessTypeMap = {
-      1: 'public',
-      2: 'private',
-      3: 'protected'
-    };
-    return accessTypeMap[value as keyof typeof accessTypeMap] || 'public';
+    return getAccessTypeText(value);
   }
 } 

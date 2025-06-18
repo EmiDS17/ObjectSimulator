@@ -20,7 +20,7 @@ import { ButtonComponent } from '../../Oldcomponents/button/button.component';
       <div class="interface-content" *ngIf="interfaceData">
         <!-- Header -->
         <div class="interface-header">
-          <h1 class="interface-title">{{ interfaceData.name }}</h1>
+          <h1 class="interface-title">{{ interfaceData.name }} (ID: {{ interfaceData.id }})</h1>
           <p class="interface-subtitle">Interface Details</p>
         </div>
 
@@ -56,7 +56,7 @@ import { ButtonComponent } from '../../Oldcomponents/button/button.component';
             <div *ngFor="let method of interfaceData.methods" class="method-card">
               <!-- Method Header -->
               <div class="method-header">
-                <h3 class="method-name">{{ method.methodName }}</h3>
+                <h3 class="method-name">{{ method.methodName }} <span *ngIf="$any(method).id">(ID: {{ $any(method).id }})</span></h3>
                 <div class="return-type-badge">{{ method.returnTypeName }}</div>
               </div>
 

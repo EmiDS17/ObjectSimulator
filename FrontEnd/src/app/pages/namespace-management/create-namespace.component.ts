@@ -4,6 +4,7 @@ import { RouterModule, Router } from '@angular/router';
 import { InputComponent } from '../../Oldcomponents/input/input.component';
 import { ButtonComponent } from '../../Oldcomponents/button/button.component';
 import { AlertComponent } from '../../Oldcomponents/alert/alert.component';
+import { NamespaceService } from '../../../backend/services/namespace/namespace.service';
 
 @Component({
   selector: 'app-create-namespace',
@@ -84,7 +85,8 @@ export class CreateNamespaceComponent implements OnInit {
   isLoading: boolean = false;
 
   constructor(
-    private router: Router
+    private router: Router,
+    private namespaceService: NamespaceService
   ) {}
 
   ngOnInit() {}
@@ -104,15 +106,27 @@ export class CreateNamespaceComponent implements OnInit {
       this.isLoading = true;
       this.message = '';
 
-      // TODO: Implement namespace creation service call
-      // For now, just simulate success
-      setTimeout(() => {
-        this.isLoading = false;
-        this.showMessage('Namespace created successfully!', 'success');
-        setTimeout(() => {
-          this.router.navigate(['/class-list']);
-        }, 1500);
-      }, 1000);
+      const requestBody = {
+        namespaceName: this.namespaceData.name.trim(),
+        parentNamespaceName: this.namespaceData.parentName?.trim() || null
+      };
+
+      console.log('Request body for Create Namespace:', requestBody);
+
+      this.namespaceService.createNamespace(requestBody).subscribe({
+        next: () => {
+          this.isLoading = false;
+          this.showMessage('Namespace created successfully!', 'success');
+          setTimeout(() => {
+            this.router.navigate(['/class-list']);
+          }, 1500);
+        },
+        error: (error) => {
+          this.isLoading = false;
+          this.showMessage(error.error?.message || 'An error occurred while creating the namespace', 'error');
+          console.error('Error creating namespace:', error);
+        }
+      });
     }
   }
 

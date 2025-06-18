@@ -43,13 +43,13 @@ import { AlertComponent } from '../../Oldcomponents/alert/alert.component';
         <!-- Class List -->
         <div *ngIf="!isLoading && classes && classes.length > 0" class="class-list">
           <div *ngFor="let classItem of classes" class="class-card">
-            <div class="class-info" (click)="navigateToClassDetails(classItem.classId)">
+            <div class="class-info" (click)="classItem.classId === 4 ? showBaseClassMessage() : navigateToClassDetails(classItem.classId)">
               <h3>{{ classItem.className }}</h3>
               <app-button 
                 text="Delete"
                 className="danger"
-                [onClick]="deleteClass.bind(this, classItem.classId)"
-                [disabled]="isDeleting === classItem.classId"
+                [onClick]="classItem.classId === 4 ? showBaseClassMessage : deleteClass.bind(this, classItem.classId)"
+                [disabled]="classItem.classId === 4 || isDeleting === classItem.classId"
                 (click)="$event.stopPropagation()">
                 <i>delete</i>
               </app-button>
@@ -58,21 +58,24 @@ import { AlertComponent } from '../../Oldcomponents/alert/alert.component';
               <app-button 
                 text="Add Attribute"
                 className="secondary"
-                [onClick]="navigateToAddAttribute.bind(this, classItem.classId)"
+                [onClick]="classItem.classId === 4 ? showBaseClassMessage : navigateToAddAttribute.bind(this, classItem.classId)"
+                [disabled]="classItem.classId === 4"
                 (click)="$event.stopPropagation()">
                 <i>add_circle</i>
               </app-button>
               <app-button 
                 text="Add Method"
                 className="secondary"
-                [onClick]="navigateToAddMethod.bind(this, classItem.classId)"
+                [onClick]="classItem.classId === 4 ? showBaseClassMessage : navigateToAddMethod.bind(this, classItem.classId)"
+                [disabled]="classItem.classId === 4"
                 (click)="$event.stopPropagation()">
                 <i>add_circle</i>
               </app-button>
               <app-button 
                 text="Implement Interface"
                 className="tertiary"
-                [onClick]="navigateToImplementInterface.bind(this, classItem.classId)"
+                [onClick]="classItem.classId === 4 ? showBaseClassMessage : navigateToImplementInterface.bind(this, classItem.classId)"
+                [disabled]="classItem.classId === 4"
                 (click)="$event.stopPropagation()">
                 <i>integration_instructions</i>
               </app-button>
@@ -162,5 +165,9 @@ export class ClassListComponent implements OnInit {
 
   navigateToClassDetails(classId: number) {
     this.router.navigate(['/classes', classId]);
+  }
+
+  showBaseClassMessage = () => {
+    this.error = 'Base class impossible to modify/delete';
   }
 } 
