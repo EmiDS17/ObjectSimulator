@@ -1,0 +1,1 @@
+import"./chunk-2VMXMS7J.js";var t=[{path:"execute-method",loadComponent:()=>import("./chunk-A3XI4WFJ.js").then(e=>e.ExecuteMethodComponent)},{path:"execute-method/:id",loadComponent:()=>import("./chunk-A3XI4WFJ.js").then(e=>e.ExecuteMethodComponent)}];export{t as executionRoutes};
