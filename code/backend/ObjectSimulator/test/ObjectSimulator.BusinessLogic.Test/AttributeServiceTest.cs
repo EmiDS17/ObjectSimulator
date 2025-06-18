@@ -200,6 +200,30 @@ public class AttributeServiceTest
     }
 
     [TestMethod]
+    public void DeleteAttribute_ShouldThrowException_WhenAttributeIsBeingUsed()
+    {
+        // Arrange
+        var attributeId = 1;
+        var type = new SimulatedType("string", _namespace);
+        var attribute = new SimulatedAttribute("atributo", false, new Access("Public"), type, type);
+        var classEntity = new Class("Clase", false, false, null, _namespace);
+
+        classEntity.Attributes.Add(attribute);
+
+        _attributeRepositoryMock.Setup(x => x.GetById(attributeId)).Returns(attribute).Verifiable();
+        _classRepositoryMock.Setup(x => x.GetByAttributeId(attributeId)).Returns(classEntity).Verifiable();
+        _attributeRepositoryMock.Setup(x => x.IsBeingUsed(classEntity.Id, attribute.Name)).Returns(true).Verifiable();
+
+        // Act
+        Action act = () => _attributeService.DeleteAttribute(attributeId);
+
+        // Assert
+        act.Should().Throw<BusinessException>().WithMessage("Cannot delete an attribute if it is being used.");
+        _attributeRepositoryMock.VerifyAll();
+        _classRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
     public void DeleteAttribute_ShouldThrowException_WhenClassIsBeingUsed()
     {
         // Arrange
