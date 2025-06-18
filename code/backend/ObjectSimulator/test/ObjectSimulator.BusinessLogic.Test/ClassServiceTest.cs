@@ -176,7 +176,8 @@ public class ClassServiceTest
         // Arrange
         var classData = new AddClassInitialDataArgs("Class");
 
-        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!)).Returns(new Class(classData.Name!, false, false, _objectClass, _testNamespace))
+        _classRepositoryMock.Setup(x => x.GetByName(classData.Name!))
+            .Returns(new Class(classData.Name!, false, false, _objectClass, _testNamespace))
             .Verifiable();
 
         // Act
@@ -378,6 +379,20 @@ public class ClassServiceTest
 
         // Assert
         act.Should().Throw<ResourceNotFoundException>().WithMessage("Class not found.");
+    }
+
+    [TestMethod]
+    public void DeleteClass_ShouldThrowException_WhenClassIsObjectClass()
+    {
+        // Arrange
+        var classId = Class.ObjectClassId;
+
+        // Act
+        Action act = () => _classService.DeleteClass(classId);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage("Cannot delete the Object class.");
     }
 
     #endregion
