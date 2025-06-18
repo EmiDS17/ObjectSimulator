@@ -43,7 +43,8 @@ public class AttributeServiceTest
 
         _classRepositoryMock.Setup(x => x.GetById(clase.Id)).Returns(clase);
         _classRepositoryMock.Setup(x => x.Update(clase));
-        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null, _namespace));
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string"))
+            .Returns(new Class("string", false, false, null, _namespace));
         _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns(new Access("Public"));
 
         // Act
@@ -84,7 +85,8 @@ public class AttributeServiceTest
 
         _classRepositoryMock.Setup(x => x.GetById(clase.Id)).Returns(clase);
         _classRepositoryMock.Setup(x => x.Update(clase));
-        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null, _namespace));
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string"))
+            .Returns(new Class("string", false, false, null, _namespace));
         _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns((Access?)null);
 
         // Act
@@ -104,7 +106,8 @@ public class AttributeServiceTest
 
         _classRepositoryMock.Setup(x => x.GetById(clase.Id)).Returns(clase);
         _classRepositoryMock.Setup(x => x.Update(clase));
-        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null, _namespace));
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string"))
+            .Returns(new Class("string", false, false, null, _namespace));
         _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns(new Access("Public"));
 
         // Act
@@ -144,7 +147,8 @@ public class AttributeServiceTest
 
         _classRepositoryMock.Setup(x => x.GetById(clase.Id)).Returns(clase);
         _classRepositoryMock.Setup(x => x.Update(clase));
-        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null, _namespace));
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string"))
+            .Returns(new Class("string", false, false, null, _namespace));
         _simulatedTypeRepositoryMock.Setup(x => x.GetByName("int")).Returns((Class?)null);
         _accessTypeRepositoryMock.Setup(x => x.GetAccessById(It.IsAny<int>())).Returns(new Access("Public"));
 
@@ -196,6 +200,30 @@ public class AttributeServiceTest
     }
 
     [TestMethod]
+    public void DeleteAttribute_ShouldThrowException_WhenAttributeIsBeingUsed()
+    {
+        // Arrange
+        var attributeId = 1;
+        var type = new SimulatedType("string", _namespace);
+        var attribute = new SimulatedAttribute("atributo", false, new Access("Public"), type, type);
+        var classEntity = new Class("Clase", false, false, null, _namespace);
+
+        classEntity.Attributes.Add(attribute);
+
+        _attributeRepositoryMock.Setup(x => x.GetById(attributeId)).Returns(attribute).Verifiable();
+        _classRepositoryMock.Setup(x => x.GetByAttributeId(attributeId)).Returns(classEntity).Verifiable();
+        _attributeRepositoryMock.Setup(x => x.IsBeingUsed(classEntity.Id, attribute.Name)).Returns(true).Verifiable();
+
+        // Act
+        Action act = () => _attributeService.DeleteAttribute(attributeId);
+
+        // Assert
+        act.Should().Throw<BusinessException>().WithMessage("Cannot delete an attribute if it is being used.");
+        _attributeRepositoryMock.VerifyAll();
+        _classRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
     public void DeleteAttribute_ShouldThrowException_WhenClassIsBeingUsed()
     {
         // Arrange
@@ -235,7 +263,8 @@ public class AttributeServiceTest
         _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity);
         _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(classEntity);
         _classRepositoryMock.Setup(x => x.IsBeingUsed(classEntity.Id)).Returns(false);
-        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null, _namespace));
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string"))
+            .Returns(new Class("string", false, false, null, _namespace));
         _simulatedTypeRepositoryMock.Setup(x => x.GetByName(classEntity.Name))
             .Returns(new Class("string", false, false, null, _namespace));
         _accessTypeRepositoryMock.Setup(x => x.GetAccessById(attribute.AccessType)).Returns(new Access("Public"));
@@ -267,6 +296,30 @@ public class AttributeServiceTest
     }
 
     [TestMethod]
+    public void ModifyAttribute_ShouldThrowException_WhenAttributeIsBeingUsed()
+    {
+        // Arrange
+        var type = new SimulatedType("string", _namespace);
+        var attribute = new AddAttributeArgs("atributo", false, "string", "string", 0);
+        var attributeEntity = new SimulatedAttribute("oldatributo", false, new Access("Public"), type, type);
+        var classEntity = new Class("Clase", false, false, null, _namespace);
+        classEntity.Attributes.Add(attributeEntity);
+
+        _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity).Verifiable();
+        _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(classEntity).Verifiable();
+        _attributeRepositoryMock.Setup(x => x.IsBeingUsed(classEntity.Id, attributeEntity.Name)).Returns(true)
+            .Verifiable();
+
+        // Act
+        Action act = () => _attributeService.ModifyAttribute(attribute);
+
+        // Assert
+        act.Should().Throw<BusinessException>().WithMessage("Cannot modify an attribute if it is being used.");
+        _attributeRepositoryMock.VerifyAll();
+        _classRepositoryMock.VerifyAll();
+    }
+
+    [TestMethod]
     public void ModifyAttribute_ShouldThrowException_WhenClassIsBeingUsed()
     {
         // Arrange
@@ -278,7 +331,8 @@ public class AttributeServiceTest
         _ = new Class("ClaseDos", false, false, classEntity, _namespace);
 
         _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity);
-        _classRepositoryMock.Setup(x => x.GetByName(classEntity.Name)).Returns(new Class("string", false, false, null, _namespace));
+        _classRepositoryMock.Setup(x => x.GetByName(classEntity.Name))
+            .Returns(new Class("string", false, false, null, _namespace));
         _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(classEntity);
         _classRepositoryMock.Setup(x => x.IsBeingUsed(classEntity.Id)).Returns(true);
 
@@ -297,7 +351,8 @@ public class AttributeServiceTest
         var attribute = new AddAttributeArgs("atributo", false, "string", "string", 0);
         var attributeEntity = new SimulatedAttribute("oldatributo", false, new Access("Public"), type, type);
 
-        _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(new Class("string", false, false, null, _namespace));
+        _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id))
+            .Returns(new Class("string", false, false, null, _namespace));
         _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity);
         _classRepositoryMock.Setup(x => x.GetByName("string")).Returns((Class?)null);
 
@@ -317,8 +372,10 @@ public class AttributeServiceTest
         var attributeEntity = new SimulatedAttribute("oldatributo", false, new Access("Public"), type, type);
 
         _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity);
-        _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(new Class("string", false, false, null, _namespace));
-        _simulatedTypeRepositoryMock.Setup(x => x.GetByName(attribute.ReferenceType)).Returns(new Class("string", false, false, null, _namespace));
+        _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id))
+            .Returns(new Class("string", false, false, null, _namespace));
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName(attribute.ReferenceType))
+            .Returns(new Class("string", false, false, null, _namespace));
         _simulatedTypeRepositoryMock.Setup(x => x.GetByName(attribute.InstanceType)).Returns((Class?)null);
         _accessTypeRepositoryMock.Setup(x => x.GetAccessById(attribute.AccessType)).Returns(new Access("Public"));
 
@@ -337,9 +394,11 @@ public class AttributeServiceTest
         var attribute = new AddAttributeArgs("atributo", false, "string", "string", 0);
         var attributeEntity = new SimulatedAttribute("oldatributo", false, new Access("Public"), type, type);
 
-        _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(new Class("string", false, false, null, _namespace));
+        _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id))
+            .Returns(new Class("string", false, false, null, _namespace));
         _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity);
-        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null, _namespace));
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string"))
+            .Returns(new Class("string", false, false, null, _namespace));
         _accessTypeRepositoryMock.Setup(x => x.GetAccessById(attribute.AccessType)).Returns((Access?)null);
 
         // Act
@@ -358,9 +417,11 @@ public class AttributeServiceTest
         var attribute = new AddAttributeArgs("", false, "string", "string", 0);
         var attributeEntity = new SimulatedAttribute("oldatributo", false, new Access("Public"), type, type);
 
-        _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(new Class("string", false, false, null, _namespace));
+        _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id))
+            .Returns(new Class("string", false, false, null, _namespace));
         _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity);
-        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string")).Returns(new Class("string", false, false, null, _namespace));
+        _simulatedTypeRepositoryMock.Setup(x => x.GetByName("string"))
+            .Returns(new Class("string", false, false, null, _namespace));
         _accessTypeRepositoryMock.Setup(x => x.GetAccessById(attribute.AccessType)).Returns(new Access("Public"));
 
         // Act
@@ -378,7 +439,8 @@ public class AttributeServiceTest
         var attribute = new AddAttributeArgs("atributo", false, "int", "string", 0);
         var attributeEntity = new SimulatedAttribute("oldatributo", false, new Access("Public"), type, type);
 
-        _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(new Class("string", false, false, null, _namespace));
+        _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id))
+            .Returns(new Class("string", false, false, null, _namespace));
         _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity);
         _simulatedTypeRepositoryMock.Setup(x => x.GetByName(attribute.ReferenceType)).Returns((Class?)null);
         _accessTypeRepositoryMock.Setup(x => x.GetAccessById(attribute.AccessType)).Returns(new Access("Public"));
@@ -397,9 +459,11 @@ public class AttributeServiceTest
         var referenceType = new SimulatedType("string", _namespace);
         var newInstanceType = new SimulatedType("int", _namespace);
         var attribute = new AddAttributeArgs("atributo", false, "string", "int", 0);
-        var attributeEntity = new SimulatedAttribute("oldatributo", false, new Access("Public"), referenceType, referenceType);
+        var attributeEntity =
+            new SimulatedAttribute("oldatributo", false, new Access("Public"), referenceType, referenceType);
 
-        _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id)).Returns(new Class("string", false, false, null, _namespace))
+        _classRepositoryMock.Setup(x => x.GetByAttributeId(attribute.Id))
+            .Returns(new Class("string", false, false, null, _namespace))
             .Verifiable();
 
         _attributeRepositoryMock.Setup(x => x.GetById(attribute.Id)).Returns(attributeEntity)
