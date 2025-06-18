@@ -67,7 +67,7 @@ public class InterfaceService(
 
     private static List<AddInterfaceArgs> ConvertInterfacesToAddArgsList(List<Interface> interfaces)
     {
-        return interfaces.Select(i => new AddInterfaceArgs(null, i.Name,
+        return interfaces.Select(i => new AddInterfaceArgs(i.Id, i.Name,
             i.Namespace.Name,
             i.Methods.Select(m => new AddInterfaceMethodArgs(
                 m.Name,
