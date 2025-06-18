@@ -292,4 +292,48 @@ public class InterfaceServiceTest
             .WithMessage($"Cannot remove interface '{interfaceToRemove.Name}' because it is being used.");
         _interfaceRepository.VerifyAll();
     }
+
+    [TestMethod]
+    public void GetAllInterfaces_ShouldReturnAllInterfaces()
+    {
+        // Arrange
+        var interfaceMethodParameterArgs = new AddParameterArgs("param1", "int");
+        var interfaceMethodArgs = new AddInterfaceMethodArgs("Method1", "void", [interfaceMethodParameterArgs]);
+
+        var interfaceParameter = new Parameter(
+            interfaceMethodParameterArgs.ParameterName,
+            new SimulatedType(interfaceMethodParameterArgs.ReferenceTypeName, _testNamespace)
+        );
+
+        var interfaceMethod = new CompositeMethod(interfaceMethodArgs.MethodName, false, false, false, false, false,
+            null, new SimulatedType("void", _testNamespace), new Access("public"), [interfaceParameter]);
+
+        var interface1 = new Interface("Interface1", _testNamespace);
+        var interface2 = new Interface("Interface2", _testNamespace);
+        interface1.AddMethod(interfaceMethod);
+
+        _interfaceRepository.Setup(x => x.GetAll())
+            .Returns([interface1, interface2]);
+
+        // Act
+        var result = _interfaceService.GetAllInterfaces();
+
+        // Assert
+        result.Should().HaveCount(2);
+        var firstInterface = result[0];
+        firstInterface.Name.Should().Be("Interface1");
+        firstInterface.NamespaceName.Should().Be(_testNamespace.Name);
+        firstInterface.Methods.Should().HaveCount(1);
+        firstInterface.Methods[0].MethodName.Should().Be("Method1");
+        firstInterface.Methods[0].ReturnTypeName.Should().Be("void");
+        firstInterface.Methods[0].Parameters.Should().HaveCount(1);
+        firstInterface.Methods[0].Parameters[0].ParameterName.Should().Be("param1");
+        firstInterface.Methods[0].Parameters[0].ReferenceTypeName.Should().Be("int");
+
+        var secondInterface = result[1];
+        secondInterface.Name.Should().Be("Interface2");
+        secondInterface.NamespaceName.Should().Be(_testNamespace.Name);
+        secondInterface.Methods.Should().BeEmpty();
+        _interfaceRepository.VerifyAll();
+    }
 }

@@ -46,6 +46,11 @@ public class InterfaceService(
         interfaceRepository.Delete(interfaceToRemove);
     }
 
+    public List<AddInterfaceArgs> GetAllInterfaces()
+    {
+        throw new NotImplementedException();
+    }
+
     #region Private Auxiliary Methods
 
     private void ValidateInterfaceExistence(AddInterfaceArgs args)
