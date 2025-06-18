@@ -45,7 +45,8 @@ public class AttributeService(
             throw new ResourceNotFoundException("Instance type not found.");
         }
 
-        var simulatedAttribute = new SimulatedAttribute(attribute.Name, attribute.IsStatic, accessType, referenceType, instanceType);
+        var simulatedAttribute =
+            new SimulatedAttribute(attribute.Name, attribute.IsStatic, accessType, referenceType, instanceType);
 
         clase.AddAttribute(simulatedAttribute);
 
@@ -80,6 +81,11 @@ public class AttributeService(
         }
 
         var clase = classRepository.GetByAttributeId(attribute.Id);
+
+        if(attributeRepository.IsBeingUsed(clase!.Id, oldAttribute.Name))
+        {
+            throw new BusinessException("Cannot modify an attribute if it is being used.");
+        }
 
         if(classRepository.IsBeingUsed(clase!.Id))
         {
