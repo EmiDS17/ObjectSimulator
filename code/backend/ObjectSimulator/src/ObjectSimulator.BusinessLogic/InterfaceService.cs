@@ -46,10 +46,12 @@ public class InterfaceService(
         interfaceRepository.Delete(interfaceToRemove);
     }
 
-    public List<AddInterfaceArgs> GetAllInterfaces()
+    public InterfaceListDto GetAllInterfaces()
     {
         var interfaces = interfaceRepository.GetAll();
-        return ConvertInterfacesToAddArgsList(interfaces);
+        var interfaceListDto = ConvertInterfacesToAddArgsList(interfaces);
+
+        return new InterfaceListDto(interfaceListDto);
     }
 
     #region Private Auxiliary Methods

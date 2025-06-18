@@ -319,8 +319,8 @@ public class InterfaceServiceTest
         var result = _interfaceService.GetAllInterfaces();
 
         // Assert
-        result.Should().HaveCount(2);
-        var firstInterface = result[0];
+        result.Interfaces.Should().HaveCount(2);
+        var firstInterface = result.Interfaces[0];
         firstInterface.Name.Should().Be("Interface1");
         firstInterface.NamespaceName.Should().Be(_testNamespace.Name);
         firstInterface.Methods.Should().HaveCount(1);
@@ -330,7 +330,7 @@ public class InterfaceServiceTest
         firstInterface.Methods[0].Parameters[0].ParameterName.Should().Be("param1");
         firstInterface.Methods[0].Parameters[0].ReferenceTypeName.Should().Be("int");
 
-        var secondInterface = result[1];
+        var secondInterface = result.Interfaces[1];
         secondInterface.Name.Should().Be("Interface2");
         secondInterface.NamespaceName.Should().Be(_testNamespace.Name);
         secondInterface.Methods.Should().BeEmpty();
