@@ -21,7 +21,7 @@ public class ParameterInstanceValidator : IParameterInstanceValidator
                 throw new BusinessException($"Missing instance for parameter '{parameter.Name}'.");
             }
 
-            if(!parameter.ReferenceType.CanBeInstantiatedBy(instance.InstanceType))
+            if(!instance.InstanceType.CanBeInstantiatedBy(parameter.ReferenceType))
             {
                 throw new BusinessException(
                     $"Parameter '{parameter.Name}' expects type '{parameter.ReferenceType.Name}', " +

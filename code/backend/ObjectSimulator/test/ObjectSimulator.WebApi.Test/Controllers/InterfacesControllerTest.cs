@@ -58,4 +58,26 @@ public class InterfacesControllerTest
         result.StatusCode.Should().Be(StatusCodes.Status204NoContent);
         _serviceMock.Verify(x => x.RemoveInterface(interfaceId), Times.Once);
     }
+
+    [TestMethod]
+    public void GetAllInterfaces_ShouldReturnInterfaceList()
+    {
+        // Arrange
+        var interfaces = new InterfaceListDto([
+            new AddInterfaceArgs("TestInterface1", "TestNamespace1", []),
+            new AddInterfaceArgs("TestInterface2", "TestNamespace2", [])
+        ]);
+
+        _serviceMock.Setup(x => x.GetAllInterfaces())
+            .Returns(interfaces);
+
+        // Act
+        var result = _controller.GetAll() as OkObjectResult;
+
+        // Assert
+        result.Should().NotBeNull();
+        result.StatusCode.Should().Be(StatusCodes.Status200OK);
+        result.Value.Should().BeEquivalentTo(interfaces);
+        _serviceMock.Verify(x => x.GetAllInterfaces(), Times.Once);
+    }
 }

@@ -49,4 +49,11 @@ public class InterfaceRepository(DbContext context) : IInterfaceRepository
         return isAttributeReferenceType || isParameterReferenceType || isLocalVariableReferenceType
                || isMethodReturnType;
     }
+
+    public List<Interface> GetAll()
+    {
+        return context
+            .Set<SimulatedType>().OfType<Interface>()
+            .ToList();
+    }
 }
