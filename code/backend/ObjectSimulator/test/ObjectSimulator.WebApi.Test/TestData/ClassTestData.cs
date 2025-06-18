@@ -40,7 +40,7 @@ public static class ClassTestData
                         new LocalVariableDto(2, "localVar2", new(4, "localVarType1"), new(4, "localVarType1"))
                     ],
                     [
-                        new Domain.Dtos.InnerMethodLinkDto(1, "source1", "innerMethod1", []),
+                        new Domain.Dtos.InnerMethodLinkDto(1, "source1", "innerMethod1", [new ParameterInstanceDto(1, "param1", new SimulatedTypeDto(2, "string"))]),
                         new Domain.Dtos.InnerMethodLinkDto(2, "source2", "innerMethod2", [])
                     ]
                 ),
