@@ -40,12 +40,23 @@ interface Method {
     innerMethods: InnerMethod[];
 }
 
+interface InterfaceDto {
+    id: number;
+    name: string;
+}
+
 export interface ClassCreateModel {
     id: number;
     name: string;
     isAbstract: boolean;
     isSealed: boolean;
+<<<<<<< Updated upstream
     baseClass?: string;
+=======
+    baseClass: ClassDto | null;
+    namespace: NamespaceDto;
+    Interfaces: InterfaceDto[];
+>>>>>>> Stashed changes
     attributes: Attribute[];
     methods: Method[];
 }

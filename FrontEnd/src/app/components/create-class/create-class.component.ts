@@ -138,10 +138,37 @@ export class CreateClassComponent implements OnInit {
         name: this.classData.name,
         isAbstract: this.classData.isAbstract,
         isSealed: this.classData.isSealed,
+<<<<<<< Updated upstream
         baseClass: this.classData.fatherClass || undefined,
+=======
+        baseClass: this.classData.fatherClass?.trim() 
+          ? {
+              id: 0,
+              name: this.classData.fatherClass.trim(),
+              isAbstract: false,
+              isSealed: false,
+              baseClass: null,
+              namespace: {
+                id: 0,
+                name: '',
+                parent: null
+              },
+              attributes: [],
+              methods: []
+            }
+          : null,
+        namespace: {
+          id: 0,
+          name: this.classData.namespaceName,
+          parent: null
+        },
+        Interfaces: [],
+>>>>>>> Stashed changes
         attributes: [],
         methods: []
       };
+
+      console.log('Request being sent to backend:', JSON.stringify(classData, null, 2));
 
       this.classService.createClass(classData).subscribe({
         next: () => {
