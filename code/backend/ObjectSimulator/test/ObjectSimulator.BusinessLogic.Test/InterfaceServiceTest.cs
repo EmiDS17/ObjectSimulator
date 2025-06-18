@@ -96,7 +96,7 @@ public class InterfaceServiceTest
         _namespaceRepository.Setup(x => x.GetByName(args.NamespaceName))
             .Returns(_testNamespace).Verifiable();
 
-        _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
+        _accessTypeRepository.Setup(x => x.GetAccessById(Access.PublicAccessId))
             .Returns((Access?)null);
 
         // Act
@@ -124,8 +124,8 @@ public class InterfaceServiceTest
         _namespaceRepository.Setup(x => x.GetByName(args.NamespaceName))
             .Returns(_testNamespace).Verifiable();
 
-        _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
-            .Returns(new Access("public"));
+        _accessTypeRepository.Setup(x => x.GetAccessById(Access.PublicAccessId))
+            .Returns(new Access("public") { Id = Access.PublicAccessId });
 
         _simulatedTypeRepository.Setup(x => x.GetByName(methodArgs.ReturnTypeName))
             .Returns((SimulatedType?)null);
@@ -156,8 +156,8 @@ public class InterfaceServiceTest
         _namespaceRepository.Setup(x => x.GetByName(args.NamespaceName))
             .Returns(_testNamespace).Verifiable();
 
-        _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
-            .Returns(new Access("public"));
+        _accessTypeRepository.Setup(x => x.GetAccessById(Access.PublicAccessId))
+            .Returns(new Access("public") { Id = Access.PublicAccessId });
 
         _simulatedTypeRepository.Setup(x => x.GetByName(methodArgs.ReturnTypeName))
             .Returns(new SimulatedType(methodArgs.ReturnTypeName, @namespace));
@@ -191,8 +191,8 @@ public class InterfaceServiceTest
         _namespaceRepository.Setup(x => x.GetByName(args.NamespaceName))
             .Returns(_testNamespace);
 
-        _accessTypeRepository.Setup(x => x.GetAccessByName("public"))
-            .Returns(new Access("public"));
+        _accessTypeRepository.Setup(x => x.GetAccessById(Access.PublicAccessId))
+            .Returns(new Access("public") { Id = Access.PublicAccessId });
 
         _simulatedTypeRepository.Setup(x => x.GetByName(methodArgs.ReturnTypeName))
             .Returns(new SimulatedType(methodArgs.ReturnTypeName, _testNamespace));
@@ -290,6 +290,50 @@ public class InterfaceServiceTest
         // Assert
         act.Should().Throw<BusinessException>()
             .WithMessage($"Cannot remove interface '{interfaceToRemove.Name}' because it is being used.");
+        _interfaceRepository.VerifyAll();
+    }
+
+    [TestMethod]
+    public void GetAllInterfaces_ShouldReturnAllInterfaces()
+    {
+        // Arrange
+        var interfaceMethodParameterArgs = new AddParameterArgs("param1", "int");
+        var interfaceMethodArgs = new AddInterfaceMethodArgs("Method1", "void", [interfaceMethodParameterArgs]);
+
+        var interfaceParameter = new Parameter(
+            interfaceMethodParameterArgs.ParameterName,
+            new SimulatedType(interfaceMethodParameterArgs.ReferenceTypeName, _testNamespace)
+        );
+
+        var interfaceMethod = new CompositeMethod(interfaceMethodArgs.MethodName, false, false, false, false, false,
+            null, new SimulatedType("void", _testNamespace), new Access("public"), [interfaceParameter]);
+
+        var interface1 = new Interface("Interface1", _testNamespace);
+        var interface2 = new Interface("Interface2", _testNamespace);
+        interface1.AddMethod(interfaceMethod);
+
+        _interfaceRepository.Setup(x => x.GetAll())
+            .Returns([interface1, interface2]);
+
+        // Act
+        var result = _interfaceService.GetAllInterfaces();
+
+        // Assert
+        result.Interfaces.Should().HaveCount(2);
+        var firstInterface = result.Interfaces[0];
+        firstInterface.Name.Should().Be("Interface1");
+        firstInterface.NamespaceName.Should().Be(_testNamespace.Name);
+        firstInterface.Methods.Should().HaveCount(1);
+        firstInterface.Methods[0].MethodName.Should().Be("Method1");
+        firstInterface.Methods[0].ReturnTypeName.Should().Be("void");
+        firstInterface.Methods[0].Parameters.Should().HaveCount(1);
+        firstInterface.Methods[0].Parameters[0].ParameterName.Should().Be("param1");
+        firstInterface.Methods[0].Parameters[0].ReferenceTypeName.Should().Be("int");
+
+        var secondInterface = result.Interfaces[1];
+        secondInterface.Name.Should().Be("Interface2");
+        secondInterface.NamespaceName.Should().Be(_testNamespace.Name);
+        secondInterface.Methods.Should().BeEmpty();
         _interfaceRepository.VerifyAll();
     }
 }

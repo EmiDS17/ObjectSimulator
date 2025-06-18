@@ -26,4 +26,12 @@ public class InterfacesController(IInterfaceService interfaceService) : BaseCont
         interfaceService.RemoveInterface(id);
         return NoContent();
     }
+
+    [HttpGet]
+    [ProducesResponseType(typeof(InterfaceListDto), StatusCodes.Status200OK)]
+    public IActionResult GetAll()
+    {
+        var interfaces = interfaceService.GetAllInterfaces();
+        return Ok(interfaces);
+    }
 }

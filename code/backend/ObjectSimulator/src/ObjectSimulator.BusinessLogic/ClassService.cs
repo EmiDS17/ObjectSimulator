@@ -38,7 +38,7 @@ public class ClassService(
     {
         ValidateClassExistence(addClassInitialData);
 
-        var baseClass = addClassInitialData.BaseClass != null
+        var baseClass = !String.IsNullOrWhiteSpace(addClassInitialData.BaseClass)
             ? GetBaseClass(addClassInitialData)
             : GetClassFromRepository(Class.ObjectClassId);
 
@@ -64,7 +64,7 @@ public class ClassService(
 
     public ClassListDto GetAllClasses()
     {
-        List<SimulatedType> classes = classRepository.GetAll();
+        List<Class> classes = classRepository.GetAll();
 
         var classDtos = classes.Select(c => new ClassBasicInfoDto { ClassId = c.Id, ClassName = c.Name }).ToList();
 
@@ -83,6 +83,8 @@ public class ClassService(
 
     public void DeleteClass(int id)
     {
+        CheckForObjectClassDeletion(id);
+
         Class classToDelete = classRepository.GetById(id) ?? throw new ResourceNotFoundException("Class not found.");
 
         CheckClassUsage(id, "Cannot delete a class that is being used by other class.");
@@ -162,6 +164,14 @@ public class ClassService(
                 simulatedTypeRepository.GetByName(attribute.ReferenceType)!,
                 simulatedTypeRepository.GetByName(attribute.InstanceType)!,
                 accessTypeRepository.GetAccessById(attribute.AccessType)!);
+        }
+    }
+
+    private static void CheckForObjectClassDeletion(int id)
+    {
+        if(id == Class.ObjectClassId)
+        {
+            throw new BusinessException("Cannot delete the Object class.");
         }
     }
 

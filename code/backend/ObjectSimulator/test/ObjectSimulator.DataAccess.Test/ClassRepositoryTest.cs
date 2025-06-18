@@ -135,6 +135,7 @@ public class ClassRepositoryTest
         var otherContext = DbContextBuilder.BuildTestDbContext();
         otherContext.SimulatedTypes.Add(class1);
         otherContext.SimulatedTypes.Add(class2);
+        otherContext.SimulatedTypes.Add(simulatedType);
         otherContext.SaveChanges();
 
         // Act
