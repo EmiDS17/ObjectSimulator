@@ -251,4 +251,24 @@ public class InterfaceRepositoryTest
         // Assert
         result.Should().BeTrue();
     }
+
+    [TestMethod]
+    public void GetAll_ShouldReturnAllInterfaces()
+    {
+        // Arrange
+        var interface1 = new Interface(name: "Interface1", @namespace: _namespace);
+        var interface2 = new Interface(name: "Interface2", @namespace: _namespace);
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.AddRange(interface1, interface2);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _interfaceRepository.GetAll();
+
+        // Assert
+        result.Should().HaveCount(2);
+        result.Should().Contain(i => i.Name == "Interface1");
+        result.Should().Contain(i => i.Name == "Interface2");
+    }
 }
