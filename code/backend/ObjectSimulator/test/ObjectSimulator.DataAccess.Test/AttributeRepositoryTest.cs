@@ -213,4 +213,42 @@ public class AttributeRepositoryTest
         // Assert
         result.Should().BeTrue();
     }
+
+    [TestMethod]
+    public void IsBeingUsed_WhenAttributeIsStaticAndIsBeingUsedInAnotherClass_ShouldReturnTrue()
+    {
+        // Arrange
+        var @namespace = new Namespace("TestNamespace");
+
+        var referenceType = new SimulatedType("int", @namespace);
+        var method = new CompositeMethod("Method1", false, false, false, false, false, referenceType, referenceType,
+            new Access("public"));
+
+        referenceType.AddMethod(method);
+
+        var classType = new Class("TestClass", false, false, null, @namespace);
+        var attribute = new SimulatedAttribute(
+            name: "TestAttribute", isStatic: true,
+            accessType: new Access("public"),
+            referenceType: referenceType,
+            instanceType: referenceType);
+        classType.AddAttribute(attribute);
+        
+        var otherClassType = new Class("OtherTestClass", false, false, null, @namespace);
+
+        var classMethod = new CompositeMethod("Method2", false, false, false, false, false, otherClassType, referenceType,
+            new Access("public"));
+        var staticSource = $"{classType.Name}.{attribute.Name}";
+        classMethod.AddInnerMethod(staticSource, method, []);
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.AddRange(referenceType, method, classType, attribute, otherClassType, classMethod);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _attributeRepository.IsBeingUsed(classType.Id, attribute.Name);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 }
