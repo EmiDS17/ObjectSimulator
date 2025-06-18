@@ -310,6 +310,9 @@ export class ExecuteMethodComponent implements OnInit {
           } else {
             this.showMessage(JSON.stringify(error.error), 'error');
           }
+
+          this.isLoading = false;
+
         },
         complete: () => {
           this.isLoading = false;

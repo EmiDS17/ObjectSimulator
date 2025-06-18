@@ -36,6 +36,7 @@ export class ClassRepository extends ApiRepository {
 
     createClass(classData: ClassCreateModel): Observable<any> {
         console.log(classData);
+        console.log(classData.name);
         return this.post(classData, 'Classes');
     }
 

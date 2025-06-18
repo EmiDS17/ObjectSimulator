@@ -80,13 +80,21 @@ interface Method {
     innerMethods: InnerMethod[];
 }
 
+interface InterfaceDto {
+    id: number;
+    name: string;
+}
+
 export interface ClassCreateModel {
     id: number;
     name: string;
     isAbstract: boolean;
     isSealed: boolean;
+
     baseClass: ClassDto | null;
     namespace: NamespaceDto;
+    Interfaces: InterfaceDto[];
+
     attributes: Attribute[];
     methods: Method[];
 }

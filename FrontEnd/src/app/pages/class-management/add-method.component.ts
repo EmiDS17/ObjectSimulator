@@ -91,6 +91,149 @@ import {
           </div>
         </div>
 
+        <!-- Parameters Section -->
+        <div class="method-parameters">
+          <h4>Parameters</h4>
+          <app-button 
+            text="Add Parameter"
+            className="primary"
+            [onClick]="addParameter">
+            <i>add</i>
+          </app-button>
+
+          <div *ngFor="let param of methodData.parameters; let i = index" class="parameter-row">
+            <app-input 
+              label="Parameter Name"
+              type="text"
+              [value]="param.parameterName"
+              (valueChange)="onParameterNameChange(i, $event)">
+            </app-input>
+
+            <app-input 
+              label="Reference Type"
+              type="text"
+              [value]="param.referenceTypeName"
+              (valueChange)="onParameterReferenceTypeChange(i, $event)">
+            </app-input>
+
+            <app-button 
+              text="Remove"
+              className="secondary"
+              [onClick]="getRemoveParameterFunction(i)">
+              <i>delete</i>
+            </app-button>
+          </div>
+        </div>
+
+        <!-- Local Variables Section -->
+        <div class="method-local-variables">
+          <h4>Local Variables</h4>
+          <app-button 
+            text="Add Local Variable"
+            className="primary"
+            [onClick]="addLocalVariable">
+            <i>add</i>
+          </app-button>
+
+          <div *ngFor="let lv of methodData.localVariables; let i = index" class="local-variable-row">
+            <app-input 
+              label="Variable Name"
+              type="text"
+              [value]="lv.localVariableName"
+              (valueChange)="onLocalVariableNameChange(i, $event)">
+            </app-input>
+
+            <app-input 
+              label="Reference Type"
+              type="text"
+              [value]="lv.referenceTypeName"
+              (valueChange)="onLocalReferenceTypeNameChange(i, $event)">
+            </app-input>
+
+            <app-input 
+              label="Instance Type"
+              type="text"
+              [value]="lv.instanceTypeName"
+              (valueChange)="onLocalInstanceTypeNameChange(i, $event)">
+            </app-input>
+
+            <app-button 
+              text="Remove"
+              className="secondary"
+              [onClick]="getRemoveLocalVariableFunction(i)">
+              <i>delete</i>
+            </app-button>
+          </div>
+        </div>
+
+        <!-- Inner Method Calls Section -->
+        <div class="method-inner-calls">
+          <h4>Inner Method Calls</h4>
+          <app-button 
+            text="Add Inner Method Call"
+            className="primary"
+            [onClick]="addInnerMethodCall">
+            <i>add</i>
+          </app-button>
+
+          <div *ngFor="let call of methodData.innerMethodCalls; let i = index" class="inner-call-row">
+            <app-input 
+              label="Inner Method ID"
+              type="number"
+              [value]="call.innerMethodId"
+              (valueChange)="onInnerMethodIdChange(i, $event)">
+            </app-input>
+
+            <app-input 
+              label="Caller Name"
+              type="text"
+              [value]="call.callerName"
+              (valueChange)="onCallerNameChange(i, $event)">
+            </app-input>
+
+            <!-- Parameter Instances for this inner call -->
+            <div class="parameter-instances">
+              <h5>Parameter Instances</h5>
+              <app-button 
+                text="Add Parameter Instance"
+                className="primary"
+                [onClick]="getAddParameterInstanceFunction(i)">
+                <i>add</i>
+              </app-button>
+
+              <div *ngFor="let pInst of call.parameterInstances; let j = index" class="parameter-instance-row">
+                <app-input 
+                  label="Parameter Name"
+                  type="text"
+                  [value]="pInst.parameterName"
+                  (valueChange)="onParameterInstanceNameChange(i, j, $event)">
+                </app-input>
+
+                <app-input 
+                  label="Instance Type Name"
+                  type="text"
+                  [value]="pInst.instanceTypeName"
+                  (valueChange)="onInstanceTypeNameChange(i, j, $event)">
+                </app-input>
+
+                <app-button 
+                  text="Remove"
+                  className="secondary"
+                  [onClick]="getRemoveParameterInstanceFunction(i, j)">
+                  <i>delete</i>
+                </app-button>
+              </div>
+            </div>
+
+            <app-button 
+              text="Remove Call"
+              className="secondary"
+              [onClick]="getRemoveInnerMethodCallFunction(i)">
+              <i>delete</i>
+            </app-button>
+          </div>
+        </div>
+
         <!-- Action Buttons -->
         <div class="actions">
           <app-button 
@@ -264,4 +407,115 @@ export class AddMethodComponent implements OnInit {
     this.message = text;
     this.messageType = type;
   }
+
+
+  /* ----------------------- Parameters ------------------------ */
+  addParameter = () => {
+    this.methodData.parameters.push({
+      parameterName: '',
+      referenceTypeName: ''
+    });
+  }
+
+  getRemoveParameterFunction(index: number) {
+    return () => this.removeParameter(index);
+  }
+
+  removeParameter(index: number) {
+    this.methodData.parameters.splice(index, 1);
+  }
+
+  onParameterNameChange(index: number, value: string) {
+    this.methodData.parameters[index].parameterName = value;
+  }
+
+  onParameterReferenceTypeChange(index: number, value: string) {
+    this.methodData.parameters[index].referenceTypeName = value;
+  }
+
+  /* ----------------------- Local Variables ------------------------ */
+  addLocalVariable = () => {
+    this.methodData.localVariables.push({
+      localVariableName: '',
+      referenceTypeName: '',
+      instanceTypeName: ''
+    });
+  }
+
+  getRemoveLocalVariableFunction(index: number) {
+    return () => this.removeLocalVariable(index);
+  }
+
+  removeLocalVariable(index: number) {
+    this.methodData.localVariables.splice(index, 1);
+  }
+
+  onLocalVariableNameChange(index: number, value: string) {
+    this.methodData.localVariables[index].localVariableName = value;
+  }
+
+  onLocalReferenceTypeNameChange(index: number, value: string) {
+    this.methodData.localVariables[index].referenceTypeName = value;
+  }
+
+  onLocalInstanceTypeNameChange(index: number, value: string) {
+    this.methodData.localVariables[index].instanceTypeName = value;
+  }
+
+  /* ----------------------- Inner Method Calls ------------------------ */
+  addInnerMethodCall = () => {
+    this.methodData.innerMethodCalls.push({
+      innerMethodId: 0,
+      callerName: '',
+      parameterInstances: []
+    });
+  }
+
+  getRemoveInnerMethodCallFunction(index: number) {
+    return () => this.removeInnerMethodCall(index);
+  }
+
+  removeInnerMethodCall(index: number) {
+    this.methodData.innerMethodCalls.splice(index, 1);
+  }
+
+  onInnerMethodIdChange(index: number, value: string) {
+    const num = parseInt(value, 10);
+    if (!isNaN(num)) {
+      this.methodData.innerMethodCalls[index].innerMethodId = num;
+    }
+  }
+
+  onCallerNameChange(index: number, value: string) {
+    this.methodData.innerMethodCalls[index].callerName = value;
+  }
+
+  /* -------- Parameter Instances inside Inner Calls ---------- */
+  getAddParameterInstanceFunction(callIndex: number) {
+    return () => this.addParameterInstance(callIndex);
+  }
+
+  addParameterInstance = (callIndex: number) => {
+    this.methodData.innerMethodCalls[callIndex].parameterInstances.push({
+      parameterName: '',
+      instanceTypeName: ''
+    });
+  }
+
+  getRemoveParameterInstanceFunction(callIndex: number, paramIndex: number) {
+    return () => this.removeParameterInstance(callIndex, paramIndex);
+  }
+
+  removeParameterInstance(callIndex: number, paramIndex: number) {
+    this.methodData.innerMethodCalls[callIndex].parameterInstances.splice(paramIndex, 1);
+  }
+
+  onParameterInstanceNameChange(callIndex: number, paramIndex: number, value: string) {
+    this.methodData.innerMethodCalls[callIndex].parameterInstances[paramIndex].parameterName = value;
+  }
+
+  onInstanceTypeNameChange(callIndex: number, paramIndex: number, value: string) {
+    this.methodData.innerMethodCalls[callIndex].parameterInstances[paramIndex].instanceTypeName = value;
+  }
+
 } 
