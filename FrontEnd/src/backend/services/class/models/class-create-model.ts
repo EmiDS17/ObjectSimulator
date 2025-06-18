@@ -90,8 +90,11 @@ export interface ClassCreateModel {
     name: string;
     isAbstract: boolean;
     isSealed: boolean;
+
     baseClass: ClassDto | null;
     namespace: NamespaceDto;
+    Interfaces: InterfaceDto[];
+
     attributes: Attribute[];
     methods: Method[];
     interfaces: InterfaceDto[];

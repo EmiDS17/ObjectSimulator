@@ -150,6 +150,7 @@ export class CreateClassComponent implements OnInit {
       this.isLoading = true;
       this.message = '';
 
+
       // Create baseClass object if provided
       const baseClass = this.classData.fatherClass?.trim() 
         ? {
@@ -173,7 +174,23 @@ export class CreateClassComponent implements OnInit {
         name: this.classData.name,
         isAbstract: this.classData.isAbstract,
         isSealed: this.classData.isSealed,
-        baseClass: baseClass,
+        baseClass: this.classData.fatherClass?.trim() 
+          ? {
+              id: 0,
+              name: this.classData.fatherClass.trim(),
+              isAbstract: false,
+              isSealed: false,
+              baseClass: null,
+              namespace: {
+                id: 0,
+                name: '',
+                parent: null
+              },
+              attributes: [],
+              methods: []
+            }
+          : null,
+
         namespace: {
           id: 0,
           name: this.classData.namespaceName,
