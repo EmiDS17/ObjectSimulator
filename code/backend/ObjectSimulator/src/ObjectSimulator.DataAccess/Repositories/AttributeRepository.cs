@@ -39,6 +39,13 @@ public class AttributeRepository(DbContext context) : IAttributeRepository
 
     public bool IsBeingUsed(int classId, string attributeName)
     {
-        throw new NotImplementedException("This method is not implemented yet.");
+        var attributeClass = context.Set<SimulatedType>()
+            .OfType<Class>()
+            .FirstOrDefault(c => c.Id == classId && c.Attributes.Any(a => a.Name == attributeName));
+
+        var isUsedInSameClass =
+            attributeClass?.Methods.Any(m => m.InnerMethods.Any(im => im.Source == attributeName)) ?? false;
+
+        return isUsedInSameClass;
     }
 }
