@@ -1,7 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ObjectSimulator.BusinessLogic.Abstractions;
 using ObjectSimulator.Domain.Dtos;
-using ObjectSimulator.WebApi.Filters;
 
 namespace ObjectSimulator.WebApi.Controllers;
 
@@ -108,7 +107,6 @@ public class ClassesController(IClassService ClassService,
     }
 
     [HttpDelete("{id}/interfaces/{interfaceId}")]
-    [ApiKeyAuth]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]

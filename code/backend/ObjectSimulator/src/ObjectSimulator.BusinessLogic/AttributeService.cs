@@ -45,7 +45,8 @@ public class AttributeService(
             throw new ResourceNotFoundException("Instance type not found.");
         }
 
-        var simulatedAttribute = new SimulatedAttribute(attribute.Name, attribute.IsStatic, accessType, referenceType, instanceType);
+        var simulatedAttribute =
+            new SimulatedAttribute(attribute.Name, attribute.IsStatic, accessType, referenceType, instanceType);
 
         clase.AddAttribute(simulatedAttribute);
 
@@ -63,6 +64,12 @@ public class AttributeService(
         }
 
         var clase = classRepository.GetByAttributeId(attributeId);
+
+        if(attributeRepository.IsBeingUsed(clase!.Id, attribute.Name))
+        {
+            throw new BusinessException("Cannot delete an attribute if it is being used.");
+        }
+
         if(classRepository.IsBeingUsed(clase!.Id))
         {
             throw new BusinessException("Cannot delete an attribute if its class is being used.");
@@ -80,6 +87,11 @@ public class AttributeService(
         }
 
         var clase = classRepository.GetByAttributeId(attribute.Id);
+
+        if(attributeRepository.IsBeingUsed(clase!.Id, oldAttribute.Name))
+        {
+            throw new BusinessException("Cannot modify an attribute if it is being used.");
+        }
 
         if(classRepository.IsBeingUsed(clase!.Id))
         {
