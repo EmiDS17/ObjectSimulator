@@ -37,7 +37,7 @@ public class AttributeRepository(DbContext context) : IAttributeRepository
             .ToList();
     }
 
-    public bool IsBeingUsed()
+    public bool IsBeingUsed(int classId, string attributeName)
     {
         throw new NotImplementedException("This method is not implemented yet.");
     }

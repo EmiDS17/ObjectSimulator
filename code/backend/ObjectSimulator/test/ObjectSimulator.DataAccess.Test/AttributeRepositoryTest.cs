@@ -177,4 +177,40 @@ public class AttributeRepositoryTest
         result.Should().ContainSingle(a => a.Name == publicStaticAttribute.Name);
         result.Should().NotContain(a => a.Name == privateNonStaticAttribute.Name);
     }
+
+    [TestMethod]
+    public void IsBeingUsed_ShouldReturnTrue_WhenAttributeIsUsedInClass()
+    {
+        // Arrange
+        var @namespace = new Namespace("TestNamespace");
+
+        var referenceType = new SimulatedType("int", @namespace);
+        var method = new CompositeMethod("Method1", false, false, false, false, false, referenceType, referenceType,
+            new Access("public"));
+
+        referenceType.AddMethod(method);
+
+        var classType = new Class("TestClass", false, false, null, @namespace);
+        var attribute = new SimulatedAttribute(
+            name: "TestAttribute", isStatic: false,
+            accessType: new Access("public"),
+            referenceType: referenceType,
+            instanceType: referenceType);
+        classType.AddAttribute(attribute);
+
+        var classMethod = new CompositeMethod("Method2", false, false, false, false, false, classType, referenceType,
+            new Access("public"));
+        classMethod.AddInnerMethod(attribute.Name, method, []);
+
+
+        using var otherContext = DbContextBuilder.BuildTestDbContext();
+        otherContext.AddRange(referenceType, method, classType, attribute, classMethod);
+        otherContext.SaveChanges();
+
+        // Act
+        var result = _attributeRepository.IsBeingUsed(classType.Id, attribute.Name);
+
+        // Assert
+        result.Should().BeTrue();
+    }
 }

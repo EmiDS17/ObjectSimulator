@@ -9,5 +9,5 @@ public interface IAttributeRepository
     void Update(SimulatedAttribute attribute);
     SimulatedAttribute? GetById(int attributeId);
     List<SimulatedAttribute> GetAllPublicStaticAttributes();
-    bool IsBeingUsed(int attributeId);
+    bool IsBeingUsed(int classId, string attributeName);
 }
