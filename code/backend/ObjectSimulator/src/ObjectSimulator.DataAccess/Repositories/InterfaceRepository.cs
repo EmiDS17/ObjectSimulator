@@ -52,6 +52,8 @@ public class InterfaceRepository(DbContext context) : IInterfaceRepository
 
     public List<Interface> GetAll()
     {
-        throw new NotImplementedException();
+        return context
+            .Set<SimulatedType>().OfType<Interface>()
+            .ToList();
     }
 }
