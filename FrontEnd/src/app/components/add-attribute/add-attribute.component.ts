@@ -4,6 +4,7 @@ import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { InputComponent } from '../../Oldcomponents/input/input.component';
 import { ButtonComponent } from '../../Oldcomponents/button/button.component';
 import { DropdownComponent } from '../../Oldcomponents/dropdown/dropdown.component';
+import { CheckboxComponent } from '../../Oldcomponents/checkbox/checkbox.component';
 import { AttributeService } from '../../../backend/services/class/attribute.service';
 import { ClassService } from '../../../backend/services/class/class.service';
 import { AlertComponent } from '../../Oldcomponents/alert/alert.component';
@@ -11,7 +12,7 @@ import { AlertComponent } from '../../Oldcomponents/alert/alert.component';
 @Component({
   selector: 'app-add-attribute',
   standalone: true,
-  imports: [CommonModule, RouterModule, InputComponent, ButtonComponent, DropdownComponent, AlertComponent],
+  imports: [CommonModule, RouterModule, InputComponent, ButtonComponent, DropdownComponent, CheckboxComponent, AlertComponent],
   template: `
     <div class="container">
       <div class="header">
@@ -29,13 +30,24 @@ import { AlertComponent } from '../../Oldcomponents/alert/alert.component';
           (valueChange)="onNameChange($event)">
         </app-input>
 
-        <!-- Simulated Type Input -->
+        <!-- Reference Type Input -->
         <app-input 
-          label="Simulated Type"
+          label="Reference Type"
           type="text"
-          [value]="attributeData.simulatedType"
-          [error]="errors.simulatedType"
-          (valueChange)="onSimulatedTypeChange($event)">
+          [value]="attributeData.referenceType"
+          [error]="errors.referenceType"
+          placeholder="e.g., string, int, MyClass"
+          (valueChange)="onReferenceTypeChange($event)">
+        </app-input>
+
+        <!-- Instance Type Input -->
+        <app-input 
+          label="Instance Type"
+          type="text"
+          [value]="attributeData.instanceType"
+          [error]="errors.instanceType"
+          placeholder="e.g., string, int, MyClass"
+          (valueChange)="onInstanceTypeChange($event)">
         </app-input>
 
         <!-- Access Type Dropdown -->
@@ -46,6 +58,13 @@ import { AlertComponent } from '../../Oldcomponents/alert/alert.component';
           [error]="errors.accessType"
           (valueChange)="onAccessTypeChange($event)">
         </app-dropdown>
+
+        <!-- Static Checkbox -->
+        <app-checkbox 
+          label="Static Attribute"
+          [value]="attributeData.isStatic"
+          (valueChange)="onStaticChange($event)">
+        </app-checkbox>
 
         <!-- Action Buttons -->
         <div class="actions">
@@ -85,8 +104,10 @@ export class AddAttributeComponent implements OnInit {
   attributeData = {
     id: 0,
     name: '',
-    simulatedType: '',
-    accessType: 1 // Default to public
+    isStatic: false,
+    accessType: 1, // Default to public (1)
+    referenceType: '',
+    instanceType: ''
   };
   
   accessTypeOptions = ['public', 'private', 'protected'];
@@ -98,7 +119,8 @@ export class AddAttributeComponent implements OnInit {
   
   errors = {
     name: null as string | null,
-    simulatedType: null as string | null,
+    referenceType: null as string | null,
+    instanceType: null as string | null,
     accessType: null as string | null
   };
 
@@ -146,14 +168,23 @@ export class AddAttributeComponent implements OnInit {
     this.clearError('name');
   }
 
-  onSimulatedTypeChange(value: string) {
-    this.attributeData.simulatedType = value;
-    this.clearError('simulatedType');
+  onReferenceTypeChange(value: string) {
+    this.attributeData.referenceType = value;
+    this.clearError('referenceType');
+  }
+
+  onInstanceTypeChange(value: string) {
+    this.attributeData.instanceType = value;
+    this.clearError('instanceType');
   }
 
   onAccessTypeChange(value: string) {
     this.attributeData.accessType = this.accessTypeMap[value as keyof typeof this.accessTypeMap];
     this.clearError('accessType');
+  }
+
+  onStaticChange(value: boolean) {
+    this.attributeData.isStatic = value;
   }
 
   getAccessTypeText(value: number): string {
@@ -173,18 +204,16 @@ export class AddAttributeComponent implements OnInit {
 
       this.attributeService.createAttribute(attributeData, this.classId).subscribe({
         next: () => {
+          this.isLoading = false;
           this.showMessage('Attribute created successfully!', 'success');
           setTimeout(() => {
             this.router.navigate(['/class-list']);
           }, 1500);
         },
         error: (error) => {
-          this.showMessage(error.error.message, 'error');
+          this.isLoading = false;
+          this.showMessage(error.error?.message || 'An error occurred while creating the attribute', 'error');
           console.error('Error creating attribute:', error);
-          this.isLoading = false;
-        },
-        complete: () => {
-          this.isLoading = false;
         }
       });
     }
@@ -203,12 +232,17 @@ export class AddAttributeComponent implements OnInit {
       isValid = false;
     }
 
-    if (!this.attributeData.simulatedType || this.attributeData.simulatedType.trim().length === 0) {
-      this.errors.simulatedType = 'Simulated type is required';
+    if (!this.attributeData.referenceType || this.attributeData.referenceType.trim().length === 0) {
+      this.errors.referenceType = 'Reference type is required';
       isValid = false;
     }
 
-    if (!this.attributeData.accessType || this.attributeData.accessType < 1 || this.attributeData.accessType > 3) {
+    if (!this.attributeData.instanceType || this.attributeData.instanceType.trim().length === 0) {
+      this.errors.instanceType = 'Instance type is required';
+      isValid = false;
+    }
+
+    if (this.attributeData.accessType < 1 || this.attributeData.accessType > 3) {
       this.errors.accessType = 'Access type must be public, private, or protected';
       isValid = false;
     }
@@ -223,7 +257,8 @@ export class AddAttributeComponent implements OnInit {
   private clearAllErrors() {
     this.errors = {
       name: null,
-      simulatedType: null,
+      referenceType: null,
+      instanceType: null,
       accessType: null
     };
   }

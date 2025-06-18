@@ -7,6 +7,8 @@ export enum AccessModifier {
 export interface AttributeCreateModel {
     id: number;
     name: string;
-    simulatedType: string;
+    isStatic: boolean;
     accessType: number;
+    referenceType: string;
+    instanceType: string;
 } 

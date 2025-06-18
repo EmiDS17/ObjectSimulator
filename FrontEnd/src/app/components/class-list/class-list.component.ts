@@ -69,6 +69,13 @@ import { AlertComponent } from '../../Oldcomponents/alert/alert.component';
                 (click)="$event.stopPropagation()">
                 <i>add_circle</i>
               </app-button>
+              <app-button 
+                text="Implement Interface"
+                className="tertiary"
+                [onClick]="navigateToImplementInterface.bind(this, classItem.classId)"
+                (click)="$event.stopPropagation()">
+                <i>integration_instructions</i>
+              </app-button>
             </div>
           </div>
         </div>
@@ -147,6 +154,10 @@ export class ClassListComponent implements OnInit {
 
   navigateToAddMethod(classId: number) {
     this.router.navigate(['/add-method', classId]);
+  }
+
+  navigateToImplementInterface(classId: number) {
+    this.router.navigate(['/implement-interface', classId]);
   }
 
   navigateToClassDetails(classId: number) {

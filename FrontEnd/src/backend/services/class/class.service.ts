@@ -5,6 +5,7 @@ import { ClassBasicInfoModel } from './models/class-basic-info-model';
 import { ClassCreateModel } from './models/class-create-model';
 import { MethodCreateModel } from './models/method-create-model';
 import { ClassDetailModel } from './models/class-detail-model';
+import { ImplementInterfaceModel } from './models/implement-interface-model';
 
 interface MethodExecutionData {
   objectId: number;
@@ -41,9 +42,7 @@ export class ClassService {
     return this.classRepository.createMethod(classId, methodData);
   }
 
-  deleteAttribute(id: number): Observable<any> {
-    return this.classRepository.deleteAttribute(id);
-  }
+
 
   deleteMethod(classId: number, methodId: number): Observable<any> {
     return this.classRepository.deleteMethod(classId, methodId);
@@ -57,11 +56,15 @@ export class ClassService {
     return this.classRepository.addParameterToMethod(classId, methodId, parameterData);
   }
 
-  addLocalVariableToMethod(classId: number, methodId: number, variableData: { localVariableName: string, simulatedTypeName: string }): Observable<any> {
+  addLocalVariableToMethod(classId: number, methodId: number, variableData: { localVariableName: string, referenceTypeName: string, instanceTypeName: string }): Observable<any> {
     return this.classRepository.addLocalVariableToMethod(classId, methodId, variableData);
   }
 
   addInnerMethodToMethod(classId: number, methodId: number, innerMethodData: { innerMethodId: number, callerName: string }): Observable<any> {
     return this.classRepository.addInnerMethodToMethod(classId, methodId, innerMethodData);
+  }
+
+  implementInterface(classId: number, interfaceData: ImplementInterfaceModel): Observable<any> {
+    return this.classRepository.implementInterface(classId, interfaceData);
   }
 } 

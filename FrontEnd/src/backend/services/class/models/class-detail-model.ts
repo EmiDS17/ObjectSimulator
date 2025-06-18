@@ -3,11 +3,19 @@ export interface SimulatedTypeModel {
   name: string;
 }
 
+export interface NamespaceModel {
+  id: number;
+  name: string;
+  parent: string;
+}
+
 export interface AttributeModel {
   id: number;
   accessType: number;
   name: string;
-  simulatedType: SimulatedTypeModel;
+  isStatic: boolean;
+  referenceType: SimulatedTypeModel;
+  instanceType: SimulatedTypeModel;
 }
 
 export interface ParameterModel {
@@ -19,13 +27,21 @@ export interface ParameterModel {
 export interface LocalVariableModel {
   id: number;
   name: string;
-  simulatedType: SimulatedTypeModel;
+  referenceType: SimulatedTypeModel;
+  instanceType: SimulatedTypeModel;
+}
+
+export interface ParameterInstanceModel {
+  id: number;
+  name: string;
+  instanceType: SimulatedTypeModel;
 }
 
 export interface InnerMethodModel {
   id: number;
   source: string;
   methodName: string;
+  parameterInstances: ParameterInstanceModel[];
 }
 
 export interface MethodModel {
@@ -33,6 +49,9 @@ export interface MethodModel {
   name: string;
   isAbstract: boolean;
   isSealed: boolean;
+  isStatic: boolean;
+  isVirtual: boolean;
+  isOverride: boolean;
   returnType: SimulatedTypeModel;
   accessType: number;
   parameters: ParameterModel[];
@@ -40,14 +59,13 @@ export interface MethodModel {
   innerMethods: InnerMethodModel[];
 }
 
-
-
 export interface ClassDetailModel {
   id: number;
   name: string;
   isAbstract: boolean;
   isSealed: boolean;
-  baseClass: ClassDetailModel;
+  baseClass: string;
+  namespace: NamespaceModel;
   attributes: AttributeModel[];
   methods: MethodModel[];
 } 

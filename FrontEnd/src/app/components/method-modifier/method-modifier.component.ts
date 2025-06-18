@@ -24,6 +24,7 @@ import { InputComponent } from '../../Oldcomponents/input/input.component';
           label="Parameter Type"
           type="text"
           [value]="parameterData.simulatedTypeName"
+          placeholder="e.g., string, int, MyClass"
           (valueChange)="onParameterTypeChange($event)">
         </app-input>
       </div>
@@ -44,10 +45,18 @@ import { InputComponent } from '../../Oldcomponents/input/input.component';
           (valueChange)="onVariableNameChange($event)">
         </app-input>
         <app-input 
-          label="Variable Type"
+          label="Reference Type"
           type="text"
-          [value]="variableData.simulatedTypeName"
-          (valueChange)="onVariableTypeChange($event)">
+          [value]="variableData.referenceTypeName"
+          placeholder="e.g., string, int, MyClass"
+          (valueChange)="onVariableReferenceTypeChange($event)">
+        </app-input>
+        <app-input 
+          label="Instance Type"
+          type="text"
+          [value]="variableData.instanceTypeName"
+          placeholder="e.g., string, int, MyClass"
+          (valueChange)="onVariableInstanceTypeChange($event)">
         </app-input>
       </div>
       <nav class="right-align no-space">
@@ -61,16 +70,16 @@ import { InputComponent } from '../../Oldcomponents/input/input.component';
       <h5>Add Inner Method</h5>
       <div class="modal-content">
         <app-input 
-          label="Caller Name"
-          type="text"
-          [value]="innerMethodData.callerName"
-          (valueChange)="onInnerMethodCallerChange($event)">
-        </app-input>
-        <app-input 
           label="Inner Method ID"
           type="number"
           [value]="innerMethodData.innerMethodId.toString()"
           (valueChange)="onInnerMethodIdChange($event)">
+        </app-input>
+        <app-input 
+          label="Caller Name"
+          type="text"
+          [value]="innerMethodData.callerName"
+          (valueChange)="onInnerMethodCallerChange($event)">
         </app-input>
       </div>
       <nav class="right-align no-space">
@@ -95,7 +104,8 @@ export class MethodModifierComponent {
 
   variableData = {
     localVariableName: '',
-    simulatedTypeName: ''
+    referenceTypeName: '',
+    instanceTypeName: ''
   };
 
   innerMethodData = {
@@ -133,8 +143,12 @@ export class MethodModifierComponent {
     this.variableData.localVariableName = value;
   }
 
-  onVariableTypeChange(value: string) {
-    this.variableData.simulatedTypeName = value;
+  onVariableReferenceTypeChange(value: string) {
+    this.variableData.referenceTypeName = value;
+  }
+
+  onVariableInstanceTypeChange(value: string) {
+    this.variableData.instanceTypeName = value;
   }
 
   onInnerMethodCallerChange(value: string) {

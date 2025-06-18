@@ -20,6 +20,10 @@ export class AttributeRepository extends ApiRepository {
 
     updateAttribute(attributeData: any): Observable<any> {
         console.log(attributeData);
-        return this.putById(attributeData.id,attributeData, 'Attributes');
+        return this.putById(attributeData.id, attributeData, 'Attributes');
+    }
+
+    deleteAttribute(id: number): Observable<any> {
+        return this.delete(`Attributes/${id}`);
     }
 } 

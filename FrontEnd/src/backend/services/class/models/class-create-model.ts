@@ -3,11 +3,40 @@ interface SimulatedType {
     name: string;
 }
 
+interface NamespaceDto {
+    id: number;
+    name: string;
+    parent: null;
+}
+
+interface ClassDto {
+    id: number;
+    name: string;
+    isAbstract: boolean;
+    isSealed: boolean;
+    baseClass: ClassDto | null;
+    namespace: NamespaceDto;
+    attributes: Attribute[];
+    methods: Method[];
+}
+
+interface ReferenceType {
+    id: number;
+    name: string;
+}
+
+interface InstanceType {
+    id: number;
+    name: string;
+}
+
 interface Attribute {
     id: number;
     accessType: number;
     name: string;
-    simulatedType: SimulatedType;
+    isStatic: boolean;
+    referenceType: ReferenceType;
+    instanceType: InstanceType;
 }
 
 interface Parameter {
@@ -19,13 +48,21 @@ interface Parameter {
 interface LocalVariable {
     id: number;
     name: string;
-    simulatedType: SimulatedType;
+    referenceType: ReferenceType;
+    instanceType: InstanceType;
+}
+
+interface ParameterInstance {
+    id: number;
+    name: string;
+    instanceType: InstanceType;
 }
 
 interface InnerMethod {
     id: number;
     source: string;
     methodName: string;
+    parameterInstances: ParameterInstance[];
 }
 
 interface Method {
@@ -33,6 +70,9 @@ interface Method {
     name: string;
     isAbstract: boolean;
     isSealed: boolean;
+    isStatic: boolean;
+    isVirtual: boolean;
+    isOverride: boolean;
     returnType: SimulatedType;
     accessType: number;
     parameters: Parameter[];
@@ -45,7 +85,8 @@ export interface ClassCreateModel {
     name: string;
     isAbstract: boolean;
     isSealed: boolean;
-    baseClass?: string;
+    baseClass: ClassDto | null;
+    namespace: NamespaceDto;
     attributes: Attribute[];
     methods: Method[];
 }

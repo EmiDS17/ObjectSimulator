@@ -7,7 +7,7 @@ import { DropdownComponent } from '../../Oldcomponents/dropdown/dropdown.compone
 import { ButtonComponent } from '../../Oldcomponents/button/button.component';
 import { AlertComponent } from '../../Oldcomponents/alert/alert.component';
 import { ClassService } from '../../../backend/services/class/class.service';
-import { MethodCreateModel, MethodParameterModel, MethodLocalVariableModel, InnerMethodCallModel } from '../../../backend/services/class/models/method-create-model';
+import { MethodCreateModel, MethodParameterModel, MethodLocalVariableModel, InnerMethodCallModel, ParameterInstanceModel } from '../../../backend/services/class/models/method-create-model';
 
 @Component({
   selector: 'app-add-method',
@@ -49,19 +49,38 @@ import { MethodCreateModel, MethodParameterModel, MethodLocalVariableModel, Inne
           (valueChange)="onAccessTypeChange($event)">
         </app-dropdown>
 
-        <!-- Abstract Checkbox -->
-        <app-checkbox 
-          label="Abstract Method"
-          [value]="methodData.isAbstract"
-          (valueChange)="onAbstractChange($event)">
-        </app-checkbox>
+        <!-- Method Modifiers -->
+        <div class="method-modifiers">
+          <app-checkbox 
+            label="Abstract Method"
+            [value]="methodData.isAbstract"
+            (valueChange)="onAbstractChange($event)">
+          </app-checkbox>
 
-        <!-- Sealed Checkbox -->
-        <app-checkbox 
-          label="Sealed Method"
-          [value]="methodData.isSealed"
-          (valueChange)="onSealedChange($event)">
-        </app-checkbox>
+          <app-checkbox 
+            label="Sealed Method"
+            [value]="methodData.isSealed"
+            (valueChange)="onSealedChange($event)">
+          </app-checkbox>
+
+          <app-checkbox 
+            label="Static Method"
+            [value]="methodData.isStatic"
+            (valueChange)="onStaticChange($event)">
+          </app-checkbox>
+
+          <app-checkbox 
+            label="Virtual Method"
+            [value]="methodData.isVirtual"
+            (valueChange)="onVirtualChange($event)">
+          </app-checkbox>
+
+          <app-checkbox 
+            label="Override Method"
+            [value]="methodData.isOverride"
+            (valueChange)="onOverrideChange($event)">
+          </app-checkbox>
+        </div>
 
         <!-- Parameters Section -->
         <div class="section">
@@ -76,10 +95,11 @@ import { MethodCreateModel, MethodParameterModel, MethodLocalVariableModel, Inne
                 (valueChange)="onParameterNameChange(i, $event)">
               </app-input>
               <app-input 
-                label="Parameter Type"
+                label="Reference Type"
                 type="text"
-                [value]="param.simulatedTypeName"
-                [error]="errors.parameters?.[i]?.simulatedTypeName ?? null"
+                [value]="param.referenceTypeName"
+                [error]="errors.parameters?.[i]?.referenceTypeName ?? null"
+                placeholder="e.g., string, int, MyClass"
                 (valueChange)="onParameterTypeChange(i, $event)">
               </app-input>
               <button class="remove-button" (click)="removeParameter(i)">
@@ -106,11 +126,20 @@ import { MethodCreateModel, MethodParameterModel, MethodLocalVariableModel, Inne
                 (valueChange)="onVariableNameChange(i, $event)">
               </app-input>
               <app-input 
-                label="Variable Type"
+                label="Reference Type"
                 type="text"
-                [value]="variable.simulatedTypeName"
-                [error]="errors.localVariables?.[i]?.simulatedTypeName ?? null"
-                (valueChange)="onVariableTypeChange(i, $event)">
+                [value]="variable.referenceTypeName"
+                [error]="errors.localVariables?.[i]?.referenceTypeName ?? null"
+                placeholder="e.g., string, int, MyClass"
+                (valueChange)="onVariableReferenceTypeChange(i, $event)">
+              </app-input>
+              <app-input 
+                label="Instance Type"
+                type="text"
+                [value]="variable.instanceTypeName"
+                [error]="errors.localVariables?.[i]?.instanceTypeName ?? null"
+                placeholder="e.g., string, int, MyClass"
+                (valueChange)="onVariableInstanceTypeChange(i, $event)">
               </app-input>
               <button class="remove-button" (click)="removeVariable(i)">
                 <i>delete</i>
@@ -125,31 +154,61 @@ import { MethodCreateModel, MethodParameterModel, MethodLocalVariableModel, Inne
 
         <!-- Inner Methods Section -->
         <div class="section">
-          <h3>Inner Methods</h3>
+          <h3>Inner Method Calls</h3>
           <div class="list-container">
-            <div *ngFor="let innerMethod of methodData.innerMethodCalls; let i = index" class="list-item">
-              <app-input 
-                label="Caller Name"
-                type="text"
-                [value]="innerMethod.callerName"
-                [error]="errors.innerMethodCalls?.[i]?.callerName ?? null"
-                (valueChange)="onInnerMethodCallerChange(i, $event)">
-              </app-input>
-              <app-input 
-                label="Inner Method ID"
-                type="number"
-                [value]="innerMethod.innerMethodId.toString()"
-                [error]="errors.innerMethodCalls?.[i]?.innerMethodId ?? null"
-                (valueChange)="onInnerMethodIdChange(i, $event)">
-              </app-input>
-              <button class="remove-button" (click)="removeInnerMethod(i)">
-                <i>delete</i>
-              </button>
+            <div *ngFor="let innerMethod of methodData.innerMethodCalls; let i = index" class="inner-method-container">
+              <div class="list-item">
+                <app-input 
+                  label="Inner Method ID"
+                  type="number"
+                  [value]="innerMethod.innerMethodId.toString()"
+                  [error]="errors.innerMethodCalls?.[i]?.innerMethodId ?? null"
+                  (valueChange)="onInnerMethodIdChange(i, $event)">
+                </app-input>
+                <app-input 
+                  label="Caller Name"
+                  type="text"
+                  [value]="innerMethod.callerName"
+                  [error]="errors.innerMethodCalls?.[i]?.callerName ?? null"
+                  (valueChange)="onInnerMethodCallerChange(i, $event)">
+                </app-input>
+                <button class="remove-button" (click)="removeInnerMethod(i)">
+                  <i>delete</i>
+                </button>
+              </div>
+              
+              <!-- Parameter Instances for Inner Method -->
+              <div class="parameter-instances">
+                <h4>Parameter Instances</h4>
+                <div *ngFor="let paramInstance of innerMethod.parameterInstances; let j = index" class="list-item">
+                  <app-input 
+                    label="Parameter Name"
+                    type="text"
+                    [value]="paramInstance.parameterName"
+                    [error]="errors.innerMethodCalls?.[i]?.parameterInstances?.[j]?.parameterName ?? null"
+                    (valueChange)="onParameterInstanceNameChange(i, j, $event)">
+                  </app-input>
+                  <app-input 
+                    label="Instance Type"
+                    type="text"
+                    [value]="paramInstance.instanceTypeName"
+                    [error]="errors.innerMethodCalls?.[i]?.parameterInstances?.[j]?.instanceTypeName ?? null"
+                    (valueChange)="onParameterInstanceTypeChange(i, j, $event)">
+                  </app-input>
+                  <button class="remove-button" (click)="removeParameterInstance(i, j)">
+                    <i>delete</i>
+                  </button>
+                </div>
+                <button class="add-button small" (click)="addParameterInstance(i)">
+                  <i>add</i>
+                  <span>Add Parameter Instance</span>
+                </button>
+              </div>
             </div>
           </div>
           <button class="add-button" (click)="addInnerMethod()">
             <i>add</i>
-            <span>Add Inner Method</span>
+            <span>Add Inner Method Call</span>
           </button>
         </div>
 
@@ -191,6 +250,9 @@ export class AddMethodComponent implements OnInit {
     methodName: '',
     isAbstract: false,
     isSealed: false,
+    isStatic: false,
+    isVirtual: false,
+    isOverride: false,
     returnTypeName: '',
     accessTypeName: 'public',
     parameters: [],
@@ -209,9 +271,13 @@ export class AddMethodComponent implements OnInit {
     methodName: null as string | null,
     returnTypeName: null as string | null,
     accessTypeName: null as string | null,
-    parameters: [] as Array<{ parameterName: string | null, simulatedTypeName: string | null }>,
-    localVariables: [] as Array<{ localVariableName: string | null, simulatedTypeName: string | null }>,
-    innerMethodCalls: [] as Array<{ callerName: string | null, innerMethodId: string | null }>
+    parameters: [] as Array<{ parameterName: string | null, referenceTypeName: string | null }>,
+    localVariables: [] as Array<{ localVariableName: string | null, referenceTypeName: string | null, instanceTypeName: string | null }>,
+    innerMethodCalls: [] as Array<{ 
+      innerMethodId: string | null, 
+      callerName: string | null,
+      parameterInstances: Array<{ parameterName: string | null, instanceTypeName: string | null }>
+    }>
   };
 
   message: string = '';
@@ -275,9 +341,21 @@ export class AddMethodComponent implements OnInit {
     this.methodData.isSealed = value;
   }
 
+  onStaticChange(value: boolean) {
+    this.methodData.isStatic = value;
+  }
+
+  onVirtualChange(value: boolean) {
+    this.methodData.isVirtual = value;
+  }
+
+  onOverrideChange(value: boolean) {
+    this.methodData.isOverride = value;
+  }
+
   addParameter() {
-    this.methodData.parameters.push({ parameterName: '', simulatedTypeName: '' });
-    this.errors.parameters.push({ parameterName: null, simulatedTypeName: null });
+    this.methodData.parameters.push({ parameterName: '', referenceTypeName: '' });
+    this.errors.parameters.push({ parameterName: null, referenceTypeName: null });
   }
 
   removeParameter(index: number) {
@@ -291,13 +369,13 @@ export class AddMethodComponent implements OnInit {
   }
 
   onParameterTypeChange(index: number, value: string) {
-    this.methodData.parameters[index].simulatedTypeName = value;
-    this.errors.parameters[index].simulatedTypeName = null;
+    this.methodData.parameters[index].referenceTypeName = value;
+    this.errors.parameters[index].referenceTypeName = null;
   }
 
   addVariable() {
-    this.methodData.localVariables.push({ localVariableName: '', simulatedTypeName: '' });
-    this.errors.localVariables.push({ localVariableName: null, simulatedTypeName: null });
+    this.methodData.localVariables.push({ localVariableName: '', referenceTypeName: '', instanceTypeName: '' });
+    this.errors.localVariables.push({ localVariableName: null, referenceTypeName: null, instanceTypeName: null });
   }
 
   removeVariable(index: number) {
@@ -310,24 +388,24 @@ export class AddMethodComponent implements OnInit {
     this.errors.localVariables[index].localVariableName = null;
   }
 
-  onVariableTypeChange(index: number, value: string) {
-    this.methodData.localVariables[index].simulatedTypeName = value;
-    this.errors.localVariables[index].simulatedTypeName = null;
+  onVariableReferenceTypeChange(index: number, value: string) {
+    this.methodData.localVariables[index].referenceTypeName = value;
+    this.errors.localVariables[index].referenceTypeName = null;
+  }
+
+  onVariableInstanceTypeChange(index: number, value: string) {
+    this.methodData.localVariables[index].instanceTypeName = value;
+    this.errors.localVariables[index].instanceTypeName = null;
   }
 
   addInnerMethod() {
-    this.methodData.innerMethodCalls.push({ innerMethodId: 0, callerName: '' });
-    this.errors.innerMethodCalls.push({ innerMethodId: null, callerName: null });
+    this.methodData.innerMethodCalls.push({ innerMethodId: 0, callerName: '', parameterInstances: [] });
+    this.errors.innerMethodCalls.push({ innerMethodId: null, callerName: null, parameterInstances: [] });
   }
 
   removeInnerMethod(index: number) {
     this.methodData.innerMethodCalls.splice(index, 1);
     this.errors.innerMethodCalls.splice(index, 1);
-  }
-
-  onInnerMethodCallerChange(index: number, value: string) {
-    this.methodData.innerMethodCalls[index].callerName = value;
-    this.errors.innerMethodCalls[index].callerName = null;
   }
 
   onInnerMethodIdChange(index: number, value: string) {
@@ -336,6 +414,31 @@ export class AddMethodComponent implements OnInit {
       this.methodData.innerMethodCalls[index].innerMethodId = numValue;
       this.errors.innerMethodCalls[index].innerMethodId = null;
     }
+  }
+
+  onInnerMethodCallerChange(index: number, value: string) {
+    this.methodData.innerMethodCalls[index].callerName = value;
+    this.errors.innerMethodCalls[index].callerName = null;
+  }
+
+  addParameterInstance(innerMethodIndex: number) {
+    this.methodData.innerMethodCalls[innerMethodIndex].parameterInstances.push({ parameterName: '', instanceTypeName: '' });
+    this.errors.innerMethodCalls[innerMethodIndex].parameterInstances.push({ parameterName: null, instanceTypeName: null });
+  }
+
+  removeParameterInstance(innerMethodIndex: number, paramInstanceIndex: number) {
+    this.methodData.innerMethodCalls[innerMethodIndex].parameterInstances.splice(paramInstanceIndex, 1);
+    this.errors.innerMethodCalls[innerMethodIndex].parameterInstances.splice(paramInstanceIndex, 1);
+  }
+
+  onParameterInstanceNameChange(innerMethodIndex: number, paramInstanceIndex: number, value: string) {
+    this.methodData.innerMethodCalls[innerMethodIndex].parameterInstances[paramInstanceIndex].parameterName = value;
+    this.errors.innerMethodCalls[innerMethodIndex].parameterInstances[paramInstanceIndex].parameterName = null;
+  }
+
+  onParameterInstanceTypeChange(innerMethodIndex: number, paramInstanceIndex: number, value: string) {
+    this.methodData.innerMethodCalls[innerMethodIndex].parameterInstances[paramInstanceIndex].instanceTypeName = value;
+    this.errors.innerMethodCalls[innerMethodIndex].parameterInstances[paramInstanceIndex].instanceTypeName = null;
   }
 
   getAccessTypeText(value: string): string {
@@ -349,18 +452,16 @@ export class AddMethodComponent implements OnInit {
 
       this.classService.createMethod(this.classId, this.methodData).subscribe({
         next: () => {
+          this.isLoading = false;
           this.showMessage('Method created successfully!', 'success');
           setTimeout(() => {
             this.router.navigate(['/class-list']);
           }, 1500);
         },
         error: (error) => {
-          this.showMessage(error.error.message, 'error');
+          this.isLoading = false;
+          this.showMessage(error.error?.message || 'An error occurred while creating the method', 'error');
           console.error('Error creating method:', error);
-          this.isLoading = false;
-        },
-        complete: () => {
-          this.isLoading = false;
         }
       });
     }
@@ -395,8 +496,8 @@ export class AddMethodComponent implements OnInit {
         this.errors.parameters[index].parameterName = 'Parameter name is required';
         isValid = false;
       }
-      if (!param.simulatedTypeName || param.simulatedTypeName.trim().length === 0) {
-        this.errors.parameters[index].simulatedTypeName = 'Parameter type is required';
+      if (!param.referenceTypeName || param.referenceTypeName.trim().length === 0) {
+        this.errors.parameters[index].referenceTypeName = 'Reference type is required';
         isValid = false;
       }
     });
@@ -407,22 +508,38 @@ export class AddMethodComponent implements OnInit {
         this.errors.localVariables[index].localVariableName = 'Variable name is required';
         isValid = false;
       }
-      if (!variable.simulatedTypeName || variable.simulatedTypeName.trim().length === 0) {
-        this.errors.localVariables[index].simulatedTypeName = 'Variable type is required';
+      if (!variable.referenceTypeName || variable.referenceTypeName.trim().length === 0) {
+        this.errors.localVariables[index].referenceTypeName = 'Reference type is required';
+        isValid = false;
+      }
+      if (!variable.instanceTypeName || variable.instanceTypeName.trim().length === 0) {
+        this.errors.localVariables[index].instanceTypeName = 'Instance type is required';
         isValid = false;
       }
     });
 
     // Validate inner methods
     this.methodData.innerMethodCalls.forEach((innerMethod, index) => {
-      if (!innerMethod.callerName || innerMethod.callerName.trim().length === 0) {
-        this.errors.innerMethodCalls[index].callerName = 'Caller name is required';
-        isValid = false;
-      }
       if (isNaN(innerMethod.innerMethodId)) {
         this.errors.innerMethodCalls[index].innerMethodId = 'Inner Method ID must be a number';
         isValid = false;
       }
+      if (!innerMethod.callerName || innerMethod.callerName.trim().length === 0) {
+        this.errors.innerMethodCalls[index].callerName = 'Caller name is required';
+        isValid = false;
+      }
+
+      // Validate parameter instances
+      innerMethod.parameterInstances.forEach((paramInstance, paramIndex) => {
+        if (!paramInstance.parameterName || paramInstance.parameterName.trim().length === 0) {
+          this.errors.innerMethodCalls[index].parameterInstances[paramIndex].parameterName = 'Parameter name is required';
+          isValid = false;
+        }
+        if (!paramInstance.instanceTypeName || paramInstance.instanceTypeName.trim().length === 0) {
+          this.errors.innerMethodCalls[index].parameterInstances[paramIndex].instanceTypeName = 'Instance type is required';
+          isValid = false;
+        }
+      });
     });
 
     return isValid;

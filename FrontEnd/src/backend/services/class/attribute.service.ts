@@ -16,4 +16,8 @@ export class AttributeService {
   updateAttribute(attributeData: any): Observable<any> {
     return this.attributeRepository.updateAttribute(attributeData);
   }
+
+  deleteAttribute(id: number): Observable<any> {
+    return this.attributeRepository.deleteAttribute(id);
+  }
 } 
