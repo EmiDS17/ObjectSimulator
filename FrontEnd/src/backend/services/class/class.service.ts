@@ -67,4 +67,8 @@ export class ClassService {
   implementInterface(classId: number, interfaceData: ImplementInterfaceModel): Observable<any> {
     return this.classRepository.implementInterface(classId, interfaceData);
   }
+
+  removeInterface(classId: number, interfaceId: number): Observable<any> {
+    return this.classRepository.deleteInterfaceFromClass(classId, interfaceId);
+  }
 } 

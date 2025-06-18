@@ -1,11 +1,12 @@
 import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { InputComponent } from '../../Oldcomponents/input/input.component';
+import { ButtonComponent } from '../../Oldcomponents/button/button.component';
 
 @Component({
   selector: 'app-method-modifier',
   standalone: true,
-  imports: [CommonModule, InputComponent],
+  imports: [CommonModule, InputComponent, ButtonComponent],
   template: `
     <!-- Modal Overlay -->
     <div class="overlay" *ngIf="show"></div>
@@ -81,6 +82,42 @@ import { InputComponent } from '../../Oldcomponents/input/input.component';
           [value]="innerMethodData.callerName"
           (valueChange)="onInnerMethodCallerChange($event)">
         </app-input>
+
+        <!-- Parameter Instances Section -->
+        <div class="parameter-instances-section">
+          <div class="section-header">
+            <h6>Parameter Instances</h6>
+            <app-button 
+              text="Add Parameter"
+              className="secondary"
+              [onClick]="addParameterInstance">
+              <i>add</i>
+            </app-button>
+          </div>
+
+          <div *ngFor="let param of innerMethodData.parameterInstances; let i = index" class="parameter-instance-item">
+            <app-input 
+              label="Parameter Name"
+              type="text"
+              [value]="param.parameterName"
+              (valueChange)="onParameterInstanceNameChange(i, $event)">
+            </app-input>
+            
+            <app-input 
+              label="Instance Type"
+              type="text"
+              [value]="param.instanceTypeName"
+              (valueChange)="onParameterInstanceTypeChange(i, $event)">
+            </app-input>
+            
+            <app-button 
+              text="Remove"
+              className="danger"
+              [onClick]="getRemoveParameterInstanceFunction(i)">
+              <i>delete</i>
+            </app-button>
+          </div>
+        </div>
       </div>
       <nav class="right-align no-space">
         <button class="transparent link" (click)="onCancel()">Cancel</button>
@@ -110,25 +147,49 @@ export class MethodModifierComponent {
 
   innerMethodData = {
     innerMethodId: 0,
-    callerName: ''
+    callerName: '',
+    parameterInstances: [] as Array<{ parameterName: string; instanceTypeName: string }>
   };
 
   onCancel() {
+    this.resetData();
     this.cancel.emit();
   }
 
   onConfirm() {
+    let dataToEmit;
     switch (this.type) {
       case 'parameter':
-        this.confirm.emit(this.parameterData);
+        dataToEmit = { ...this.parameterData };
         break;
       case 'variable':
-        this.confirm.emit(this.variableData);
+        dataToEmit = { ...this.variableData };
         break;
       case 'innerMethod':
-        this.confirm.emit(this.innerMethodData);
+        dataToEmit = { ...this.innerMethodData };
         break;
     }
+    this.resetData();
+    this.confirm.emit(dataToEmit);
+  }
+
+  private resetData() {
+    this.parameterData = {
+      parameterName: '',
+      simulatedTypeName: ''
+    };
+
+    this.variableData = {
+      localVariableName: '',
+      referenceTypeName: '',
+      instanceTypeName: ''
+    };
+
+    this.innerMethodData = {
+      innerMethodId: 0,
+      callerName: '',
+      parameterInstances: []
+    };
   }
 
   onParameterNameChange(value: string) {
@@ -160,5 +221,26 @@ export class MethodModifierComponent {
     if (!isNaN(numValue)) {
       this.innerMethodData.innerMethodId = numValue;
     }
+  }
+
+  addParameterInstance = () => {
+    this.innerMethodData.parameterInstances.push({
+      parameterName: '',
+      instanceTypeName: ''
+    });
+  }
+
+  getRemoveParameterInstanceFunction(index: number) {
+    return () => {
+      this.innerMethodData.parameterInstances.splice(index, 1);
+    };
+  }
+
+  onParameterInstanceNameChange(index: number, value: string) {
+    this.innerMethodData.parameterInstances[index].parameterName = value;
+  }
+
+  onParameterInstanceTypeChange(index: number, value: string) {
+    this.innerMethodData.parameterInstances[index].instanceTypeName = value;
   }
 } 

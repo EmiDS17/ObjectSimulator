@@ -59,6 +59,11 @@ export interface MethodModel {
   innerMethods: InnerMethodModel[];
 }
 
+export interface InterfaceModel {
+  id: number;
+  name: string;
+}
+
 export interface ClassDetailModel {
   id: number;
   name: string;
@@ -68,4 +73,5 @@ export interface ClassDetailModel {
   namespace: NamespaceModel;
   attributes: AttributeModel[];
   methods: MethodModel[];
+  interfaces: InterfaceModel[];
 } 

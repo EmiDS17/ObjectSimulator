@@ -179,6 +179,7 @@ export class CreateClassComponent implements OnInit {
           name: this.classData.namespaceName,
           parent: null
         },
+        interfaces: [],
         attributes: [],
         methods: []
       };

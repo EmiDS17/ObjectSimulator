@@ -74,4 +74,8 @@ export class ClassRepository extends ApiRepository {
     implementInterface(classId: number, interfaceData: ImplementInterfaceModel): Observable<any> {
         return this.post(interfaceData, `Classes/${classId}/interfaces`);
     }
+
+    deleteInterfaceFromClass(classId: number, interfaceId: number): Observable<any> {
+        return this.delete(`Classes/${classId}/interfaces/${interfaceId}`);
+    }
 }

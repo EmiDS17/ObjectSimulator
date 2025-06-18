@@ -8,6 +8,7 @@ import { CheckboxComponent } from '../../Oldcomponents/checkbox/checkbox.compone
 import { AttributeService } from '../../../backend/services/attribute/attribute.service';
 import { ClassService } from '../../../backend/services/class/class.service';
 import { AlertComponent } from '../../Oldcomponents/alert/alert.component';
+import { ACCESS_TYPE_MAP, ACCESS_TYPE_OPTIONS, getAccessTypeText, getAccessTypeNumber, isValidAccessType } from '../../utils/access-type.util';
 
 @Component({
   selector: 'app-add-attribute',
@@ -110,12 +111,8 @@ export class AddAttributeComponent implements OnInit {
     instanceType: ''
   };
   
-  accessTypeOptions = ['public', 'private', 'protected'];
-  accessTypeMap = {
-    'public': 1,
-    'private': 2,
-    'protected': 3
-  };
+  accessTypeOptions = ACCESS_TYPE_OPTIONS;
+  accessTypeMap = ACCESS_TYPE_MAP;
   
   errors = {
     name: null as string | null,
@@ -188,7 +185,7 @@ export class AddAttributeComponent implements OnInit {
   }
 
   getAccessTypeText(value: number): string {
-    return Object.entries(this.accessTypeMap).find(([_, v]) => v === value)?.[0] || 'public';
+    return getAccessTypeText(value);
   }
 
   saveAttribute = () => {
@@ -242,7 +239,7 @@ export class AddAttributeComponent implements OnInit {
       isValid = false;
     }
 
-    if (this.attributeData.accessType < 1 || this.attributeData.accessType > 3) {
+    if (!isValidAccessType(this.attributeData.accessType)) {
       this.errors.accessType = 'Access type must be public, private, or protected';
       isValid = false;
     }

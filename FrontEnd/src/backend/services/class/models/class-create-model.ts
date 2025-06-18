@@ -80,6 +80,11 @@ interface Method {
     innerMethods: InnerMethod[];
 }
 
+interface InterfaceDto {
+    id: number;
+    name: string;
+}
+
 export interface ClassCreateModel {
     id: number;
     name: string;
@@ -89,4 +94,5 @@ export interface ClassCreateModel {
     namespace: NamespaceDto;
     attributes: Attribute[];
     methods: Method[];
+    interfaces: InterfaceDto[];
 }

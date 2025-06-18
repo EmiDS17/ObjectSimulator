@@ -4,6 +4,7 @@ import { InputComponent } from '../../Oldcomponents/input/input.component';
 import { CheckboxComponent } from '../../Oldcomponents/checkbox/checkbox.component';
 import { DropdownComponent } from '../../Oldcomponents/dropdown/dropdown.component';
 import { AttributeEditModel } from '../../../backend/services/attribute/models/attribute-edit-model';
+import { ACCESS_TYPE_MAP, ACCESS_TYPE_OPTIONS, getAccessTypeText } from '../../utils/access-type.util';
 
 @Component({
   selector: 'app-attribute-editor',
@@ -77,12 +78,8 @@ export class AttributeEditorComponent implements OnInit, OnChanges {
     instanceType: ''
   };
 
-  accessTypeOptions = ['public', 'private', 'protected'];
-  accessTypeMap = {
-    'public': 1,
-    'private': 2,
-    'protected': 3
-  };
+  accessTypeOptions = ACCESS_TYPE_OPTIONS;
+  accessTypeMap = ACCESS_TYPE_MAP;
 
   ngOnInit() {
     this.setAttributeData();
@@ -137,6 +134,6 @@ export class AttributeEditorComponent implements OnInit, OnChanges {
   }
 
   getAccessTypeText(value: number): string {
-    return Object.entries(this.accessTypeMap).find(([_, v]) => v === value)?.[0] || 'public';
+    return getAccessTypeText(value);
   }
 } 

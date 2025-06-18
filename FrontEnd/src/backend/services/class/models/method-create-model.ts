@@ -1,7 +1,7 @@
 export enum AccessModifier {
-    Public = 0,
-    Private = 1,
-    Protected = 2
+    Public = 1,
+    Private = 2,
+    Protected = 3
 }
 
 export interface MethodParameterModel {

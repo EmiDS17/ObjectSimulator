@@ -91,6 +91,166 @@ import {
           </div>
         </div>
 
+        <!-- Parameters Section -->
+        <div class="parameters-section">
+          <div class="section-header">
+            <h4>Parameters</h4>
+            <app-button 
+              text="Add Parameter"
+              className="secondary"
+              [onClick]="addParameter">
+              <i>add</i>
+            </app-button>
+          </div>
+
+          <div *ngFor="let param of methodData.parameters; let i = index" class="parameter-item">
+            <app-input 
+              label="Parameter Name"
+              type="text"
+              [value]="param.parameterName"
+              [error]="errors.parameters?.[i]?.parameterName ?? null"
+              (valueChange)="onParameterNameChange(i, $event)">
+            </app-input>
+
+            <app-input 
+              label="Reference Type"
+              type="text"
+              [value]="param.referenceTypeName"
+              [error]="errors.parameters?.[i]?.referenceTypeName ?? null"
+              (valueChange)="onParameterRefTypeChange(i, $event)">
+            </app-input>
+
+            <app-button 
+              text="Remove"
+              className="danger"
+              [onClick]="getRemoveParameterFunction(i)">
+              <i>delete</i>
+            </app-button>
+          </div>
+        </div>
+
+        <!-- Local Variables Section -->
+        <div class="local-variables-section">
+          <div class="section-header">
+            <h4>Local Variables</h4>
+            <app-button 
+              text="Add Variable"
+              className="secondary"
+              [onClick]="addLocalVariable">
+              <i>add</i>
+            </app-button>
+          </div>
+
+          <div *ngFor="let variable of methodData.localVariables; let i = index" class="variable-item">
+            <app-input 
+              label="Variable Name"
+              type="text"
+              [value]="variable.localVariableName"
+              [error]="errors.localVariables?.[i]?.localVariableName ?? null"
+              (valueChange)="onVariableNameChange(i, $event)">
+            </app-input>
+
+            <app-input 
+              label="Reference Type"
+              type="text"
+              [value]="variable.referenceTypeName"
+              [error]="errors.localVariables?.[i]?.referenceTypeName ?? null"
+              (valueChange)="onVariableRefTypeChange(i, $event)">
+            </app-input>
+
+            <app-input 
+              label="Instance Type"
+              type="text"
+              [value]="variable.instanceTypeName"
+              [error]="errors.localVariables?.[i]?.instanceTypeName ?? null"
+              (valueChange)="onVariableInstanceTypeChange(i, $event)">
+            </app-input>
+
+            <app-button 
+              text="Remove"
+              className="danger"
+              [onClick]="getRemoveVariableFunction(i)">
+              <i>delete</i>
+            </app-button>
+          </div>
+        </div>
+
+        <!-- Inner Methods Section -->
+        <div class="inner-methods-section">
+          <div class="section-header">
+            <h4>Inner Method Calls</h4>
+            <app-button 
+              text="Add Inner Method"
+              className="secondary"
+              [onClick]="addInnerMethod">
+              <i>add</i>
+            </app-button>
+          </div>
+
+          <div *ngFor="let innerMethod of methodData.innerMethodCalls; let i = index" class="inner-method-item">
+            <app-input 
+              label="Inner Method ID"
+              type="number"
+              [value]="innerMethod.innerMethodId?.toString() || ''"
+              [error]="errors.innerMethodCalls?.[i]?.innerMethodId ?? null"
+              (valueChange)="onInnerMethodIdChange(i, $event)">
+            </app-input>
+
+            <app-input 
+              label="Caller Name"
+              type="text"
+              [value]="innerMethod.callerName"
+              [error]="errors.innerMethodCalls?.[i]?.callerName ?? null"
+              (valueChange)="onInnerMethodCallerChange(i, $event)">
+            </app-input>
+
+            <!-- Parameter Instances for Inner Method -->
+            <div class="parameter-instances">
+              <div class="subsection-header">
+                <h5>Parameter Instances</h5>
+                <app-button 
+                  text="Add Instance"
+                  className="tertiary"
+                  [onClick]="getAddParameterInstanceFunction(i)">
+                  <i>add</i>
+                </app-button>
+              </div>
+
+              <div *ngFor="let paramInstance of innerMethod.parameterInstances; let j = index" class="param-instance-item">
+                <app-input 
+                  label="Parameter Name"
+                  type="text"
+                  [value]="paramInstance.parameterName"
+                  [error]="errors.innerMethodCalls?.[i]?.parameterInstances?.[j]?.parameterName ?? null"
+                  (valueChange)="onParameterInstanceNameChange(i, j, $event)">
+                </app-input>
+
+                <app-input 
+                  label="Instance Type"
+                  type="text"
+                  [value]="paramInstance.instanceTypeName"
+                  [error]="errors.innerMethodCalls?.[i]?.parameterInstances?.[j]?.instanceTypeName ?? null"
+                  (valueChange)="onParameterInstanceTypeChange(i, j, $event)">
+                </app-input>
+
+                <app-button 
+                  text="Remove"
+                  className="danger"
+                  [onClick]="getRemoveParameterInstanceFunction(i, j)">
+                  <i>delete</i>
+                </app-button>
+              </div>
+            </div>
+
+            <app-button 
+              text="Remove Inner Method"
+              className="danger"
+              [onClick]="getRemoveInnerMethodFunction(i)">
+              <i>delete</i>
+            </app-button>
+          </div>
+        </div>
+
         <!-- Action Buttons -->
         <div class="actions">
           <app-button 
@@ -144,7 +304,10 @@ export class AddMethodComponent implements OnInit {
   errors = {
     methodName: null as string | null,
     returnTypeName: null as string | null,
-    accessTypeName: null as string | null
+    accessTypeName: null as string | null,
+    parameters: [] as { parameterName: string | null; referenceTypeName: string | null }[],
+    localVariables: [] as { localVariableName: string | null; referenceTypeName: string | null; instanceTypeName: string | null }[],
+    innerMethodCalls: [] as { innerMethodId: string | null; callerName: string | null; parameterInstances: { parameterName: string | null; instanceTypeName: string | null }[] }[]
   };
 
   message: string = '';
@@ -256,12 +419,129 @@ export class AddMethodComponent implements OnInit {
     this.errors = {
       methodName: null,
       returnTypeName: null,
-      accessTypeName: null
+      accessTypeName: null,
+      parameters: [],
+      localVariables: [],
+      innerMethodCalls: []
     };
   }
 
   private showMessage(text: string, type: 'success' | 'error') {
     this.message = text;
     this.messageType = type;
+  }
+
+  addParameter = () => {
+    this.methodData.parameters.push({ parameterName: '', referenceTypeName: '' });
+    this.errors.parameters.push({ parameterName: null, referenceTypeName: null });
+  }
+
+  getRemoveParameterFunction = (index: number) => {
+    return () => {
+      this.methodData.parameters.splice(index, 1);
+      this.errors.parameters.splice(index, 1);
+    }
+  }
+
+  onParameterNameChange(index: number, value: string) {
+    this.methodData.parameters[index].parameterName = value;
+    if (this.errors.parameters[index]) {
+      this.errors.parameters[index].parameterName = null;
+    }
+  }
+
+  onParameterRefTypeChange(index: number, value: string) {
+    this.methodData.parameters[index].referenceTypeName = value;
+    if (this.errors.parameters[index]) {
+      this.errors.parameters[index].referenceTypeName = null;
+    }
+  }
+
+  addLocalVariable = () => {
+    this.methodData.localVariables.push({ localVariableName: '', referenceTypeName: '', instanceTypeName: '' });
+    this.errors.localVariables.push({ localVariableName: null, referenceTypeName: null, instanceTypeName: null });
+  }
+
+  getRemoveVariableFunction = (index: number) => {
+    return () => {
+      this.methodData.localVariables.splice(index, 1);
+      this.errors.localVariables.splice(index, 1);
+    }
+  }
+
+  onVariableNameChange(index: number, value: string) {
+    this.methodData.localVariables[index].localVariableName = value;
+    if (this.errors.localVariables[index]) {
+      this.errors.localVariables[index].localVariableName = null;
+    }
+  }
+
+  onVariableRefTypeChange(index: number, value: string) {
+    this.methodData.localVariables[index].referenceTypeName = value;
+    if (this.errors.localVariables[index]) {
+      this.errors.localVariables[index].referenceTypeName = null;
+    }
+  }
+
+  onVariableInstanceTypeChange(index: number, value: string) {
+    this.methodData.localVariables[index].instanceTypeName = value;
+    if (this.errors.localVariables[index]) {
+      this.errors.localVariables[index].instanceTypeName = null;
+    }
+  }
+
+  addInnerMethod = () => {
+    this.methodData.innerMethodCalls.push({ innerMethodId: 0, callerName: '', parameterInstances: [] });
+    this.errors.innerMethodCalls.push({ innerMethodId: null, callerName: null, parameterInstances: [] });
+  }
+
+  getRemoveInnerMethodFunction = (index: number) => {
+    return () => {
+      this.methodData.innerMethodCalls.splice(index, 1);
+      this.errors.innerMethodCalls.splice(index, 1);
+    }
+  }
+
+  onInnerMethodIdChange(index: number, value: string) {
+    const numericValue = parseInt(value, 10);
+    this.methodData.innerMethodCalls[index].innerMethodId = isNaN(numericValue) ? 0 : numericValue;
+    if (this.errors.innerMethodCalls[index]) {
+      this.errors.innerMethodCalls[index].innerMethodId = null;
+    }
+  }
+
+  onInnerMethodCallerChange(index: number, value: string) {
+    this.methodData.innerMethodCalls[index].callerName = value;
+    if (this.errors.innerMethodCalls[index]) {
+      this.errors.innerMethodCalls[index].callerName = null;
+    }
+  }
+
+  getAddParameterInstanceFunction = (index: number) => {
+    return () => {
+      this.methodData.innerMethodCalls[index].parameterInstances.push({ parameterName: '', instanceTypeName: '' });
+      this.errors.innerMethodCalls[index].parameterInstances.push({ parameterName: null, instanceTypeName: null });
+    }
+  }
+
+  getRemoveParameterInstanceFunction = (index: number, instanceIndex: number) => {
+    return () => {
+      this.methodData.innerMethodCalls[index].parameterInstances.splice(instanceIndex, 1);
+      this.errors.innerMethodCalls[index].parameterInstances.splice(instanceIndex, 1);
+    }
+  }
+
+  onParameterInstanceNameChange(index: number, instanceIndex: number, value: string) {
+    this.methodData.innerMethodCalls[index].parameterInstances[instanceIndex].parameterName = value;
+    if (this.errors.innerMethodCalls[index] && this.errors.innerMethodCalls[index].parameterInstances[instanceIndex]) {
+      this.errors.innerMethodCalls[index].parameterInstances[instanceIndex].parameterName = null;
+    }
+  }
+
+  onParameterInstanceTypeChange(index: number, instanceIndex: number, value: string) {
+    this.methodData.innerMethodCalls[index].parameterInstances[instanceIndex].instanceTypeName = value;
+    if (this.errors.innerMethodCalls[index] && this.errors.innerMethodCalls[index].parameterInstances[instanceIndex]) {
+      this.errors.innerMethodCalls[index].parameterInstances[instanceIndex].instanceTypeName = null;
+    }
   }
 } 
