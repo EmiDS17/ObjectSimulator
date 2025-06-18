@@ -31,6 +31,7 @@ public class InterfacesController(IInterfaceService interfaceService) : BaseCont
     [ProducesResponseType(typeof(InterfaceListDto), StatusCodes.Status200OK)]
     public IActionResult GetAll()
     {
-        throw new NotImplementedException();
+        var interfaces = interfaceService.GetAllInterfaces();
+        return Ok(interfaces);
     }
 }
