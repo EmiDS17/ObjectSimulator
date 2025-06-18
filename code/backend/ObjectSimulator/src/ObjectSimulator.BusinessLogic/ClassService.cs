@@ -259,10 +259,10 @@ public class ClassService(
 
     private static ClassDto ConvertClassClassDto(Class classInstance) => classInstance.BaseClass == null
         ? new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed, null,
-            Namespace.ToDto(classInstance.Namespace), [],
+            Namespace.ToDto(classInstance.Namespace), [], [],
             [])
         : new ClassDto(classInstance.Id, classInstance.Name, classInstance.IsAbstract, classInstance.IsSealed,
-            ConvertClassClassDto(classInstance.BaseClass), Namespace.ToDto(classInstance.Namespace), [], []);
+            ConvertClassClassDto(classInstance.BaseClass), Namespace.ToDto(classInstance.Namespace), [], [], []);
 
     #endregion
 }

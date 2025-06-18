@@ -26,6 +26,10 @@ public static class ClassTestData
             null,
             new NamespaceDto(1, "TestNamespace", null),
             [
+                new InterfaceDto(1, "Interface1"),
+                new InterfaceDto(2, "Interface2")
+            ],
+            [
                 new(1, AccessDto.Public, "Attribute1", false, new SimulatedTypeDto(1, "int"), new SimulatedTypeDto(1, "int")),
                 new(2, AccessDto.Public, "Attribute2", false, new SimulatedTypeDto(2, "string"), new SimulatedTypeDto(2, "string"))
             ],
