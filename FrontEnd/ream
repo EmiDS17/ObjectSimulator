@@ -1,0 +1,170 @@
+Se desea diseñar y desarrollar un Simulador de Objetos.
+Un sistema que simule la creación de clases, objetos con sus métodos
+y atributos y ejecución de métodos. El mismo debe simular la
+ejecución de métodos de clases instanciadas, respetando las
+restricciones lógicas de la programación orientada a objetos.
+El sistema debe proveer la siguiente funcionalidad:
+1) Mantenimiento de elementos de la Programación Orientada a Objetos.
+• Clases (alta, baja y modificación) incluyendo la siguiente información:
+o Nombre.
+o Si es abstract o no.
+o Si la clase es sealed o no.
+o Clase de la cual hereda (herencia simple).
+▪ Por defecto, en caso de no heredar explícitamente de otra clase, la clase
+hereda de la clase Object con los mismos métodos de la clase Object del .NET
+Framework.
+https://learn.microsoft.com/en-us/dotnet/api/system.object?view=net8.0#methods
+o Lista de atributos (*) (alta, baja y modificación). Cada atributo tiene:
+▪ Nombre.
+▪ Tipo.
+▪ Modificador de accesibilidad (public, protected, private).
+o Lista de métodos. (alta y baja)
+Cada método contiene la siguiente información:
+▪ Nombre.
+▪ Tipo de retorno.
+▪ Se es abstract o no. Si el método es abstracto, la clase pasa a ser abstracta
+(tomar en cuenta que una clase abstracta no puede heredar de una clase
+concreta).
+▪ Si el método es sealed o no.
+▪ Modificador de accesibilidad (public, protected, private).
+▪ Lista de parámetros (solo alta): cada parámetro tiene tipo y nombre.
+▪ Lista de variables locales (solo alta): cada variable tiene tipo y nombre.
+▪ Lista de métodos que invoca (*) (solo alta) (en orden que se invocan). Los
+métodos para invocar deben ser de referencias que sean alcanzables desde
+el propio método, esto es:
+• Métodos de la propia clase, this.
+• Métodos de atributos de la clase.
+Facultad de Ingeniería
+Bernard Wand-Polak
+Cuareim 1451
+11.100 Montevideo, Uruguay
+Tel. 2902 15 05 Fax 2908 13 70
+www.ort.edu.uy
+Página 3 de 14
+Computación - Electrónica - Telecomunicaciones - Sistemas de Información
+• Métodos de parámetros.
+• Métodos de variables locales.
+• Métodos de las clases base.
+• Notas:
+o Todos los miembros (atributos y métodos) de una clase, son de instancia. Por el
+momento, no es necesario que el simulador soporte miembros de clase (estáticos).
+o Con respecto a los tipos de datos, los mismos son los definidos por el usuario (clases)
+o los tipos primitivos de .NET (https://learn.microsoft.com/enus/dotnet/csharp/language-reference/builtin-types/built-in-types).
+o Se asume que todos los métodos son virtuales.
+o Todos los miembros (atributos y métodos) deben tener un modificador de
+accesibilidad con el mismo comportamiento que el lenguaje C# (public, protected y
+private). Esto se debe considerar y validar en la ejecución de métodos. Actualmente,
+no es necesario soportar la accesibilidad internal o combinación.
+2) Ejecución de métodos (*)
+El simulador debe pedir los siguientes datos para simular la ejecución de un método:
+• Tipo de la referencia (de las clases definidas). El tipo de dato de la variable que contendrá el
+objeto a crear.
+• Tipo del objeto a crear: instancia de una clase de la jerarquía de clases de la referencia
+seleccionada en el paso anterior (se deben mostrar solamente los tipos posibles de acuerdo
+con la referencia seleccionada: la misma clase de la referencia o cualquiera de sus subclases
+no abstractas).
+• Método de la referencia a ejecutar.
+• Luego se muestran los datos de la ejecución, de acuerdo a los métodos a invocar del método
+seleccionado:
+Clase1.metodo1(Clase2 obj2)
+this.Metodo2()
+obj2.Metodo3()
+objClase3.Metodo4()
+base.metodo5()
+Nota: Se debe mostrar claramente las llamadas dentro de los métodos invocad
+
+
+
+Basado en el trabajo realizado para la primera entrega, se debe completar la aplicación teniendo en
+cuenta nuevos requerimientos y modificaciones de los requerimientos ya existentes que se detallan a
+continuación:
+• Implementación de interfaz de usuario (UI).
+El objetivo principal de esta nueva versión es completar la interfaz de usuario (frontend). Para ello,
+se debe construir una aplicación Angular (SPA) que implemente TODAS las funcionalidades descritas
+en la letra de la entrega anterior y en esta.
+• Gestión de miembros de clase.
+Ahora las clases pueden tener miembros (métodos y atributos) estáticos.
+• Ahora los métodos pueden ser virtuales o no, por defecto son NO virtuales al igual que en .NET.
+Por lo tanto, se debe especificar para un método si es virtual y en ese caso especificar override en
+las subclases (no es necesario implementar la palabra clave new).
+• Agregarle al simulador la capacidad de manejar Interfaces.
+Para esto se debe:
+o Agregar y eliminar Interfaces. Cada Interface contiene:
+▪ Nombre.
+▪ Firmas de métodos (tipo de retorno, nombre y parámetros).
+o Cada clase debe poder implementar una lista de interfaces (implementación múltiple de
+interfaz). En caso de que las implemente, se debe verificar que se implementen todos los
+métodos correspondientes.
+• Gestión de Namespaces.
+Se debe permitir agregar namespaces. Cada uno de ellos tiene:
+o Nombre.
+o Un padre (que puede estar vacío).
+Luego, los tipos de datos del simulador (clases, interfaces) pertenecen a un namespace.
+Evaluar la implementación de esta funcionalidad utilizando el patrón Composite.
+• Polimorfismo en las llamadas internas.
+A la lista de variables locales de un método y a los atributos de una clase se le debe poder asignar,
+además del tipo de la referencia, el tipo de la instancia (objeto) que puede ser cualquiera de las
+subclases de la jerarquía de la referencia.
+Para el caso de los parámetros, al invocar un método se debe también especificar el tipo del objeto
+que se está pasando.
+• Ejemplo Visitor.
+Cargar al simulador las clases necesarias para un ejemplo del patrón de diseño Visitor y simular su
+ejecución.
+Facultad de Ingeniería
+Bernard Wand-Polak
+Cuareim 1451
+11.100 Montevideo, Uruguay
+Tel. 2902 15 05 Fax 2908 13 70
+www.ort.edu.uy
+Página 3 de 13
+Computación - Electrónica - Telecomunicaciones - Sistemas de Información
+• Carga dinámica de transformadores de respuesta de ejecuciones.
+El simulador de objetos debe extender su funcionalidad para permitir que los desarrolladores
+puedan agregar, de manera dinámica y en tiempo de ejecución, nuevos transformadores de
+respuesta que alteren o complementen la visualización de la ejecución de un método.
+Estos transformadores permitirán adaptar el resultado de una ejecución simulada para
+presentaciones personalizadas, internacionalizadas, simplificadas o enriquecidas. Por ejemplo
+texto, html, imagen, etc.
+Durante la ejecución de métodos, distintos contextos (usuarios, organizaciones, dispositivos)
+pueden requerir salidas formateadas de forma distinta. Para evitar acoplamientos y permitir
+extensibilidad futura, se debe diseñar un mecanismo de plugin mediante reflection que soporte la
+carga de nuevos transformadores desde ensamblados externos (dll’s). El sistema debe permitir que
+terceros puedan definir y agregar nuevos transformadores sin necesidad de recompilar la solución.
+El sistema explorará assemblies ubicados en una carpeta de plugins (/Plugins), y cargará todos los
+transformadores válidos.
+Al ejecutar un método simulado, el usuario podrá elegir un transformador desde un menú dinámico
+en la UI. El resultado transformado será el que se muestre en la interfaz.
+Como no se conocen todos los formatos posibles y se quiere permitir extensibilidad a futuro, es que
+se desea que un tercero pueda extender nuestro sistema agregando nuevos transformadores. Estas
+opciones deben poder ser agregadas al sistema en tiempo de ejecución sin necesidad de
+recompilar la aplicación.
+Se debe definir y documentar la/las interfaces, asumiendo que otro desarrollador la va a utilizar
+para desarrollar una nueva forma de transformar la respuesta, explicando claramente como
+utilizarla para dejar transformadores dentro de la aplicación. Se deben cumplir además con lo
+siguiente:
+o La entrega debe incluir documentación detallada de los mecanismos de extensibilidad
+incorporados.
+o La interfaz gráfica del sistema debe estar diseñada y preparada para trabajar en base a estos
+mecanismos, de forma de no sufrir cambios para poder agregar nueva funcionalidad.
+o Se debe entregar todos los elementos compilados para poder transformar la respuesta a
+HTML.
+• Seguridad.
+Dado que el endpoint que ejecuta métodos simulados con transformador de respuesta
+(requerimiento anterior) es una de las operaciones críticas del sistema, se requiere que este sea
+Facultad de Ingeniería
+Bernard Wand-Polak
+Cuareim 1451
+11.100 Montevideo, Uruguay
+Tel. 2902 15 05 Fax 2908 13 70
+www.ort.edu.uy
+Página 4 de 13
+Computación - Electrónica - Telecomunicaciones - Sistemas de Información
+protegido mediante autenticación basada en API Key. El objetivo es garantizar que solo usuarios
+autorizados puedan utilizar esta funcionalidad.
+El sistema debe requerir una API Key válida (por ejemplo, 9C0FF0B1-4ABD-45C6-8A4A831748FB7A20) en el encabezado de la solicitud HTTP para acceder al endpoint de ejecución de
+métodos.
+Si la clave está ausente o es incorrecta, el sistema debe responder con: HTTP 401 Unauthorized y
+cuerpo de respuesta con mensaje claro: "API Key inválida o ausente".
+La API Key debe ser validada de forma segura sin exponer su valor real en logs o excepciones.
+Permitir que el sistema soporte múltiples claves. La lista de clavesse definirá en una tabla de la base
+de datos.
