@@ -233,7 +233,7 @@ public class AttributeRepositoryTest
             referenceType: referenceType,
             instanceType: referenceType);
         classType.AddAttribute(attribute);
-        
+
         var otherClassType = new Class("OtherTestClass", false, false, null, @namespace);
 
         var classMethod = new CompositeMethod("Method2", false, false, false, false, false, otherClassType, referenceType,
