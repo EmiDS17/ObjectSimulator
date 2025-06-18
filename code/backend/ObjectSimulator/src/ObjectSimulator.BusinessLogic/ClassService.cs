@@ -83,6 +83,11 @@ public class ClassService(
 
     public void DeleteClass(int id)
     {
+        if(id == Class.ObjectClassId)
+        {
+            throw new BusinessException("Cannot delete the Object class.");
+        }
+        
         Class classToDelete = classRepository.GetById(id) ?? throw new ResourceNotFoundException("Class not found.");
 
         CheckClassUsage(id, "Cannot delete a class that is being used by other class.");
