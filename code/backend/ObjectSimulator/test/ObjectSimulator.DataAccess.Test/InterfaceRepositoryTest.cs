@@ -31,12 +31,14 @@ public class InterfaceRepositoryTest
             isSealed: false,
             baseClass: null,
             @namespace: _namespace
-        ) { Id = 1 };
+        )
+        { Id = 1 };
 
         _testInterface = new Interface(
             name: "TestInterface",
             @namespace: _namespace
-        ) { Id = 2 };
+        )
+        { Id = 2 };
 
         _testClass.Interfaces.Add(_testInterface);
     }
