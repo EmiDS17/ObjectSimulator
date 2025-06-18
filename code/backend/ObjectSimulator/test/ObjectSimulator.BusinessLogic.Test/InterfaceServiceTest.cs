@@ -43,7 +43,7 @@ public class InterfaceServiceTest
         // Arrange
         var parameterArgs = new AddParameterArgs("param1", "int");
         var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
-        var args = new AddInterfaceArgs("TestInterface", _testNamespace.Name, [methodArgs]);
+        var args = new AddInterfaceArgs(null, "TestInterface", _testNamespace.Name, [methodArgs]);
         var existingInterface = new Interface("TestInterface", _testNamespace);
         _interfaceRepository.Setup(x => x.GetByName(args.Name))
             .Returns(existingInterface);
@@ -64,7 +64,7 @@ public class InterfaceServiceTest
         var parameterArgs = new AddParameterArgs("param1", "int");
         var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
         var namespaceName = "NonExistentNamespace";
-        var args = new AddInterfaceArgs("TestInterface", namespaceName, [methodArgs]);
+        var args = new AddInterfaceArgs(null, "TestInterface", namespaceName, [methodArgs]);
 
         _interfaceRepository.Setup(x => x.GetByName(args.Name))
             .Returns((Interface?)null);
@@ -88,7 +88,7 @@ public class InterfaceServiceTest
         // Arrange
         var parameterArgs = new AddParameterArgs("param1", "int");
         var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
-        var args = new AddInterfaceArgs("TestInterface", _testNamespace.Name, [methodArgs]);
+        var args = new AddInterfaceArgs(null, "TestInterface", _testNamespace.Name, [methodArgs]);
 
         _interfaceRepository.Setup(x => x.GetByName(args.Name))
             .Returns((Interface?)null);
@@ -116,7 +116,7 @@ public class InterfaceServiceTest
         // Arrange
         var parameterArgs = new AddParameterArgs("param1", "int");
         var methodArgs = new AddInterfaceMethodArgs("Method1", "NonExistentType", [parameterArgs]);
-        var args = new AddInterfaceArgs("TestInterface", _testNamespace.Name, [methodArgs]);
+        var args = new AddInterfaceArgs(null, "TestInterface", _testNamespace.Name, [methodArgs]);
 
         _interfaceRepository.Setup(x => x.GetByName(args.Name))
             .Returns((Interface?)null);
@@ -148,7 +148,7 @@ public class InterfaceServiceTest
         var @namespace = new Namespace("TestNamespace");
         var parameterArgs = new AddParameterArgs("param1", "NonExistentType");
         var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
-        var args = new AddInterfaceArgs("TestInterface", _testNamespace.Name, [methodArgs]);
+        var args = new AddInterfaceArgs(null, "TestInterface", _testNamespace.Name, [methodArgs]);
 
         _interfaceRepository.Setup(x => x.GetByName(args.Name))
             .Returns((Interface?)null);
@@ -183,7 +183,7 @@ public class InterfaceServiceTest
         // Arrange
         var parameterArgs = new AddParameterArgs("param1", "int");
         var methodArgs = new AddInterfaceMethodArgs("Method1", "void", [parameterArgs]);
-        var args = new AddInterfaceArgs("TestInterface", _testNamespace.Name, [methodArgs]);
+        var args = new AddInterfaceArgs(null, "TestInterface", _testNamespace.Name, [methodArgs]);
 
         _interfaceRepository.Setup(x => x.GetByName(args.Name))
             .Returns((Interface?)null);
@@ -308,8 +308,8 @@ public class InterfaceServiceTest
         var interfaceMethod = new CompositeMethod(interfaceMethodArgs.MethodName, false, false, false, false, false,
             null, new SimulatedType("void", _testNamespace), new Access("public"), [interfaceParameter]);
 
-        var interface1 = new Interface("Interface1", _testNamespace);
-        var interface2 = new Interface("Interface2", _testNamespace);
+        var interface1 = new Interface("Interface1", _testNamespace) { Id = 1 };
+        var interface2 = new Interface("Interface2", _testNamespace) { Id = 2 };
         interface1.AddMethod(interfaceMethod);
 
         _interfaceRepository.Setup(x => x.GetAll())
@@ -321,6 +321,7 @@ public class InterfaceServiceTest
         // Assert
         result.Interfaces.Should().HaveCount(2);
         var firstInterface = result.Interfaces[0];
+        firstInterface.Id.Should().Be(1);
         firstInterface.Name.Should().Be("Interface1");
         firstInterface.NamespaceName.Should().Be(_testNamespace.Name);
         firstInterface.Methods.Should().HaveCount(1);
@@ -331,6 +332,7 @@ public class InterfaceServiceTest
         firstInterface.Methods[0].Parameters[0].ReferenceTypeName.Should().Be("int");
 
         var secondInterface = result.Interfaces[1];
+        secondInterface.Id.Should().Be(2);
         secondInterface.Name.Should().Be("Interface2");
         secondInterface.NamespaceName.Should().Be(_testNamespace.Name);
         secondInterface.Methods.Should().BeEmpty();
