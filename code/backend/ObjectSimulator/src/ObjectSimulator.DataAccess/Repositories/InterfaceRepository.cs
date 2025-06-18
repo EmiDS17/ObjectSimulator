@@ -49,4 +49,9 @@ public class InterfaceRepository(DbContext context) : IInterfaceRepository
         return isAttributeReferenceType || isParameterReferenceType || isLocalVariableReferenceType
                || isMethodReturnType;
     }
+
+    public List<Interface> GetAll()
+    {
+        throw new NotImplementedException();
+    }
 }
