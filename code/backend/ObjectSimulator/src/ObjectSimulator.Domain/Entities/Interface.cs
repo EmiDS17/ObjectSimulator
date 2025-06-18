@@ -1,3 +1,4 @@
+using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.Domain.Entities;
@@ -27,5 +28,13 @@ public class Interface : SimulatedType
         }
 
         return objectType.ImplementsInterface(this);
+    }
+
+    public static InterfaceDto ToDto(Interface @interface)
+    {
+        return new InterfaceDto(
+            @interface.Id,
+            @interface.Name
+        );
     }
 }
