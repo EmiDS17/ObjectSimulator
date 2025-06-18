@@ -49,8 +49,8 @@ public class ExceptionFilter(ILogger<ExceptionFilter> logger) : IExceptionFilter
             }
             else
             {
-                logger.LogCritical(e, "Error desconocido");
-                context.Result = new JsonResult(new { Message = "Error desconocido" }) { StatusCode = 500 };
+                logger.LogCritical(e, "Unhandled exception occurred in the API. Please check the logs for more details.");
+                context.Result = new JsonResult(new { Message = "Unhandled exception occurred in the API. Please check the logs for more details." }) { StatusCode = 500 };
             }
         }
     }

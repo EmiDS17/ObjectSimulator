@@ -6,6 +6,7 @@ import { ButtonComponent } from '../../Oldcomponents/button/button.component';
 import { ClassService } from '../../../backend/services/class/class.service';
 import { Router } from '@angular/router';
 import { AlertComponent } from '../../Oldcomponents/alert/alert.component';
+import { ClassCreateModel } from '../../../backend/services/class/models/class-create-model';
 
 @Component({
   selector: 'app-create-class',
@@ -196,10 +197,11 @@ export class CreateClassComponent implements OnInit {
           name: this.classData.namespaceName,
           parent: null
         },
+        Interfaces: [],
         interfaces: [],
         attributes: [],
         methods: []
-      };
+      } as unknown as ClassCreateModel;
 
       this.classService.createClass(classData).subscribe({
         next: () => {

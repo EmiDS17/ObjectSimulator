@@ -36,8 +36,8 @@ import { getAccessTypeText } from '../../utils/access-type.util';
             <div class="class-modifiers">
               <span>Abstract : {{ classDetails.isAbstract }}</span>
               <span>Sealed : {{ classDetails.isSealed }}</span>
-              <span>Extends: {{ classDetails.baseClass?.name }}</span>
-              <span>Namespace: {{ classDetails.namespace?.name }}</span>
+              <span>Extends: {{ classDetails.baseClass.name }}</span>
+              <span>Namespace: {{ classDetails.namespace.name }}</span>
             </div>
           </div>
 

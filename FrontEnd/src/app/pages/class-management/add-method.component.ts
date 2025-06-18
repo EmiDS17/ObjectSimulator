@@ -108,7 +108,7 @@ import {
               label="Parameter Name"
               type="text"
               [value]="param.parameterName"
-              [error]="errors.parameters?.[i]?.parameterName ?? null"
+              [error]="errors.parameters[i]?.parameterName ?? null"
               (valueChange)="onParameterNameChange(i, $event)">
             </app-input>
 
@@ -116,7 +116,7 @@ import {
               label="Reference Type"
               type="text"
               [value]="param.referenceTypeName"
-              [error]="errors.parameters?.[i]?.referenceTypeName ?? null"
+              [error]="errors.parameters[i]?.referenceTypeName ?? null"
               (valueChange)="onParameterRefTypeChange(i, $event)">
             </app-input>
 
@@ -146,7 +146,7 @@ import {
               label="Variable Name"
               type="text"
               [value]="variable.localVariableName"
-              [error]="errors.localVariables?.[i]?.localVariableName ?? null"
+              [error]="errors.localVariables[i]?.localVariableName ?? null"
               (valueChange)="onVariableNameChange(i, $event)">
             </app-input>
 
@@ -154,7 +154,7 @@ import {
               label="Reference Type"
               type="text"
               [value]="variable.referenceTypeName"
-              [error]="errors.localVariables?.[i]?.referenceTypeName ?? null"
+              [error]="errors.localVariables[i]?.referenceTypeName ?? null"
               (valueChange)="onVariableRefTypeChange(i, $event)">
             </app-input>
 
@@ -162,7 +162,7 @@ import {
               label="Instance Type"
               type="text"
               [value]="variable.instanceTypeName"
-              [error]="errors.localVariables?.[i]?.instanceTypeName ?? null"
+              [error]="errors.localVariables[i]?.instanceTypeName ?? null"
               (valueChange)="onVariableInstanceTypeChange(i, $event)">
             </app-input>
 
@@ -192,7 +192,7 @@ import {
               label="Inner Method ID"
               type="number"
               [value]="innerMethod.innerMethodId?.toString() || ''"
-              [error]="errors.innerMethodCalls?.[i]?.innerMethodId ?? null"
+              [error]="errors.innerMethodCalls[i]?.innerMethodId ?? null"
               (valueChange)="onInnerMethodIdChange(i, $event)">
             </app-input>
 
@@ -200,7 +200,7 @@ import {
               label="Caller Name"
               type="text"
               [value]="innerMethod.callerName"
-              [error]="errors.innerMethodCalls?.[i]?.callerName ?? null"
+              [error]="errors.innerMethodCalls[i]?.callerName ?? null"
               (valueChange)="onInnerMethodCallerChange(i, $event)">
             </app-input>
 
@@ -221,7 +221,7 @@ import {
                   label="Parameter Name"
                   type="text"
                   [value]="paramInstance.parameterName"
-                  [error]="errors.innerMethodCalls?.[i]?.parameterInstances?.[j]?.parameterName ?? null"
+                  [error]="errors.innerMethodCalls[i]?.parameterInstances?.[j]?.parameterName ?? null"
                   (valueChange)="onParameterInstanceNameChange(i, j, $event)">
                 </app-input>
 
@@ -229,7 +229,7 @@ import {
                   label="Instance Type"
                   type="text"
                   [value]="paramInstance.instanceTypeName"
-                  [error]="errors.innerMethodCalls?.[i]?.parameterInstances?.[j]?.instanceTypeName ?? null"
+                  [error]="errors.innerMethodCalls[i]?.parameterInstances?.[j]?.instanceTypeName ?? null"
                   (valueChange)="onParameterInstanceTypeChange(i, j, $event)">
                 </app-input>
 
