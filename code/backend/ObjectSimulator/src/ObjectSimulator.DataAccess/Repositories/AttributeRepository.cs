@@ -36,4 +36,9 @@ public class AttributeRepository(DbContext context) : IAttributeRepository
             .Where(a => a.AccessType.Name == "public" && a.IsStatic)
             .ToList();
     }
+
+    public bool IsBeingUsed()
+    {
+        throw new NotImplementedException("This method is not implemented yet.");
+    }
 }
