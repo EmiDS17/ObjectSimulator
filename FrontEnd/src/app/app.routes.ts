@@ -1,15 +1,16 @@
 import { Routes } from '@angular/router';
-import { LoginComponent } from './components/login/login.component';
-import { CreateClassComponent } from './components/create-class/create-class.component';
-import { ClassListComponent } from './components/class-list/class-list.component';
-import { AddAttributeComponent } from './components/add-attribute/add-attribute.component';
-import { AddMethodComponent } from './components/add-method/add-method.component';
+import { LoginComponent } from './pages/auth/login.component';
+import { CreateClassComponent } from './pages/class-management/create-class.component';
+import { ClassListComponent } from './pages/class-management/class-list.component';
+import { AddAttributeComponent } from './pages/class-management/add-attribute.component';
+import { AddMethodComponent } from './pages/class-management/add-method.component';
 import { ClassDetailComponent } from './pages/class-detail/class-detail.component';
 import { authGuard } from './guards/auth.guard';
-import { ExecuteMethodComponent } from './components/execute-method/execute-method.component';
-import { CreateNamespaceComponent } from './components/create-namespace/create-namespace.component';
-import { CreateInterfaceComponent } from './components/create-interface/create-interface.component';
-import { ImplementInterfaceComponent } from './components/implement-interface/implement-interface.component';
+import { ExecuteMethodComponent } from './pages/execution/execute-method.component';
+import { CreateNamespaceComponent } from './pages/namespace-management/create-namespace.component';
+import { CreateInterfaceComponent } from './pages/interface-management/create-interface.component';
+import { ImplementInterfaceComponent } from './pages/class-management/implement-interface.component';
+import { InterfaceListComponent } from './pages/interface-management/interface-list.component';
 
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
@@ -21,6 +22,11 @@ export const routes: Routes = [
   { 
     path: 'class-list', 
     component: ClassListComponent, 
+    canActivate: [] 
+  },
+  { 
+    path: 'interface-list', 
+    component: InterfaceListComponent, 
     canActivate: [] 
   },
   { 

@@ -5,7 +5,7 @@ import { InputComponent } from '../../Oldcomponents/input/input.component';
 import { ButtonComponent } from '../../Oldcomponents/button/button.component';
 import { DropdownComponent } from '../../Oldcomponents/dropdown/dropdown.component';
 import { CheckboxComponent } from '../../Oldcomponents/checkbox/checkbox.component';
-import { AttributeService } from '../../../backend/services/class/attribute.service';
+import { AttributeService } from '../../../backend/services/attribute/attribute.service';
 import { ClassService } from '../../../backend/services/class/class.service';
 import { AlertComponent } from '../../Oldcomponents/alert/alert.component';
 

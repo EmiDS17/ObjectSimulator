@@ -7,7 +7,7 @@ import { ButtonComponent } from '../../Oldcomponents/button/button.component';
 import { AlertComponent } from '../../Oldcomponents/alert/alert.component';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MethodModifierComponent } from '../../components/method-modifier/method-modifier.component';
-import { AttributeService } from '../../../backend/services/class/attribute.service';
+import { AttributeService } from '../../../backend/services/attribute/attribute.service';
 import { AttributeEditorComponent } from '../../components/attribute-editor/attribute-editor.component';
 
 @Component({
@@ -33,10 +33,10 @@ import { AttributeEditorComponent } from '../../components/attribute-editor/attr
           <div class="class-header">
             <h3>{{ classDetails.name }}</h3>
             <div class="class-modifiers">
-              <span>Abstract : {{ classDetails.isAbstract}}</span>
-              <span>Sealed : {{ classDetails.isSealed}}</span>
-              <span>Extends: {{ classDetails.baseClass }}</span>
-              <span>Namespace: {{ classDetails.namespace.name }}</span>
+              <span>Abstract : {{ classDetails.isAbstract }}</span>
+              <span>Sealed : {{ classDetails.isSealed }}</span>
+              <span>Extends: {{ classDetails.baseClass?.name }}</span>
+              <span>Namespace: {{ classDetails.namespace?.name }}</span>
             </div>
           </div>
 
@@ -223,7 +223,7 @@ export class ClassDetailComponent implements OnInit {
       this.loading = false;
       return;
     }
-
+    
     this.loadClassDetails(id);
   }
 
@@ -232,6 +232,7 @@ export class ClassDetailComponent implements OnInit {
       next: (data: ClassDetailModel) => {
         this.classDetails = data;
         this.loading = false;
+        console.log(this.classDetails);
       },
       error: (error: HttpErrorResponse) => {
         this.error = 'Error loading class details';
@@ -239,6 +240,7 @@ export class ClassDetailComponent implements OnInit {
         console.error('Error loading class details:', error);
       }
     });
+
   }
 
   showEditAttribute(attribute: any): void {
@@ -399,6 +401,8 @@ export class ClassDetailComponent implements OnInit {
         break;
     }
   }
+
+  
 
   getAccessTypeText(value: number): string {
     const accessTypeMap = {

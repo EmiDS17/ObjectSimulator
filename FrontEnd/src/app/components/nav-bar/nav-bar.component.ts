@@ -16,6 +16,10 @@ import { CommonModule } from '@angular/common';
           <i>list</i>
           Class List
         </a>
+        <a routerLink="/interface-list" routerLinkActive="active">
+          <i>list_alt</i>
+          Interface List
+        </a>
         <a routerLink="/create-class" routerLinkActive="active">
           <i>add_circle</i>
           Create Class

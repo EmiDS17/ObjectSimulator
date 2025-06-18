@@ -4,7 +4,7 @@ import { RouterModule, ActivatedRoute, Router } from '@angular/router';
 import { InputComponent } from '../../Oldcomponents/input/input.component';
 import { ButtonComponent } from '../../Oldcomponents/button/button.component';
 import { DropdownComponent } from '../../Oldcomponents/dropdown/dropdown.component';
-import { ModalComponent } from '../shared/modal/modal.component';
+import { ModalComponent } from '../../components/shared/modal/modal.component';
 import { ExecutionService, MethodExecutionRequest, Transformer, ParameterInstance } from '../../../backend/services/execution/execution.service';
 import { AlertComponent } from '../../Oldcomponents/alert/alert.component';
 
@@ -50,7 +50,7 @@ import { AlertComponent } from '../../Oldcomponents/alert/alert.component';
         <!-- API Key Input -->
         <app-input 
           label="API Key"
-          type="password"
+          type="text"
           [value]="apiKey"
           [error]="errors.apiKey"
           (valueChange)="onApiKeyChange($event)">
@@ -387,7 +387,6 @@ export class ExecuteMethodComponent implements OnInit {
     return JSON.stringify(this.executionResult, null, 2);
   }
 
-
   getRemoveParameterFunction(index: number) {
     return () => this.removeParameter(index);
   }
@@ -396,4 +395,4 @@ export class ExecuteMethodComponent implements OnInit {
     this.message = text;
     this.messageType = type;
   }
-}
+} 

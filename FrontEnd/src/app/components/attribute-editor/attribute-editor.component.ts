@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { InputComponent } from '../../Oldcomponents/input/input.component';
 import { CheckboxComponent } from '../../Oldcomponents/checkbox/checkbox.component';
 import { DropdownComponent } from '../../Oldcomponents/dropdown/dropdown.component';
-import { AttributeEditModel } from '../../../backend/services/class/models/attribute-edit-model';
+import { AttributeEditModel } from '../../../backend/services/attribute/models/attribute-edit-model';
 
 @Component({
   selector: 'app-attribute-editor',

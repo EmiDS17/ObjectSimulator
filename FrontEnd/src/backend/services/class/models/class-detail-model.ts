@@ -64,7 +64,7 @@ export interface ClassDetailModel {
   name: string;
   isAbstract: boolean;
   isSealed: boolean;
-  baseClass: string;
+  baseClass: SimulatedTypeModel;
   namespace: NamespaceModel;
   attributes: AttributeModel[];
   methods: MethodModel[];
