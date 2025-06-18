@@ -13,17 +13,17 @@ public class ApiKeyAuthFilter(IApiKeyService apiKeyService) : IAsyncAuthorizatio
         _ = apiKeyService;
         if(!context.HttpContext.Request.Headers.TryGetValue(API_KEY_HEADER_NAME, out var extractedApiKey))
         {
-            context.Result = await Task.FromResult(new JsonResult(new { Message = "API Key is missing" }) { StatusCode = 401 });
+            context.Result = await Task.FromResult(new JsonResult(new { Message = "API Key ausente" }) { StatusCode = 401 });
         }
         else if(!Guid.TryParse(extractedApiKey, out var apiKeyValue))
         {
-            context.Result = new JsonResult(new { Message = "Invalid API Key format" }) { StatusCode = 401 };
+            context.Result = new JsonResult(new { Message = "Formato de API Key invalido" }) { StatusCode = 401 };
         }
         else
         {
             if(!await apiKeyService.ValidateApiKeyAsync(apiKeyValue))
             {
-                context.Result = new JsonResult(new { Message = "Invalid API Key" }) { StatusCode = 401 };
+                context.Result = new JsonResult(new { Message = "API Key Invalida" }) { StatusCode = 401 };
             }
         }
     }
