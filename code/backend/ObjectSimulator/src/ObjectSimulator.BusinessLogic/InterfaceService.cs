@@ -48,7 +48,16 @@ public class InterfaceService(
 
     public List<AddInterfaceArgs> GetAllInterfaces()
     {
-        throw new NotImplementedException();
+        var interfaces = interfaceRepository.GetAll();
+        return interfaces.Select(i => new AddInterfaceArgs(
+            i.Name,
+            i.Namespace.Name,
+            i.Methods.Select(m => new AddInterfaceMethodArgs(
+                m.Name,
+                m.ReturnType.Name,
+                m.Parameters.Select(p => new AddParameterArgs(p.Name, p.ReferenceType.Name)).ToList()
+            )).ToList()
+        )).ToList();
     }
 
     #region Private Auxiliary Methods
