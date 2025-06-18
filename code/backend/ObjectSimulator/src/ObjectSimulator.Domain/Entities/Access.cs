@@ -8,6 +8,8 @@ namespace ObjectSimulator.Domain.Entities;
 [ExcludeFromCodeCoverage]
 public class Access(string name) : IIdentifiable
 {
+    public static int PublicAccessId = 1;
+
     [field: DatabaseGenerated(DatabaseGeneratedOption.Identity)]
     public int Id { get; init; }
 

@@ -150,6 +150,25 @@ export class CreateClassComponent implements OnInit {
       this.isLoading = true;
       this.message = '';
 
+
+      // Create baseClass object if provided
+      const baseClass = this.classData.fatherClass?.trim() 
+        ? {
+            id: 0,
+            name: this.classData.fatherClass.trim(),
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null,
+            namespace: {
+              id: 0,
+              name: '',
+              parent: null
+            },
+            attributes: [],
+            methods: []
+          }
+        : null;
+
       const classData = {
         id: 0,
         name: this.classData.name,
@@ -171,17 +190,18 @@ export class CreateClassComponent implements OnInit {
               methods: []
             }
           : null,
+
         namespace: {
           id: 0,
           name: this.classData.namespaceName,
           parent: null
         },
+
         Interfaces: [],
+
         attributes: [],
         methods: []
       };
-
-      console.log('Request being sent to backend:', JSON.stringify(classData, null, 2));
 
       this.classService.createClass(classData).subscribe({
         next: () => {

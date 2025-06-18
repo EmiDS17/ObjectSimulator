@@ -1,12 +1,14 @@
 import { Component, EventEmitter, Input, Output, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { InputComponent } from '../../Oldcomponents/input/input.component';
-import { AttributeEditModel } from '../../../backend/services/class/models/attribute-edit-model';
+import { CheckboxComponent } from '../../Oldcomponents/checkbox/checkbox.component';
+import { DropdownComponent } from '../../Oldcomponents/dropdown/dropdown.component';
+import { AttributeEditModel } from '../../../backend/services/attribute/models/attribute-edit-model';
 
 @Component({
   selector: 'app-attribute-editor',
   standalone: true,
-  imports: [CommonModule, InputComponent],
+  imports: [CommonModule, InputComponent, CheckboxComponent, DropdownComponent],
   template: `
     <!-- Modal Overlay -->
     <div class="overlay" *ngIf="show"></div>
@@ -21,18 +23,35 @@ import { AttributeEditModel } from '../../../backend/services/class/models/attri
           [value]="attributeData.name"
           (valueChange)="onNameChange($event)">
         </app-input>
+        
         <app-input 
-          label="Type"
+          label="Reference Type"
           type="text"
-          [value]="attributeData.simulatedType"
-          (valueChange)="onTypeChange($event)">
+          [value]="attributeData.referenceType"
+          placeholder="e.g., string, int, MyClass"
+          (valueChange)="onReferenceTypeChange($event)">
         </app-input>
+        
         <app-input 
-          label="Access Type"
-          type="number"
-          [value]="attributeData.accessType.toString()"
-          (valueChange)="onAccessTypeChange($event)">
+          label="Instance Type"
+          type="text"
+          [value]="attributeData.instanceType"
+          placeholder="e.g., string, int, MyClass"
+          (valueChange)="onInstanceTypeChange($event)">
         </app-input>
+        
+        <app-dropdown
+          label="Access Type"
+          [options]="accessTypeOptions"
+          [value]="getAccessTypeText(attributeData.accessType)"
+          (valueChange)="onAccessTypeChange($event)">
+        </app-dropdown>
+        
+        <app-checkbox 
+          label="Static Attribute"
+          [value]="attributeData.isStatic"
+          (valueChange)="onStaticChange($event)">
+        </app-checkbox>
       </div>
       <nav class="right-align no-space">
         <button class="transparent link" (click)="onCancel()">Cancel</button>
@@ -52,8 +71,17 @@ export class AttributeEditorComponent implements OnInit, OnChanges {
   attributeData: AttributeEditModel = {
     id: 0,
     name: '',
-    simulatedType: '',
-    accessType: 0
+    isStatic: false,
+    accessType: 1,
+    referenceType: '',
+    instanceType: ''
+  };
+
+  accessTypeOptions = ['public', 'private', 'protected'];
+  accessTypeMap = {
+    'public': 1,
+    'private': 2,
+    'protected': 3
   };
 
   ngOnInit() {
@@ -71,8 +99,10 @@ export class AttributeEditorComponent implements OnInit, OnChanges {
       this.attributeData = {
         id: this.attribute.id,
         name: this.attribute.name,
-        simulatedType: this.attribute.simulatedType.name,
-        accessType: this.attribute.accessType
+        isStatic: this.attribute.isStatic,
+        accessType: this.attribute.accessType,
+        referenceType: this.attribute.referenceType.name,
+        instanceType: this.attribute.instanceType.name
       };
     }
   }
@@ -90,14 +120,23 @@ export class AttributeEditorComponent implements OnInit, OnChanges {
     this.attributeData.name = value;
   }
 
-  onTypeChange(value: string) {
-    this.attributeData.simulatedType = value;
+  onReferenceTypeChange(value: string) {
+    this.attributeData.referenceType = value;
+  }
+
+  onInstanceTypeChange(value: string) {
+    this.attributeData.instanceType = value;
   }
 
   onAccessTypeChange(value: string) {
-    const numValue = parseInt(value, 10);
-    if (!isNaN(numValue)) {
-      this.attributeData.accessType = numValue;
-    }
+    this.attributeData.accessType = this.accessTypeMap[value as keyof typeof this.accessTypeMap];
+  }
+
+  onStaticChange(value: boolean) {
+    this.attributeData.isStatic = value;
+  }
+
+  getAccessTypeText(value: number): string {
+    return Object.entries(this.accessTypeMap).find(([_, v]) => v === value)?.[0] || 'public';
   }
 } 

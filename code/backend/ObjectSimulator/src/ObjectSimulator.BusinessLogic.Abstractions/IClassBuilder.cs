@@ -10,25 +10,17 @@ public interface IClassBuilder
         string name,
         bool isAbstract,
         bool isSealed,
-        Class? baseClass
+        Class baseClass,
+        Namespace @namespace
     );
 
-    public void AddAttribute(
-        string name,
-        SimulatedType simulatedType,
-        Access accessType
-    );
+    public void AddAttribute(string name,
+        bool isStatic,
+        SimulatedType referenceType,
+        SimulatedType instanceType,
+        Access accessType);
 
-    public void AddMethod(
-        string name,
-        bool isAbstract,
-        bool isSealed,
-        SimulatedType returnSimulatedType,
-        Access accessType,
-        List<Parameter> parameters,
-        List<LocalVariable> localVariables,
-        List<InnerMethodLink>? innerMethods
-    );
+    public void AddMethod(Method method);
 
     public Class GetClass();
 }

@@ -28,6 +28,16 @@ import { AlertComponent } from '../../Oldcomponents/alert/alert.component';
             (valueChange)="onNameChange($event)">
           </app-input>
 
+          <!-- Namespace Name Input -->
+          <app-input 
+            label="Namespace Name"
+            type="text"
+            [value]="classData.namespaceName"
+            [error]="errors.namespaceName"
+            placeholder="Enter namespace name"
+            (valueChange)="onNamespaceNameChange($event)">
+          </app-input>
+
           <!-- Abstract Checkbox -->
           <app-checkbox 
             label="Abstract Class"
@@ -87,6 +97,7 @@ import { AlertComponent } from '../../Oldcomponents/alert/alert.component';
 export class CreateClassComponent implements OnInit {
   classData = {
     name: '',
+    namespaceName: '',
     isAbstract: false,
     isSealed: false,
     fatherClass: null as string | null
@@ -94,6 +105,7 @@ export class CreateClassComponent implements OnInit {
   
   errors = {
     name: null as string | null,
+    namespaceName: null as string | null,
     fatherClass: null as string | null
   };
 
@@ -115,6 +127,11 @@ export class CreateClassComponent implements OnInit {
     this.clearError('name');
   }
 
+  onNamespaceNameChange(value: string) {
+    this.classData.namespaceName = value;
+    this.clearError('namespaceName');
+  }
+
   onAbstractChange(value: boolean) {
     this.classData.isAbstract = value;
   }
@@ -133,14 +150,30 @@ export class CreateClassComponent implements OnInit {
       this.isLoading = true;
       this.message = '';
 
+      // Create baseClass object if provided
+      const baseClass = this.classData.fatherClass?.trim() 
+        ? {
+            id: 0,
+            name: this.classData.fatherClass.trim(),
+            isAbstract: false,
+            isSealed: false,
+            baseClass: null,
+            namespace: {
+              id: 0,
+              name: '',
+              parent: null
+            },
+            attributes: [],
+            methods: []
+          }
+        : null;
+
       const classData = {
         id: 0,
         name: this.classData.name,
         isAbstract: this.classData.isAbstract,
         isSealed: this.classData.isSealed,
-<<<<<<< Updated upstream
-        baseClass: this.classData.fatherClass || undefined,
-=======
+
         baseClass: this.classData.fatherClass?.trim() 
           ? {
               id: 0,
@@ -162,8 +195,8 @@ export class CreateClassComponent implements OnInit {
           name: this.classData.namespaceName,
           parent: null
         },
+
         Interfaces: [],
->>>>>>> Stashed changes
         attributes: [],
         methods: []
       };
@@ -172,17 +205,16 @@ export class CreateClassComponent implements OnInit {
 
       this.classService.createClass(classData).subscribe({
         next: () => {
+          this.isLoading = false;
           this.showMessage('Class created successfully!', 'success');
           setTimeout(() => {
             this.router.navigate(['/class-list']);
           }, 1500);
         },
         error: (error) => {
-          this.showMessage(error.error.message, 'error');
-          console.error('Error creating class:', error);
-        },
-        complete: () => {
           this.isLoading = false;
+          this.showMessage(error.error?.message || 'An error occurred while creating the class', 'error');
+          console.error('Error creating class:', error);
         }
       });
     }
@@ -206,12 +238,21 @@ export class CreateClassComponent implements OnInit {
       isValid = false;
     }
 
+    if (!this.classData.namespaceName || this.classData.namespaceName.trim().length === 0) {
+      this.errors.namespaceName = 'Namespace name is required';
+      isValid = false;
+    } else if (this.classData.namespaceName.trim().length < 2) {
+      this.errors.namespaceName = 'Namespace name must be at least 2 characters';
+      isValid = false;
+    }
+
     return isValid;
   }
 
   private clearFormData() {
     this.classData = {
       name: '',
+      namespaceName: '',
       isAbstract: false,
       isSealed: false,
       fatherClass: null
@@ -225,6 +266,7 @@ export class CreateClassComponent implements OnInit {
   private clearAllErrors() {
     this.errors = {
       name: null,
+      namespaceName: null,
       fatherClass: null
     };
   }

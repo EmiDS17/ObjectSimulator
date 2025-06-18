@@ -1,9 +1,18 @@
+using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.Domain.Entities;
 
-public class Interface(string name) : SimulatedType(name)
+public class Interface : SimulatedType
 {
+    public Interface()
+    {
+    }
+
+    public Interface(string name, Namespace @namespace) : base(name, @namespace)
+    {
+    }
+
     public override bool CanBeInstantiatedBy(SimulatedType referenceType)
     {
         return referenceType.CanInstantiate(this);
@@ -19,5 +28,13 @@ public class Interface(string name) : SimulatedType(name)
         }
 
         return objectType.ImplementsInterface(this);
+    }
+
+    public static InterfaceDto ToDto(Interface @interface)
+    {
+        return new InterfaceDto(
+            @interface.Id,
+            @interface.Name
+        );
     }
 }

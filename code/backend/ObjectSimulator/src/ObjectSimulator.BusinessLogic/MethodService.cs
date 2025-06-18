@@ -9,26 +9,17 @@ namespace ObjectSimulator.BusinessLogic;
 public class MethodService(
     IClassRepository classRepository,
     IMethodRepository methodRepository,
-    ISimulatedTypeRepository simulatedTypeRepository,
-    IAccessTypeRepository accessTypeRepository)
+    IMethodConstructionHelper methodConstructionHelper,
+    IMethodFactory methodFactory)
     : IMethodService
 {
     public int AddMethod(int classId, AddMethodArgs args)
     {
         Class classEntity = GetClass(classId);
 
-        SimulatedType returnType = GetSimulatedType(args.ReturnTypeName);
+        var method = methodFactory.CreateMethod(classEntity, args);
 
-        Access accessType = GetAccessType(args.AccessTypeName);
-
-        var method = new CompositeMethod(args.MethodName, args.IsAbstract, args.IsSealed, null, returnType, accessType);
         classEntity.AddMethod(method);
-
-        AddParametersToMethod(method, args.Parameters);
-
-        AddLocalVariablesToMethod(method, args.LocalVariables);
-
-        ValidateAndAddInnerMethodCalls(args.InnerMethodCalls, classEntity, method);
 
         classRepository.Update(classEntity);
 
@@ -39,7 +30,7 @@ public class MethodService(
     {
         Method method = GetMethod(methodId);
 
-        AddParameterToMethod(method, args);
+        methodConstructionHelper.AddParameters(method, [args]);
 
         methodRepository.Update(method);
     }
@@ -48,7 +39,7 @@ public class MethodService(
     {
         Method method = GetMethod(methodId);
 
-        AddLocalVariableToMethod(method, args);
+        methodConstructionHelper.AddLocalVariables(method, [args]);
 
         methodRepository.Update(method);
     }
@@ -74,7 +65,7 @@ public class MethodService(
 
         CheckMethodBelongsToClass(classEntity, methodEntity);
 
-        ValidateAndAddInnerMethodCall(args, classEntity, methodEntity);
+        methodConstructionHelper.AddInnerMethodCalls(classEntity, methodEntity, [args]);
 
         methodRepository.Update(methodEntity);
     }
@@ -83,17 +74,10 @@ public class MethodService(
 
     #region Getters
 
-    private SimulatedType GetSimulatedType(string simulatedTypeName)
-    {
-        var simulatedType = simulatedTypeRepository.GetByName(simulatedTypeName) ??
-                            throw new ResourceNotFoundException($"Type '{simulatedTypeName}' not found.");
-        return simulatedType;
-    }
-
-    private Method GetMethod(int methodId, string exceptionMessage = "Method not found.")
+    private Method GetMethod(int methodId)
     {
         var methodEntity = methodRepository.GetById(methodId) ??
-                           throw new ResourceNotFoundException(exceptionMessage);
+                           throw new ResourceNotFoundException("Method not found.");
 
 
         return methodEntity;
@@ -106,84 +90,6 @@ public class MethodService(
 
         return classEntity;
     }
-
-    private Access GetAccessType(string accessTypeName)
-    {
-        var accessType = accessTypeRepository.GetAccessByName(accessTypeName) ??
-                         throw new ResourceNotFoundException($"Access type '{accessTypeName}' not found.");
-
-        return accessType;
-    }
-
-    #endregion
-
-    #region Method Reachability
-
-    private static bool IsReachableMethod(Class fromClass, Method fromMethod, Method targetMethod)
-    {
-        if(fromMethod.Id == targetMethod.Id)
-        {
-            return true;
-        }
-
-        if(fromClass.Methods.Contains(targetMethod))
-        {
-            return true;
-        }
-
-        if(IsPublicOrProtected(targetMethod) && IsInHierarchy(fromClass, targetMethod))
-        {
-            return true;
-        }
-
-        if(!IsPublic(targetMethod))
-        {
-            return false;
-        }
-
-        if(IsFromAttribute(fromClass, targetMethod))
-        {
-            return true;
-        }
-
-        if(IsFromParameter(fromMethod, targetMethod))
-        {
-            return true;
-        }
-
-        if(IsFromLocalVariable(fromMethod, targetMethod))
-        {
-            return true;
-        }
-
-        return false;
-    }
-
-    private static bool IsPublic(Method targetMethod) => targetMethod.AccessType.Name.Equals("public");
-    private static bool IsProtected(Method targetMethod) => targetMethod.AccessType.Name.Equals("protected");
-    private static bool IsPublicOrProtected(Method targetMethod) => IsPublic(targetMethod) || IsProtected(targetMethod);
-
-    private static bool IsInHierarchy(Class fromClass, Method targetMethod)
-    {
-        return fromClass.GetPublicOrProtectedMethods().Contains(targetMethod);
-    }
-
-    private static bool IsFromAttribute(Class fromClass, Method targetMethod)
-    {
-        return fromClass.Attributes.Any(attr => attr.SimulatedType.GetPublicMethods().Contains(targetMethod));
-    }
-
-    private static bool IsFromParameter(Method fromMethod, Method targetMethod)
-    {
-        return fromMethod.Parameters.Any(param => param.SimulatedType.GetPublicMethods().Contains(targetMethod));
-    }
-
-    private static bool IsFromLocalVariable(Method fromMethod, Method targetMethod)
-    {
-        return fromMethod.LocalVariables.Any(lv => lv.SimulatedType.GetPublicMethods().Contains(targetMethod));
-    }
-
-    #endregion
 
     #region Method Validation
 
@@ -216,59 +122,6 @@ public class MethodService(
     }
 
     #endregion
-
-    #region AddToLists
-
-    private void AddParameterToMethod(Method method, AddParameterArgs arg)
-    {
-        var type = GetSimulatedType(arg.SimulatedTypeName);
-        var parameter = new Parameter(arg.ParameterName, type);
-        method.Parameters.Add(parameter);
-    }
-
-    private void AddParametersToMethod(Method method, List<AddParameterArgs> args)
-    {
-        foreach(var arg in args)
-        {
-            AddParameterToMethod(method, arg);
-        }
-    }
-
-    private void AddLocalVariableToMethod(Method method, AddLocalVariableArgs arg)
-    {
-        var simulatedType = GetSimulatedType(arg.SimulatedTypeName);
-        var localVariable = new LocalVariable(arg.LocalVariableName, simulatedType);
-        method.LocalVariables.Add(localVariable);
-    }
-
-    private void AddLocalVariablesToMethod(Method method, List<AddLocalVariableArgs> args)
-    {
-        foreach(var arg in args)
-        {
-            AddLocalVariableToMethod(method, arg);
-        }
-    }
-
-    private void ValidateAndAddInnerMethodCall(AddInnerMethodCallArgs args, Class classEntity, Method methodEntity)
-    {
-        var innerMethodToAdd = GetMethod(args.InnerMethodId, "Inner method not found.");
-
-        if(!IsReachableMethod(classEntity, methodEntity, innerMethodToAdd))
-        {
-            throw new BusinessException("This method call is not reachable from the current method.");
-        }
-
-        methodEntity.AddInnerMethod(args.CallerName, innerMethodToAdd);
-    }
-
-    private void ValidateAndAddInnerMethodCalls(List<AddInnerMethodCallArgs> args, Class classEntity,
-        CompositeMethod method)
-    {
-        foreach(var innerMethodCall in args)
-        {
-            ValidateAndAddInnerMethodCall(innerMethodCall, classEntity, method);
-        }
-    }
 
     #endregion
 

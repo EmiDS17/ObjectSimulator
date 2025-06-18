@@ -13,11 +13,15 @@ public class MethodRepositoryTest
     private readonly DbContext _context = DbContextBuilder.BuildTestDbContext();
     private IMethodRepository _methodRepository = null!;
 
+    private Namespace _testNamespace = null!;
+
     [TestInitialize]
     public void Setup()
     {
         _methodRepository = new MethodRepository(_context);
         _context.Database.EnsureCreated();
+
+        _testNamespace = new Namespace("TestNamespace");
     }
 
     [TestCleanup]
@@ -30,10 +34,10 @@ public class MethodRepositoryTest
     public void GetById_ShouldReturnMethod_WhenMethodExists()
     {
         // Arrange
-        var returnType = new Class("ReturnType", false, false, null);
-        var paramType = new Class("ParamType", false, false, null);
+        var returnType = new Class("ReturnType", false, false, null, _testNamespace);
+        var paramType = new Class("ParamType", false, false, null, _testNamespace);
         var accessType = new Access("public");
-        var declaringType = new Class("SimulatedType", false, false, null);
+        var declaringType = new Class("SimulatedType", false, false, null, _testNamespace);
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
 
@@ -44,7 +48,7 @@ public class MethodRepositoryTest
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: declaringType,
             returnSimulatedType: returnType,
             accessType: accessType,
@@ -83,11 +87,11 @@ public class MethodRepositoryTest
     public void Update_ShouldUpdateMethod_WhenMethodExists()
     {
         // Arrange
-        var returnType = new Class("ReturnType", false, false, null);
-        var paramType = new Class("ParamType", false, false, null);
-        var declaringType = new Class("SimulatedType", false, false, null);
-        var variableType = new Class("VariableType", false, false, null);
-        var innerMethodType = new Class("InnerMethodType", false, false, null);
+        var returnType = new Class("ReturnType", false, false, null, _testNamespace);
+        var paramType = new Class("ParamType", false, false, null, _testNamespace);
+        var declaringType = new Class("SimulatedType", false, false, null, _testNamespace);
+        var variableType = new Class("VariableType", false, false, null, _testNamespace);
+        var innerMethodType = new Class("InnerMethodType", false, false, null, _testNamespace);
         var accessType = new Access("public");
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -99,12 +103,13 @@ public class MethodRepositoryTest
 
         var parameter = new Parameter(
             name: "param",
-            simulatedType: paramType
+            referenceType: paramType
         );
 
         var localVariable = new LocalVariable(
             name: "localVar",
-            simulatedType: variableType
+            referenceType: variableType,
+            instanceType: variableType
         );
 
         otherContext.Parameters.Add(parameter);
@@ -113,7 +118,7 @@ public class MethodRepositoryTest
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: innerMethodType,
             returnSimulatedType: returnType,
             accessType: accessType,
@@ -125,7 +130,7 @@ public class MethodRepositoryTest
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: declaringType,
             returnSimulatedType: returnType,
             accessType: accessType,
@@ -141,7 +146,7 @@ public class MethodRepositoryTest
         // Act
         method.AddParameter(parameter);
         method.AddLocalVariable(localVariable);
-        method.AddInnerMethod("base", innerMethod);
+        method.AddInnerMethod("base", innerMethod, []);
         _methodRepository.Update(method);
         _context.SaveChanges();
 
@@ -150,13 +155,13 @@ public class MethodRepositoryTest
 
         updatedMethod.Parameters.Should().HaveCount(1);
         updatedMethod.Parameters[0].Name.Should().Be("param");
-        updatedMethod.Parameters[0].SimulatedType.Id.Should().Be(paramType.Id);
-        updatedMethod.Parameters[0].SimulatedType.Name.Should().Be("ParamType");
+        updatedMethod.Parameters[0].ReferenceType.Id.Should().Be(paramType.Id);
+        updatedMethod.Parameters[0].ReferenceType.Name.Should().Be("ParamType");
 
         updatedMethod.LocalVariables.Should().HaveCount(1);
         updatedMethod.LocalVariables[0].Name.Should().Be("localVar");
-        updatedMethod.LocalVariables[0].SimulatedType.Id.Should().Be(variableType.Id);
-        updatedMethod.LocalVariables[0].SimulatedType.Name.Should().Be("VariableType");
+        updatedMethod.LocalVariables[0].ReferenceType.Id.Should().Be(variableType.Id);
+        updatedMethod.LocalVariables[0].ReferenceType.Name.Should().Be("VariableType");
 
         updatedMethod.InnerMethods.Should().HaveCount(1);
         updatedMethod.InnerMethods[0].Source.Should().Be("base");
@@ -168,8 +173,8 @@ public class MethodRepositoryTest
     public void CheckIfIsUsed_ShouldReturnTrue_WhenMethodIsUsedInAnotherMethod()
     {
         // Arrange
-        var returnType = new Class("ReturnType", false, false, null);
-        var declaringType = new Class("SimulatedType", false, false, null);
+        var returnType = new Class("ReturnType", false, false, null, _testNamespace);
+        var declaringType = new Class("SimulatedType", false, false, null, _testNamespace);
         var accessType = new Access("public");
 
         var otherContext = DbContextBuilder.BuildTestDbContext();
@@ -181,7 +186,7 @@ public class MethodRepositoryTest
         var method = new CompositeMethod(
             name: "TestMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: declaringType,
             returnSimulatedType: returnType,
             accessType: accessType,
@@ -193,7 +198,7 @@ public class MethodRepositoryTest
         var innerMethod = new CompositeMethod(
             name: "InnerMethod",
             isAbstract: false,
-            isSealed: false,
+            isSealed: false, isStatic: false, isVirtual: false, isOverride: false,
             declaringSimulatedType: declaringType,
             returnSimulatedType: returnType,
             accessType: accessType,
@@ -202,7 +207,7 @@ public class MethodRepositoryTest
             innerMethods: []
         );
 
-        method.AddInnerMethod("this", innerMethod);
+        method.AddInnerMethod("this", innerMethod, []);
 
         otherContext.Methods.Add(method);
         otherContext.Methods.Add(innerMethod);

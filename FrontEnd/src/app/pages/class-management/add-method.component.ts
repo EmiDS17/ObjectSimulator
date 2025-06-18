@@ -408,6 +408,7 @@ export class AddMethodComponent implements OnInit {
     this.messageType = type;
   }
 
+
   /* ----------------------- Parameters ------------------------ */
   addParameter = () => {
     this.methodData.parameters.push({
@@ -516,4 +517,5 @@ export class AddMethodComponent implements OnInit {
   onInstanceTypeNameChange(callIndex: number, paramIndex: number, value: string) {
     this.methodData.innerMethodCalls[callIndex].parameterInstances[paramIndex].instanceTypeName = value;
   }
+
 } 

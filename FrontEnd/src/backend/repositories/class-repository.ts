@@ -7,6 +7,7 @@ import { ClassBasicInfoModel } from "../services/class/models/class-basic-info-m
 import { ClassCreateModel } from "../services/class/models/class-create-model";
 import { MethodCreateModel } from "../services/class/models/method-create-model";
 import { ClassDetailModel } from '../services/class/models/class-detail-model';
+import { ImplementInterfaceModel } from '../services/class/models/implement-interface-model';
 
 interface ClassesResponse {
     classes: ClassBasicInfoModel[];
@@ -47,9 +48,7 @@ export class ClassRepository extends ApiRepository {
         return this.post(methodData, `Classes/${classId}/methods`);
     }
 
-    deleteAttribute(id: number): Observable<any> {
-        return this.delete(`Attributes/${id}`);
-    }
+
 
     deleteMethod(classId: number, methodId: number): Observable<any> {
         return this.delete(`Classes/${classId}/methods/${methodId}`);
@@ -65,11 +64,15 @@ export class ClassRepository extends ApiRepository {
         return this.post(parameterData, `Classes/${classId}/methods/${methodId}/parameters`);
     }
 
-    addLocalVariableToMethod(classId: number, methodId: number, variableData: { localVariableName: string, simulatedTypeName: string }): Observable<any> {
+    addLocalVariableToMethod(classId: number, methodId: number, variableData: { localVariableName: string, referenceTypeName: string, instanceTypeName: string }): Observable<any> {
         return this.post(variableData, `Classes/${classId}/methods/${methodId}/local-variables`);
     }
 
     addInnerMethodToMethod(classId: number, methodId: number, innerMethodData: { innerMethodId: number, callerName: string }): Observable<any> {
         return this.post(innerMethodData, `Classes/${classId}/methods/${methodId}/inner-methods`);
+    }
+
+    implementInterface(classId: number, interfaceData: ImplementInterfaceModel): Observable<any> {
+        return this.post(interfaceData, `Classes/${classId}/interfaces`);
     }
 }

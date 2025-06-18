@@ -7,7 +7,7 @@ import { ButtonComponent } from '../../Oldcomponents/button/button.component';
 import { AlertComponent } from '../../Oldcomponents/alert/alert.component';
 import { HttpErrorResponse } from '@angular/common/http';
 import { MethodModifierComponent } from '../../components/method-modifier/method-modifier.component';
-import { AttributeService } from '../../../backend/services/class/attribute.service';
+import { AttributeService } from '../../../backend/services/attribute/attribute.service';
 import { AttributeEditorComponent } from '../../components/attribute-editor/attribute-editor.component';
 
 @Component({
@@ -33,9 +33,10 @@ import { AttributeEditorComponent } from '../../components/attribute-editor/attr
           <div class="class-header">
             <h3>{{ classDetails.name }}</h3>
             <div class="class-modifiers">
-              <span>Abstract : {{ classDetails.isAbstract}}</span>
-              <span>Sealed : {{ classDetails.isSealed}}</span>
-              <span>Extends: {{ classDetails.baseClass.name }}</span>
+              <span>Abstract : {{ classDetails.isAbstract }}</span>
+              <span>Sealed : {{ classDetails.isSealed }}</span>
+              <span>Extends: {{ classDetails.baseClass?.name }}</span>
+              <span>Namespace: {{ classDetails.namespace?.name }}</span>
             </div>
           </div>
 
@@ -47,16 +48,20 @@ import { AttributeEditorComponent } from '../../components/attribute-editor/attr
                 <thead>
                   <tr>
                     <th>Name</th>
-                    <th>Type</th>
+                    <th>Reference Type</th>
+                    <th>Instance Type</th>
                     <th>Access</th>
+                    <th>Static</th>
                     <th>Actions</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr *ngFor="let attribute of classDetails.attributes">
                     <td>{{ attribute.name }}</td>
-                    <td>{{ attribute.simulatedType.name }}</td>
-                    <td>{{ attribute.accessType }}</td>
+                    <td>{{ attribute.referenceType.name }}</td>
+                    <td>{{ attribute.instanceType.name }}</td>
+                    <td>{{ getAccessTypeText(attribute.accessType) }}</td>
+                    <td>{{ attribute.isStatic ? 'Yes' : 'No' }}</td>
                     <td>
                       <app-button 
                         text="Edit"
@@ -85,9 +90,13 @@ import { AttributeEditorComponent } from '../../components/attribute-editor/attr
               <div class="method-header">
                 <h5>{{ method.name }}</h5>
                 <div class="method-modifiers">
-                  <p>Abstract : {{ method.isAbstract}}</p>
-                  <p>Sealed : {{ method.isSealed}}</p>
+                  <p>Abstract: {{ method.isAbstract}}</p>
+                  <p>Sealed: {{ method.isSealed}}</p>
+                  <p>Static: {{ method.isStatic}}</p>
+                  <p>Virtual: {{ method.isVirtual}}</p>
+                  <p>Override: {{ method.isOverride}}</p>
                   <p>Returns: {{ method.returnType.name }}</p>
+                  <p>Access: {{ getAccessTypeText(method.accessType) }}</p>
                   <app-button 
                     text="Delete"
                     className="danger"
@@ -125,7 +134,7 @@ import { AttributeEditorComponent } from '../../components/attribute-editor/attr
                 </div>
                 <ul>
                   <li *ngFor="let variable of method.localVariables">
-                    {{ variable.name }}: {{ variable.simulatedType.name }}
+                    {{ variable.name }}: {{ variable.referenceType.name }} ({{ variable.instanceType.name }})
                   </li>
                 </ul>
               </div>
@@ -142,7 +151,15 @@ import { AttributeEditorComponent } from '../../components/attribute-editor/attr
                 <ul>
                   <li *ngFor="let innerMethod of method.innerMethods">
                     <div class="inner-method">
-                      <span class="inner-method-name">{{innerMethod.source + "--> " + innerMethod.methodName }}</span>
+                      <span class="inner-method-name">{{innerMethod.source + " --> " + innerMethod.methodName }}</span>
+                      <div class="parameter-instances" *ngIf="innerMethod.parameterInstances.length > 0">
+                        <strong>Parameter Instances:</strong>
+                        <ul>
+                          <li *ngFor="let paramInstance of innerMethod.parameterInstances">
+                            {{ paramInstance.name }}: {{ paramInstance.instanceType.name }}
+                          </li>
+                        </ul>
+                      </div>
                     </div>
                   </li>
                 </ul>
@@ -206,7 +223,7 @@ export class ClassDetailComponent implements OnInit {
       this.loading = false;
       return;
     }
-
+    
     this.loadClassDetails(id);
   }
 
@@ -215,6 +232,7 @@ export class ClassDetailComponent implements OnInit {
       next: (data: ClassDetailModel) => {
         this.classDetails = data;
         this.loading = false;
+        console.log(this.classDetails);
       },
       error: (error: HttpErrorResponse) => {
         this.error = 'Error loading class details';
@@ -222,6 +240,7 @@ export class ClassDetailComponent implements OnInit {
         console.error('Error loading class details:', error);
       }
     });
+
   }
 
   showEditAttribute(attribute: any): void {
@@ -254,7 +273,7 @@ export class ClassDetailComponent implements OnInit {
       this.isDeletingAttribute = id;
       this.error = null;
 
-      this.classService.deleteAttribute(id).subscribe({
+      this.attributeService.deleteAttribute(id).subscribe({
         next: () => {
           if (this.classDetails) {
             this.classDetails.attributes = this.classDetails.attributes.filter(a => a.id !== id);
@@ -381,5 +400,16 @@ export class ClassDetailComponent implements OnInit {
         });
         break;
     }
+  }
+
+  
+
+  getAccessTypeText(value: number): string {
+    const accessTypeMap = {
+      1: 'public',
+      2: 'private',
+      3: 'protected'
+    };
+    return accessTypeMap[value as keyof typeof accessTypeMap] || 'public';
   }
 } 
