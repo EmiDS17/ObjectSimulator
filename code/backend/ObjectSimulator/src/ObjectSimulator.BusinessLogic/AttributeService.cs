@@ -64,6 +64,12 @@ public class AttributeService(
         }
 
         var clase = classRepository.GetByAttributeId(attributeId);
+
+        if(attributeRepository.IsBeingUsed(clase!.Id, attribute.Name))
+        {
+            throw new BusinessException("Cannot delete an attribute if it is being used.");
+        }
+
         if(classRepository.IsBeingUsed(clase!.Id))
         {
             throw new BusinessException("Cannot delete an attribute if its class is being used.");
