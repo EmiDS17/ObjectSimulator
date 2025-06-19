@@ -1,10 +1,10 @@
-﻿using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
+﻿using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.WebApi.Test.TestData;
 public static class AttributeTestData
 {
-    public static ClassAttributeDto GetClassAttributeDto()
+    public static AddAttributeArgs GetClassAttributeDto()
     {
-        return new("TestAttribute1", "int", 1, 1);
+        return new("TestAttribute1", false, "int", "int", 1, 1);
     }
 }

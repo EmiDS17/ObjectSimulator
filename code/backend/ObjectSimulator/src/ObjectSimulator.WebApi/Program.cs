@@ -33,6 +33,8 @@ app.MapHealthChecks("/health");
 
 app.UseHttpsRedirection();
 
+app.UseCors("AllowAllOrigins");
+
 app.UseAuthorization();
 
 app.MapControllers();

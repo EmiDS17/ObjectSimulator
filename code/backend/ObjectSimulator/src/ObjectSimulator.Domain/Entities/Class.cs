@@ -5,6 +5,7 @@ namespace ObjectSimulator.Domain.Entities;
 
 public class Class : SimulatedType
 {
+    public static int ObjectClassId = 4;
     private bool _isAbstract;
 
     public bool IsAbstract
@@ -38,12 +39,14 @@ public class Class : SimulatedType
     }
 
     public virtual List<SimulatedAttribute> Attributes { get; set; } = [];
+    public virtual List<Interface> Interfaces { get; set; } = [];
 
-    public Class(string name) : base(name)
+    public Class()
     {
     }
 
-    public Class(string name, bool isAbstract, bool isSealed, Class? baseClass) : base(name)
+    public Class(string name, bool isAbstract, bool isSealed, Class? baseClass, Namespace @namespace) : base(name,
+        @namespace)
     {
         ValidateAbstractAndSealed(isAbstract, isSealed);
 
@@ -51,6 +54,34 @@ public class Class : SimulatedType
         IsSealed = isSealed;
         BaseClass = ValidateBaseClass(baseClass);
     }
+
+    #region Instantiation logic
+
+    public override bool CanBeInstantiatedBy(SimulatedType referenceType)
+    {
+        return referenceType.CanInstantiate(this);
+    }
+
+    protected override bool CanInstantiate(SimulatedType objectType) => false;
+
+    protected internal override bool CanInstantiate(Class objectType)
+    {
+        if(objectType.IsAbstract)
+        {
+            throw new BusinessException("An abstract class cannot be instantiated.");
+        }
+
+        return objectType.Equals(this) || objectType.BaseClass?.CanBeInstantiatedBy(this) == true;
+    }
+
+    protected internal bool ImplementsInterface(Interface interfaceToAdd)
+    {
+        return Interfaces.Contains(interfaceToAdd) || BaseClass?.ImplementsInterface(interfaceToAdd) == true;
+    }
+
+    #endregion
+
+    #region Attributes logic
 
     public void AddAttribute(SimulatedAttribute simulatedAttribute)
     {
@@ -66,6 +97,33 @@ public class Class : SimulatedType
             throw new ResourceNotFoundException("Attribute not found.");
         }
     }
+
+    #endregion
+
+    #region Interfaces logic
+
+    public void ImplementInterface(Interface interfaceToAdd, List<Method> implementingMethods)
+    {
+        CheckIfIsAlreadyImplemented(interfaceToAdd);
+
+        CheckRequiredMethods(interfaceToAdd, implementingMethods);
+
+        AddRequiredMethods(implementingMethods);
+
+        Interfaces.Add(interfaceToAdd);
+    }
+
+    public void RemoveInterface(Interface interfaceToRemove)
+    {
+        if(!Interfaces.Remove(interfaceToRemove))
+        {
+            throw new ResourceNotFoundException($"Interface {interfaceToRemove.Name} not found.");
+        }
+    }
+
+    #endregion
+
+    #region Methods logic
 
     public override void AddMethod(Method method)
     {
@@ -101,15 +159,7 @@ public class Class : SimulatedType
             .Where(m => m.AccessType.Name.Equals("public", StringComparison.OrdinalIgnoreCase)).ToList();
     }
 
-    public bool CanBeInstantiatedBy(Class cls)
-    {
-        if(Equals(cls))
-        {
-            return true;
-        }
-
-        return BaseClass?.CanBeInstantiatedBy(cls) ?? false;
-    }
+    #endregion
 
     public static ClassDto? ToDto(Class? cls)
     {
@@ -128,29 +178,13 @@ public class Class : SimulatedType
             cls.Name,
             cls.IsAbstract,
             cls.IsSealed,
-            ToDto(cls.BaseClass)?.BaseClass ?? new ClassDto(1, "object", false, false, null, [], []),
+            ToDto(cls.BaseClass)?.BaseClass ?? new ClassDto(1, "object", false, false, null,
+                new NamespaceDto(1, "system", null), [], [], []),
+            Namespace.ToDto(cls.Namespace),
+            cls.Interfaces.ConvertAll(Interface.ToDto),
             cls.Attributes.ConvertAll(SimulatedAttribute.ToDto),
             cls.Methods.ConvertAll(Method.ToDto)
         );
-    }
-
-    public static Class FromDto(ClassDto dto)
-    {
-        ArgumentNullException.ThrowIfNull(dto);
-        if(string.IsNullOrWhiteSpace(dto.Name))
-        {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(dto));
-        }
-
-        Class? baseClass = null;
-        if(dto.BaseClass != null)
-        {
-            baseClass = new Class(dto.BaseClass.Name, false, false, null);
-        }
-
-        return dto.Id == null
-            ? new Class(dto.Name, dto.IsAbstract, dto.IsSealed, baseClass)
-            : new Class(dto.Name, dto.IsAbstract, dto.IsSealed, baseClass) { Id = dto.Id.Value };
     }
 
     #region Auxiliary Methods
@@ -167,6 +201,16 @@ public class Class : SimulatedType
         if(baseClassMethod is { IsSealed: true })
         {
             throw new BusinessException("Cannot override a sealed method.");
+        }
+
+        if(method.IsOverride && baseClassMethod is null)
+        {
+            throw new BusinessException("Cannot override a method that does not exist in the base class.");
+        }
+
+        if(method.IsOverride && baseClassMethod is not null && !baseClassMethod.IsVirtual)
+        {
+            throw new BusinessException("Cannot override a method that is not virtual in the base class.");
         }
     }
 
@@ -201,6 +245,34 @@ public class Class : SimulatedType
         if(method.IsAbstract)
         {
             IsAbstract = true;
+        }
+    }
+
+    private void CheckIfIsAlreadyImplemented(Interface interfaceToAdd)
+    {
+        if(Interfaces.Contains(interfaceToAdd))
+        {
+            throw new InvalidResourceException($"Interface {interfaceToAdd.Name} is already implemented.");
+        }
+    }
+
+    private void CheckRequiredMethods(Interface interfaceToAdd, List<Method> implementingMethods)
+    {
+        foreach(var method in interfaceToAdd.Methods)
+        {
+            if(!GetPublicMethods().Contains(method) && !implementingMethods.Contains(method))
+            {
+                throw new BusinessException($"Interface {interfaceToAdd.Name} requires methods to be implemented.");
+            }
+        }
+    }
+
+    private void AddRequiredMethods(List<Method> implementingMethods)
+    {
+        var requiredMethods = implementingMethods.Except(GetPublicMethods());
+        foreach(var method in requiredMethods)
+        {
+            AddMethod(method);
         }
     }
 

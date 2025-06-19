@@ -11,6 +11,7 @@
           "Asp.Versioning.Mvc": "8.1.0",
           "Microsoft.EntityFrameworkCore.Design": "8.0.15",
           "ObjectSimulator.BusinessLogic.Abstractions": "1.0.0",
+          "ObjectSimulator.DataAccess.Migrations": "1.0.0",
           "ObjectSimulator.Factory": "1.0.0",
           "Swashbuckle.AspNetCore": "8.1.0"
         },
@@ -613,7 +614,14 @@
           }
         }
       },
-      "System.Formats.Asn1/8.0.2": {},
+      "System.Formats.Asn1/8.0.2": {
+        "runtime": {
+          "lib/net8.0/System.Formats.Asn1.dll": {
+            "assemblyVersion": "8.0.0.0",
+            "fileVersion": "8.0.1325.6609"
+          }
+        }
+      },
       "System.IdentityModel.Tokens.Jwt/6.35.0": {
         "dependencies": {
           "Microsoft.IdentityModel.JsonWebTokens": "6.35.0",
@@ -752,10 +760,7 @@
           "ObjectSimulator.DataAccess.Abstractions": "1.0.0"
         },
         "runtime": {
-          "ObjectSimulator.BusinessLogic.dll": {
-            "assemblyVersion": "1.0.0.0",
-            "fileVersion": "1.0.0.0"
-          }
+          "ObjectSimulator.BusinessLogic.dll": {}
         }
       },
       "ObjectSimulator.BusinessLogic.Abstractions/1.0.0": {
@@ -763,10 +768,7 @@
           "ObjectSimulator.Domain": "1.0.0"
         },
         "runtime": {
-          "ObjectSimulator.BusinessLogic.Abstractions.dll": {
-            "assemblyVersion": "1.0.0.0",
-            "fileVersion": "1.0.0.0"
-          }
+          "ObjectSimulator.BusinessLogic.Abstractions.dll": {}
         }
       },
       "ObjectSimulator.DataAccess/1.0.0": {
@@ -776,10 +778,7 @@
           "ObjectSimulator.DataAccess.Abstractions": "1.0.0"
         },
         "runtime": {
-          "ObjectSimulator.DataAccess.dll": {
-            "assemblyVersion": "1.0.0.0",
-            "fileVersion": "1.0.0.0"
-          }
+          "ObjectSimulator.DataAccess.dll": {}
         }
       },
       "ObjectSimulator.DataAccess.Abstractions/1.0.0": {
@@ -788,18 +787,21 @@
           "ObjectSimulator.Domain": "1.0.0"
         },
         "runtime": {
-          "ObjectSimulator.DataAccess.Abstractions.dll": {
-            "assemblyVersion": "1.0.0.0",
-            "fileVersion": "1.0.0.0"
-          }
+          "ObjectSimulator.DataAccess.Abstractions.dll": {}
+        }
+      },
+      "ObjectSimulator.DataAccess.Migrations/1.0.0": {
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore.SqlServer": "8.0.15",
+          "ObjectSimulator.DataAccess": "1.0.0"
+        },
+        "runtime": {
+          "ObjectSimulator.DataAccess.Migrations.dll": {}
         }
       },
       "ObjectSimulator.Domain/1.0.0": {
         "runtime": {
-          "ObjectSimulator.Domain.dll": {
-            "assemblyVersion": "1.0.0.0",
-            "fileVersion": "1.0.0.0"
-          }
+          "ObjectSimulator.Domain.dll": {}
         }
       },
       "ObjectSimulator.Factory/1.0.0": {
@@ -816,10 +818,7 @@
           "ObjectSimulator.Domain": "1.0.0"
         },
         "runtime": {
-          "ObjectSimulator.Factory.dll": {
-            "assemblyVersion": "1.0.0.0",
-            "fileVersion": "1.0.0.0"
-          }
+          "ObjectSimulator.Factory.dll": {}
         }
       }
     }
@@ -1455,6 +1454,11 @@
       "sha512": ""
     },
     "ObjectSimulator.DataAccess.Abstractions/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    },
+    "ObjectSimulator.DataAccess.Migrations/1.0.0": {
       "type": "project",
       "serviceable": false,
       "sha512": ""

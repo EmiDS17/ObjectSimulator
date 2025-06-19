@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using ObjectSimulator.BusinessLogic.Abstractions;
-using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
+using ObjectSimulator.Domain.Dtos;
 
 namespace ObjectSimulator.WebApi.Controllers;
 
@@ -10,7 +10,7 @@ public class AttributesController(IAttributeService AttributeService) : BaseCont
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public IActionResult CreateAttribute([FromQuery] int classId, [FromBody] ClassAttributeDto attribute)
+    public IActionResult CreateAttribute([FromQuery] int classId, [FromBody] AddAttributeArgs attribute)
     {
         AttributeService.CreateAttribute(classId, attribute);
         return Created();
@@ -28,7 +28,7 @@ public class AttributesController(IAttributeService AttributeService) : BaseCont
     [HttpPut]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public IActionResult ModifyAttribute([FromBody] ClassAttributeDto attribute)
+    public IActionResult ModifyAttribute([FromBody] AddAttributeArgs attribute)
     {
         AttributeService.ModifyAttribute(attribute);
         return NoContent();

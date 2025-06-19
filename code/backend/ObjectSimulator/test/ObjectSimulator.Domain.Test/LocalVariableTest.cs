@@ -1,5 +1,6 @@
 using FluentAssertions;
 using ObjectSimulator.Domain.Entities;
+using ObjectSimulator.Domain.Exceptions;
 
 namespace ObjectSimulator.Domain.Test;
 
@@ -7,12 +8,14 @@ namespace ObjectSimulator.Domain.Test;
 public class LocalVariableTest
 {
     private LocalVariable _localVariable = null!;
+    private Namespace _testNamespace = null!;
 
     [TestInitialize]
     public void Setup()
     {
-        var simulatedType = new SimulatedType("int");
-        _localVariable = new LocalVariable("var1", simulatedType);
+        _testNamespace = new Namespace("TestNamespace");
+        var simulatedType = new SimulatedType("int", _testNamespace);
+        _localVariable = new LocalVariable("var1", simulatedType, simulatedType);
     }
 
     [TestMethod]
@@ -32,7 +35,8 @@ public class LocalVariableTest
     public void Equals_ShouldReturnFalse_When_OtherHasDifferentName()
     {
         // Arrange
-        var otherVariable = new LocalVariable("var2", new SimulatedType("int"));
+        var simulatedType = new SimulatedType("int", _testNamespace);
+        var otherVariable = new LocalVariable("var2", simulatedType, simulatedType);
 
         // Act
         var result = _localVariable.Equals(otherVariable);
@@ -46,12 +50,29 @@ public class LocalVariableTest
     {
         // Arrange
         var name = _localVariable.Name;
-        var otherVariable = new LocalVariable(name, new SimulatedType("int"));
+        var simulatedType = new SimulatedType("int", _testNamespace);
+        var otherVariable = new LocalVariable(name, simulatedType, simulatedType);
 
         // Act
         var result = _localVariable.Equals(otherVariable);
 
         // Assert
         result.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void LocalVariable_WhenInstanceTypeCannotBeInstantiatedFromReferenceType_ShouldThrowBusinessException()
+    {
+        // Arrange
+        var referenceType = new SimulatedType("int", _testNamespace);
+        var instanceType = new SimulatedType("string", _testNamespace);
+
+        // Act
+        var act = () => new LocalVariable("var1", referenceType, instanceType);
+
+        // Assert
+        act.Should().Throw<BusinessException>()
+            .WithMessage(
+                $"The instance type '{instanceType.Name}' cannot be instantiated by the reference type '{referenceType.Name}'.");
     }
 }

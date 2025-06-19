@@ -1,0 +1,331 @@
+.container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.header {
+  margin-bottom: 30px;
+}
+
+.large-text {
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0;
+}
+
+.medium-text {
+  font-size: 16px;
+  color: #666;
+  margin: 5px 0 0;
+}
+
+.className {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  width: 100px;
+}
+
+.content {
+  background: white;
+  border-radius: 8px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  padding: 20px;
+}
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  color: #666;
+}
+
+.loading i {
+  margin-right: 10px;
+}
+
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  color: #dc3545;
+  padding: 1rem;
+  background: #fff5f5;
+  border-radius: 4px;
+  margin: 1rem 0;
+}
+
+.class-details {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.class-header {
+  margin-bottom: 30px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #eee;
+}
+
+.class-header h3 {
+  margin: 0 0 10px;
+  font-size: 20px;
+}
+
+.class-modifiers {
+  display: flex;
+  gap: 20px;
+  color: #666;
+}
+
+.badge {
+  padding: 0.25rem 0.75rem;
+  border-radius: 16px;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.badge.primary {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+.badge.secondary {
+  background: #f3e5f5;
+  color: #7b1fa2;
+}
+
+.badge.info {
+  background: #e8f5e9;
+  color: #2e7d32;
+}
+
+.badge.danger {
+  background: #ffebee;
+  color: #c62828;
+}
+
+.section {
+  margin-bottom: 30px;
+}
+
+.section h4 {
+  margin: 0 0 15px;
+  font-size: 18px;
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th, td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #eee;
+}
+
+th {
+  font-weight: 600;
+  color: #333;
+}
+
+.method-card {
+  background: #f8f9fa;
+  border-radius: 6px;
+  padding: 15px;
+  margin-bottom: 20px;
+}
+
+.method-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 15px;
+}
+
+.method-header h5 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.method-modifiers {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+}
+
+.method-modifiers p {
+  margin: 0;
+  color: #666;
+}
+
+.method-section {
+  margin-top: 15px;
+  padding-top: 15px;
+  border-top: 1px solid #eee;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.section-header h6 {
+  margin: 0;
+  font-size: 14px;
+  color: #333;
+}
+
+.add-button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 12px;
+  background: #f0f0f0;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #333;
+  font-size: 14px;
+  transition: background-color 0.2s;
+}
+
+.add-button:hover {
+  background: #e0e0e0;
+}
+
+.add-button i {
+  font-size: 18px;
+}
+
+.edit-form {
+  background: white;
+  padding: 15px;
+  border-radius: 6px;
+  margin-bottom: 15px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+li {
+  padding: 8px 0;
+  border-bottom: 1px solid #eee;
+}
+
+li:last-child {
+  border-bottom: none;
+}
+
+.inner-method {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.inner-method-name {
+  color: #666;
+}
+
+pre {
+  margin: 0;
+  padding: 0.5rem;
+  background: #f1f3f5;
+  border-radius: 4px;
+  overflow-x: auto;
+}
+
+code {
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 0.9rem;
+  color: #495057;
+}
+
+/* Modal Styles */
+.overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1000;
+}
+
+.modal {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: white;
+  padding: 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+  z-index: 1001;
+  min-width: 300px;
+  max-width: 500px;
+  width: 90%;
+}
+
+.modal h5 {
+  margin: 0 0 20px;
+  font-size: 18px;
+  color: #333;
+}
+
+.modal-content {
+  margin-bottom: 20px;
+}
+
+.right-align {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.no-space {
+  margin: 0;
+  padding: 0;
+}
+
+.transparent {
+  background: none;
+  border: none;
+  padding: 8px 16px;
+  cursor: pointer;
+  font-size: 14px;
+  color: #666;
+  transition: color 0.2s;
+}
+
+.transparent:hover {
+  color: #333;
+}
+
+.link {
+  text-decoration: none;
+}
+
+.transparent:disabled {
+  color: #ccc;
+  cursor: not-allowed;
+} 

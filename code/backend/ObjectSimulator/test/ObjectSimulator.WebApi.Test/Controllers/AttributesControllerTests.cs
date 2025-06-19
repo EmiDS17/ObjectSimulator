@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 using ObjectSimulator.BusinessLogic.Abstractions;
-using ObjectSimulator.Domain.Dtos.ClassServiceDTOs;
+using ObjectSimulator.Domain.Dtos;
 using ObjectSimulator.WebApi.Controllers;
 using ObjectSimulator.WebApi.Test.TestData;
 
@@ -26,14 +26,14 @@ public class AttributesControllerTests
         // Arrange
         var expectedResult = AttributeTestData.GetClassAttributeDto();
         var classId = 1;
-        _serviceMock.Setup(x => x.CreateAttribute(classId, It.IsAny<ClassAttributeDto>()));
+        _serviceMock.Setup(x => x.CreateAttribute(classId, It.IsAny<AddAttributeArgs>()));
 
         // Act
         var result = _controller.CreateAttribute(classId, expectedResult) as CreatedResult;
 
         // Assert
         result.Should().NotBeNull();
-        _serviceMock.Verify(x => x.CreateAttribute(classId, It.IsAny<ClassAttributeDto>()), Times.Once);
+        _serviceMock.Verify(x => x.CreateAttribute(classId, It.IsAny<AddAttributeArgs>()), Times.Once);
     }
 
     [TestMethod()]
@@ -57,7 +57,7 @@ public class AttributesControllerTests
     {
         // Arrange
         var expectedResult = AttributeTestData.GetClassAttributeDto();
-        _serviceMock.Setup(x => x.ModifyAttribute(It.IsAny<ClassAttributeDto>()));
+        _serviceMock.Setup(x => x.ModifyAttribute(It.IsAny<AddAttributeArgs>()));
 
         // Act
         var result = _controller.ModifyAttribute(expectedResult) as NoContentResult;
@@ -65,6 +65,6 @@ public class AttributesControllerTests
         // Assert
         result.Should().NotBeNull();
         result.StatusCode.Should().Be(StatusCodes.Status204NoContent);
-        _serviceMock.Verify(x => x.ModifyAttribute(It.IsAny<ClassAttributeDto>()), Times.Once);
+        _serviceMock.Verify(x => x.ModifyAttribute(It.IsAny<AddAttributeArgs>()), Times.Once);
     }
 }

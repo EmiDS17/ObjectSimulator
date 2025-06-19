@@ -32,11 +32,13 @@ public class ExceptionFilter(ILogger<ExceptionFilter> logger) : IExceptionFilter
 
             #region added false to condition disable throwing in development
 
-            var env = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
-            if(env != null && string.Equals(env, "Development", StringComparison.OrdinalIgnoreCase) && false)
-            {
-                throw;
-            }
+            /*
+                        var env = Environment.GetEnvironmentVariable("ASPNETCORE_ENVIRONMENT");
+                        if(env != null && string.Equals(env, "Development", StringComparison.OrdinalIgnoreCase) && false)
+                        {
+                            throw;
+                        }
+            */
 
             #endregion
 
@@ -47,8 +49,8 @@ public class ExceptionFilter(ILogger<ExceptionFilter> logger) : IExceptionFilter
             }
             else
             {
-                logger.LogCritical(e, "Error desconocido");
-                context.Result = new JsonResult(new { Message = "Error desconocido" }) { StatusCode = 500 };
+                logger.LogCritical(e, "Unhandled exception occurred in the API. Please check the logs for more details.");
+                context.Result = new JsonResult(new { Message = "Unhandled exception occurred in the API. Please check the logs for more details." }) { StatusCode = 500 };
             }
         }
     }

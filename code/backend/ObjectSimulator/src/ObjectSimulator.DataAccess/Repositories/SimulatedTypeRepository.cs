@@ -18,4 +18,11 @@ public class SimulatedTypeRepository(DbContext context) : ISimulatedTypeReposito
             .Set<SimulatedType>()
             .FirstOrDefault(s => s.Name == name);
     }
+
+    public SimulatedType? GetById(int id)
+    {
+        return context
+            .Set<SimulatedType>()
+            .FirstOrDefault(s => s.Id == id);
+    }
 }

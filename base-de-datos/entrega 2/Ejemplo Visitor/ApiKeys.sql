@@ -1,0 +1,1 @@
+INSERT INTO ObjectSimulator.dbo.ApiKeys (Id, [Key], IsActive, CreatedAt) VALUES (1, N'11111111-1111-1111-1111-111111111111', 1, N'2025-06-18 19:58:21.0000000');

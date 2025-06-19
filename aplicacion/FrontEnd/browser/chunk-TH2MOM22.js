@@ -1,0 +1,1 @@
+import"./chunk-2VMXMS7J.js";var t=[{path:"create-interface",loadComponent:()=>import("./chunk-M5XIFPKA.js").then(e=>e.CreateInterfaceComponent)},{path:"interface-list",loadComponent:()=>import("./chunk-O5OIJGNW.js").then(e=>e.InterfaceListComponent)}];export{t as interfaceManagementRoutes};

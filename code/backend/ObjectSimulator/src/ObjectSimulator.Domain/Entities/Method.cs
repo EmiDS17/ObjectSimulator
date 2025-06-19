@@ -17,6 +17,12 @@ public abstract class Method() : IEquatable<Method>, IIdentifiable
 
     public bool IsSealed { get; set; }
 
+    public bool IsStatic { get; set; }
+
+    public bool IsVirtual { get; set; }
+
+    public bool IsOverride { get; set; }
+
     public virtual SimulatedType ReturnType { get; set; } = null!;
     public int ReturnTypeId { get; set; }
 
@@ -32,7 +38,7 @@ public abstract class Method() : IEquatable<Method>, IIdentifiable
 
     public virtual List<InnerMethodLink> InnerMethods { get; set; } = null!;
 
-    protected Method(string name, bool isAbstract, bool isSealed, SimulatedType? declaringType,
+    protected Method(string name, bool isAbstract, bool isSealed, bool isStatic, bool isVirtual, bool isOverride, SimulatedType? declaringType,
         SimulatedType returnType, Access accessType, List<Parameter>? parameters = null,
         List<LocalVariable>? localVariables = null, List<InnerMethodLink>? innerMethods = null)
         : this()
@@ -40,6 +46,9 @@ public abstract class Method() : IEquatable<Method>, IIdentifiable
         Name = name;
         IsAbstract = isAbstract;
         IsSealed = isSealed;
+        IsStatic = isStatic;
+        IsVirtual = isVirtual;
+        IsOverride = isOverride;
         DeclaringType = declaringType;
         DeclaringTypeId = declaringType?.Id ?? 0;
         ReturnType = returnType;
@@ -51,10 +60,11 @@ public abstract class Method() : IEquatable<Method>, IIdentifiable
         InnerMethods = innerMethods ?? [];
     }
 
-    public abstract void AddInnerMethod(string source, Method innerMethod);
+    public abstract void AddInnerMethod(string source, Method innerMethod, List<ParameterInstance> parameterInstances);
     public abstract void AddParameter(Parameter parameter);
     public abstract void AddLocalVariable(LocalVariable localVariable);
-    public abstract string Execute(List<int>? callStack = null, int indentationLevel = 0);
+    public abstract string Execute(List<ParameterInstance> parameterInstances, List<int>? callStack = null,
+        int indentationLevel = 0);
 
     public bool Equals(Method? other)
     {
@@ -67,7 +77,7 @@ public abstract class Method() : IEquatable<Method>, IIdentifiable
 
         for(var i = 0; i < count; i++)
         {
-            if(!string.Equals(Parameters[i].SimulatedType.Name, other.Parameters[i].SimulatedType.Name,
+            if(!string.Equals(Parameters[i].ReferenceType.Name, other.Parameters[i].ReferenceType.Name,
                    StringComparison.Ordinal)) { return false; }
         }
 
@@ -81,6 +91,9 @@ public abstract class Method() : IEquatable<Method>, IIdentifiable
             method.Name,
             method.IsAbstract,
             method.IsSealed,
+            method.IsStatic,
+            method.IsVirtual,
+            method.IsOverride,
             SimulatedType.ToDto(method.ReturnType),
             Access.ToDto(method.AccessType),
             method.Parameters.ConvertAll(Parameter.ToDto),

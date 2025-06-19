@@ -12,13 +12,28 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
 
     public string Name { get; set; } = null!;
 
+    public int NamespaceId { get; set; }
+    public virtual Namespace Namespace { get; set; } = null!;
+
     public virtual List<Method> Methods { get; init; } = [];
 
-    public SimulatedType(string name)
+    public SimulatedType(string name, Namespace @namespace)
         : this()
     {
         Name = name;
+        Namespace = @namespace;
     }
+
+    public virtual bool CanBeInstantiatedBy(SimulatedType referenceType)
+    {
+        return referenceType.CanInstantiate(this);
+    }
+
+    protected virtual bool CanInstantiate(SimulatedType objectType) => Equals(objectType);
+    protected internal virtual bool CanInstantiate(Class objectType) => false;
+
+    protected internal bool CanInstantiate(Interface objectType) =>
+        throw new BusinessException("Interfaces cannot be instantiated.");
 
     public virtual void AddMethod(Method method)
     {
@@ -60,7 +75,8 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
 
     public bool Equals(SimulatedType? other)
     {
-        return other is not null && string.Equals(Name, other.Name);
+        return other is not null && string.Equals(Name, other.Name) &&
+               Namespace.Name.Equals(other.Namespace.Name);
     }
 
     public static SimulatedTypeDto ToDto(SimulatedType? simulatedType)
@@ -76,18 +92,5 @@ public class SimulatedType() : IIdentifiable, IEquatable<SimulatedType>
             simulatedType.Id,
             simulatedType.Name
         );
-    }
-
-    public static SimulatedType FromDto(SimulatedTypeDto simulatedTypeDto)
-    {
-        ArgumentNullException.ThrowIfNull(simulatedTypeDto);
-        if(string.IsNullOrWhiteSpace(simulatedTypeDto.Name))
-        {
-            throw new ArgumentException("The 'Name' property cannot be null or empty.", nameof(simulatedTypeDto));
-        }
-
-        return simulatedTypeDto.Id == null
-            ? new SimulatedType(simulatedTypeDto.Name)
-            : new SimulatedType(simulatedTypeDto.Name) { Id = simulatedTypeDto.Id.Value };
     }
 }
